@@ -37,10 +37,14 @@ func play_horn() -> void:
 
 func cycle_horn() -> String:
 	horn_mode = (horn_mode + 1) % horn_players.size()
-	return ["Single-tone Indian horn", "Dual-tone truck horn", "Air-horn style"][horn_mode]
+	return get_horn_mode_name()
 
 func get_horn_mode_name() -> String:
-	return ["Single-tone", "Dual-tone", "Air-horn"][horn_mode]
+	return get_horn_mode_name_for_index(horn_mode)
+
+static func get_horn_mode_name_for_index(index: int) -> String:
+	var names := ["Single-tone", "Dual-tone", "Air-horn"]
+	return names[posmod(index, names.size())]
 
 func _make_dual_horn(duration: float) -> AudioStreamWAV:
 	return _make_pcm(duration, func(t: float) -> float:

@@ -541,7 +541,7 @@ func _update_vehicle_effects(delta: float) -> void:
 	for material in brake_lamp_materials:
 		material.emission_energy_multiplier = 2.2 if brake_active else 0.18
 	for material in reverse_lamp_materials:
-		material.emission_energy_multiplier = 1.8 if truck.reverse_selected and absf(truck.current_speed_kmh) < 2.0 else 0.0
+		material.emission_energy_multiplier = 1.8 if truck.reverse_selected and truck.engine_running else 0.0
 	var left_active := truck.indicator_left
 	var right_active := truck.indicator_right
 	for i in range(indicator_materials.size()):

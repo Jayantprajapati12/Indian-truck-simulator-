@@ -1410,6 +1410,12 @@ func _process(delta: float) -> void:
 		cabin_camera = not cabin_camera
 		camera.position = Vector3(0, 2.1, -0.35) if cabin_camera else Vector3(0, 5.2, 10.5)
 		camera.rotation_degrees = Vector3(-2, 0, 0) if cabin_camera else Vector3(-19, 0, 0)
+		var cabin_shell := truck.get_node_or_null("Cabin") as MeshInstance3D
+		var cabin_interior := truck.get_node_or_null("CabinInterior") as Node3D
+		if cabin_shell != null:
+			cabin_shell.visible = not cabin_camera
+		if cabin_interior != null:
+			cabin_interior.visible = cabin_camera
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:

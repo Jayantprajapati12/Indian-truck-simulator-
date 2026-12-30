@@ -26,7 +26,7 @@ An Android-focused Indian truck driving simulator prototype built with Godot 4.3
 The latest code validation workflow imports/parses the project and starts the main scene headlessly. This is not the same as testing the game on an Android phone. The Android export preset and APK release pipeline have not yet been configured; no APK is claimed as built.
 
 ## Known limitations
-- The fifteen profiles still use a shared placeholder base truck mesh with profile-based body length, axle layout and paint; they are not twelve fully modeled brand-specific vehicles.
+- The fifteen profiles still use a shared placeholder base truck mesh with profile-based body length, axle layout and paint; they are not fifteen fully modeled brand-specific vehicles.
 - Remote driver dispatch uses a saved travel-time/economy calculation, not a second live 3D truck simulation.
 - Freight route distances and completion are career progression data; full road-network navigation and destination depots remain future work.
 - Traffic, trailer physics, cargo shift, NPC behavior, lighting and mobile touch layout need real-device testing.

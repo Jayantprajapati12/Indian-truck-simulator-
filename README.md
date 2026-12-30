@@ -16,7 +16,7 @@ An Android-focused Indian truck driving simulator prototype built with Godot 4.3
 - Remote driver trip timers use real elapsed time and settle after the game is reopened.
 - 100 generated freight contracts, capacity filtering, cargo mass and active trip progress.
 - Day/night with directional sunlight, blue moonlight and a visible moon disc, softened shadows, switchable streetlights and warm house lights; light drizzle, fog, cold mist, snowfall, light roadside snow cover, reflective rain puddles, wet/snow-tinted road materials, animated wipers and speed-responsive tyre spray.
-- Indian traffic mix prototypes: cars, buses, goods carriers, motorcycles and tractors, with forward obstacle braking, outer-shoulder avoidance, rotating wheels, night headlights, rear brake lamps and timed red/amber/green signal response at village T-junctions.
+- Indian traffic mix prototypes: cars, buses, goods carriers, motorcycles and tractors, with forward obstacle braking, side-clearance-checked outer-shoulder avoidance, bounded traffic recycling, rotating wheels, night headlights, rear brake lamps and timed red/amber/green signal response at village T-junctions.
 - Streamed T-junction geometry and warnings, city weighbridges with cargo-capacity checks, toll plazas with ₹150 crossing fee, roadside diesel station props with paid refuelling, and dhaba meal service.
 - Player turn indicators automatically cancel after steering returns to centre following a turn; traffic vehicles flash indicators during shoulder avoidance.
 - Player truck and trailer now share distance-aware braking at red/amber signals; opposing village signal phases avoid simultaneous green; front/rear indicator lamps, brake lamps and reverse lamps respond to vehicle state; trailer brake lamps illuminate under braking; cabin digital instruments display live speed, RPM, gear and fuel.
@@ -41,7 +41,7 @@ A manual-only Godot validation workflow is configured to import/parse the projec
 - The fifteen profiles still use a shared placeholder base truck mesh with profile-based body length, axle layout and paint; they are not fifteen fully modeled brand-specific vehicles.
 - Remote driver dispatch uses a saved travel-time/economy calculation, not a second live 3D truck simulation.
 - Freight route distances and completion are career progression data; full road-network navigation and destination depots remain future work.
-- Timed red/amber/green signals now control basic traffic stopping at village T-junctions. Cross-traffic right-of-way, safe overtaking and fully planned lane changes remain incomplete.
+- Timed red/amber/green signals now control basic traffic stopping at village T-junctions. Cross-traffic right-of-way, safe overtaking and fully planned multi-lane route changes remain incomplete. Traffic vehicles are recycled within a bounded corridor to maintain a continuous ambient stream.
 - Trailer spring forces, restrained cargo shift and braking are simulation approximations and need runtime tuning.
 - Synthesized engine/horn/brake/gear sounds are placeholders, not recorded vehicle audio.
 - Crane recovery now animates a cable and hook, but the lift is not a physically tensioned winch simulation.

@@ -40,6 +40,6 @@ void fragment() {
 	float detailed_height = height_noise + (micro - 0.5) * detail_strength;
 	float dx = dFdx(detailed_height) * bump_strength;
 	float dy = dFdy(detailed_height) * bump_strength;
-	NORMAL_MAP = normalize(vec3(0.5 - dx * 0.5, 0.5 - dy * 0.5, 1.0));
+	NORMAL_MAP = vec3(0.5 - dx * 0.5, 0.5 - dy * 0.5, 1.0);
 	NORMAL_MAP_DEPTH = bump_strength;
 }

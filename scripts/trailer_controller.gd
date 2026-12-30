@@ -5,25 +5,78 @@ class_name CargoTrailer
 @export var cargo_mass_kg := 0.0
 @export var max_cargo_mass_kg := 35000.0
 @export var brake_strength := 2.4
+@export var cargo_shift_strength := 0.000018
+@export var roll_stability := 3.8
+@export var yaw_damping := 1.6
 
 var wheel_visuals: Array[MeshInstance3D] = []
+var cargo_visual: MeshInstance3D
+var _previous_velocity := Vector3.ZERO
+var _cargo_offset := Vector3.ZERO
+var _brake_input := 0.0
 
 func _ready() -> void:
 	mass = empty_mass_kg + cargo_mass_kg
+	_previous_velocity = linear_velocity
+	cargo_visual = get_node_or_null("CargoVisual") as MeshInstance3D
 	for node_name in ["WheelFrontLeft", "WheelFrontRight", "WheelRearLeft", "WheelRearRight"]:
 		var wheel := get_node_or_null(NodePath(node_name)) as MeshInstance3D
 		if wheel != null:
 			wheel_visuals.append(wheel)
+	_update_cargo_visual()
 
 func _physics_process(delta: float) -> void:
+	if delta <= 0.0:
+		return
 	var local_velocity := global_transform.basis.inverse() * linear_velocity
 	var wheel_rotation := -local_velocity.z / 0.48 * delta
 	for wheel in wheel_visuals:
 		wheel.rotate_object_local(Vector3.UP, wheel_rotation)
-	if Input.get_action_strength("brake") > 0.0:
+
+	_brake_input = Input.get_action_strength("brake")
+	if _brake_input > 0.0:
 		var horizontal_velocity := Vector3(linear_velocity.x, 0.0, linear_velocity.z)
-		apply_central_force(-horizontal_velocity * mass * brake_strength)
+		apply_central_force(-horizontal_velocity * mass * brake_strength * _brake_input)
+
+	# Cargo inertia shifts under acceleration and cornering. The resulting
+	# off-centre force creates a small, mass-dependent trailer sway response.
+	var world_acceleration := (linear_velocity - _previous_velocity) / delta
+	_previous_velocity = linear_velocity
+	var local_acceleration := global_transform.basis.inverse() * world_acceleration
+	var load_ratio := clampf(cargo_mass_kg / maxf(max_cargo_mass_kg, 1.0), 0.0, 1.0)
+	var target_offset := Vector3(
+		clampf(-local_acceleration.x * cargo_shift_strength * cargo_mass_kg, -0.42, 0.42),
+		0.0,
+		clampf(local_acceleration.z * cargo_shift_strength * cargo_mass_kg, -0.48, 0.48)
+	)
+	_cargo_offset = _cargo_offset.lerp(target_offset, clampf(delta * (1.2 + load_ratio), 0.0, 1.0))
+	var shifted_force := global_transform.basis * Vector3(
+		-local_acceleration.x * cargo_mass_kg * 0.10,
+		0.0,
+		-local_acceleration.z * cargo_mass_kg * 0.08
+	)
+	if cargo_mass_kg > 0.0:
+		apply_force(shifted_force, global_transform.basis * _cargo_offset)
+
+	# Resist excessive roll and yaw without locking the trailer articulation.
+	var local_angular := global_transform.basis.inverse() * angular_velocity
+	var stability_torque := Vector3(
+		-local_angular.x * yaw_damping * mass,
+		-local_angular.y * yaw_damping * mass * 0.55,
+		-local_angular.z * roll_stability * mass
+	)
+	apply_torque(global_transform.basis * stability_torque)
 
 func load_cargo(weight_kg: float) -> void:
 	cargo_mass_kg = clampf(weight_kg, 0.0, max_cargo_mass_kg)
 	mass = empty_mass_kg + cargo_mass_kg
+	_cargo_offset = Vector3.ZERO
+	_update_cargo_visual()
+
+func _update_cargo_visual() -> void:
+	if not is_instance_valid(cargo_visual):
+		return
+	cargo_visual.visible = cargo_mass_kg > 0.0
+	var load_ratio := clampf(cargo_mass_kg / maxf(max_cargo_mass_kg, 1.0), 0.0, 1.0)
+	cargo_visual.scale = Vector3(1.0, 0.35 + load_ratio * 0.65, 1.0)
+	cargo_visual.position.y = 1.0 + load_ratio * 0.65

@@ -32,6 +32,8 @@ jobs:
         run: godot --headless --path . --script tests/traffic_signal_test.gd
       - name: Run traffic vehicle regression tests
         run: godot --headless --path . --script tests/traffic_vehicle_test.gd
+      - name: Run trailer controller regression tests
+        run: godot --headless --path . --script tests/trailer_controller_test.gd
       - name: Run turn indicator regression tests
         run: godot --headless --path . --script tests/turn_indicator_test.gd
       - name: Run hazard warning light regression tests

@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/trailer_controller.gd" id="1"]
 
@@ -17,10 +17,6 @@ bottom_radius = 0.48
 height = 0.32
 radial_segments = 20
 rings = 1
-
-[sub_resource type="CylinderShape3D" id="TrailerWheelShape"]
-radius = 0.48
-height = 0.32
 
 [node name="CargoTrailer" type="RigidBody3D"]
 mass = 5200.0
@@ -45,37 +41,18 @@ position = Vector3(-1.22, 0.48, -2.0)
 rotation = Vector3(0, 0, 1.5708)
 mesh = SubResource("TrailerWheelMesh")
 
-[node name="WheelFrontLeftCollision" type="CollisionShape3D" parent="."]
-position = Vector3(-1.22, 0.48, -2.0)
-rotation = Vector3(0, 0, 1.5708)
-shape = SubResource("TrailerWheelShape")
-
 [node name="WheelFrontRight" type="MeshInstance3D" parent="."]
 position = Vector3(1.22, 0.48, -2.0)
 rotation = Vector3(0, 0, 1.5708)
 mesh = SubResource("TrailerWheelMesh")
-
-[node name="WheelFrontRightCollision" type="CollisionShape3D" parent="."]
-position = Vector3(1.22, 0.48, -2.0)
-rotation = Vector3(0, 0, 1.5708)
-shape = SubResource("TrailerWheelShape")
 
 [node name="WheelRearLeft" type="MeshInstance3D" parent="."]
 position = Vector3(-1.22, 0.48, 2.0)
 rotation = Vector3(0, 0, 1.5708)
 mesh = SubResource("TrailerWheelMesh")
 
-[node name="WheelRearLeftCollision" type="CollisionShape3D" parent="."]
-position = Vector3(-1.22, 0.48, 2.0)
-rotation = Vector3(0, 0, 1.5708)
-shape = SubResource("TrailerWheelShape")
-
 [node name="WheelRearRight" type="MeshInstance3D" parent="."]
 position = Vector3(1.22, 0.48, 2.0)
 rotation = Vector3(0, 0, 1.5708)
 mesh = SubResource("TrailerWheelMesh")
 
-[node name="WheelRearRightCollision" type="CollisionShape3D" parent="."]
-position = Vector3(1.22, 0.48, 2.0)
-rotation = Vector3(0, 0, 1.5708)
-shape = SubResource("TrailerWheelShape")

@@ -760,6 +760,9 @@ func _make_hold(root: Control, caption: String, offset: Vector2, button_size: Ve
 func _toggle_engine() -> void:
 	if not is_instance_valid(truck):
 		return
+	if absf(truck.current_speed_kmh) > 1.0:
+		dialogue_label.text = "इंजन स्टार्ट/बंद करने के लिए ट्रक रोकें।"
+		return
 	if truck.engine_running:
 		truck.engine_running = false
 		dialogue_label.text = "इंजन बंद किया गया।"
@@ -770,9 +773,6 @@ func _toggle_engine() -> void:
 		return
 	if truck.collision_damage >= 85.0 or truck.engine_wear >= 98.0:
 		dialogue_label.text = "इंजन गंभीर रूप से क्षतिग्रस्त है। वर्कशॉप में सर्विस कराएँ।"
-		return
-	if absf(truck.current_speed_kmh) > 1.0:
-		dialogue_label.text = "इंजन स्टार्ट/बंद करने के लिए ट्रक रोकें।"
 		return
 	truck.engine_running = true
 	dialogue_label.text = "इंजन स्टार्ट हो गया।"

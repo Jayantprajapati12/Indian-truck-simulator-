@@ -28,6 +28,7 @@ An Android-focused Indian truck driving simulator prototype built with Godot 4.3
 - Toggleable cabin camera with procedural dashboard, steering wheel, instrument display, centre console and seats.
 - Procedural PBR terrain shader with multi-scale surface noise, bump-derived normal detail and roughness variation; truck paint also has procedural micro-normal/roughness detail.
 - Off-road dust plume on loose surfaces and persistent short tyre-track marks on dirt, mud and gravel; cinematic filmic tone mapping, restrained glow and contrast/saturation grading.
+- Off-road water-splash particle feedback on flooded-road and wet-mud surfaces, plus graphics-quality-scaled exhaust, dust, splash and tyre-track effects.
 
 ## Open in Godot
 1. Open the repository folder in Godot 4.3 or later.

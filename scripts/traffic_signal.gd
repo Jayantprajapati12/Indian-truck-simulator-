@@ -3,9 +3,9 @@ class_name TrafficSignalController
 
 @export var controlled_direction := Vector3(0.0, 0.0, -1.0)
 @export var cycle_offset_seconds := 0.0
-@export var red_seconds := 8.0
+@export var red_seconds := 12.0
 @export var amber_seconds := 2.0
-@export var green_seconds := 12.0
+@export var green_seconds := 8.0
 
 var state := "RED"
 var _lamps: Dictionary = {}
@@ -19,16 +19,20 @@ func _ready() -> void:
 	_update_signal_state()
 
 func _process(_delta: float) -> void:
-	var cycle_length := maxf(red_seconds + amber_seconds + green_seconds, 1.0)
-	var elapsed := fposmod(float(Time.get_ticks_msec()) / 1000.0 + cycle_offset_seconds, cycle_length)
-	var next_state := "RED"
-	if elapsed >= red_seconds and elapsed < red_seconds + amber_seconds:
-		next_state = "AMBER"
-	elif elapsed >= red_seconds + amber_seconds:
-		next_state = "GREEN"
+	var elapsed := fposmod(float(Time.get_ticks_msec()) / 1000.0 + cycle_offset_seconds, red_seconds + amber_seconds + green_seconds)
+	var next_state := get_phase_for_elapsed(elapsed, red_seconds, amber_seconds, green_seconds)
 	if next_state != state:
 		state = next_state
 		_update_signal_state()
+
+static func get_phase_for_elapsed(elapsed: float, red_duration: float, amber_duration: float, green_duration: float) -> String:
+	var cycle_length := maxf(red_duration + amber_duration + green_duration, 1.0)
+	var phase_time := fposmod(elapsed, cycle_length)
+	if phase_time < red_duration:
+		return "RED"
+	if phase_time < red_duration + amber_duration:
+		return "AMBER"
+	return "GREEN"
 
 func _update_signal_state() -> void:
 	for lamp_name in _lamps:

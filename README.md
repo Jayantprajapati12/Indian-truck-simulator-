@@ -19,7 +19,7 @@ An Android-focused Indian truck driving simulator prototype built with Godot 4.3
 - Indian traffic mix prototypes: cars, buses, goods carriers, motorcycles and tractors, with forward obstacle braking, outer-shoulder avoidance, rotating wheels, illuminated brake lamps and timed red/amber/green signal response at village T-junctions.
 - Streamed T-junction geometry and warnings, roadside diesel station props with paid refuelling, and dhaba meal service.
 - Trailer load-dependent cargo sway, raycast-based independent axle spring/damper forces, trailer braking response, visible cargo restraint straps and restoring force to limit load shift.
-- Collision damage is intentionally light and forgiving: only relative-speed impacts above 22 km/h add a small amount (maximum 2.5% per event at the 120 km/h cap); static road/terrain contacts are excluded. Damage persists in offline saves and can be repaired with full engine service at a city workshop.
+- Collision damage is intentionally light and forgiving: only relative-speed impacts above 22 km/h add a small amount (maximum 2.5% per event at the 120 km/h cap, with accumulated condition loss capped at 25%); static road/terrain contacts are excluded. Damage persists in offline saves and can be repaired with full engine service at a city workshop.
 - City truck workshops have a forecourt and service point; the garage panel requires the truck to be stopped near a workshop.
 - Procedurally synthesized diesel engine loop, horn tone and air-brake sound effects; these are placeholders pending recorded/engineered audio.
 

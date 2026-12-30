@@ -129,7 +129,7 @@ func complete_trip() -> Dictionary:
 		return {"ok":false,"message":"Destination not reached"}
 	var gross := int(active_trip.payout)
 	var fuel_cost := int(active_trip.fuel_budget)
-	var driver_cost := int(active_trip.get("driver_rent", 0)) if not rented_driver.is_empty() else 0
+	var driver_cost := int(active_trip.get("driver_rent", 0)) if active_trip.has("driver_name") else 0
 	var net := gross - fuel_cost - driver_cost
 	balance += net
 	total_revenue += gross

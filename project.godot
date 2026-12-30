@@ -1,12 +1,13 @@
 ; Engine configuration file.
-; Indian Truck Simulator - initial Godot 4 project scaffold.
-
 config_version=5
 
 [application]
 config/name="Indian Truck Simulator"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
+
+[autoload]
+GameSave="*res://scripts/game_save.gd"
 
 [rendering]
 renderer/rendering_method="gl_compatibility"

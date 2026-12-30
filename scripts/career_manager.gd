@@ -370,15 +370,22 @@ static func is_valid_dispatch_record(dispatch: Dictionary, known_truck: bool) ->
 
 func _sanitize_driver_dispatches() -> void:
 	var clean: Array[Dictionary] = []
+	var used_trucks: Dictionary = {}
+	var used_drivers: Dictionary = {}
 	if driver_dispatches is Array:
 		for value in driver_dispatches:
 			if not value is Dictionary:
 				continue
 			var truck_id := str(value.get("truck_id", ""))
+			var driver_name := str(value.get("driver_name", "")).strip_edges().to_lower()
 			if not TRUCK_PROFILES.has(truck_id) or not owned_trucks.has(truck_id):
 				continue
 			if not is_valid_dispatch_record(value, true):
 				continue
+			if used_trucks.has(truck_id) or used_drivers.has(driver_name):
+				continue
+			used_trucks[truck_id] = true
+			used_drivers[driver_name] = true
 			clean.append(value.duplicate(true))
 			if clean.size() >= TRUCK_PROFILES.size():
 				break

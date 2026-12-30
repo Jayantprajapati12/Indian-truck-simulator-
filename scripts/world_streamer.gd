@@ -240,6 +240,19 @@ func _add_city(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
 	_add_parked_car(root, Vector3(13.0, 0.0, 8.0), rng, Color(0.62, 0.58, 0.18))
 	_add_parked_car(root, Vector3(-12.0, 0.0, -35.0), rng, Color(0.55, 0.18, 0.16))
 	_add_fuel_station(root, Vector3(16.0, 0.0, -12.0))
+	_add_service_garage(root, Vector3(-39.0, 0.0, 17.0))
+
+func _add_service_garage(root: Node3D, position: Vector3) -> void:
+	_add_box(root, "Workshop building", position + Vector3(0.0, 2.2, 0.0), Vector3(13.0, 4.4, 10.0), _material(Color(0.58, 0.59, 0.56)), true)
+	_add_box(root, "Workshop roller shutter", position + Vector3(0.0, 1.55, -5.08), Vector3(5.2, 3.1, 0.12), _material(Color(0.16, 0.20, 0.23)))
+	_add_box(root, "Workshop canopy", position + Vector3(0.0, 4.65, -4.0), Vector3(15.0, 0.32, 4.0), _material(Color(0.82, 0.16, 0.08)))
+	_add_sign(root, "TRUCK SERVICE • मरम्मत", position + Vector3(0.0, 5.25, -5.2))
+	_add_box(root, "Workshop forecourt", position + Vector3(0.0, -0.20, -10.0), Vector3(19.0, 0.22, 12.0), _material(Color(0.28, 0.29, 0.28)), true)
+	var service := Node3D.new()
+	service.name = "TruckWorkshopService"
+	service.position = position + Vector3(0.0, 0.0, -10.0)
+	service.add_to_group("truck_workshop")
+	root.add_child(service)
 
 func _add_farmland(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
 	for side in [-1.0, 1.0]:

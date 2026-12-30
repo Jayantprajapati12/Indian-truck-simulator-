@@ -902,7 +902,7 @@ func _update_vehicle_effects(delta: float) -> void:
 	if is_instance_valid(mud_splash_particles):
 		mud_splash_particles.emitting = truck.road_surface_name == "Wet mud" and absf(truck.current_speed_kmh) > 5.0
 		mud_splash_particles.amount = 6 if GameSettings.graphics_quality == "LOW" else 12 if GameSettings.graphics_quality == "MEDIUM" else 20 if GameSettings.graphics_quality == "HIGH" else 30 if GameSettings.graphics_quality == "HIGH" else 30
-	var spray_limit := 16 if GameSettings.graphics_quality == "LOW" else 28 if GameSettings.graphics_quality == "MEDIUM" else 40
+	var spray_limit := 16 if GameSettings.graphics_quality == "LOW" else 28 if GameSettings.graphics_quality == "MEDIUM" else 40 if GameSettings.graphics_quality == "HIGH" else 52
 	for spray in tyre_spray_particles:
 		spray.emitting = spray_active
 		spray.amount = clampi(int(absf(truck.current_speed_kmh) * 0.45), 8, spray_limit)

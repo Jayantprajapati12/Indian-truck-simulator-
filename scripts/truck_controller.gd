@@ -163,6 +163,17 @@ func _build_truck_detail_meshes() -> void:
 
 	_build_cabin_interior()
 
+	# Extra exterior details: wheel-arch guards, frame rails, roof markers and rear chassis.
+	for side in [-1.0, 1.0]:
+		_add_visual_box(details, "ChassisSideRail_%s" % str(side), Vector3(side * 1.04, 0.48, 0.12), Vector3(0.12, 0.20, 3.65), dark_metal)
+		_add_visual_box(details, "FrontWheelMudguard_%s" % str(side), Vector3(side * 1.04, 0.88, -1.55), Vector3(0.16, 0.12, 1.20), dark_metal)
+		_add_visual_box(details, "RearWheelMudguard_%s" % str(side), Vector3(side * 1.04, 0.88, 1.55), Vector3(0.16, 0.12, 1.20), dark_metal)
+		_add_visual_box(details, "RearSplashFlap_%s" % str(side), Vector3(side * 1.02, 0.36, 2.35), Vector3(0.48, 0.62, 0.07), rubber)
+		_add_visual_box(details, "CabRoofMarker_%s" % str(side), Vector3(side * 0.72, 2.58, -1.72), Vector3(0.18, 0.10, 0.08), signal_mat)
+		_add_visual_box(details, "SideReflector_%s" % str(side), Vector3(side * 1.12, 0.86, 0.98), Vector3(0.045, 0.12, 0.24), signal_mat)
+	_add_visual_box(details, "RearChassisCrossMember", Vector3(0.0, 0.47, 2.24), Vector3(2.0, 0.20, 0.16), dark_metal)
+	_add_visual_box(details, "RearTowPlate", Vector3(0.0, 0.39, 2.36), Vector3(0.72, 0.12, 0.12), chrome)
+	_add_visual_box(details, "RoofVisor", Vector3(0.0, 2.54, -1.96), Vector3(1.88, 0.12, 0.20), dark_metal)
 	# Metallic hubs follow each wheel's suspension and rotation.
 	for wheel_path in ["FrontLeftWheel", "FrontRightWheel", "RearLeftWheel", "RearRightWheel"]:
 		var wheel := get_node_or_null(NodePath(wheel_path)) as VehicleWheel3D

@@ -14,6 +14,7 @@ class_name CargoTrailer
 @export var suspension_travel := 0.28
 
 var wheel_visuals: Array[MeshInstance3D] = []
+var cargo_straps: Array[MeshInstance3D] = []
 var wheel_anchors: Array[Vector3] = [
 	Vector3(-1.12, 0.52, -2.0),
 	Vector3(1.12, 0.52, -2.0),
@@ -29,6 +30,7 @@ func _ready() -> void:
 	mass = empty_mass_kg + cargo_mass_kg
 	_previous_velocity = linear_velocity
 	cargo_visual = get_node_or_null("CargoVisual") as MeshInstance3D
+	_build_cargo_straps()
 	for node_name in ["WheelFrontLeft", "WheelFrontRight", "WheelRearLeft", "WheelRearRight"]:
 		var wheel := get_node_or_null(NodePath(node_name)) as MeshInstance3D
 		if wheel != null:
@@ -99,6 +101,22 @@ func _update_independent_axle_suspension() -> void:
 		var force_y := clampf(spring_force + damping_force, 0.0, 95000.0)
 		apply_force(Vector3.UP * force_y, world_anchor - global_position)
 
+func _build_cargo_straps() -> void:
+	for strap_index in range(2):
+		var strap := MeshInstance3D.new()
+		strap.name = "CargoRestraintStrap_%d" % strap_index
+		var strap_mesh := BoxMesh.new()
+		strap_mesh.size = Vector3(2.48, 0.055, 0.10)
+		strap.mesh = strap_mesh
+		var strap_material := StandardMaterial3D.new()
+		strap_material.albedo_color = Color(0.12, 0.14, 0.16)
+		strap_material.metallic = 0.35
+		strap_material.roughness = 0.72
+		strap.material_override = strap_material
+		strap.position.z = -2.25 if strap_index == 0 else 2.25
+		add_child(strap)
+		cargo_straps.append(strap)
+
 func load_cargo(weight_kg: float) -> void:
 	cargo_mass_kg = clampf(weight_kg, 0.0, max_cargo_mass_kg)
 	mass = empty_mass_kg + cargo_mass_kg
@@ -112,3 +130,7 @@ func _update_cargo_visual() -> void:
 	var load_ratio := clampf(cargo_mass_kg / maxf(max_cargo_mass_kg, 1.0), 0.0, 1.0)
 	cargo_visual.scale = Vector3(1.0, 0.35 + load_ratio * 0.65, 1.0)
 	cargo_visual.position.y = 1.0 + load_ratio * 0.65
+	var strap_height := cargo_visual.position.y + 0.82 * cargo_visual.scale.y + 0.045
+	for strap in cargo_straps:
+		strap.visible = cargo_mass_kg > 0.0
+		strap.position.y = strap_height

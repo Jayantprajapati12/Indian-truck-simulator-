@@ -1267,14 +1267,20 @@ func _on_truck_body_entered(body: Node) -> void:
 		return
 	if not body.is_in_group("traffic") and not (body is RigidBody3D) and not (body is StaticBody3D):
 		return
-	var impact_speed := absf(truck.current_speed_kmh)
-	if impact_speed < 18.0:
+	var truck_velocity: Vector3 = truck.linear_velocity
+	var obstacle_velocity := Vector3.ZERO
+	if body is RigidBody3D:
+		obstacle_velocity = (body as RigidBody3D).linear_velocity
+	elif body is CharacterBody3D:
+		obstacle_velocity = (body as CharacterBody3D).velocity
+	var relative_speed_kmh := (truck_velocity - obstacle_velocity).length() * 3.6
+	if relative_speed_kmh < 22.0:
 		return
-	var damage := truck.apply_collision_damage(impact_speed)
+	var damage := truck.apply_collision_damage(relative_speed_kmh)
 	if damage <= 0.0:
 		return
 	collision_cooldown = 2.5
-	dialogue_label.text = "टक्कर! वाहन क्षति %.0f%% | गैराज में मरम्मत कराएँ।" % damage
+	dialogue_label.text = "हल्की टक्कर! वाहन क्षति +%.2f%%" % damage
 	_save_driving_state()
 
 func _process(delta: float) -> void:

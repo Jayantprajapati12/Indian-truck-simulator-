@@ -763,6 +763,10 @@ func _build_hud() -> void:
 	column.add_child(fuel_label)
 	trip_label = Label.new()
 	column.add_child(trip_label)
+	navigation_label = Label.new()
+	navigation_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	navigation_label.custom_minimum_size = Vector2(210, 28)
+	column.add_child(navigation_label)
 	career_label = Label.new()
 	column.add_child(career_label)
 	job_label = Label.new()
@@ -1438,6 +1442,13 @@ func _process(delta: float) -> void:
 				Career.record_trip_distance(forward_moved / 1000.0)
 		last_position = truck.global_position
 		trip_label.text = "CAREER DISTANCE: %.2f km" % Career.lifetime_distance_km
+		if Career.active_trip.is_empty():
+			navigation_label.text = "NAV: Accept a delivery to start a route."
+		else:
+			var route_total := float(Career.active_trip.get("distance_km", 0.0))
+			var route_progress := float(Career.active_trip.get("progress_km", 0.0))
+			var route_remaining := maxf(0.0, route_total - route_progress)
+			navigation_label.text = "NAV → %s | %.1f / %.1f km | %.1f km left" % [str(Career.active_trip.get("to", "Destination")), route_progress, route_total, route_remaining]
 		career_label.text = "CASH: ₹%d | TRIPS: %d" % [Career.balance, Career.completed_trips]
 		job_label.text = Career.get_board_text()
 		if Career.active_trip.is_empty():

@@ -150,6 +150,17 @@ func _initialize() -> void:
 	manager.driver_dispatches = [duplicate_dispatch, same_truck_dispatch, same_driver_dispatch]
 	manager._sanitize_driver_dispatches()
 	assert(manager.driver_dispatches.size() == 1, "Saved dispatches must not assign one truck or driver more than once")
+	manager.hired_drivers = [
+		{"name":"Test Driver", "salary_per_trip":1800, "status":"available", "owned":true},
+		{"name":"Orphan Driver", "salary_per_trip":1800, "status":"on trip", "owned":true}
+	]
+	manager.driver_dispatches = [valid_dispatch.duplicate(true)]
+	manager._sanitize_driver_dispatches()
+	assert(str(manager.hired_drivers[0].get("status", "")) == "on trip", "A driver with a valid remote dispatch must remain busy")
+	assert(str(manager.hired_drivers[1].get("status", "")) == "available", "A driver without an active trip must not remain stuck on trip")
+	manager.driver_dispatches.clear()
+	manager._sanitize_driver_dispatches()
+	assert(str(manager.hired_drivers[0].get("status", "")) == "available", "A driver must become available after its dispatch record is removed")
 
 	var available_text: String = manager.get_board_text()
 	assert(not available_text.contains("₹"), "Available job must not reveal payout")

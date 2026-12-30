@@ -128,8 +128,9 @@ func _add_side_road(root: Node3D, side: float, kind: String, rng: RandomNumberGe
 	elif kind == "stone":
 		material_color = Color(0.39, 0.40, 0.39)
 	_add_box(root, "Shortcut road connection", Vector3(side * 9.0, -0.27, 4.0), Vector3(12.0, 0.22, 7.0), _material(material_color), true)
-	var road := _add_box(root, "Village %s road" % kind, Vector3(side * 19.0, -0.27, 4.0), Vector3(25.0, 0.22, 7.0), _material(material_color), true)
+	var road := _add_box(root, "Village %s road" % kind, Vector3(side * 19.0, -0.27, 0.0), Vector3(7.0, 0.22, SEGMENT_LENGTH), _material(material_color), true)
 	road.rotation_degrees.y = 0.0
+	_add_shortcut_surface_sensor(root, side, kind)
 	for i in range(18):
 		var x := side * rng.randf_range(8.0, 31.0)
 		var z := rng.randf_range(-55.0, 55.0)
@@ -140,6 +141,26 @@ func _add_side_road(root: Node3D, side: float, kind: String, rng: RandomNumberGe
 			_add_box(root, "Wheel rut", Vector3(side * 18.0, -0.145, -45.0 + float(i) * 21.0), Vector3(0.18, 0.025, 12.0), _material(Color(0.28, 0.23, 0.16)))
 		for i in range(6):
 			_add_box(root, "Deep shortcut rut", Vector3(side * 18.0, -0.12, -38.0 + float(i) * 15.0), Vector3(0.22, 0.08, 4.0), _material(Color(0.20, 0.16, 0.11)), true)
+		for i in range(5):
+			var puddle := _add_box(root, "Shortcut muddy puddle", Vector3(side * 19.0, -0.145, -45.0 + float(i) * 21.0), Vector3(2.0, 0.018, 3.8), _material(Color(0.10, 0.22, 0.25, 0.72)))
+			puddle.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+
+
+func _add_shortcut_surface_sensor(root: Node3D, side: float, kind: String) -> void:
+	var area := Area3D.new()
+	area.name = "ShortcutSurfaceSensor"
+	area.position = Vector3(side * 19.0, 0.5, 0.0)
+	area.collision_layer = 0
+	area.collision_mask = 1
+	var shape_node := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(8.0, 4.0, SEGMENT_LENGTH)
+	shape_node.shape = shape
+	area.add_child(shape_node)
+	var friction := 1.2 if kind == "dirt" else 1.45 if kind == "gravel" else 1.65
+	var suspension := 0.66 if kind == "dirt" else 0.72 if kind == "gravel" else 0.78
+	area.body_entered.connect(_on_surface_body_entered.bind("Kachha " + kind, friction, suspension))
+	root.add_child(area)
 
 func _add_village(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
 	_add_sign(root, "गाँव / VILLAGE", Vector3(10.0, 2.4, -48.0))

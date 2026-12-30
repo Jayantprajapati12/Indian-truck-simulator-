@@ -106,6 +106,7 @@ func _setup_input() -> void:
 	_add_key("cycle_weather", KEY_R)
 	_add_key("exit_vehicle", KEY_F)
 	_add_key("interact", KEY_E)
+	_add_key("refuel", KEY_G)
 
 func _add_key(action: String, key: Key) -> void:
 	if not InputMap.has_action(action):
@@ -718,6 +719,7 @@ func _build_mobile_controls() -> void:
 	_make_action_button(root, "WALK / DRIVE", Vector2(22, -310), Vector2(90, 50), _toggle_walk_mode)
 	_make_action_button(root, "TALK (E)", Vector2(120, -310), Vector2(58, 50), _talk_to_guide)
 	_make_action_button(root, "DHABA MEAL", Vector2(22, -370), Vector2(110, 48), _try_dhaba_meal)
+	_make_action_button(root, "REFUEL (G)", Vector2(140, -370), Vector2(110, 48), _try_refuel)
 	_build_virtual_steering(root)
 	var horn := Button.new()
 	horn.text = "HORN"
@@ -1243,6 +1245,8 @@ func _process(delta: float) -> void:
 			truck_audio.play_air_brake()
 		if Input.is_action_just_pressed("interact"):
 			_try_dhaba_meal()
+		if Input.is_action_just_pressed("refuel"):
+			_try_refuel()
 		_update_vehicle_effects(delta)
 		_update_wipers(delta)
 		_check_rollover(delta)
@@ -1348,6 +1352,35 @@ func _update_driver_needs(delta: float) -> void:
 		if dhaba_hint_elapsed >= 30.0:
 			dialogue_label.text = "DRIVER TIRED: Stop at a DHABA and buy a meal (₹250)."
 			dhaba_hint_elapsed = 0.0
+
+func _try_refuel() -> bool:
+	if not is_instance_valid(truck) or absf(truck.current_speed_kmh) > 2.0:
+		return false
+	var nearest_station: Node3D = null
+	var nearest_distance := 22.0
+	for service in get_tree().get_nodes_in_group("fuel_station"):
+		if not is_instance_valid(service) or not (service is Node3D):
+			continue
+		var distance := truck.global_position.distance_to((service as Node3D).global_position)
+		if distance < nearest_distance:
+			nearest_distance = distance
+			nearest_station = service as Node3D
+	if nearest_station == null:
+		dialogue_label.text = "डीजल भरवाने के लिए पेट्रोल पंप के पास ट्रक रोकें।"
+		return true
+	var litres_needed := truck.tank_capacity_litres - truck.fuel_litres
+	if litres_needed <= 0.1:
+		dialogue_label.text = "टंकी पहले से भरी हुई है।"
+		return true
+	var price_per_litre := 92.0
+	var total_cost := int(ceil(litres_needed * price_per_litre))
+	if not Career.pay_maintenance(total_cost):
+		dialogue_label.text = "डीजल के लिए ₹%d चाहिए।" % total_cost
+		return true
+	var added := truck.refuel(litres_needed)
+	dialogue_label.text = "डीजल भरा: %.1f L | खर्च ₹%d" % [added, total_cost]
+	career_label.text = "CASH: ₹%d | TRIPS: %d" % [Career.balance, Career.completed_trips]
+	return true
 
 func _try_dhaba_meal() -> bool:
 	if not is_instance_valid(truck) or absf(truck.current_speed_kmh) > 2.0:

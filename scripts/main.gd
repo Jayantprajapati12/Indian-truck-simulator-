@@ -397,7 +397,7 @@ func _build_mobile_controls() -> void:
 	_make_hold(root, "▶", Vector2(104, -100), Vector2(72, 70), "steer_right", false)
 	_make_hold(root, "BRAKE", Vector2(-190, -100), Vector2(82, 70), "brake", true)
 	_make_hold(root, "GAS", Vector2(-100, -100), Vector2(82, 70), "accelerate", true)
-	_make_action_button(root, "FWD / REV", Vector2(-285, -100), Vector2(88, 58), _toggle_direction)
+	_make_action_button(root, "↔ FWD / REV", Vector2(-285, -100), Vector2(88, 58), _toggle_direction)
 	_make_action_button(root, "AUTO / MAN", Vector2(-285, -165), Vector2(88, 52), _toggle_transmission_mode)
 	_make_action_button(root, "GEAR +", Vector2(-285, -225), Vector2(88, 48), func(): truck.shift_up())
 	_make_action_button(root, "GEAR -", Vector2(-285, -275), Vector2(88, 48), func(): truck.shift_down())
@@ -490,13 +490,21 @@ func _build_garage_panel(layer: CanvasLayer) -> void:
 	fleet_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(fleet_box)
 	for truck_id in Career.TRUCK_PROFILES.keys():
-		var profile: Dictionary = Career.TRUCK_PROFILES[truck_id]
-		var truck_name := str(profile.get("name", truck_id))
-		var speed := int(profile.get("max_speed_kmh", 140))
-		var power := int(profile.get("power_kw", 0))
-		var price := int(profile.get("price", 0))
-		var caption := "%s • %d kW • %d km/h • ₹%d" % [truck_name, power, speed, price]
-		_add_garage_button(fleet_box, caption, func(): _buy_truck(str(truck_id)))
+		_add_fleet_truck_button(fleet_box, str(truck_id))
+
+func _add_fleet_truck_button(parent: VBoxContainer, truck_id: String) -> void:
+	var profile: Dictionary = Career.TRUCK_PROFILES.get(truck_id, {})
+	var truck_name := str(profile.get("name", truck_id))
+	var region := str(profile.get("region", ""))
+	var speed := int(profile.get("max_speed_kmh", 140))
+	var power := int(profile.get("power_kw", 0))
+	var price := int(profile.get("price", 0))
+	var ownership := "OWNED • SELECT" if truck_id in Career.owned_trucks else "BUY"
+	var caption := "%s [%s] • %d kW • %d km/h • ₹%d • %s" % [truck_name, region, power, speed, price, ownership]
+	_add_garage_button(parent, caption, _select_or_buy.bind(truck_id))
+
+func _select_or_buy(truck_id: String) -> void:
+	_buy_truck(truck_id)
 
 func _add_garage_button(parent: VBoxContainer, caption: String, callback: Callable) -> void:
 	var button := Button.new()

@@ -161,6 +161,16 @@ func _build_truck_detail_meshes() -> void:
 	if right_mirror != null:
 		_add_visual_box(details, "RightMirrorGlass", Vector3(1.25, 2.05, -1.65), Vector3(0.035, 0.28, 0.24), glass)
 
+	# Mirror support arms and windscreen wiper hardware.
+	for side in [-1.0, 1.0]:
+		_add_visual_box(details, "MirrorSupportArm_%s" % str(side), Vector3(side * 1.16, 1.93, -1.63), Vector3(0.055, 0.055, 0.55), chrome, Vector3(0.0, side * 0.18, -0.12))
+		_add_visual_box(details, "FuelTankStrap_%s" % str(side), Vector3(side * 1.045, 0.49, 0.42), Vector3(0.035, 0.50, 0.09), dark_metal)
+		for step_index in range(4):
+			_add_visual_box(details, "CabStepGrip_%s_%d" % [str(side), step_index], Vector3(side * 1.235, 0.49, -1.00 + float(step_index) * 0.19), Vector3(0.025, 0.025, 0.12), chrome)
+	_add_visual_box(details, "WiperArmLeft", Vector3(-0.48, 1.88, -2.02), Vector3(0.035, 0.035, 0.92), dark_metal, Vector3(0.0, 0.0, -0.18))
+	_add_visual_box(details, "WiperArmRight", Vector3(0.48, 1.88, -2.02), Vector3(0.035, 0.035, 0.92), dark_metal, Vector3(0.0, 0.0, 0.18))
+	_add_visual_box(details, "WiperBladeLeft", Vector3(-0.48, 1.91, -2.035), Vector3(0.045, 0.035, 0.84), rubber, Vector3(0.0, 0.0, -0.18))
+	_add_visual_box(details, "WiperBladeRight", Vector3(0.48, 1.91, -2.035), Vector3(0.045, 0.035, 0.84), rubber, Vector3(0.0, 0.0, 0.18))
 	_build_cabin_interior()
 
 	# Extra exterior details: wheel-arch guards, frame rails, roof markers and rear chassis.
@@ -179,6 +189,7 @@ func _build_truck_detail_meshes() -> void:
 		var wheel := get_node_or_null(NodePath(wheel_path)) as VehicleWheel3D
 		if wheel != null:
 			_add_wheel_hub(wheel, chrome, dark_metal)
+			_add_tyre_tread_blocks(wheel, rubber)
 
 func _build_cabin_interior() -> void:
 	if get_node_or_null("CabinInterior") != null:
@@ -293,6 +304,20 @@ func _add_wheel_hub(wheel: VehicleWheel3D, hub_material: Material, inset_materia
 		bolt.position = Vector3(-0.22 if wheel.position.x < 0.0 else 0.22, cos(angle) * 0.17, sin(angle) * 0.17)
 		bolt.material_override = hub_material
 		wheel.add_child(bolt)
+
+func _add_tyre_tread_blocks(wheel: VehicleWheel3D, rubber_material: Material) -> void:
+	# Small tread bars are children of the wheel, so they rotate with suspension/wheel motion.
+	for tread_index in range(16):
+		var angle := float(tread_index) * TAU / 16.0
+		var tread := MeshInstance3D.new()
+		tread.name = "TyreTreadBlock_%d" % tread_index
+		var tread_mesh := BoxMesh.new()
+		tread_mesh.size = Vector3(0.075, 0.105, 0.16)
+		tread.mesh = tread_mesh
+		tread.position = Vector3(0.0, cos(angle) * 0.47, sin(angle) * 0.47)
+		tread.rotation.x = -angle
+		tread.material_override = rubber_material
+		wheel.add_child(tread)
 
 func _add_visual_box(parent: Node3D, node_name: String, at: Vector3, dimensions: Vector3, material: Material, angle := Vector3.ZERO) -> MeshInstance3D:
 	var instance := MeshInstance3D.new()

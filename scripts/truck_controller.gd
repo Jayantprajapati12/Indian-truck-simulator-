@@ -203,6 +203,7 @@ func _apply_truck_visual_profile(profile: Dictionary) -> void:
 		body_shape.size = Vector3(2.1, 1.15, chassis_length + 0.3)
 		collision.shape = body_shape
 	for wheel in _extra_axles:
+		_wheel_nodes.erase(wheel)
 		if is_instance_valid(wheel):
 			wheel.queue_free()
 	_extra_axles.clear()

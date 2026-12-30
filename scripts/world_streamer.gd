@@ -1,0 +1,279 @@
+extends Node3D
+class_name IndianWorldStreamer
+
+const SEGMENT_LENGTH := 120.0
+const KEEP_BEHIND := 2
+const KEEP_AHEAD := 8
+const ROAD_WIDTH := 12.0
+const WORLD_HALF_WIDTH := 52.0
+
+var player: Node3D
+var chunks: Dictionary = {}
+var water_material: ShaderMaterial
+
+func _ready() -> void:
+	_make_water_material()
+
+func follow(target: Node3D) -> void:
+	player = target
+	_update_chunks(true)
+
+func _process(_delta: float) -> void:
+	if is_instance_valid(player):
+		_update_chunks(false)
+
+func _update_chunks(force: bool) -> void:
+	var current_index := int(floor(-player.global_position.z / SEGMENT_LENGTH))
+	var first_index := current_index - KEEP_BEHIND
+	var last_index := current_index + KEEP_AHEAD
+	for index in range(first_index, last_index + 1):
+		if not chunks.has(index):
+			chunks[index] = _create_segment(index)
+	for key in chunks.keys():
+		var index := int(key)
+		if index < first_index or index > last_index:
+			var old_chunk: Node3D = chunks[index]
+			old_chunk.queue_free()
+			chunks.erase(index)
+
+func _create_segment(index: int) -> Node3D:
+	var root := Node3D.new()
+	root.name = "WorldSegment_%d" % index
+	root.position.z = -float(index) * SEGMENT_LENGTH - SEGMENT_LENGTH * 0.5
+	add_child(root)
+
+	var rng := RandomNumberGenerator.new()
+	rng.seed = abs(hash("indian-world-%d" % index)) + 1
+
+	_add_box(root, "Terrain", Vector3(0, -0.62, 0), Vector3(WORLD_HALF_WIDTH * 2.0, 0.5, SEGMENT_LENGTH), _material(Color(0.30, 0.36, 0.19)))
+	_add_road(root)
+	_add_lane_markings(root)
+
+	var zone := _zone_for(index)
+	match zone:
+		"village":
+			_add_village(root, rng, index)
+		"city":
+			_add_city(root, rng, index)
+		"farmland":
+			_add_farmland(root, rng, index)
+		_:
+			_add_rural_roadsides(root, rng, index)
+
+	if index % 7 == 3:
+		_add_side_road(root, 1.0, "gravel", rng)
+	elif index % 9 == 5:
+		_add_side_road(root, -1.0, "dirt", rng)
+	elif index % 11 == 6:
+		_add_side_road(root, 1.0, "stone", rng)
+
+	if index % 13 == 8:
+		_add_water_feature(root, rng, true)
+	elif index % 6 == 2:
+		_add_water_feature(root, rng, false)
+
+	return root
+
+func _zone_for(index: int) -> String:
+	var cycle := posmod(index, 18)
+	if cycle >= 4 and cycle <= 6:
+		return "village"
+	if cycle >= 11 and cycle <= 13:
+		return "city"
+	if cycle == 8 or cycle == 9 or cycle == 16:
+		return "farmland"
+	return "rural"
+
+func _add_road(root: Node3D) -> void:
+	_add_box(root, "Continuous asphalt carriageway", Vector3(0, -0.20, 0), Vector3(ROAD_WIDTH, 0.30, SEGMENT_LENGTH + 0.08), _material(Color(0.105, 0.115, 0.13)), true)
+	_add_box(root, "Left shoulder", Vector3(-7.1, -0.30, 0), Vector3(2.2, 0.18, SEGMENT_LENGTH), _material(Color(0.34, 0.32, 0.25)))
+	_add_box(root, "Right shoulder", Vector3(7.1, -0.30, 0), Vector3(2.2, 0.18, SEGMENT_LENGTH), _material(Color(0.34, 0.32, 0.25)))
+	for side in [-1.0, 1.0]:
+		_add_box(root, "Road edge line", Vector3(side * 5.55, -0.035, 0), Vector3(0.13, 0.035, SEGMENT_LENGTH), _material(Color(0.92, 0.88, 0.72)))
+
+func _add_lane_markings(root: Node3D) -> void:
+	for z in range(-54, 60, 14):
+		_add_box(root, "Broken centre line", Vector3(0, -0.035, float(z)), Vector3(0.14, 0.035, 5.5), _material(Color(0.92, 0.90, 0.78)))
+
+func _add_side_road(root: Node3D, side: float, kind: String, rng: RandomNumberGenerator) -> void:
+	var material_color := Color(0.48, 0.43, 0.32)
+	if kind == "gravel":
+		material_color = Color(0.47, 0.44, 0.38)
+	elif kind == "stone":
+		material_color = Color(0.39, 0.40, 0.39)
+	var road := _add_box(root, "Village %s road" % kind, Vector3(side * 19.0, -0.27, 4.0), Vector3(25.0, 0.22, 7.0), _material(material_color), true)
+	road.rotation_degrees.y = 0.0
+	for i in range(18):
+		var x := side * rng.randf_range(8.0, 31.0)
+		var z := rng.randf_range(-55.0, 55.0)
+		var pebble := _add_box(root, "Road aggregate", Vector3(x, -0.13, z), Vector3(rng.randf_range(0.12, 0.35), 0.05, rng.randf_range(0.15, 0.42)), _material(Color(0.58, 0.54, 0.46)))
+		pebble.rotation_degrees.y = rng.randf_range(0.0, 180.0)
+	if kind == "dirt":
+		for i in range(5):
+			_add_box(root, "Wheel rut", Vector3(side * 18.0, -0.145, -45.0 + float(i) * 21.0), Vector3(0.18, 0.025, 12.0), _material(Color(0.28, 0.23, 0.16)))
+
+func _add_village(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
+	_add_sign(root, "गाँव / VILLAGE", Vector3(10.0, 2.4, -48.0))
+	for side in [-1.0, 1.0]:
+		for i in range(5):
+			var x := side * rng.randf_range(17.0, 35.0)
+			var z := -43.0 + float(i) * 21.0 + rng.randf_range(-5.0, 5.0)
+			_add_house(root, Vector3(x, 0.0, z), rng, i)
+		for i in range(5):
+			_add_tree(root, Vector3(side * rng.randf_range(13.0, 42.0), 0.0, rng.randf_range(-55.0, 55.0)), rng)
+	_add_box(root, "Village bus stop platform", Vector3(-10.0, -0.12, 28.0), Vector3(4.0, 0.25, 9.0), _material(Color(0.48, 0.44, 0.34)))
+	_add_sign(root, "BUS STOP", Vector3(-10.0, 2.0, 23.0))
+
+func _add_city(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
+	_add_sign(root, "शहर में आपका स्वागत है / CITY", Vector3(0, 3.0, -51.0))
+	for side in [-1.0, 1.0]:
+		for i in range(4):
+			var x := side * (18.0 + float(i % 2) * 12.0)
+			var z := -40.0 + float(i) * 25.0
+			var h := rng.randf_range(8.0, 19.0)
+			var building := _add_box(root, "City building", Vector3(x, h * 0.5 - 0.35, z), Vector3(rng.randf_range(8.0, 12.0), h, rng.randf_range(10.0, 16.0)), _material(Color(0.48 + rng.randf() * 0.12, 0.43, 0.34 + rng.randf() * 0.12)))
+			building.rotation_degrees.y = rng.randf_range(-4.0, 4.0)
+			_add_box(root, "Shopfront", Vector3(x - side * 0.1, 1.0, z - 7.0), Vector3(5.0, 1.8, 0.18), _material(Color(0.20, 0.35, 0.46)))
+		for i in range(3):
+			_add_tree(root, Vector3(side * rng.randf_range(13.0, 17.0), 0.0, rng.randf_range(-50.0, 50.0)), rng)
+	_add_box(root, "City footpath left", Vector3(-8.2, -0.13, 0), Vector3(2.0, 0.24, SEGMENT_LENGTH), _material(Color(0.52, 0.50, 0.45)))
+	_add_box(root, "City footpath right", Vector3(8.2, -0.13, 0), Vector3(2.0, 0.24, SEGMENT_LENGTH), _material(Color(0.52, 0.50, 0.45)))
+
+func _add_farmland(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
+	for side in [-1.0, 1.0]:
+		for row in range(7):
+			var x := side * (15.0 + float(row) * 4.0)
+			_add_box(root, "Farm crop strip", Vector3(x, -0.29, 0), Vector3(1.8, 0.10, SEGMENT_LENGTH), _material(Color(0.24 + rng.randf() * 0.12, 0.34 + rng.randf() * 0.12, 0.12)))
+		_add_house(root, Vector3(side * 39.0, 0, rng.randf_range(-40.0, 40.0)), rng, 2)
+		_add_tree(root, Vector3(side * 14.0, 0, rng.randf_range(-50.0, 50.0)), rng)
+
+func _add_rural_roadsides(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
+	for side in [-1.0, 1.0]:
+		for i in range(7):
+			var x := side * rng.randf_range(14.0, 43.0)
+			var z := rng.randf_range(-57.0, 57.0)
+			if rng.randf() > 0.35:
+				_add_tree(root, Vector3(x, 0, z), rng)
+			else:
+				_add_shrub(root, Vector3(x, 0, z), rng)
+	if index % 5 == 0:
+		_add_sign(root, "ढाबा 2 km  |  DHABA", Vector3(-9.0, 2.2, -45.0))
+		_add_dhaba(root, Vector3(-24.0, 0.0, 15.0), rng)
+
+func _add_house(root: Node3D, position: Vector3, rng: RandomNumberGenerator, variant: int) -> void:
+	var width := rng.randf_range(5.0, 8.0)
+	var depth := rng.randf_range(5.0, 8.0)
+	var height := rng.randf_range(3.0, 4.5)
+	var wall_color := Color(0.72, 0.58, 0.40) if variant % 2 == 0 else Color(0.76, 0.70, 0.56)
+	_add_box(root, "Village house walls", position + Vector3(0, height * 0.5, 0), Vector3(width, height, depth), _material(wall_color), true)
+	_add_box(root, "House flat roof", position + Vector3(0, height + 0.16, 0), Vector3(width + 0.4, 0.32, depth + 0.4), _material(Color(0.35, 0.25, 0.18)))
+	_add_box(root, "House door", position + Vector3(0, 1.0, -depth * 0.5 - 0.035), Vector3(0.95, 2.0, 0.08), _material(Color(0.22, 0.13, 0.08)))
+	for side in [-1.0, 1.0]:
+		_add_box(root, "House window", position + Vector3(side * width * 0.28, 2.0, -depth * 0.5 - 0.04), Vector3(0.9, 0.8, 0.08), _material(Color(0.18, 0.35, 0.44)))
+
+func _add_dhaba(root: Node3D, position: Vector3, rng: RandomNumberGenerator) -> void:
+	_add_box(root, "Dhaba building", position + Vector3(0, 1.8, 0), Vector3(10.0, 3.6, 7.0), _material(Color(0.64, 0.43, 0.25)), true)
+	_add_box(root, "Dhaba roof", position + Vector3(0, 3.75, 0), Vector3(11.0, 0.35, 8.0), _material(Color(0.24, 0.16, 0.10)))
+	_add_sign(root, "ढाबा  |  TEA • FOOD", position + Vector3(0, 4.7, -3.8))
+
+func _add_tree(root: Node3D, position: Vector3, rng: RandomNumberGenerator) -> void:
+	var height := rng.randf_range(2.5, 4.0)
+	_add_cylinder(root, "Tree trunk", position + Vector3(0, height * 0.5, 0), 0.18, height, _material(Color(0.27, 0.16, 0.08)))
+	var crown := MeshInstance3D.new()
+	var mesh := SphereMesh.new()
+	mesh.radius = rng.randf_range(1.1, 1.8)
+	mesh.height = mesh.radius * 2.0
+	crown.mesh = mesh
+	crown.position = position + Vector3(0, height + mesh.radius * 0.55, 0)
+	crown.material_override = _material(Color(0.12, 0.30 + rng.randf() * 0.10, 0.12))
+	root.add_child(crown)
+
+func _add_shrub(root: Node3D, position: Vector3, rng: RandomNumberGenerator) -> void:
+	var shrub := MeshInstance3D.new()
+	var mesh := SphereMesh.new()
+	mesh.radius = rng.randf_range(0.35, 0.75)
+	mesh.height = mesh.radius * 1.5
+	shrub.mesh = mesh
+	shrub.position = position + Vector3(0, mesh.radius * 0.55, 0)
+	shrub.material_override = _material(Color(0.20, 0.32, 0.12))
+	root.add_child(shrub)
+
+func _add_water_feature(root: Node3D, rng: RandomNumberGenerator, bridge: bool) -> void:
+	var side := -1.0 if rng.randf() > 0.5 else 1.0
+	var water := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(15.0, SEGMENT_LENGTH * 0.82) if bridge else Vector2(19.0, 24.0)
+	water.mesh = plane
+	water.position = Vector3(side * 38.0, -0.04, 0.0 if bridge else rng.randf_range(-35.0, 35.0))
+	water.material_override = water_material
+	root.add_child(water)
+	if bridge:
+		_add_box(root, "Bridge deck extension", Vector3(0, 0.02, 0), Vector3(ROAD_WIDTH + 2.0, 0.25, SEGMENT_LENGTH), _material(Color(0.35, 0.35, 0.34)))
+		for rail_side in [-1.0, 1.0]:
+			_add_box(root, "Bridge safety barrier", Vector3(rail_side * 6.4, 0.65, 0), Vector3(0.25, 1.1, SEGMENT_LENGTH), _material(Color(0.65, 0.64, 0.58)))
+	else:
+		for i in range(10):
+			var ripple := MeshInstance3D.new()
+			var ripple_mesh := BoxMesh.new()
+			ripple_mesh.size = Vector3(rng.randf_range(1.0, 3.5), 0.025, 0.08)
+			ripple.mesh = ripple_mesh
+			ripple.position = water.position + Vector3(rng.randf_range(-7.0, 7.0), 0.05, rng.randf_range(-10.0, 10.0))
+			ripple.material_override = _material(Color(0.62, 0.78, 0.82, 0.45))
+			root.add_child(ripple)
+
+func _add_sign(root: Node3D, text: String, position: Vector3) -> void:
+	_add_cylinder(root, "Road sign post", position + Vector3(0, 0.9, 0), 0.07, 1.8, _material(Color(0.32, 0.32, 0.30)))
+	var board := _add_box(root, "Road sign board", position + Vector3(0, 2.0, 0), Vector3(4.2, 1.1, 0.14), _material(Color(0.08, 0.28, 0.18)))
+	var label := Label3D.new()
+	label.text = text
+	label.font_size = 28
+	label.pixel_size = 0.008
+	label.position = position + Vector3(0, 2.0, -0.09)
+	label.modulate = Color.WHITE
+	root.add_child(label)
+
+func _add_cylinder(root: Node3D, label: String, position: Vector3, radius: float, height: float, material: Material) -> MeshInstance3D:
+	var item := MeshInstance3D.new()
+	item.name = label
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = height
+	item.mesh = mesh
+	item.position = position
+	item.material_override = material
+	root.add_child(item)
+	return item
+
+func _add_box(root: Node3D, label: String, position: Vector3, size: Vector3, material: Material, collision := false) -> MeshInstance3D:
+	var item := MeshInstance3D.new()
+	item.name = label
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	item.mesh = mesh
+	item.position = position
+	item.material_override = material
+	root.add_child(item)
+	if collision:
+		var body := StaticBody3D.new()
+		body.name = "%sCollision" % label
+		var shape_node := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = size
+		shape_node.shape = shape
+		body.position = position
+		body.add_child(shape_node)
+		root.add_child(body)
+	return item
+
+func _material(color: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.9
+	return material
+
+func _make_water_material() -> void:
+	var shader := Shader.new()
+	shader.code = "shader_type spatial;\nrender_mode cull_disabled;\nuniform vec4 water_color : source_color = vec4(0.08, 0.32, 0.42, 0.82);\nvoid vertex() {\n float wave_a = sin(VERTEX.x * 1.7 + TIME * 1.4) * 0.035;\n float wave_b = cos(VERTEX.z * 1.2 + TIME * 1.1) * 0.025;\n VERTEX.y += wave_a + wave_b;\n}\nvoid fragment() {\n float ripple = sin(UV.x * 85.0 + TIME * 1.8) * cos(UV.y * 48.0 - TIME * 1.2);\n ALBEDO = water_color.rgb + vec3(0.025, 0.045, 0.055) * ripple;\n METALLIC = 0.12;\n ROUGHNESS = 0.22;\n ALPHA = water_color.a;\n}";
+	water_material = ShaderMaterial.new()
+	water_material.shader = shader

@@ -15,6 +15,7 @@ class_name CargoTrailer
 
 var wheel_visuals: Array[MeshInstance3D] = []
 var cargo_straps: Array[MeshInstance3D] = []
+var trailer_lamp_materials: Array[StandardMaterial3D] = []
 var wheel_anchors: Array[Vector3] = [
 	Vector3(-1.12, 0.52, -2.0),
 	Vector3(1.12, 0.52, -2.0),
@@ -31,6 +32,7 @@ func _ready() -> void:
 	_previous_velocity = linear_velocity
 	cargo_visual = get_node_or_null("CargoVisual") as MeshInstance3D
 	_build_cargo_straps()
+	_build_trailer_lamps()
 	for node_name in ["WheelFrontLeft", "WheelFrontRight", "WheelRearLeft", "WheelRearRight"]:
 		var wheel := get_node_or_null(NodePath(node_name)) as MeshInstance3D
 		if wheel != null:
@@ -52,6 +54,8 @@ func _physics_process(delta: float) -> void:
 	if _brake_input > 0.0:
 		var horizontal_velocity := Vector3(linear_velocity.x, 0.0, linear_velocity.z)
 		apply_central_force(-horizontal_velocity * mass * brake_strength * _brake_input)
+	for lamp_material in trailer_lamp_materials:
+		lamp_material.emission_energy_multiplier = 2.0 if _brake_input > 0.05 else 0.22
 
 	# Cargo inertia shifts under acceleration and cornering. The resulting
 	# off-centre force creates a small, mass-dependent trailer sway response.
@@ -91,6 +95,23 @@ func _physics_process(delta: float) -> void:
 
 func set_brake_input(value: float) -> void:
 	_brake_input = clampf(value, 0.0, 1.0)
+
+func _build_trailer_lamps() -> void:
+	for side in [-1.0, 1.0]:
+		var lamp := MeshInstance3D.new()
+		lamp.name = "TrailerRearLamp"
+		var mesh := BoxMesh.new()
+		mesh.size = Vector3(0.28, 0.18, 0.06)
+		lamp.mesh = mesh
+		lamp.position = Vector3(side * 1.05, 1.15, 3.72)
+		var material := StandardMaterial3D.new()
+		material.albedo_color = Color(0.20, 0.015, 0.01)
+		material.emission_enabled = true
+		material.emission = Color(1.0, 0.025, 0.008)
+		material.emission_energy_multiplier = 0.22
+		lamp.material_override = material
+		add_child(lamp)
+		trailer_lamp_materials.append(material)
 
 func _update_independent_axle_suspension() -> void:
 	var space := get_world_3d().direct_space_state

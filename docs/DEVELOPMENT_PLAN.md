@@ -1,27 +1,28 @@
 # Indian Truck Simulator — implementation roadmap
 
 ## Implemented in repository (not yet runtime-verified)
-- [x] Godot 4 mobile-compatible project scaffold
-- [x] VehicleBody3D truck scene with four wheel/suspension nodes
-- [x] Keyboard and touch throttle, brake, steering, reverse and handbrake controls
-- [x] Collidable highway surface, lane markings and placeholder roadside trees
-- [x] Basic HUD and chase/cabin camera toggle
-- [x] Day/night lighting toggle
-- [x] Basic traffic vehicle placeholders
-- [x] Offline local career save manager foundation
+- [x] Godot 4 project scaffold and mobile GL Compatibility renderer
+- [x] VehicleBody3D truck with four suspension/traction wheel nodes
+- [x] Torque-curve-based engine force and automatic six-speed transmission logic
+- [x] Fuel use, cargo mass adjustment, basic engine/brake wear variables and refuelling API
+- [x] Steering, service brake, reverse, handbrake and touch controls
+- [x] Basic highway geometry, lane markings and roadside placeholder trees
+- [x] Basic moving two-way traffic actors
+- [x] Chase/cabin camera toggle and day/night lighting toggle
+- [x] Offline ConfigFile career save foundation
 
-## Remaining engineering work
-1. Vehicle simulation: gearbox/clutch, torque curve, differential, ABS/traction control, cargo mass distribution, trailer articulation, damage and service.
-2. World: streamed highway chunks, Indian towns/villages, tolls, bridges, ghats, signs, fuel stations, dhabas, terrain, rivers and optimized LOD assets.
-3. Traffic: moving lane-following vehicles, overtaking, braking, indicators, horns, traffic rules and collision response.
-4. Career: cargo market, contracts, 120–250 km journeys, driver hiring, payroll, parallel jobs, expenses, profit, garage and truck ownership.
-5. Environment/audio: complete day-night cycle, rain/wet grip, fog, engine/transmission sounds, horns, indicators, cabin audio and ambience.
-6. UI: gear display, map/navigation, mirrors, camera modes, settings, graphics presets, pause menu.
-7. Android: touch layout scaling, performance profiling, save/load tests, export templates and signed release build.
+## Next implementation blocks
+1. Add real articulated trailer physics and cargo attachment; validate mass distribution and rollover behavior.
+2. Add trip contracts, route distance tracking, payout, fuel costs, repair costs and garage economy.
+3. Upgrade traffic to lane-following with headway, braking, turn signals and collision avoidance.
+4. Build streamed Indian world chunks: towns, villages, tolls, bridges, ghats, signs, fuel stations, dhabas and terrain.
+5. Add rain/wet grip, fog, complete day-night cycle and audio.
+6. Add truck assets, interior, mirrors, lights, customization and LOD/texture optimization.
+7. Run Godot headless validation, then test on the target Android phone; export APK only after successful validation.
 
-## Technical constraints
-- Godot handles rendering, gameplay, physics and local saves. Supabase is optional and must never be required for offline driving.
-- Use low-poly collision meshes, LOD, texture atlases and chunk streaming for mobile performance.
-- Current art is placeholder geometry, not final high-quality truck or world assets.
-- VehicleBody3D is a starting vehicle simulation, not a validated real-world truck model. Physics values need tuning against measured behavior.
-- Do not claim an APK or tested game until it has actually been exported and run on Android.
+## Engineering notes
+- This is an incremental prototype, not a complete simulator.
+- Current visuals are placeholder geometry. High-quality authored assets and audio are not yet included.
+- VehicleBody3D physics and the engine model are approximations; tune against real reference measurements.
+- Supabase remains optional; driving and local career saves must work offline.
+- Never claim runtime validation or a finished APK until the game has been launched and tested.

@@ -1255,28 +1255,38 @@ func _spawn_local_guide() -> void:
 	local_guide.name = "VillageRoadGuide"
 	guide_position = truck.global_position + truck.global_transform.basis.x * 7.0 - truck.global_transform.basis.z * 15.0
 	local_guide.global_position = guide_position
-	var person := MeshInstance3D.new()
-	var mesh := CapsuleMesh.new()
-	mesh.radius = 0.38
-	mesh.height = 1.7
-	person.mesh = mesh
-	person.position.y = 0.85
-	person.material_override = _mat(Color(0.58, 0.32, 0.16))
-	local_guide.add_child(person)
-	var head := MeshInstance3D.new()
-	var head_mesh := SphereMesh.new()
-	head_mesh.radius = 0.27
-	head_mesh.height = 0.54
-	head.mesh = head_mesh
-	head.position.y = 1.85
-	head.material_override = _mat(Color(0.48, 0.29, 0.18))
-	local_guide.add_child(head)
+	# Low-poly articulated human NPC assembled from separate 3D body parts.
+	_add_person_part(local_guide,"Torso",Vector3(0,1.13,0),Vector3(0.48,0.72,0.25),_mat(Color(0.72,0.30,0.08)))
+	_add_person_part(local_guide,"Head",Vector3(0,1.82,0),Vector3(0.43,0.48,0.43),_mat(Color(0.48,0.29,0.18)),true)
+	_add_person_part(local_guide,"Hair",Vector3(0,2.04,0),Vector3(0.44,0.16,0.44),_mat(Color(0.075,0.055,0.04)),true)
+	_add_person_part(local_guide,"LeftArm",Vector3(-0.34,1.18,0),Vector3(0.16,0.68,0.17),_mat(Color(0.48,0.29,0.18)),true)
+	_add_person_part(local_guide,"RightArm",Vector3(0.34,1.18,0),Vector3(0.16,0.68,0.17),_mat(Color(0.48,0.29,0.18)),true)
+	_add_person_part(local_guide,"LeftLeg",Vector3(-0.13,0.43,0),Vector3(0.19,0.72,0.22),_mat(Color(0.12,0.16,0.22)),true)
+	_add_person_part(local_guide,"RightLeg",Vector3(0.13,0.43,0),Vector3(0.19,0.72,0.22),_mat(Color(0.12,0.16,0.22)),true)
+	_add_person_part(local_guide,"LeftShoe",Vector3(-0.13,0.08,-0.07),Vector3(0.22,0.12,0.36),_mat(Color(0.035,0.03,0.025)))
+	_add_person_part(local_guide,"RightShoe",Vector3(0.13,0.08,-0.07),Vector3(0.22,0.12,0.36),_mat(Color(0.035,0.03,0.025)))
 	var marker := Label3D.new()
 	marker.text = "गाँव वाला"
 	marker.position.y = 2.45
 	marker.font_size = 28
 	local_guide.add_child(marker)
 	add_child(local_guide)
+
+func _add_person_part(parent: Node3D, part_name: String, at: Vector3, dimensions: Vector3, material: Material, rounded := false) -> void:
+	var part := MeshInstance3D.new()
+	part.name = part_name
+	if rounded:
+		var capsule := CapsuleMesh.new()
+		capsule.radius = minf(dimensions.x, dimensions.z) * 0.5
+		capsule.height = maxf(dimensions.y, capsule.radius * 2.0)
+		part.mesh = capsule
+	else:
+		var box := BoxMesh.new()
+		box.size = dimensions
+		part.mesh = box
+	part.material_override = material
+	part.position = at
+	parent.add_child(part)
 
 func _talk_to_guide() -> void:
 	if not on_foot or not is_instance_valid(local_guide) or not is_instance_valid(foot_player):

@@ -3,10 +3,18 @@ extends Node
 const SAVE_PATH := "user://indian_truck_career.cfg"
 var job_templates: Array[Dictionary] = []
 const TRUCK_PROFILES := {
-	"starter_truck":{"name":"Light Haul 4x2","capacity_kg":6000.0,"torque_nm":1250.0,"power_kw":210.0,"price":0,"max_speed_kmh":95.0},
-	"mid_truck":{"name":"Cargo 6x2","capacity_kg":14000.0,"torque_nm":1800.0,"power_kw":280.0,"price":650000,"max_speed_kmh":90.0},
-	"heavy_truck":{"name":"Heavy 10-Wheeler","capacity_kg":25000.0,"torque_nm":2400.0,"power_kw":360.0,"price":1450000,"max_speed_kmh":85.0},
-	"super_truck":{"name":"Multi-Axle Hauler","capacity_kg":35000.0,"torque_nm":2900.0,"power_kw":430.0,"price":2600000,"max_speed_kmh":80.0}
+	"starter_truck":{"name":"Tata 4018 Haulage","region":"India","capacity_kg":6000.0,"torque_nm":1250.0,"power_kw":210.0,"price":0,"max_speed_kmh":140.0},
+	"bharat_6x2":{"name":"BharatBenz 4228T","region":"India","capacity_kg":14000.0,"torque_nm":1800.0,"power_kw":280.0,"price":650000,"max_speed_kmh":150.0},
+	"ashok_8x4":{"name":"Ashok Leyland 4825","region":"India","capacity_kg":25000.0,"torque_nm":2400.0,"power_kw":360.0,"price":1450000,"max_speed_kmh":160.0},
+	"eicher_pro":{"name":"Eicher Pro 6048","region":"India","capacity_kg":18000.0,"torque_nm":2100.0,"power_kw":320.0,"price":1150000,"max_speed_kmh":155.0},
+	"volvo_fh":{"name":"Volvo FH16 750","region":"Europe","capacity_kg":35000.0,"torque_nm":3550.0,"power_kw":552.0,"price":4200000,"max_speed_kmh":220.0},
+	"scania_s":{"name":"Scania S770","region":"Europe","capacity_kg":34000.0,"torque_nm":3700.0,"power_kw":566.0,"price":4500000,"max_speed_kmh":215.0},
+	"man_tgx":{"name":"MAN TGX 18.640","region":"Europe","capacity_kg":30000.0,"torque_nm":3000.0,"power_kw":471.0,"price":3600000,"max_speed_kmh":205.0},
+	"mercedes_actros":{"name":"Mercedes-Benz Actros","region":"Europe","capacity_kg":32000.0,"torque_nm":3000.0,"power_kw":460.0,"price":3800000,"max_speed_kmh":200.0},
+	"daf_xf":{"name":"DAF XF 530","region":"Europe","capacity_kg":30000.0,"torque_nm":2700.0,"power_kw":390.0,"price":3300000,"max_speed_kmh":195.0},
+	"iveco_sway":{"name":"Iveco S-Way","region":"Europe","capacity_kg":28000.0,"torque_nm":2500.0,"power_kw":375.0,"price":3100000,"max_speed_kmh":190.0},
+	"renault_t":{"name":"Renault Trucks T","region":"Europe","capacity_kg":27000.0,"torque_nm":2400.0,"power_kw":360.0,"price":2900000,"max_speed_kmh":180.0},
+	"volvo_fm":{"name":"Volvo FM 460","region":"Europe","capacity_kg":26000.0,"torque_nm":2300.0,"power_kw":345.0,"price":2700000,"max_speed_kmh":170.0}
 }
 const ROUTES := [["Bhopal","Indore",195.0],["Bhopal","Jabalpur",320.0],["Bhopal","Ujjain",145.0],["Indore","Nagpur",420.0],["Bhopal","Gwalior",430.0],["Indore","Pune",560.0],["Jabalpur","Raipur",360.0],["Ujjain","Jaipur",510.0],["Bhopal","Sagar",175.0],["Indore","Ahmedabad",390.0]]
 const CARGO_TYPES := [["Parcel boxes",1200.0],["Food supplies",2200.0],["Electrical goods",3500.0],["Furniture",4800.0],["Cement bags",6000.0],["Steel coils",8000.0],["Farm equipment",10000.0],["Packaged machinery",14000.0],["Construction materials",18000.0],["Industrial machinery",24000.0]]

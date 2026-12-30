@@ -1486,9 +1486,12 @@ func _update_driver_needs(delta: float) -> void:
 			dialogue_label.text = "DRIVER TIRED: Stop at a DHABA and buy a meal (₹250)."
 			dhaba_hint_elapsed = 0.0
 
-func _on_toll_gate_reached(_gate: Area3D) -> void:
+func _on_toll_gate_reached(gate: Area3D) -> void:
+	if bool(gate.get_meta("paid", false)):
+		return
 	const TOLL_FEE := 150
 	if Career.pay_maintenance(TOLL_FEE):
+		gate.set_meta("paid", true)
 		dialogue_label.text = "टोल भुगतान: ₹%d" % TOLL_FEE
 	else:
 		dialogue_label.text = "टोल शुल्क ₹%d के लिए पर्याप्त पैसे नहीं हैं।" % TOLL_FEE

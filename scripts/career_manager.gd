@@ -555,6 +555,12 @@ func _load_career() -> bool:
 		for item in loaded_accessories:
 			if item is String:
 				owned_accessories.append(item)
+	var loaded_drivers: Variant = cfg.get_value("career", "hired_drivers", hired_drivers)
+	hired_drivers.clear()
+	if loaded_drivers is Array:
+		for item in loaded_drivers:
+			if item is Dictionary:
+				hired_drivers.append(item)
 	var loaded_rental: Variant = cfg.get_value("career", "rented_driver", rented_driver)
 	rented_driver = loaded_rental if loaded_rental is Dictionary else {}
 	var loaded_dispatches: Variant = cfg.get_value("career", "driver_dispatches", driver_dispatches)

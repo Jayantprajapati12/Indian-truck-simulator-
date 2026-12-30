@@ -541,8 +541,10 @@ func _make_action_button_right(root: Control, caption: String, offset: Vector2, 
 func _build_job_board_panel(layer: CanvasLayer) -> void:
 	job_board_panel = PanelContainer.new()
 	job_board_panel.name = "DeliveryBoard"
-	job_board_panel.position = Vector2(250.0, 90.0)
-	job_board_panel.custom_minimum_size = Vector2(360.0, 440.0)
+	job_board_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	job_board_panel.position = Vector2(-170.0, -220.0)
+	job_board_panel.custom_minimum_size = Vector2(340.0, 440.0)
+	job_board_panel.size = Vector2(340.0, 440.0)
 	job_board_panel.add_theme_stylebox_override("panel", _panel_style())
 	job_board_panel.visible = false
 	layer.add_child(job_board_panel)

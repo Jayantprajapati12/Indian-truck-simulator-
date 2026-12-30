@@ -427,7 +427,9 @@ func apply_collision_damage(impact_speed_kmh: float) -> float:
 		return 0.0
 	var normalized_impact := clampf((impact - 22.0) / 98.0, 0.0, 1.0)
 	var damage := pow(normalized_impact, 1.65) * 2.5
-	collision_damage = clampf(collision_damage + damage, 0.0, 100.0)
+	# Keep accumulated crash condition loss capped so repeated minor bumps
+	# cannot make the truck unusable during ordinary driving.
+	collision_damage = clampf(collision_damage + damage, 0.0, 25.0)
 	engine_wear = minf(100.0, engine_wear + damage * 0.08)
 	transmission_condition = maxf(0.0, transmission_condition - damage * 0.05)
 	suspension_condition = maxf(0.0, suspension_condition - damage * 0.10)

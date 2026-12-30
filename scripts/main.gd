@@ -26,6 +26,14 @@ var job_board_list: VBoxContainer
 var trailer: CargoTrailer
 var world_streamer: IndianWorldStreamer
 var rain_particles: GPUParticles3D
+var exhaust_particles: GPUParticles3D
+var indicator_lamps: Array[MeshInstance3D] = []
+var indicator_materials: Array[StandardMaterial3D] = []
+var indicator_elapsed := 0.0
+var indicator_lit := false
+var rollover_elapsed := 0.0
+var recovery_button: Button
+var recovery_in_progress := false
 var headlight_nodes: Array[SpotLight3D] = []
 var headlights_on := false
 var weather_state := "CLEAR"
@@ -55,6 +63,8 @@ func _ready() -> void:
 	truck.apply_truck_profile(Career.get_selected_truck_profile())
 	_restore_driving_state()
 	_build_vehicle_lights()
+	_build_exhaust_effect()
+	_build_indicator_lamps()
 	_apply_owned_accessories()
 	_build_weather_effects()
 	_spawn_trailer()
@@ -342,30 +352,202 @@ func _spawn_trailer() -> void:
 	trailer.load_cargo(saved_load)
 	truck.set_cargo_mass(trailer.mass)
 
+
+func _build_exhaust_effect() -> void:
+	exhaust_particles = GPUParticles3D.new()
+	exhaust_particles.name = "DieselExhaustSmoke"
+	exhaust_particles.position = Vector3(0.72, 1.35, 1.05)
+	exhaust_particles.amount = 36
+	exhaust_particles.lifetime = 1.8
+	exhaust_particles.emitting = true
+	exhaust_particles.local_coords = false
+	var process := ParticleProcessMaterial.new()
+	process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	process.emission_sphere_radius = 0.045
+	process.direction = Vector3(0.0, 1.0, 0.35)
+	process.spread = 18.0
+	process.gravity = Vector3(0.0, 1.1, 0.0)
+	process.initial_velocity_min = 0.25
+	process.initial_velocity_max = 0.75
+	process.scale_min = 0.07
+	process.scale_max = 0.22
+	process.color = Color(0.28, 0.30, 0.31, 0.36)
+	exhaust_particles.process_material = process
+	var puff := SphereMesh.new()
+	puff.radius = 0.12
+	puff.height = 0.24
+	var smoke_material := StandardMaterial3D.new()
+	smoke_material.albedo_color = Color(0.32,0.34,0.36,0.32)
+	smoke_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	smoke_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	puff.material = smoke_material
+	exhaust_particles.draw_pass_1 = puff
+	truck.add_child(exhaust_particles)
+
+func _build_indicator_lamps() -> void:
+	for side in [-1.0, 1.0]:
+		var lamp := MeshInstance3D.new()
+		lamp.name = "LeftIndicatorLamp" if side < 0.0 else "RightIndicatorLamp"
+		var mesh := BoxMesh.new()
+		mesh.size = Vector3(0.19, 0.12, 0.055)
+		lamp.mesh = mesh
+		lamp.position = Vector3(side * 0.98, 0.99, -2.04)
+		var material := StandardMaterial3D.new()
+		material.albedo_color = Color(0.12,0.07,0.02)
+		material.roughness = 0.3
+		material.emission_enabled = true
+		material.emission = Color(1.0,0.28,0.025)
+		material.emission_energy_multiplier = 0.0
+		lamp.material_override = material
+		truck.add_child(lamp)
+		indicator_lamps.append(lamp)
+		indicator_materials.append(material)
+
+func _update_vehicle_effects(delta: float) -> void:
+	indicator_elapsed += delta
+	if indicator_elapsed >= 0.45:
+		indicator_elapsed = 0.0
+		indicator_lit = not indicator_lit
+	var left_active := truck.indicator_left
+	var right_active := truck.indicator_right
+	for i in range(indicator_materials.size()):
+		var active := left_active if i == 0 else right_active
+		indicator_materials[i].emission_energy_multiplier = 2.2 if active and indicator_lit else 0.0
+	if is_instance_valid(exhaust_particles):
+		var load_ratio := clampf(truck.cargo_mass_kg / 40000.0, 0.0, 1.0)
+		var throttle := Input.get_action_strength("accelerate") if truck.controls_enabled else 0.0
+		exhaust_particles.amount = 14 + int(throttle * 28.0 + load_ratio * 12.0)
+		exhaust_particles.emitting = truck.engine_running
+
+func _check_rollover(delta: float) -> void:
+	if recovery_in_progress or not is_instance_valid(truck):
+		return
+	var upright_dot := truck.global_transform.basis.y.dot(Vector3.UP)
+	if upright_dot < 0.38:
+		rollover_elapsed += delta
+	else:
+		rollover_elapsed = 0.0
+	if is_instance_valid(recovery_button):
+		recovery_button.visible = rollover_elapsed >= 1.0
+	if rollover_elapsed >= 1.0:
+		truck.controls_enabled = false
+
+func _recover_truck_with_crane() -> void:
+	if recovery_in_progress or rollover_elapsed < 1.0:
+		return
+	recovery_in_progress = true
+	if is_instance_valid(recovery_button):
+		recovery_button.disabled = true
+		recovery_button.text = "CRANE IS RECOVERING..."
+	var crane := Node3D.new()
+	crane.name = "RecoveryCraneTruck"
+	crane.global_position = truck.global_position + Vector3(6.0, 0.0, 0.0)
+	add_child(crane)
+	_add_traffic_box(crane,"CraneCarrier",Vector3(0,0.85,0),Vector3(2.25,1.35,5.8),_mat(Color(0.82,0.62,0.08)))
+	_add_traffic_box(crane,"CraneCab",Vector3(0,1.65,-1.75),Vector3(1.85,1.55,1.8),_mat(Color(0.86,0.68,0.10)))
+	var boom := MeshInstance3D.new()
+	var boom_mesh := BoxMesh.new()
+	boom_mesh.size = Vector3(0.38,0.38,5.5)
+	boom.mesh = boom_mesh
+	boom.position = Vector3(0,3.0,-0.8)
+	boom.rotation.x = -0.45
+	boom.material_override = _mat(Color(0.22,0.24,0.25))
+	crane.add_child(boom)
+	var hook := MeshInstance3D.new()
+	var hook_mesh := CylinderMesh.new()
+	hook_mesh.top_radius = 0.045
+	hook_mesh.bottom_radius = 0.045
+	hook_mesh.height = 2.0
+	hook.mesh = hook_mesh
+	hook.position = Vector3(0,2.0,-2.4)
+	hook.material_override = _mat(Color(0.18,0.18,0.18))
+	crane.add_child(hook)
+	# Crane service rights the truck and places it safely beside the road.
+	truck.global_position += Vector3(0.0, 1.15, 0.0)
+	truck.global_rotation = Vector3(0.0, truck.global_rotation.y, 0.0)
+	truck.linear_velocity = Vector3.ZERO
+	truck.angular_velocity = Vector3.ZERO
+	truck.current_speed_kmh = 0.0
+	truck.controls_enabled = true
+	truck.sleeping = false
+	Career.balance = maxi(0, Career.balance - 5000)
+	Career.save_career()
+	GameSave.resume_position = truck.global_position
+	GameSave.resume_rotation = truck.global_rotation
+	GameSave.save_game()
+	rollover_elapsed = 0.0
+	if is_instance_valid(recovery_button):
+		recovery_button.visible = false
+		recovery_button.disabled = false
+		recovery_button.text = "🚧 CRANE RECOVERY  |  ₹5,000"
+	dialogue_label.text = "क्रेन रिकवरी पूरी। सर्विस शुल्क ₹5,000।"
+	get_tree().create_timer(3.0).timeout.connect(func():
+		if is_instance_valid(crane):
+			crane.queue_free()
+	)
+	recovery_in_progress = false
+
 func _spawn_traffic() -> void:
-	for i in range(8):
+	# Mixed 3D traffic silhouettes: hatchbacks, sedans, buses and light goods vehicles.
+	for i in range(12):
 		var lane_x := -2.4 if i % 2 == 0 else 2.4
 		var direction := Vector3(0, 0, -1) if i % 2 == 0 else Vector3(0, 0, 1)
-		var vehicle := CharacterBody3D.new() as CharacterBody3D
+		var vehicle := CharacterBody3D.new()
 		vehicle.set_script(load("res://scripts/traffic_vehicle.gd"))
 		var traffic := vehicle as TrafficVehicle
-		traffic.speed_kmh = 38.0 + float(i % 4) * 9.0
+		traffic.speed_kmh = 34.0 + float(i % 5) * 8.0
 		traffic.travel_direction = direction
 		traffic.lane_center_x = lane_x
 		vehicle.name = "TrafficVehicle_%02d" % i
 		vehicle.position = Vector3(lane_x, 0.65, -45.0 - float(i) * 68.0)
 		add_child(vehicle)
-		var body := MeshInstance3D.new()
-		var body_mesh := BoxMesh.new()
-		body_mesh.size = Vector3(1.8, 1.25, 3.6)
-		body.mesh = body_mesh
-		body.material_override = _mat(Color(0.18 + float(i) * 0.09, 0.28, 0.62 - float(i) * 0.07))
-		vehicle.add_child(body)
+		var is_bus := i % 4 == 0
+		var is_goods := i % 4 == 3
+		var body_size := Vector3(2.05, 2.55, 7.0) if is_bus else Vector3(1.85, 1.45, 4.25) if is_goods else Vector3(1.82, 1.25, 3.65)
+		var body_y := 1.28 if is_bus else 0.78
+		var paint := _mat([Color(0.72,0.18,0.08),Color(0.12,0.34,0.72),Color(0.78,0.68,0.18),Color(0.16,0.42,0.28)][i % 4])
+		_add_traffic_box(vehicle, "Body", Vector3(0, body_y, 0), body_size, paint)
+		if is_bus:
+			_add_traffic_box(vehicle, "BusWindowBand", Vector3(0, 2.03, -0.05), Vector3(1.91, 0.78, 6.45), _mat(Color(0.07,0.16,0.20)))
+			_add_traffic_box(vehicle, "BusFrontGlass", Vector3(0, 2.0, -3.56), Vector3(1.72, 0.75, 0.06), _mat(Color(0.08,0.17,0.21)))
+			for row in range(5):
+				for side in [-1.0,1.0]:
+					_add_traffic_box(vehicle, "BusWindow", Vector3(side*1.035,2.02,-2.45+float(row)*1.18), Vector3(0.035,0.56,0.82), _mat(Color(0.12,0.25,0.29)))
+		elif is_goods:
+			_add_traffic_box(vehicle, "CargoBox", Vector3(0,1.72,0.55), Vector3(1.9,1.4,2.35), _mat(Color(0.70,0.70,0.66)))
+		else:
+			_add_traffic_box(vehicle, "Cabin", Vector3(0,1.45,0.35), Vector3(1.58,0.72,1.75), _mat(Color(0.08,0.18,0.23)))
+			_add_traffic_box(vehicle, "Windscreen", Vector3(0,1.48,-0.57), Vector3(1.48,0.52,0.045), _mat(Color(0.12,0.25,0.30)))
+		for side in [-1.0,1.0]:
+			for z in [-1.25,1.25] if not is_bus else [-2.5,2.5]:
+				var wheel := MeshInstance3D.new()
+				var wheel_mesh := CylinderMesh.new()
+				wheel_mesh.top_radius = 0.36 if not is_bus else 0.43
+				wheel_mesh.bottom_radius = wheel_mesh.top_radius
+				wheel_mesh.height = 0.20
+				wheel.mesh = wheel_mesh
+				wheel.rotation.z = PI*0.5
+				wheel.position = Vector3(side*body_size.x*0.5,0.36,z)
+				wheel.material_override = _mat(Color(0.025,0.028,0.03))
+				vehicle.add_child(wheel)
+		for side in [-1.0,1.0]:
+			_add_traffic_box(vehicle,"Headlamp",Vector3(side*0.68,0.76,-body_size.z*0.5-0.025),Vector3(0.22,0.16,0.06),_mat(Color(0.92,0.88,0.68)))
 		var hitbox := CollisionShape3D.new()
 		var hitbox_shape := BoxShape3D.new()
-		hitbox_shape.size = body_mesh.size
+		hitbox_shape.size = body_size
+		hitbox.position.y = body_y
 		hitbox.shape = hitbox_shape
 		vehicle.add_child(hitbox)
+
+func _add_traffic_box(parent: Node3D, node_name: String, at: Vector3, dimensions: Vector3, material: Material) -> void:
+	var mesh_instance := MeshInstance3D.new()
+	mesh_instance.name = node_name
+	var box := BoxMesh.new()
+	box.size = dimensions
+	mesh_instance.mesh = box
+	mesh_instance.position = at
+	mesh_instance.material_override = material
+	parent.add_child(mesh_instance)
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
@@ -404,6 +586,14 @@ func _build_hud() -> void:
 	job_button.pressed.connect(_on_job_button_pressed)
 	column.add_child(job_button)
 	_build_job_board_panel(layer)
+	recovery_button = Button.new()
+	recovery_button.text = "🚧 CRANE RECOVERY  |  ₹5,000"
+	recovery_button.custom_minimum_size = Vector2(190, 54)
+	recovery_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	recovery_button.position = Vector2(-205, -82)
+	recovery_button.visible = false
+	recovery_button.pressed.connect(_recover_truck_with_crane)
+	layer.add_child(recovery_button)
 	var save_button := Button.new()
 	save_button.text = "SAVE / RESUME"
 	save_button.pressed.connect(_toggle_save_panel)
@@ -953,6 +1143,8 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("exit_vehicle") and absf(truck.current_speed_kmh) < 1.0:
 		_toggle_walk_mode()
 	if is_instance_valid(truck):
+		_update_vehicle_effects(delta)
+		_check_rollover(delta)
 		speed_label.text = "%03d km/h" % int(absf(truck.current_speed_kmh))
 		status_label.text = "%s | %s | %s | %s | %s" % ["MANUAL G%d" % truck.current_gear if truck.manual_transmission else "AUTO", "REV" if truck.reverse_selected else "FWD", "NIGHT" if night_mode else "DAY", weather_state, truck.road_surface_name.to_upper()]
 		rpm_label.text = "ENGINE: %04d RPM" % int(truck.engine_rpm)

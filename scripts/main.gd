@@ -151,6 +151,7 @@ func _build_environment() -> void:
 	sun.rotation_degrees = Vector3(-42, -25, 0)
 	sun.light_energy = 1.1
 	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 120.0
 	add_child(sun)
 
 func _build_world_streamer() -> void:
@@ -394,8 +395,12 @@ func _build_mobile_controls() -> void:
 	layer.add_child(root)
 	_make_hold(root, "◀", Vector2(22, -100), Vector2(72, 70), "steer_left", false)
 	_make_hold(root, "▶", Vector2(104, -100), Vector2(72, 70), "steer_right", false)
-	_make_hold(root, "BRAKE / R", Vector2(-190, -100), Vector2(82, 70), "brake", true)
+	_make_hold(root, "BRAKE", Vector2(-190, -100), Vector2(82, 70), "brake", true)
 	_make_hold(root, "GAS", Vector2(-100, -100), Vector2(82, 70), "accelerate", true)
+	_make_action_button(root, "FWD / REV", Vector2(-285, -100), Vector2(88, 58), _toggle_direction)
+	_make_action_button(root, "AUTO / MAN", Vector2(-285, -165), Vector2(88, 52), _toggle_transmission_mode)
+	_make_action_button(root, "GEAR +", Vector2(-285, -225), Vector2(88, 48), func(): truck.shift_up())
+	_make_action_button(root, "GEAR -", Vector2(-285, -275), Vector2(88, 48), func(): truck.shift_down())
 	_make_hold(root, "HANDBRAKE", Vector2(-190, -178), Vector2(82, 58), "handbrake", true)
 	_make_action_button(root, "LEFT IND", Vector2(22, -178), Vector2(82, 58), func(): truck.toggle_left_indicator())
 	_make_action_button(root, "RIGHT IND", Vector2(112, -178), Vector2(82, 58), func(): truck.toggle_right_indicator())
@@ -425,6 +430,14 @@ func _make_hold(root: Control, caption: String, offset: Vector2, button_size: Ve
 	button.button_up.connect(func(): Input.action_release(action))
 	root.add_child(button)
 
+func _toggle_direction() -> void:
+	truck.toggle_direction()
+	dialogue_label.text = "REVERSE SELECTED" if truck.reverse_selected else "FORWARD SELECTED"
+
+func _toggle_transmission_mode() -> void:
+	truck.toggle_transmission_mode()
+	dialogue_label.text = "MANUAL TRANSMISSION" if truck.manual_transmission else "AUTOMATIC TRANSMISSION"
+
 func _on_job_button_pressed() -> void:
 	if Career.active_trip.is_empty():
 		if not Career.accept_next_job():
@@ -450,8 +463,8 @@ func _make_action_button(root: Control, caption: String, offset: Vector2, button
 
 func _build_garage_panel(layer: CanvasLayer) -> void:
 	garage_panel = PanelContainer.new()
-	garage_panel.position = Vector2(14, 190)
-	garage_panel.custom_minimum_size = Vector2(285, 330)
+	garage_panel.position = Vector2(14, 135)
+	garage_panel.custom_minimum_size = Vector2(300, 470)
 	garage_panel.add_theme_stylebox_override("panel", _panel_style())
 	garage_panel.visible = false
 	layer.add_child(garage_panel)
@@ -459,7 +472,7 @@ func _build_garage_panel(layer: CanvasLayer) -> void:
 	box.add_theme_constant_override("separation", 5)
 	garage_panel.add_child(box)
 	var heading := Label.new()
-	heading.text = "GARAGE • UPGRADES • SERVICE"
+	heading.text = "GARAGE • SERVICE • 12 TRUCK FLEET"
 	box.add_child(heading)
 	garage_info = Label.new()
 	garage_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -469,9 +482,21 @@ func _build_garage_panel(layer: CanvasLayer) -> void:
 	_add_garage_button(box, "REPLACE TYRES • ₹18,000", _service_tires)
 	_add_garage_button(box, "FIT PREMIUM TYRES • ₹32,000", _install_premium_tires)
 	_add_garage_button(box, "FIT LED HEADLIGHTS • ₹12,000", _install_leds)
-	_add_garage_button(box, "BUY MID TRUCK • ₹6,50,000", func(): _buy_truck("mid_truck"))
-	_add_garage_button(box, "BUY HEAVY TRUCK • ₹14,50,000", func(): _buy_truck("heavy_truck"))
-	_add_garage_button(box, "BUY MULTI-AXLE • ₹26,00,000", func(): _buy_truck("super_truck"))
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(280, 235)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(scroll)
+	var fleet_box := VBoxContainer.new()
+	fleet_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(fleet_box)
+	for truck_id in Career.TRUCK_PROFILES.keys():
+		var profile: Dictionary = Career.TRUCK_PROFILES[truck_id]
+		var truck_name := str(profile.get("name", truck_id))
+		var speed := int(profile.get("max_speed_kmh", 140))
+		var power := int(profile.get("power_kw", 0))
+		var price := int(profile.get("price", 0))
+		var caption := "%s • %d kW • %d km/h • ₹%d" % [truck_name, power, speed, price]
+		_add_garage_button(fleet_box, caption, func(): _buy_truck(str(truck_id)))
 
 func _add_garage_button(parent: VBoxContainer, caption: String, callback: Callable) -> void:
 	var button := Button.new()
@@ -528,10 +553,17 @@ func _buy_truck(truck_id: String) -> void:
 	var profile: Dictionary = Career.TRUCK_PROFILES.get(truck_id, {})
 	if profile.is_empty():
 		return
-	if Career.buy_truck(truck_id, int(profile.price)):
+	var selected := false
+	if truck_id in Career.owned_trucks:
+		selected = Career.select_truck(truck_id)
+	else:
+		selected = Career.buy_truck(truck_id, int(profile.get("price", 0)))
+	if selected:
 		truck.apply_truck_profile(profile)
+		truck.set_cargo_mass(0.0)
 		_update_garage_info()
 		_save_driving_state()
+		dialogue_label.text = "Selected: " + str(profile.get("name", truck_id))
 
 func _panel_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -568,7 +600,7 @@ func _process(delta: float) -> void:
 		_toggle_walk_mode()
 	if is_instance_valid(truck):
 		speed_label.text = "%03d km/h" % int(absf(truck.current_speed_kmh))
-		status_label.text = "GEAR: %d | %s | %s | %s" % [truck.current_gear, "NIGHT" if night_mode else "DAY", weather_state, truck.road_surface_name.to_upper()]
+		status_label.text = "%s | %s | %s | %s | %s" % ["MANUAL G%d" % truck.current_gear if truck.manual_transmission else "AUTO", "REV" if truck.reverse_selected else "FWD", "NIGHT" if night_mode else "DAY", weather_state, truck.road_surface_name.to_upper()]
 		rpm_label.text = "ENGINE: %04d RPM" % int(truck.engine_rpm)
 		fuel_label.text = "FUEL: %03d L | LOAD: %.1f T" % [int(truck.fuel_litres), trailer.cargo_mass_kg / 1000.0]
 		var moved := truck.global_position.distance_to(last_position)

@@ -19,6 +19,7 @@
 - [x] Offline contract board and career accounting foundation, including delivery progress, payouts, hired-driver roster and truck ownership data
 - [x] Basic on-foot exit/return mode with a local villager conversation prompt
 - [x] Connected rough village shortcut branches with ruts, roadwork barricades, cones and dug-up road patches
+- [x] Long parallel kachha shortcut segments with low-grip surface sensors, deeper ruts and muddy puddle visuals
 - [x] Contract cargo is loaded onto the trailer when accepted and unloaded on delivery; empty and loaded trailer mass affects the truck
 - [x] Prototype exterior accessory geometry: bull bar, mirrors and roof bar
 

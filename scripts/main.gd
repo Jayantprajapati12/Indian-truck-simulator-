@@ -27,6 +27,7 @@ var trailer: CargoTrailer
 var truck_audio: TruckAudio
 var world_streamer: IndianWorldStreamer
 var rain_particles: GPUParticles3D
+var tyre_spray_particles: Array[GPUParticles3D] = []
 var exhaust_particles: GPUParticles3D
 var indicator_lamps: Array[MeshInstance3D] = []
 var indicator_materials: Array[StandardMaterial3D] = []
@@ -362,6 +363,46 @@ func _build_weather_effects() -> void:
 	rain_mesh.material = rain_material
 	rain_particles.draw_pass_1 = rain_mesh
 	truck.add_child(rain_particles)
+	_build_tyre_spray_effects()
+
+func _build_tyre_spray_effects() -> void:
+	var wheel_positions := [
+		Vector3(-1.02, 0.42, -1.35),
+		Vector3(1.02, 0.42, -1.35),
+		Vector3(-1.02, 0.42, 1.45),
+		Vector3(1.02, 0.42, 1.45)
+	]
+	for index in range(wheel_positions.size()):
+		var spray := GPUParticles3D.new()
+		spray.name = "TyreWaterSpray_%d" % index
+		spray.position = wheel_positions[index]
+		spray.amount = 18
+		spray.lifetime = 0.48
+		spray.emitting = false
+		spray.local_coords = true
+		var process := ParticleProcessMaterial.new()
+		process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+		process.emission_box_extents = Vector3(0.12, 0.06, 0.12)
+		process.direction = Vector3(0.0, 0.18, 1.0)
+		process.spread = 38.0
+		process.gravity = Vector3(0.0, -3.5, 0.0)
+		process.initial_velocity_min = 1.0
+		process.initial_velocity_max = 2.8
+		process.scale_min = 0.025
+		process.scale_max = 0.075
+		process.color = Color(0.62, 0.76, 0.84, 0.42)
+		spray.process_material = process
+		var droplet := SphereMesh.new()
+		droplet.radius = 0.045
+		droplet.height = 0.09
+		var droplet_material := StandardMaterial3D.new()
+		droplet_material.albedo_color = Color(0.62, 0.76, 0.84, 0.42)
+		droplet_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		droplet_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		droplet.material = droplet_material
+		spray.draw_pass_1 = droplet
+		truck.add_child(spray)
+		tyre_spray_particles.append(spray)
 
 func _cycle_weather() -> void:
 	if weather_state == "CLEAR":
@@ -462,6 +503,10 @@ func _update_vehicle_effects(delta: float) -> void:
 		var throttle := Input.get_action_strength("accelerate") if truck.controls_enabled else 0.0
 		exhaust_particles.amount = 14 + int(throttle * 28.0 + load_ratio * 12.0)
 		exhaust_particles.emitting = truck.engine_running
+	var spray_active := weather_state == "RAIN" and absf(truck.current_speed_kmh) > 12.0
+	for spray in tyre_spray_particles:
+		spray.emitting = spray_active
+		spray.amount = clampi(int(absf(truck.current_speed_kmh) * 0.45), 8, 40)
 
 func _check_rollover(delta: float) -> void:
 	if recovery_in_progress or not is_instance_valid(truck):

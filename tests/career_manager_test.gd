@@ -16,6 +16,21 @@ func _initialize() -> void:
 	assert(counts["A"] == 4 and counts["B"] == 4 and counts["C"] == 4 and counts["D"] == 3, "Truck categories must be balanced 4/4/4/3")
 	assert(manager.job_templates.size() >= 100, "Expected at least 100 cargo-route templates")
 
+	var offers: Array[Dictionary] = manager.get_available_jobs(8)
+	assert(offers.size() == 8, "Delivery board must show eight capacity-matched offers")
+	var seen_ids := {}
+	for offer in offers:
+		var offer_id := str(offer.get("job_id", ""))
+		assert(not seen_ids.has(offer_id), "Delivery offer IDs must be unique")
+		seen_ids[offer_id] = true
+		assert(float(offer.get("weight_kg", 0.0)) <= manager.get_selected_capacity_kg(), "Offer must fit selected truck capacity")
+		assert(not str(offer).contains("₹"), "Offer data must not expose formatted financial previews")
+	assert(not manager.accept_job("MP-9999"), "Unknown or unavailable contract must not be accepted")
+	assert(manager.accept_job(str(offers[3].get("job_id", ""))), "A selected visible offer must be accepted")
+	assert(str(manager.active_trip.get("job_id", "")) == str(offers[3].get("job_id", "")), "The selected offer, not the first offer, must become active")
+	manager.active_trip.clear()
+	manager.rented_driver.clear()
+
 	var available_text: String = manager.get_board_text()
 	assert(not available_text.contains("₹"), "Available job must not reveal payout")
 	assert(not available_text.to_lower().contains("fuel budget"), "Available job must not reveal fuel budget")
@@ -39,5 +54,5 @@ func _initialize() -> void:
 	assert(not active_text.to_lower().contains("gross"), "Active job must not reveal gross payout")
 	assert(not active_text.to_lower().contains("fuel budget"), "Active job must not reveal fuel budget")
 
-	print("CAREER_TESTS_PASSED: 15 trucks, balanced classes, 100+ jobs, hidden pre-delivery finances")
+	print("CAREER_TESTS_PASSED: 15 trucks, balanced classes, 100+ templates, eight selectable capacity-matched offers, hidden pre-delivery finances")
 	quit(0)

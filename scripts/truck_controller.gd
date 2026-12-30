@@ -269,6 +269,30 @@ func _add_wheel_hub(wheel: VehicleWheel3D, hub_material: Material, inset_materia
 	inset.position.x = -0.205 if wheel.position.x < 0.0 else 0.205
 	inset.material_override = inset_material
 	wheel.add_child(inset)
+	var outer_ring := MeshInstance3D.new()
+	outer_ring.name = "WheelHubOuterRing"
+	var ring_mesh := TorusMesh.new()
+	ring_mesh.inner_radius = 0.145
+	ring_mesh.outer_radius = 0.175
+	ring_mesh.rings = 8
+	ring_mesh.ring_segments = 20
+	outer_ring.mesh = ring_mesh
+	outer_ring.rotation.y = PI * 0.5
+	outer_ring.position.x = -0.212 if wheel.position.x < 0.0 else 0.212
+	outer_ring.material_override = inset_material
+	wheel.add_child(outer_ring)
+	for bolt_index in range(8):
+		var angle := float(bolt_index) * TAU / 8.0
+		var bolt := MeshInstance3D.new()
+		bolt.name = "WheelLugBolt_%d" % bolt_index
+		var bolt_mesh := SphereMesh.new()
+		bolt_mesh.radius = 0.027
+		bolt_mesh.height = 0.054
+		bolt_mesh.radial_segments = 8
+		bolt.mesh = bolt_mesh
+		bolt.position = Vector3(-0.22 if wheel.position.x < 0.0 else 0.22, cos(angle) * 0.17, sin(angle) * 0.17)
+		bolt.material_override = hub_material
+		wheel.add_child(bolt)
 
 func _add_visual_box(parent: Node3D, node_name: String, at: Vector3, dimensions: Vector3, material: Material, angle := Vector3.ZERO) -> MeshInstance3D:
 	var instance := MeshInstance3D.new()

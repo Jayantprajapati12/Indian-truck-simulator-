@@ -196,9 +196,12 @@ func _physics_process(delta: float) -> void:
 
 
 static func sanitize_travel_direction(direction: Vector3) -> Vector3:
-	if not is_finite(direction.x) or not is_finite(direction.y) or not is_finite(direction.z) or direction.length_squared() < 0.0001:
+	if not is_finite(direction.x) or not is_finite(direction.y) or not is_finite(direction.z):
 		return Vector3(0.0, 0.0, -1.0)
-	return direction.normalized()
+	var length_squared := direction.length_squared()
+	if not is_finite(length_squared) or length_squared < 0.0001:
+		return Vector3(0.0, 0.0, -1.0)
+	return direction / sqrt(length_squared)
 
 static func sanitize_traffic_value(value: float, fallback: float, minimum: float, maximum: float) -> float:
 	if not is_finite(value):

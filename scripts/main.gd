@@ -859,6 +859,8 @@ func _process(delta: float) -> void:
 	driver_update_elapsed += delta
 	if driver_update_elapsed >= 1.0:
 		Career.settle_driver_dispatches()
+		if is_instance_valid(garage_panel) and garage_panel.visible:
+			_update_garage_info()
 		driver_update_elapsed = 0.0
 	if autosave_elapsed >= AUTOSAVE_INTERVAL:
 		_save_driving_state()

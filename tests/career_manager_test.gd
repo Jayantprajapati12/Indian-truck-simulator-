@@ -105,6 +105,14 @@ func _initialize() -> void:
 	assert(manager.lifetime_distance_km == 0.0, "Non-finite career distance must reset")
 	assert(manager.owned_trucks == ["starter_truck"], "Unknown and duplicate owned trucks must be removed")
 	assert(manager.hired_drivers.size() == 1, "Duplicate names and invalid driver salaries must be removed")
+	manager.rented_driver = {"name":"Owned Test Driver", "rent":1800, "category":"B", "owned":true, "status":"assigned"}
+	manager._sanitize_career_state()
+	assert(bool(manager.rented_driver.get("owned", false)), "Rental sanitation must preserve owned-driver identity")
+	assert(str(manager.rented_driver.get("status", "")) == "assigned", "Rental sanitation must preserve assigned status")
+	manager.rented_driver["owned"] = "yes"
+	manager._sanitize_career_state()
+	assert(manager.rented_driver.is_empty(), "Invalid rental ownership types must be rejected")
+	manager.rented_driver.clear()
 	assert(manager.active_trip.is_empty(), "Malformed active trips must be cleared")
 
 	manager.active_trip = {"distance_km":200.0, "progress_km":20.0, "weight_kg":3000.0, "payout":1000, "fuel_budget":500}

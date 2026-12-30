@@ -373,6 +373,8 @@ func _apply_weather() -> void:
 	env.fog_light_color = Color(0.58, 0.66, 0.72)
 	env.fog_density = 0.004 if weather_state == "RAIN" else 0.012 if weather_state == "FOG" else 0.0
 	truck.set_weather_condition(1.0 if weather_state == "RAIN" else 0.25 if weather_state == "FOG" else 0.0)
+	if is_instance_valid(world_streamer):
+		world_streamer.set_weather_wetness(1.0 if weather_state == "RAIN" else 0.0)
 
 func _spawn_trailer() -> void:
 	trailer = TRAILER_SCENE.instantiate() as CargoTrailer

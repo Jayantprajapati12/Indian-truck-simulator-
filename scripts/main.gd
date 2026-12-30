@@ -449,6 +449,7 @@ func _toggle_transmission_mode() -> void:
 
 func _build_virtual_steering(root: Control) -> void:
 	steering_pad = PanelContainer.new()
+	steering_pad.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	steering_pad.position = Vector2(205, -170)
 	steering_pad.custom_minimum_size = Vector2(105, 105)
 	steering_pad.size = Vector2(105, 105)
@@ -456,6 +457,7 @@ func _build_virtual_steering(root: Control) -> void:
 	steering_pad.mouse_filter = Control.MOUSE_FILTER_STOP
 	var wheel_label := Label.new()
 	wheel_label.text = "◉\nSTEERING"
+	wheel_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	wheel_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	wheel_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	wheel_label.add_theme_font_size_override("font_size", 14)

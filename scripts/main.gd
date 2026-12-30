@@ -495,23 +495,25 @@ func _recover_truck_with_crane() -> void:
 	recovery_in_progress = false
 
 func _spawn_traffic() -> void:
-	# Mixed 3D traffic silhouettes: hatchbacks, sedans, buses and light goods vehicles.
-	for i in range(12):
+	# Indian traffic mix: buses, goods carriers, cars, motorcycles and tractors.
+	for i in range(16):
 		var lane_x := -2.4 if i % 2 == 0 else 2.4
 		var direction := Vector3(0, 0, -1) if i % 2 == 0 else Vector3(0, 0, 1)
 		var vehicle := CharacterBody3D.new()
 		vehicle.set_script(load("res://scripts/traffic_vehicle.gd"))
 		var traffic := vehicle as TrafficVehicle
-		traffic.speed_kmh = 34.0 + float(i % 5) * 8.0
+		traffic.speed_kmh = 28.0 + float(i % 6) * 7.0
 		traffic.travel_direction = direction
 		traffic.lane_center_x = lane_x
 		vehicle.name = "TrafficVehicle_%02d" % i
 		vehicle.position = Vector3(lane_x, 0.65, -45.0 - float(i) * 68.0)
 		add_child(vehicle)
-		var is_bus := i % 4 == 0
-		var is_goods := i % 4 == 3
-		var body_size := Vector3(2.05, 2.55, 7.0) if is_bus else Vector3(1.85, 1.45, 4.25) if is_goods else Vector3(1.82, 1.25, 3.65)
-		var body_y := 1.28 if is_bus else 0.78
+		var is_motorcycle := i % 7 == 5
+		var is_tractor := i % 7 == 6
+		var is_bus := not is_motorcycle and not is_tractor and i % 4 == 0
+		var is_goods := not is_motorcycle and not is_tractor and i % 4 == 3
+		var body_size := Vector3(0.82, 1.25, 2.0) if is_motorcycle else Vector3(2.05, 2.55, 7.0) if is_bus else Vector3(2.0, 1.85, 4.8) if is_tractor else Vector3(1.85, 1.45, 4.25) if is_goods else Vector3(1.82, 1.25, 3.65)
+		var body_y := 1.28 if is_bus else 0.78 if not is_motorcycle else 0.95
 		var paint := _mat([Color(0.72,0.18,0.08),Color(0.12,0.34,0.72),Color(0.78,0.68,0.18),Color(0.16,0.42,0.28)][i % 4])
 		_add_traffic_box(vehicle, "Body", Vector3(0, body_y, 0), body_size, paint)
 		if is_bus:
@@ -520,16 +522,32 @@ func _spawn_traffic() -> void:
 			for row in range(5):
 				for side in [-1.0,1.0]:
 					_add_traffic_box(vehicle, "BusWindow", Vector3(side*1.035,2.02,-2.45+float(row)*1.18), Vector3(0.035,0.56,0.82), _mat(Color(0.12,0.25,0.29)))
+		elif is_tractor:
+			_add_traffic_box(vehicle, "TractorBonnet", Vector3(0, 1.05, -1.25), Vector3(1.35, 0.75, 2.1), _mat(Color(0.12, 0.38, 0.16)))
+			_add_traffic_box(vehicle, "TractorCab", Vector3(0, 1.95, 0.35), Vector3(1.45, 1.35, 1.55), _mat(Color(0.08, 0.15, 0.10)))
+			_add_traffic_box(vehicle, "TractorTrailer", Vector3(0, 1.15, 3.0), Vector3(2.0, 1.35, 3.5), _mat(Color(0.54, 0.28, 0.10)))
+		elif is_motorcycle:
+			_add_traffic_box(vehicle, "MotorcycleTank", Vector3(0, 1.18, -0.12), Vector3(0.52, 0.38, 0.7), _mat(Color(0.08,0.12,0.16)))
+			_add_traffic_box(vehicle, "MotorcycleRider", Vector3(0, 1.78, 0.0), Vector3(0.48, 0.8, 0.42), _mat(Color(0.18,0.20,0.22)))
 		elif is_goods:
 			_add_traffic_box(vehicle, "CargoBox", Vector3(0,1.72,0.55), Vector3(1.9,1.4,2.35), _mat(Color(0.70,0.70,0.66)))
 		else:
 			_add_traffic_box(vehicle, "Cabin", Vector3(0,1.45,0.35), Vector3(1.58,0.72,1.75), _mat(Color(0.08,0.18,0.23)))
 			_add_traffic_box(vehicle, "Windscreen", Vector3(0,1.48,-0.57), Vector3(1.48,0.52,0.045), _mat(Color(0.12,0.25,0.30)))
-		for side in [-1.0,1.0]:
-			for z in [-1.25,1.25] if not is_bus else [-2.5,2.5]:
+		var axle_positions: Array[float] = [-1.25, 1.25]
+		if is_bus:
+			axle_positions = [-2.5, 2.5]
+		elif is_tractor:
+			axle_positions = [-1.45, 0.9]
+		elif is_motorcycle:
+			axle_positions = [-0.72, 0.72]
+		for side in [-1.0,1.0] if not is_motorcycle else [0.0]:
+			for z in axle_positions:
 				var wheel := MeshInstance3D.new()
 				var wheel_mesh := CylinderMesh.new()
 				wheel_mesh.top_radius = 0.36 if not is_bus else 0.43
+				if is_motorcycle:
+					wheel_mesh.top_radius = 0.34
 				wheel_mesh.bottom_radius = wheel_mesh.top_radius
 				wheel_mesh.height = 0.20
 				wheel.mesh = wheel_mesh

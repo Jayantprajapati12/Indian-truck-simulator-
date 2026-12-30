@@ -214,6 +214,7 @@ func _build_world_streamer() -> void:
 	world_streamer.name = "ContinuousIndianWorld"
 	add_child(world_streamer)
 	world_streamer.follow(truck)
+	world_streamer.toll_gate_reached.connect(_on_toll_gate_reached)
 
 func _build_road() -> void:
 	var road_body := StaticBody3D.new()
@@ -1484,6 +1485,14 @@ func _update_driver_needs(delta: float) -> void:
 		if dhaba_hint_elapsed >= 30.0:
 			dialogue_label.text = "DRIVER TIRED: Stop at a DHABA and buy a meal (₹250)."
 			dhaba_hint_elapsed = 0.0
+
+func _on_toll_gate_reached(_gate: Area3D) -> void:
+	const TOLL_FEE := 150
+	if Career.pay_maintenance(TOLL_FEE):
+		dialogue_label.text = "टोल भुगतान: ₹%d" % TOLL_FEE
+	else:
+		dialogue_label.text = "टोल शुल्क ₹%d के लिए पर्याप्त पैसे नहीं हैं।"
+	career_label.text = "CASH: ₹%d | TRIPS: %d" % [Career.balance, Career.completed_trips]
 
 func _try_refuel() -> bool:
 	if not is_instance_valid(truck) or absf(truck.current_speed_kmh) > 2.0:

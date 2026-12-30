@@ -62,7 +62,7 @@ func get_board_text() -> String:
 		var remaining := maxf(0.0, float(active_trip.distance_km) - float(active_trip.progress_km))
 		var driver_line := "Self-driving" if not active_trip.has("driver_name") else "%s • %.1f h estimated • ₹%d driver cost" % [str(active_trip.get("driver_name", "Driver")), float(active_trip.get("driver_estimated_hours", 0.0)), int(active_trip.get("driver_rent", 0))]
 		return "ACTIVE DELIVERY\n%s\n%s → %s\nClass %s • Cargo: %s (%.1f t)\nProgress: %.2f / %.0f km\nRemaining: %.2f km\nGross: ₹%d | Fuel budget: ₹%d\nDriver: %s" % [
-			str(active_trip.job_id), str(active_trip.from), str(active_trip.to),
+			str(active_trip.job_id), str(active_trip.from), str(active_trip.to), str(active_trip.get("category", "D")),
 			str(active_trip.cargo), float(active_trip.weight_kg) / 1000.0,
 			float(active_trip.progress_km), float(active_trip.distance_km), remaining,
 			int(active_trip.payout), int(active_trip.fuel_budget), driver_line

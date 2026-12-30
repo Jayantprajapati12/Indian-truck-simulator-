@@ -15,6 +15,7 @@ var engine_running := true
 var engine_wear := 0.0
 var brake_wear := 0.0
 var tyre_wear := 0.0
+var tyre_quality_multiplier := 1.0
 var oil_condition := 100.0
 var odometer_km := 0.0
 
@@ -36,6 +37,7 @@ func save_game() -> bool:
 	config.set_value("vehicle", "engine_wear", engine_wear)
 	config.set_value("vehicle", "brake_wear", brake_wear)
 	config.set_value("vehicle", "tyre_wear", tyre_wear)
+	config.set_value("vehicle", "tyre_quality_multiplier", tyre_quality_multiplier)
 	config.set_value("vehicle", "oil_condition", oil_condition)
 	config.set_value("vehicle", "odometer_km", odometer_km)
 	return config.save(SAVE_PATH) == OK
@@ -57,6 +59,7 @@ func load_game() -> bool:
 	engine_wear = float(config.get_value("vehicle", "engine_wear", engine_wear))
 	brake_wear = float(config.get_value("vehicle", "brake_wear", brake_wear))
 	tyre_wear = float(config.get_value("vehicle", "tyre_wear", tyre_wear))
+	tyre_quality_multiplier = float(config.get_value("vehicle", "tyre_quality_multiplier", tyre_quality_multiplier))
 	oil_condition = float(config.get_value("vehicle", "oil_condition", oil_condition))
 	odometer_km = float(config.get_value("vehicle", "odometer_km", odometer_km))
 	return true

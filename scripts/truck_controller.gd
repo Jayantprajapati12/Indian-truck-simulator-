@@ -36,6 +36,7 @@ var brake_wear := 0.0
 var indicator_left := false
 var indicator_right := false
 var engine_running := true
+var controls_enabled := true
 var road_surface_name := "Asphalt"
 var target_friction_slip := 2.8
 var target_suspension_scale := 1.0
@@ -53,9 +54,9 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_update_surface_response(delta)
-	var throttle := Input.get_action_strength("accelerate")
-	var brake_input := Input.get_action_strength("brake")
-	var steering_input := Input.get_axis("steer_left", "steer_right")
+	var throttle := Input.get_action_strength("accelerate") if controls_enabled else 0.0
+	var brake_input := Input.get_action_strength("brake") if controls_enabled else 0.0
+	var steering_input := Input.get_axis("steer_left", "steer_right") if controls_enabled else 0.0
 	steering = move_toward(steering, steering_input * max_steering_angle, steering_response * delta)
 
 	var forward_speed := linear_velocity.dot(-global_transform.basis.z)
@@ -109,8 +110,9 @@ func _torque_at_rpm(rpm: float) -> float:
 	return peak_torque_nm * curve * (1.0 - engine_wear * 0.003)
 
 func set_cargo_mass(value_kg: float) -> void:
-	cargo_mass_kg = clampf(value_kg, 0.0, 25000.0)
+	cargo_mass_kg = clampf(value_kg, 0.0, 30000.0)
 	mass = base_mass_kg + cargo_mass_kg
+	center_of_mass = Vector3(0.0, -0.18 if cargo_mass_kg > 0.0 else 0.0, 0.0)
 
 func refuel(litres: float) -> float:
 	var added := minf(maxf(litres, 0.0), tank_capacity_litres - fuel_litres)

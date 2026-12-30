@@ -36,6 +36,8 @@ var guide_position := Vector3.ZERO
 var autosave_elapsed := 0.0
 var garage_panel: PanelContainer
 var garage_info: Label
+var save_panel: PanelContainer
+var save_info: Label
 var steering_pad: PanelContainer
 var steering_touch_id := -1
 const AUTOSAVE_INTERVAL := 5.0
@@ -384,10 +386,15 @@ func _build_hud() -> void:
 	job_button.text = "ACCEPT DELIVERY"
 	job_button.pressed.connect(_on_job_button_pressed)
 	column.add_child(job_button)
+	var save_button := Button.new()
+	save_button.text = "SAVE / RESUME"
+	save_button.pressed.connect(_toggle_save_panel)
+	column.add_child(save_button)
 	var garage_button := Button.new()
-	garage_button.text = "GARAGE / SERVICE"
+	garage_button.text = "GARAGE"
 	garage_button.pressed.connect(_toggle_garage)
 	column.add_child(garage_button)
+	_build_save_panel(layer)
 	_build_garage_panel(layer)
 	dialogue_label = Label.new()
 	dialogue_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -531,46 +538,118 @@ func _make_action_button(root: Control, caption: String, offset: Vector2, button
 	root.add_child(button)
 
 
+func _build_save_panel(layer: CanvasLayer) -> void:
+	save_panel = PanelContainer.new()
+	save_panel.position = Vector2(14, 190)
+	save_panel.custom_minimum_size = Vector2(300, 220)
+	save_panel.add_theme_stylebox_override("panel", _panel_style())
+	save_panel.visible = false
+	layer.add_child(save_panel)
+	var box := VBoxContainer.new()
+	save_panel.add_child(box)
+	var heading := Label.new()
+	heading.text = "SAVE & RESUME"
+	box.add_child(heading)
+	save_info = Label.new()
+	save_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(save_info)
+	_add_garage_button(box, "SAVE GAME NOW", _manual_save)
+	_add_garage_button(box, "CLOSE", _toggle_save_panel)
+
+func _toggle_save_panel() -> void:
+	save_panel.visible = not save_panel.visible
+	garage_panel.visible = false
+	_update_save_info()
+
+func _manual_save() -> void:
+	_save_driving_state()
+	_update_save_info()
+	dialogue_label.text = "Game and career saved locally."
+
+func _update_save_info() -> void:
+	if is_instance_valid(save_info):
+		save_info.text = "Local offline save\nCareer cash: ₹%d\nCompleted trips: %d\nActive delivery: %s\nResume checkpoint: every 5 seconds + app pause" % [Career.balance, Career.completed_trips, "YES" if not Career.active_trip.is_empty() else "NO"]
+
 func _build_garage_panel(layer: CanvasLayer) -> void:
 	garage_panel = PanelContainer.new()
-	garage_panel.position = Vector2(14, 135)
-	garage_panel.custom_minimum_size = Vector2(300, 470)
+	garage_panel.position = Vector2(14, 190)
+	garage_panel.custom_minimum_size = Vector2(320, 470)
 	garage_panel.add_theme_stylebox_override("panel", _panel_style())
 	garage_panel.visible = false
 	layer.add_child(garage_panel)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 5)
-	garage_panel.add_child(box)
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 4)
+	garage_panel.add_child(outer)
 	var heading := Label.new()
-	heading.text = "GARAGE • SERVICE • 12 TRUCK FLEET"
-	box.add_child(heading)
+	heading.text = "GARAGE • MAINTENANCE • FLEET"
+	outer.add_child(heading)
 	garage_info = Label.new()
 	garage_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(garage_info)
-	_add_garage_button(box, "CHANGE ENGINE OIL • ₹5,000", _service_oil)
-	_add_garage_button(box, "BRAKE SERVICE • ₹7,500", _service_brakes)
-	_add_garage_button(box, "REPLACE TYRES • ₹18,000", _service_tires)
-	_add_garage_button(box, "FIT PREMIUM TYRES • ₹32,000", _install_premium_tires)
-	_add_garage_button(box, "FIT LED HEADLIGHTS • ₹12,000", _install_leds)
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(280, 235)
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	box.add_child(scroll)
-	var fleet_box := VBoxContainer.new()
-	fleet_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(fleet_box)
-	for truck_id in Career.TRUCK_PROFILES.keys():
-		_add_fleet_truck_button(fleet_box, str(truck_id))
+	outer.add_child(garage_info)
+	var tabs := TabContainer.new()
+	tabs.custom_minimum_size = Vector2(300, 360)
+	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	outer.add_child(tabs)
+
+	var service_page := VBoxContainer.new()
+	service_page.name = "Service"
+	tabs.add_child(service_page)
+	_add_garage_button(service_page, "CHANGE ENGINE OIL • ₹5,000", _service_oil)
+	_add_garage_button(service_page, "BRAKE SERVICE • ₹7,500", _service_brakes)
+	_add_garage_button(service_page, "REPLACE TYRES • ₹18,000", _service_tires)
+	_add_garage_button(service_page, "FULL ENGINE SERVICE • ₹25,000", _service_engine)
+
+	var accessory_page := VBoxContainer.new()
+	accessory_page.name = "Accessories"
+	tabs.add_child(accessory_page)
+	_add_garage_button(accessory_page, "PREMIUM TYRES • ₹32,000", _install_premium_tires)
+	_add_garage_button(accessory_page, "LED HEADLIGHTS • ₹12,000", _install_leds)
+	_add_garage_button(accessory_page, "FRONT BULL BAR • ₹8,000", _install_bullbar)
+	_add_garage_button(accessory_page, "ROOF ACCESSORY BAR • ₹6,000", _install_roof_bar)
+	_add_garage_button(accessory_page, "MIRROR UPGRADE • ₹4,000", _install_mirrors)
+
+	var fleet_page := VBoxContainer.new()
+	fleet_page.name = "Fleet A-D"
+	tabs.add_child(fleet_page)
+	var fleet_scroll := ScrollContainer.new()
+	fleet_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	fleet_page.add_child(fleet_scroll)
+	var fleet_list := VBoxContainer.new()
+	fleet_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	fleet_scroll.add_child(fleet_list)
+	for category in ["A", "B", "C", "D"]:
+		var category_label := Label.new()
+		category_label.text = "CATEGORY %s • ₹%d / km" % [category, int(Career.CATEGORY_RATE_PER_KM.get(category, 0))]
+		fleet_list.add_child(category_label)
+		for truck_id in Career.TRUCK_PROFILES.keys():
+			var profile: Dictionary = Career.TRUCK_PROFILES[truck_id]
+			if str(profile.get("category", "D")) == category:
+				_add_fleet_truck_button(fleet_list, str(truck_id))
+
+	var driver_page := VBoxContainer.new()
+	driver_page.name = "Drivers"
+	tabs.add_child(driver_page)
+	_add_garage_button(driver_page, "HIRE COMPANY DRIVER • ₹15,000", _hire_company_driver)
+	_add_garage_button(driver_page, "RENT DRIVER FOR NEXT TRIP", _rent_category_driver)
+	_add_garage_button(driver_page, "ASSIGN FIRST HIRED DRIVER", _assign_first_driver)
+	_add_garage_button(driver_page, "RELEASE DRIVER", _release_driver)
+	var driver_note := Label.new()
+	driver_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	driver_note.text = "Owned driver: ₹1,800 per completed trip. Rental driver: category-based fee. Estimated trip hours are saved with the delivery."
+	driver_page.add_child(driver_note)
+
+	_add_garage_button(outer, "CLOSE GARAGE", _toggle_garage)
 
 func _add_fleet_truck_button(parent: VBoxContainer, truck_id: String) -> void:
 	var profile: Dictionary = Career.TRUCK_PROFILES.get(truck_id, {})
 	var truck_name := str(profile.get("name", truck_id))
-	var region := str(profile.get("region", ""))
+	var category := str(profile.get("category", "D"))
 	var speed := int(profile.get("max_speed_kmh", 140))
 	var power := int(profile.get("power_kw", 0))
 	var price := int(profile.get("price", 0))
+	var rate := int(Career.CATEGORY_RATE_PER_KM.get(category, 0))
 	var ownership := "OWNED • SELECT" if truck_id in Career.owned_trucks else "BUY"
-	var caption := "%s [%s] • %d kW • %d km/h • ₹%d • %s" % [truck_name, region, power, speed, price, ownership]
+	var caption := "%s [%s] • %d kW • %d km/h • ₹%d • ₹%d/km • %s" % [truck_name, category, power, speed, price, rate, ownership]
 	_add_garage_button(parent, caption, _select_or_buy.bind(truck_id))
 
 func _select_or_buy(truck_id: String) -> void:
@@ -584,11 +663,12 @@ func _add_garage_button(parent: VBoxContainer, caption: String, callback: Callab
 
 func _toggle_garage() -> void:
 	garage_panel.visible = not garage_panel.visible
+	save_panel.visible = false
 	_update_garage_info()
 
 func _update_garage_info() -> void:
 	if is_instance_valid(garage_info):
-		garage_info.text = "CASH ₹%d\n%s\nCapacity: %.1f t | Engine: %.0f kW" % [Career.balance, truck.get_maintenance_report(), Career.get_selected_capacity_kg() / 1000.0, truck.engine_power_kw]
+		garage_info.text = "CASH ₹%d\n%s\nClass %s • Freight ₹%d/km\nCapacity %.1f t • Engine %.0f kW" % [Career.balance, truck.get_maintenance_report(), str(Career.get_selected_truck_profile().get("category", "D")), int(Career.CATEGORY_RATE_PER_KM.get(str(Career.get_selected_truck_profile().get("category", "D")), 0)), Career.get_selected_capacity_kg() / 1000.0, truck.engine_power_kw]
 
 func _service_oil() -> void:
 	if Career.pay_maintenance(5000):
@@ -608,6 +688,12 @@ func _service_tires() -> void:
 	_update_garage_info()
 	_save_driving_state()
 
+func _service_engine() -> void:
+	if Career.pay_maintenance(25000):
+		truck.engine_wear = maxf(0.0, truck.engine_wear - 55.0)
+		truck.oil_condition = maxf(truck.oil_condition, 85.0)
+	_update_garage_info()
+	_save_driving_state()
 
 func _install_premium_tires() -> void:
 	if Career.install_accessory("premium_tires", 32000):
@@ -624,24 +710,52 @@ func _install_leds() -> void:
 	_update_garage_info()
 	_save_driving_state()
 
-func _buy_truck(truck_id: String) -> void:
-	if not Career.active_trip.is_empty():
-		dialogue_label.text = "पहले चालू डिलीवरी पूरी करें, फिर ट्रक बदलें।"
-		return
-	var profile: Dictionary = Career.TRUCK_PROFILES.get(truck_id, {})
-	if profile.is_empty():
-		return
-	var selected := false
-	if truck_id in Career.owned_trucks:
-		selected = Career.select_truck(truck_id)
-	else:
-		selected = Career.buy_truck(truck_id, int(profile.get("price", 0)))
-	if selected:
-		truck.apply_truck_profile(profile)
-		truck.set_cargo_mass(0.0)
-		_update_garage_info()
-		_save_driving_state()
-		dialogue_label.text = "Selected: " + str(profile.get("name", truck_id))
+func _install_bullbar() -> void:
+	if Career.install_accessory("front_bullbar", 8000):
+		var node := truck.get_node_or_null("FrontBullBar")
+		if node is Node3D:
+			(node as Node3D).visible = true
+	_update_garage_info()
+	_save_driving_state()
+
+func _install_roof_bar() -> void:
+	if Career.install_accessory("roof_accessory_bar", 6000):
+		var node := truck.get_node_or_null("RoofAccessoryBar")
+		if node is Node3D:
+			(node as Node3D).visible = true
+	_update_garage_info()
+	_save_driving_state()
+
+func _install_mirrors() -> void:
+	if Career.install_accessory("mirror_upgrade", 4000):
+		var node := truck.get_node_or_null("MirrorLeft")
+		if node is Node3D:
+			(node as Node3D).visible = true
+	_update_garage_info()
+	_save_driving_state()
+
+func _hire_company_driver() -> void:
+	if Career.hire_default_driver():
+		dialogue_label.text = "Company driver hired. Per-trip salary ₹1,800."
+	_update_garage_info()
+
+func _rent_category_driver() -> void:
+	var category := str(Career.get_selected_truck_profile().get("category", "D"))
+	if Career.rent_driver("Rental Driver", category):
+		dialogue_label.text = "Rental driver reserved for next trip."
+	_update_garage_info()
+
+func _assign_first_driver() -> void:
+	if Career.hired_drivers.is_empty():
+		dialogue_label.text = "No owned driver. Hire one first."
+	elif Career.assign_owned_driver(0):
+		dialogue_label.text = "Owned driver assigned to next trip."
+	_update_garage_info()
+
+func _release_driver() -> void:
+	Career.rented_driver.clear()
+	Career.save_career()
+	_update_garage_info()
 
 func _panel_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()

@@ -67,6 +67,21 @@ func _build_traffic_lighting() -> void:
 		front.visible = false
 		add_child(front)
 		traffic_headlights.append(front)
+		var front_lens := MeshInstance3D.new()
+		front_lens.name = "TrafficHeadlightLens"
+		var front_mesh := BoxMesh.new()
+		front_mesh.size = Vector3(0.28, 0.16, 0.05)
+		front_lens.mesh = front_mesh
+		front_lens.position = front.position + Vector3(0.0, 0.0, -0.08 if travel_direction.z < 0.0 else 0.08)
+		var front_material := StandardMaterial3D.new()
+		front_material.albedo_color = Color(0.82, 0.88, 0.92)
+		front_material.emission_enabled = true
+		front_material.emission = Color(0.82, 0.90, 1.0)
+		front_material.emission_energy_multiplier = 0.8
+		front_lens.material_override = front_material
+		front_lens.add_to_group("night_lights")
+		front_lens.visible = false
+		add_child(front_lens)
 		var rear := MeshInstance3D.new()
 		rear.name = "TrafficRearLamp"
 		var mesh := BoxMesh.new()

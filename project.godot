@@ -3,6 +3,7 @@ config_version=5
 
 [application]
 config/name="Indian Truck Simulator"
+config/boot_splash/bg_color=Color(0.025, 0.035, 0.045, 1)
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.3")
 
@@ -11,8 +12,16 @@ GameSave="*res://scripts/game_save.gd"
 Career="*res://scripts/career_manager.gd"
 GameSettings="*res://scripts/game_settings.gd"
 
+[display]
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/stretch/mode="canvas_items"
+
 [rendering]
 renderer/rendering_method="mobile"
 renderer/rendering_method.mobile="mobile"
 textures/default_filters/use_nearest_mipmap_filter=false
+textures/default_filters/anisotropic_filtering_level=4
+anti_aliasing/quality/msaa_3d=4
+anti_aliasing/quality/screen_space_aa=1
 environment/defaults/default_clear_color=Color(0.45, 0.68, 0.82, 1)

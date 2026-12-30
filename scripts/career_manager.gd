@@ -78,30 +78,36 @@ func get_board_text() -> String:
 		float(job.distance_km), get_selected_capacity_kg() / 1000.0
 	]
 
-func _make_next_job_preview() -> Dictionary:
-	if job_templates.is_empty():
-		return {}
+func get_available_jobs(limit: int = 8) -> Array[Dictionary]:
+	var offers: Array[Dictionary] = []
+	if job_templates.is_empty() or limit <= 0:
+		return offers
+	var category := str(get_selected_truck_profile().get("category", "D"))
+	var rate := float(CATEGORY_RATE_PER_KM.get(category, 95.0))
 	for offset in range(job_templates.size()):
 		var index := posmod(next_job_number - 1 + offset, job_templates.size())
 		var template: Dictionary = job_templates[index]
-		if float(template.weight_kg) <= get_selected_capacity_kg():
-			var job := template.duplicate(true)
-			job["job_id"] = "MP-%04d" % (index + 1)
-			var category := str(get_selected_truck_profile().get("category", "D"))
-			var rate := float(CATEGORY_RATE_PER_KM.get(category, 95.0))
-			job["category"] = category
-			job["payout"] = int(float(job.distance_km) * rate + float(job.weight_kg) * 0.8)
-			job["driver_rent"] = int(DRIVER_TRIP_RENT.get(category, 3000))
-			job["progress_km"] = 0.0
-			return job
-	return {}
+		if float(template.get("weight_kg", 0.0)) > get_selected_capacity_kg():
+			continue
+		var job := template.duplicate(true)
+		job["job_id"] = "MP-%04d" % (index + 1)
+		job["category"] = category
+		job["payout"] = int(float(job.distance_km) * rate + float(job.weight_kg) * 0.8)
+		job["driver_rent"] = int(DRIVER_TRIP_RENT.get(category, 3000))
+		job["progress_km"] = 0.0
+		offers.append(job)
+		if offers.size() >= limit:
+			break
+	return offers
 
-func accept_next_job() -> bool:
-	if not active_trip.is_empty():
+func _make_next_job_preview() -> Dictionary:
+	var offers := get_available_jobs(1)
+	return offers[0] if not offers.is_empty() else {}
+
+func _activate_job(job: Dictionary) -> bool:
+	if not active_trip.is_empty() or job.is_empty():
 		return false
-	active_trip = _make_next_job_preview()
-	if active_trip.is_empty():
-		return false
+	active_trip = job.duplicate(true)
 	active_trip["status"] = "active"
 	if not rented_driver.is_empty():
 		active_trip["driver_name"] = str(rented_driver.get("name", "Driver"))
@@ -115,6 +121,18 @@ func accept_next_job() -> bool:
 	next_job_number = posmod(selected_index, job_templates.size()) + 1
 	save_career()
 	return true
+
+func accept_job(job_id: String) -> bool:
+	if not active_trip.is_empty():
+		return false
+	for job in get_available_jobs(8):
+		if str(job.get("job_id", "")) == job_id:
+			return _activate_job(job)
+	return false
+
+func accept_next_job() -> bool:
+	var job := _make_next_job_preview()
+	return _activate_job(job)
 
 func record_trip_distance(distance_km: float) -> void:
 	if distance_km <= 0.0:

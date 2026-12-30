@@ -9,6 +9,7 @@ var truck: TruckController
 var speed_label: Label
 var status_label: Label
 var world_environment: WorldEnvironment
+var sky_material: ProceduralSkyMaterial
 var sun: DirectionalLight3D
 var night_mode := false
 var camera: Camera3D
@@ -196,7 +197,7 @@ func _build_environment() -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
-	var sky_material := ProceduralSkyMaterial.new()
+	sky_material = ProceduralSkyMaterial.new()
 	sky_material.sky_top_color = Color(0.12, 0.32, 0.62)
 	sky_material.sky_horizon_color = Color(0.62, 0.75, 0.88)
 	sky.sky_material = sky_material
@@ -1773,6 +1774,9 @@ func _toggle_day_night() -> void:
 	world_environment.environment.ambient_light_color = Color(0.20, 0.25, 0.39) if night_mode else Color(0.62, 0.68, 0.78)
 	world_environment.environment.ambient_light_energy = 0.42 if night_mode else 0.7
 	world_environment.environment.background_color = Color(0.018, 0.028, 0.065) if night_mode else Color(0.62, 0.75, 0.88)
+	sky_material.sky_top_color = Color(0.008, 0.014, 0.045) if night_mode else Color(0.12, 0.32, 0.62)
+	sky_material.sky_horizon_color = Color(0.035, 0.055, 0.11) if night_mode else Color(0.62, 0.75, 0.88)
+	sky_material.ground_bottom_color = Color(0.012, 0.018, 0.035) if night_mode else Color(0.24, 0.28, 0.32)
 	_update_headlights()
 	_update_world_lights()
 	if is_instance_valid(world_streamer):

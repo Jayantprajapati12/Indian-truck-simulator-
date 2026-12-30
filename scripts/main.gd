@@ -1969,12 +1969,13 @@ func _get_next_road_instruction() -> String:
 	var travelled_m := maxf(0.0, -truck.global_position.z)
 	var segment_index := int(floor(travelled_m / 120.0))
 	var offset := posmod(segment_index, 10)
-	var segments_until_junction := posmod(7 - offset, 10)
-	if segments_until_junction == 0:
-		segments_until_junction = 10
-	var junction_distance := float(segments_until_junction) * 120.0 - fposmod(travelled_m, 120.0)
+	var target_index := segment_index + posmod(7 - offset, 10)
+	var junction_distance := float(target_index) * 120.0 + 60.0 - travelled_m
+	if junction_distance < 0.0:
+		target_index += 10
+		junction_distance = float(target_index) * 120.0 + 60.0 - travelled_m
 	if junction_distance <= 35.0:
-		var branch_side := "LEFT" if posmod(segment_index + 1, 2) == 0 else "RIGHT"
+		var branch_side := "LEFT" if posmod(target_index, 2) == 0 else "RIGHT"
 		return "ROAD: T-JUNCTION AHEAD — %s SIDE ROAD" % branch_side
 	return "ROAD: T-JUNCTION IN %.0f m" % junction_distance
 

@@ -23,7 +23,7 @@ var job_label: Label
 var job_button: Button
 var trailer: CargoTrailer
 var world_streamer: IndianWorldStreamer
-var rain_particles: CPUParticles3D
+var rain_particles: GPUParticles3D
 var headlight_nodes: Array[SpotLight3D] = []
 var headlights_on := false
 var weather_state := "CLEAR"
@@ -187,7 +187,7 @@ func _update_headlights() -> void:
 		lamp.visible = headlights_on or night_mode
 
 func _build_weather_effects() -> void:
-	rain_particles = CPUParticles3D.new()
+	rain_particles = GPUParticles3D.new()
 	rain_particles.name = "RainParticles"
 	rain_particles.amount = 180
 	rain_particles.lifetime = 1.25

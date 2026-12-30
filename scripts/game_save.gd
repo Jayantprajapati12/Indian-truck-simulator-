@@ -88,6 +88,11 @@ func load_game() -> bool:
 	var config := ConfigFile.new()
 	if config.load(SAVE_PATH) != OK:
 		return false
+	# Never interpret a save written by a newer, potentially incompatible build.
+	# Missing version metadata is treated as version 1 for legacy saves.
+	var stored_version: Variant = config.get_value("meta", "save_version", 1)
+	if not _is_supported_save_version(stored_version):
+		return false
 	money = clampi(int(config.get_value("career", "money", money)), 0, 2000000000)
 	owned_trucks = _sanitize_owned_trucks(config.get_value("career", "owned_trucks", owned_trucks))
 	completed_trips = clampi(int(config.get_value("career", "completed_trips", completed_trips)), 0, 2000000000)
@@ -150,6 +155,12 @@ func load_game() -> bool:
 	if saved_weather_state not in ["CLEAR", "RAIN", "FOG", "COLD", "SNOW"]:
 		saved_weather_state = "CLEAR"
 	return true
+
+func _is_supported_save_version(value: Variant) -> bool:
+	if typeof(value) != TYPE_INT:
+		return false
+	var version := int(value)
+	return version >= 1 and version <= SAVE_VERSION
 
 func _safe_number(value: Variant, fallback: float, minimum: float, maximum: float) -> float:
 	if typeof(value) != TYPE_INT and typeof(value) != TYPE_FLOAT:

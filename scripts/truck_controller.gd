@@ -269,5 +269,10 @@ func change_engine_oil() -> void:
 func service_brakes() -> void:
 	brake_wear = 0.0
 
+func get_estimated_average_km_per_litre() -> float:
+	var maintenance_penalty := 1.0 + engine_wear * 0.006 + (100.0 - oil_condition) * 0.004 + tyre_wear * 0.004
+	var load_penalty := 1.0 + cargo_mass_kg / maxf(base_mass_kg, 1.0) * 0.22
+	return 3.6 / maxf(maintenance_penalty * load_penalty, 0.1)
+
 func get_maintenance_report() -> String:
 	return "Tyres %.0f%% worn | Oil %.0f%% used | Brakes %.0f%% worn | Engine %.0f%% worn | %.0f km" % [tyre_wear, 100.0 - oil_condition, brake_wear, engine_wear, odometer_km]

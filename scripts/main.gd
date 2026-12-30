@@ -34,6 +34,7 @@ var moon: DirectionalLight3D
 var moon_visual: MeshInstance3D
 var tyre_spray_particles: Array[GPUParticles3D] = []
 var exhaust_particles: GPUParticles3D
+var dust_particles: GPUParticles3D
 var indicator_lamps: Array[MeshInstance3D] = []
 var indicator_materials: Array[StandardMaterial3D] = []
 var indicator_elapsed := 0.0
@@ -88,6 +89,7 @@ func _ready() -> void:
 	_build_indicator_lamps()
 	_apply_owned_accessories()
 	_build_weather_effects()
+	_build_dust_effects()
 	_spawn_trailer()
 	_build_world_streamer()
 	_build_hud()
@@ -207,6 +209,12 @@ func _build_environment() -> void:
 	env.ambient_light_color = Color(0.62, 0.68, 0.78)
 	env.ambient_light_energy = 0.7
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.adjustment_enabled = true
+	env.adjustment_contrast = 1.07
+	env.adjustment_saturation = 1.08
+	env.glow_enabled = true
+	env.glow_intensity = 0.32
+	env.glow_strength = 0.55
 	world_environment.environment = env
 	add_child(world_environment)
 
@@ -602,6 +610,37 @@ func _build_exhaust_effect() -> void:
 	exhaust_particles.draw_pass_1 = puff
 	truck.add_child(exhaust_particles)
 
+func _build_dust_effects() -> void:
+	dust_particles = GPUParticles3D.new()
+	dust_particles.name = "OffroadDustTrail"
+	dust_particles.position = Vector3(0.0, 0.45, 2.65)
+	dust_particles.amount = 34
+	dust_particles.lifetime = 1.6
+	dust_particles.emitting = false
+	dust_particles.local_coords = false
+	var process := ParticleProcessMaterial.new()
+	process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	process.emission_box_extents = Vector3(1.05, 0.16, 0.55)
+	process.direction = Vector3(0.0, 0.35, 1.0)
+	process.spread = 48.0
+	process.gravity = Vector3(0.0, 0.42, 0.0)
+	process.initial_velocity_min = 0.45
+	process.initial_velocity_max = 2.2
+	process.scale_min = 0.12
+	process.scale_max = 0.42
+	process.color = Color(0.48, 0.36, 0.23, 0.38)
+	dust_particles.process_material = process
+	var dust_mesh := SphereMesh.new()
+	dust_mesh.radius = 0.18
+	dust_mesh.height = 0.36
+	var dust_material := StandardMaterial3D.new()
+	dust_material.albedo_color = Color(0.48, 0.36, 0.23, 0.38)
+	dust_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	dust_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	dust_mesh.material = dust_material
+	dust_particles.draw_pass_1 = dust_mesh
+	truck.add_child(dust_particles)
+
 func _build_indicator_lamps() -> void:
 	for side in [-1.0, 1.0]:
 		for end_z in [-1.0, 1.0]:
@@ -649,6 +688,10 @@ func _update_vehicle_effects(delta: float) -> void:
 		var throttle := Input.get_action_strength("accelerate") if truck.controls_enabled else 0.0
 		exhaust_particles.amount = 14 + int(throttle * 28.0 + load_ratio * 12.0)
 		exhaust_particles.emitting = truck.engine_running
+	var dusty_surface := truck.road_surface_name in ["Kachha dirt", "Wet mud", "Loose gravel", "Kachha gravel"]
+	if is_instance_valid(dust_particles):
+		dust_particles.emitting = dusty_surface and weather_state != "RAIN" and absf(truck.current_speed_kmh) > 7.0
+		dust_particles.amount = 10 if GameSettings.graphics_quality == "LOW" else 22 if GameSettings.graphics_quality == "MEDIUM" else 34
 	var spray_active := weather_state == "RAIN" and absf(truck.current_speed_kmh) > 12.0
 	var spray_limit := 16 if GameSettings.graphics_quality == "LOW" else 28 if GameSettings.graphics_quality == "MEDIUM" else 40
 	for spray in tyre_spray_particles:

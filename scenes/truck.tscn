@@ -15,8 +15,8 @@ size = Vector3(2.0, 1.55, 1.75)
 top_radius = 0.48
 bottom_radius = 0.48
 height = 0.3
-radial_segments = 20
-rings = 1
+radial_segments = 48
+rings = 4
 
 [node name="Truck" type="VehicleBody3D"]
 mass = 7200.0

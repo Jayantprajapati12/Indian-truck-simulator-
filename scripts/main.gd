@@ -78,9 +78,15 @@ func _add_key(action: String, key: Key) -> void:
 	InputMap.action_add_event(action, event)
 
 func _restore_driving_state() -> void:
+	truck.fuel_litres = GameSave.fuel_litres
+	truck.engine_running = GameSave.engine_running and truck.fuel_litres > 0.0
+	truck.engine_wear = GameSave.engine_wear
+	truck.brake_wear = GameSave.brake_wear
+	truck.tyre_wear = GameSave.tyre_wear
+	truck.tyre_quality_multiplier = GameSave.tyre_quality_multiplier
+	truck.oil_condition = GameSave.oil_condition
+	truck.odometer_km = GameSave.odometer_km
 	if not GameSave.resume_valid:
-		truck.fuel_litres = GameSave.fuel_litres
-		truck.engine_running = GameSave.engine_running
 		return
 	truck.global_position = GameSave.resume_position
 	truck.global_rotation = GameSave.resume_rotation
@@ -97,7 +103,7 @@ func _restore_driving_state() -> void:
 	truck.current_speed_kmh = 0.0
 	truck.sleeping = false
 	if GameSave.resume_was_moving:
-		truck.global_position += truck.global_transform.basis.x * 6.7
+		truck.global_position += truck.global_transform.basis.x * 4.6
 	truck.linear_velocity = Vector3.ZERO
 	truck.angular_velocity = Vector3.ZERO
 	GameSave.resume_was_moving = false
@@ -421,7 +427,9 @@ func _make_hold(root: Control, caption: String, offset: Vector2, button_size: Ve
 
 func _on_job_button_pressed() -> void:
 	if Career.active_trip.is_empty():
-		Career.accept_next_job()
+		if not Career.accept_next_job():
+			dialogue_label.text = "इस ट्रक के लिए अभी कोई उपलब्ध डिलीवरी नहीं है।"
+			return
 		trailer.load_cargo(float(Career.active_trip.get("weight_kg", 0.0)))
 		truck.set_cargo_mass(trailer.mass)
 		job_label.text = Career.get_board_text()
@@ -564,11 +572,13 @@ func _process(delta: float) -> void:
 		rpm_label.text = "ENGINE: %04d RPM" % int(truck.engine_rpm)
 		fuel_label.text = "FUEL: %03d L | LOAD: %.1f T" % [int(truck.fuel_litres), trailer.cargo_mass_kg / 1000.0]
 		var moved := truck.global_position.distance_to(last_position)
-		if moved < 5.0:
+		if moved < 5.0 and moved > 0.001:
 			distance_since_save += moved
-			Career.record_trip_distance(moved / 1000.0)
 			truck.apply_distance_wear(moved)
 			GameSave.total_distance_km += moved / 1000.0
+			var forward_moved := (truck.global_position - last_position).dot(-truck.global_transform.basis.z)
+			if forward_moved > 0.0:
+				Career.record_trip_distance(forward_moved / 1000.0)
 		last_position = truck.global_position
 		trip_label.text = "CAREER DISTANCE: %.2f km" % Career.lifetime_distance_km
 		career_label.text = "CASH: ₹%d | TRIPS: %d" % [Career.balance, Career.completed_trips]

@@ -36,6 +36,8 @@ var rollover_elapsed := 0.0
 var recovery_button: Button
 var recovery_in_progress := false
 var headlight_nodes: Array[SpotLight3D] = []
+var wiper_pivots: Array[Node3D] = []
+var wiper_elapsed := 0.0
 var headlights_on := false
 var weather_state := "CLEAR"
 var on_foot := false
@@ -70,6 +72,7 @@ func _ready() -> void:
 	truck.apply_truck_profile(Career.get_selected_truck_profile())
 	_restore_driving_state()
 	_build_vehicle_lights()
+	_build_wipers()
 	_build_exhaust_effect()
 	_build_indicator_lamps()
 	_apply_owned_accessories()
@@ -293,6 +296,32 @@ func _build_vehicle_lights() -> void:
 		lamp.visible = false
 		truck.add_child(lamp)
 		headlight_nodes.append(lamp)
+
+func _build_wipers() -> void:
+	for side in [-1.0, 1.0]:
+		var pivot := Node3D.new()
+		pivot.name = "WiperPivotLeft" if side < 0.0 else "WiperPivotRight"
+		pivot.position = Vector3(side * 0.52, 1.62, -1.72)
+		truck.add_child(pivot)
+		var blade := MeshInstance3D.new()
+		var blade_mesh := BoxMesh.new()
+		blade_mesh.size = Vector3(0.82, 0.045, 0.07)
+		blade.mesh = blade_mesh
+		blade.position = Vector3(side * 0.38, 0.0, 0.0)
+		blade.material_override = _mat(Color(0.025, 0.03, 0.035))
+		pivot.add_child(blade)
+		wiper_pivots.append(pivot)
+
+func _update_wipers(delta: float) -> void:
+	if weather_state != "RAIN":
+		for pivot in wiper_pivots:
+			pivot.rotation.z = lerpf(pivot.rotation.z, 0.0, clampf(delta * 4.0, 0.0, 1.0))
+		return
+	wiper_elapsed += delta * 2.6
+	var sweep := sin(wiper_elapsed) * 0.62
+	for i in range(wiper_pivots.size()):
+		var direction := 1.0 if i == 0 else -1.0
+		wiper_pivots[i].rotation.z = sweep * direction
 
 func _update_headlights() -> void:
 	for lamp in headlight_nodes:
@@ -1188,6 +1217,7 @@ func _process(delta: float) -> void:
 		if Input.is_action_just_pressed("interact"):
 			_try_dhaba_meal()
 		_update_vehicle_effects(delta)
+		_update_wipers(delta)
 		_check_rollover(delta)
 		speed_label.text = "%03d km/h" % int(absf(truck.current_speed_kmh))
 		status_label.text = "%s | %s | %s | %s | %s | %s" % ["MANUAL G%d" % truck.current_gear if truck.manual_transmission else "AUTO", "REV" if truck.reverse_selected else "FWD", "NIGHT" if night_mode else "DAY", weather_state, truck.road_surface_name.to_upper(), "PUNCTURE" if not truck.punctured_wheels.is_empty() else "TYRES OK"]

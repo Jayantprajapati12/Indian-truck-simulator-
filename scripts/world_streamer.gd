@@ -93,9 +93,14 @@ func _zone_for(index: int) -> String:
 
 func _add_road(root: Node3D, index: int) -> void:
 	var surface: Dictionary = _surface_for(index)
-	_add_box(root, "Continuous %s carriageway" % surface["name"], Vector3(0, -0.20, 0), Vector3(ROAD_WIDTH, 0.30, SEGMENT_LENGTH + 0.08), _material(surface["color"]), true)
+	if str(surface["name"]) == "Rough asphalt":
+		_add_rough_road_with_potholes(root, surface, index)
+	else:
+		_add_box(root, "Continuous %s carriageway" % surface["name"], Vector3(0, -0.20, 0), Vector3(ROAD_WIDTH, 0.30, SEGMENT_LENGTH + 0.08), _material(surface["color"]), true)
 	_add_surface_sensor(root, surface)
 	_add_surface_detail(root, surface, index)
+	if posmod(index, 9) == 4 or posmod(index, 13) == 7:
+		_add_speed_breaker(root, index)
 	_add_box(root, "Left shoulder", Vector3(-7.1, -0.30, 0), Vector3(2.2, 0.18, SEGMENT_LENGTH), _material(Color(0.34, 0.32, 0.25)))
 	_add_box(root, "Right shoulder", Vector3(7.1, -0.30, 0), Vector3(2.2, 0.18, SEGMENT_LENGTH), _material(Color(0.34, 0.32, 0.25)))
 	for side in [-1.0, 1.0]:
@@ -342,11 +347,40 @@ func _add_surface_detail(root: Node3D, surface: Dictionary, index: int) -> void:
 		for i in range(7):
 			var z := -50.0 + float(i) * 16.0
 			_add_box(root, "Rough road repair strip", Vector3(0.0, -0.041, z), Vector3(ROAD_WIDTH - 0.4, 0.018, 1.1), _material(Color(0.18, 0.17, 0.15)))
-		for i in range(3):
-			_add_box(root, "Shallow pothole marking", Vector3(-3.0 + float(i) * 2.8, -0.039, -32.0 + float(i) * 25.0), Vector3(0.75, 0.02, 1.25), _material(Color(0.055, 0.06, 0.065)))
 	elif surface_name == "Loose gravel":
 		var rng := RandomNumberGenerator.new()
 		rng.seed = index * 7919 + 17
 		for i in range(70):
 			var pebble := _add_box(root, "Highway gravel", Vector3(rng.randf_range(-5.6, 5.6), -0.035, rng.randf_range(-58.0, 58.0)), Vector3(rng.randf_range(0.08, 0.22), 0.035, rng.randf_range(0.12, 0.3)), _material(Color(0.42, 0.39, 0.33)))
 			pebble.rotation_degrees.y = rng.randf_range(0.0, 180.0)
+
+func _add_rough_road_with_potholes(root: Node3D, surface: Dictionary, index: int) -> void:
+	var road_material := _material(surface["color"])
+	var pit_centres := [Vector2(-3.0, -31.0), Vector2(3.0, 12.0), Vector2(-1.0, 43.0)]
+	var tile_width := ROAD_WIDTH / 6.0
+	var tile_length := 4.0
+	for column in range(6):
+		for row in range(30):
+			var x := -ROAD_WIDTH * 0.5 + tile_width * (float(column) + 0.5)
+			var z := -SEGMENT_LENGTH * 0.5 + tile_length * (float(row) + 0.5)
+			var inside_pothole := false
+			for pit in pit_centres:
+				if absf(x - pit.x) < 1.65 and absf(z - pit.y) < 2.15:
+					inside_pothole = true
+					break
+			if inside_pothole:
+				continue
+			_add_box(root, "Rough road slab", Vector3(x, -0.20, z), Vector3(tile_width + 0.015, 0.30, tile_length + 0.015), road_material, true)
+	for pit in pit_centres:
+		_add_box(root, "Pothole recessed floor", Vector3(pit.x, -0.32, pit.y), Vector3(3.1, 0.06, 4.1), _material(Color(0.07, 0.075, 0.08)), true)
+		for side in [-1.0, 1.0]:
+			_add_box(root, "Broken pothole edge", Vector3(pit.x + side * 1.62, -0.12, pit.y), Vector3(0.12, 0.12, 4.2), _material(Color(0.20, 0.19, 0.17)))
+		for end in [-1.0, 1.0]:
+			_add_box(root, "Broken pothole edge", Vector3(pit.x, -0.12, pit.y + end * 2.12), Vector3(3.2, 0.12, 0.12), _material(Color(0.20, 0.19, 0.17)))
+
+func _add_speed_breaker(root: Node3D, index: int) -> void:
+	var z := 18.0 if posmod(index, 2) == 0 else -22.0
+	var bump_material := _material(Color(0.78, 0.68, 0.35))
+	_add_box(root, "Raised speed breaker", Vector3(0.0, 0.015, z), Vector3(ROAD_WIDTH - 0.3, 0.13, 0.62), bump_material, true)
+	for x in [-4.4, -2.2, 0.0, 2.2, 4.4]:
+		_add_box(root, "Speed breaker reflective stripe", Vector3(x, 0.085, z), Vector3(0.85, 0.012, 0.64), _material(Color(0.92, 0.88, 0.68)))

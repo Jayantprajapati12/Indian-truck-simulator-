@@ -17,16 +17,20 @@
 - [x] Cargo trailer with four wheel visuals/collision shapes, basic wheel rotation, braking response and pin-joint hitch foundation
 - [x] RPM, fuel, load, road surface, weather and career HUD indicators
 - [x] Offline contract board and career accounting foundation, including delivery progress, payouts, hired-driver roster and truck ownership data
+- [x] Basic on-foot exit/return mode with a local villager conversation prompt
+- [x] Connected rough village shortcut branches with ruts, roadwork barricades, cones and dug-up road patches
+- [x] Contract cargo is loaded onto the trailer when accepted and unloaded on delivery; empty and loaded trailer mass affects the truck
+- [x] Prototype exterior accessory geometry: bull bar, mirrors and roof bar
 
 ## Remaining major work
-1. Validate and tune vehicle/trailer physics on-device; add independent trailer axle suspension, brake distribution and stable articulation.
+1. Validate and tune vehicle/trailer physics on-device; add independent trailer axle suspension, brake distribution, load securing/shift simulation and stable articulation.
 2. Replace placeholder truck, trailer, cars, buses and buildings with detailed original 3D models, interiors, mirrors, lights, materials and optimized LODs.
 3. Implement actual audio: diesel engine load/RPM layers, gear changes, air brakes, horns, indicators, tyre/road noise, rain and ambient traffic.
 4. Expand traffic AI: current obstacle braking is only a prototype; add lane discipline, turn signals, overtaking rules, junctions, traffic lights, buses, motorcycles, tractors and pedestrian-safe zones.
-5. Build navigable road network and route guidance: real junctions, city streets, village links, toll plazas, fuel stations, weighbridges, depots, dhabas and destination triggers.
+5. Build navigable road network and route guidance: real junctions, city streets, village links, toll plazas, fuel stations, weighbridges, depots, dhabas, NPC route choices and destination triggers.
 6. Add weather depth: current rain/fog and wet-grip are prototypes; add wet-road visuals, puddles, tyre spray, wipers, changing visibility, weather transitions and water interaction.
 7. Add mountain/ghat roads, elevation, curves, bridges, tunnels, drainage, roadworks and roadside details.
-8. Complete career gameplay: garage UI, truck purchase/sale, customization, cargo selection/loading, driver assignment, parallel hired-driver trips, fuel/service stops, repair and operating expenses.
+8. Complete career gameplay: garage UI, truck purchase/sale, accessory shop and functional customization, cargo selection/loading, driver assignment, parallel hired-driver trips, fuel/service stops, repair and operating expenses.
 9. Add save migration/versioning, settings, graphics quality options, control remapping and accessibility.
 10. Profile frame time, memory and chunk generation on the target Android phone; optimize before increasing world density.
 
@@ -35,8 +39,10 @@
 - Traffic obstacle braking is a simple ray-based prototype; it is not a complete Indian traffic simulation and has not been runtime-tested.
 - Rain and fog are visual prototypes. Wetness reduces the configured tyre friction value, but puddle physics, tyre spray, wipers and water interaction are not implemented.
 - Potholes and speed breakers have collision geometry, but their impact and suspension response need in-game tuning.
-- Trailer wheel visuals and collision shapes exist and rotate with trailer speed; independent axle suspension and a physically accurate multi-axle braking system do not.
-- Side roads are not yet connected to a navigable route graph.
+- Trailer wheel visuals and collision shapes exist and rotate with trailer speed; independent axle suspension, load shift/tipping simulation and a physically accurate multi-axle braking system do not.
+- On-foot mode and villager dialogue are a prototype interaction; the NPC is not yet a full navigation/quest character.
+- Accessory geometry is currently visual placeholder geometry, not a garage customization system.
+- Side roads are physically connected prototype branches, but are not yet connected to a navigable route graph; NPC dialogue does not yet calculate a real route or dynamically reroute the truck.
 - Contract distances are career data; there is no complete route/destination system yet to guarantee that each named city trip is geographically represented.
 - The engine, tyre and drivetrain calculations are approximations, not calibrated real-truck telemetry.
 

@@ -146,6 +146,7 @@ func _setup_input() -> void:
 	_add_key("engine_toggle", KEY_I)
 	_add_key("cycle_horn", KEY_H)
 	_add_key("toggle_cruise_control", KEY_V)
+	_add_key("toggle_hazards", KEY_J)
 
 func _add_key(action: String, key: Key) -> void:
 	if not InputMap.has_action(action):
@@ -878,8 +879,8 @@ func _update_vehicle_effects(delta: float) -> void:
 		material.emission_energy_multiplier = 2.2 if brake_active else 0.18
 	for material in reverse_lamp_materials:
 		material.emission_energy_multiplier = 1.8 if truck.reverse_selected and truck.engine_running else 0.0
-	var left_active := truck.indicator_left
-	var right_active := truck.indicator_right
+	var left_active := truck.indicator_left or truck.hazards_enabled
+	var right_active := truck.indicator_right or truck.hazards_enabled
 	for i in range(indicator_materials.size()):
 		var active := left_active if i < 2 else right_active
 		indicator_materials[i].emission_energy_multiplier = 2.2 if active and indicator_lit else 0.0
@@ -1286,6 +1287,7 @@ func _build_mobile_controls() -> void:
 	_make_hold(root, "HANDBRAKE", Vector2(-190, -178), Vector2(82, 58), "handbrake", true)
 	_make_action_button(root, "LEFT IND", Vector2(22, -178), Vector2(82, 58), func(): truck.toggle_left_indicator())
 	_make_action_button(root, "RIGHT IND", Vector2(112, -178), Vector2(82, 58), func(): truck.toggle_right_indicator())
+	_make_action_button(root, "HAZARD (J)", Vector2(202, -250), Vector2(82, 52), func(): truck.toggle_hazards())
 	_make_action_button(root, "LIGHTS", Vector2(22, -250), Vector2(82, 52), _toggle_headlights)
 	_make_action_button(root, "WEATHER", Vector2(112, -250), Vector2(82, 52), _cycle_weather)
 	_make_action_button(root, "WALK / DRIVE", Vector2(22, -310), Vector2(90, 50), _toggle_walk_mode)
@@ -1907,6 +1909,8 @@ func _process(delta: float) -> void:
 			_toggle_engine()
 		if Input.is_action_just_pressed("cycle_horn"):
 			_cycle_horn_type()
+		if Input.is_action_just_pressed("toggle_hazards"):
+			truck.toggle_hazards()
 		_update_vehicle_effects(delta)
 		_update_terrain_tracks()
 		_update_wipers(delta)

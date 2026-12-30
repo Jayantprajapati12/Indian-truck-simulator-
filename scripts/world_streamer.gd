@@ -10,6 +10,8 @@ const WORLD_HALF_WIDTH := 52.0
 var player: Node3D
 var chunks: Dictionary = {}
 var water_material: ShaderMaterial
+var weather_wetness := 0.0
+var road_materials: Array[StandardMaterial3D] = []
 
 const ROAD_SURFACES := [
 	{"name": "Asphalt", "friction": 2.8, "suspension": 1.0, "color": Color(0.105, 0.115, 0.13)},
@@ -24,6 +26,16 @@ const ROAD_SURFACES := [
 
 func _ready() -> void:
 	_make_water_material()
+
+func set_weather_wetness(value: float) -> void:
+	weather_wetness = clampf(value, 0.0, 1.0)
+	for i in range(road_materials.size() - 1, -1, -1):
+		var material := road_materials[i]
+		if not is_instance_valid(material):
+			road_materials.remove_at(i)
+			continue
+		material.roughness = lerpf(0.82, 0.18, weather_wetness)
+		material.albedo_color = Color(0.105, 0.115, 0.13).lerp(Color(0.075, 0.10, 0.13), weather_wetness * 0.55)
 
 func follow(target: Node3D) -> void:
 	player = target
@@ -128,7 +140,11 @@ func _add_road(root: Node3D, index: int) -> void:
 	if str(surface["name"]) == "Rough asphalt":
 		_add_rough_road_with_potholes(root, surface, index)
 	else:
-		_add_box(root, "Continuous %s carriageway" % surface["name"], Vector3(0, -0.20, 0), Vector3(ROAD_WIDTH, 0.30, SEGMENT_LENGTH + 0.08), _material(surface["color"]), true)
+		var road_material := _material(surface["color"])
+		road_material.roughness = lerpf(0.82, 0.18, weather_wetness)
+		road_material.albedo_color = Color(surface["color"]).lerp(Color(0.075, 0.10, 0.13), weather_wetness * 0.55)
+		road_materials.append(road_material)
+		_add_box(root, "Continuous %s carriageway" % surface["name"], Vector3(0, -0.20, 0), Vector3(ROAD_WIDTH, 0.30, SEGMENT_LENGTH + 0.08), road_material, true)
 	_add_surface_sensor(root, surface)
 	_add_surface_detail(root, surface, index)
 	if posmod(index, 9) == 4 or posmod(index, 13) == 7:

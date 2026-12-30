@@ -80,6 +80,8 @@ func _physics_process(delta: float) -> void:
 
 	if brake_input > 0.0:
 		brake = service_brake_power * (1.0 - brake_wear * 0.004) * brake_input
+		if absf(current_speed_kmh) > 5.0:
+			brake_wear = minf(100.0, brake_wear + delta * 0.002 * brake_input)
 	elif engine_running and fuel_litres > 0.0 and throttle > 0.0:
 		var desired_sign := -1.0 if reverse_selected else 1.0
 		if signed_speed * desired_sign < -0.6:
@@ -96,6 +98,8 @@ func _physics_process(delta: float) -> void:
 
 	if controls_enabled and Input.is_action_pressed("handbrake"):
 		brake = maxf(brake, service_brake_power * 1.8)
+		if absf(current_speed_kmh) > 5.0:
+			brake_wear = minf(100.0, brake_wear + delta * 0.003)
 
 	if throttle > 0.75 and engine_rpm > upshift_rpm:
 		engine_wear = minf(100.0, engine_wear + delta * 0.0008)

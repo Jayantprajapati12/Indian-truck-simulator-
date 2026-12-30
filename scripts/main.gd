@@ -620,6 +620,10 @@ func _spawn_traffic() -> void:
 				vehicle.add_child(wheel)
 		for side in [-1.0,1.0]:
 			_add_traffic_box(vehicle,"Headlamp",Vector3(side*0.68,0.76,-body_size.z*0.5-0.025),Vector3(0.22,0.16,0.06),_mat(Color(0.92,0.88,0.68)))
+			var brake_material := _mat(Color(0.16, 0.015, 0.01))
+			brake_material.emission_enabled = true
+			brake_material.emission = Color(0.12, 0.005, 0.002)
+			_add_traffic_box(vehicle, "TrafficBrakeLamp", Vector3(side * 0.68, 0.76, body_size.z * 0.5 + 0.025), Vector3(0.22, 0.16, 0.06), brake_material)
 		var hitbox := CollisionShape3D.new()
 		var hitbox_shape := BoxShape3D.new()
 		hitbox_shape.size = body_size

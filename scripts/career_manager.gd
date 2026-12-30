@@ -380,7 +380,7 @@ func _sanitize_driver_dispatches() -> void:
 			if not is_valid_dispatch_record(value, true):
 				continue
 			clean.append(value.duplicate(true))
-			if clean.size() >= 5:
+			if clean.size() >= TRUCK_PROFILES.size():
 				break
 	driver_dispatches = clean
 

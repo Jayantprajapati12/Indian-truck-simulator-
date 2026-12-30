@@ -98,7 +98,8 @@ func _physics_process(delta: float) -> void:
 		engine_wear = minf(100.0, engine_wear + delta * 0.0008)
 	if throttle > 0.0 and fuel_litres > 0.0:
 		var load_factor := 1.0 + cargo_mass_kg / maxf(base_mass_kg, 1.0)
-		var litres_per_second := 0.00042 * throttle * load_factor * (0.7 + engine_rpm / redline_rpm)
+		var maintenance_penalty := 1.0 + engine_wear * 0.006 + (100.0 - oil_condition) * 0.004 + tyre_wear * 0.004
+		var litres_per_second := 0.00042 * throttle * load_factor * (0.7 + engine_rpm / redline_rpm) * maintenance_penalty
 		var consumed := litres_per_second * delta
 		fuel_litres = maxf(0.0, fuel_litres - consumed)
 		fuel_used_litres += consumed
@@ -254,6 +255,8 @@ func apply_distance_wear(distance_m: float) -> void:
 
 func replace_tires() -> void:
 	tyre_wear = 0.0
+	if tyre_quality_multiplier < 1.0:
+		tyre_quality_multiplier = 1.0
 
 func fit_premium_tires() -> void:
 	tyre_wear = 0.0
@@ -261,6 +264,7 @@ func fit_premium_tires() -> void:
 
 func change_engine_oil() -> void:
 	oil_condition = 100.0
+	engine_wear = maxf(0.0, engine_wear - 2.0)
 
 func service_brakes() -> void:
 	brake_wear = 0.0

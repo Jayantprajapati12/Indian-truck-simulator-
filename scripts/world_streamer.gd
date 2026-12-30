@@ -9,6 +9,11 @@ const KEEP_BEHIND := 2
 const KEEP_AHEAD := 8
 const ROAD_WIDTH := 12.0
 const WORLD_HALF_WIDTH := 52.0
+const TERRAIN_SHADER := preload("res://shaders/procedural_terrain.gdshader")
+const BUILDING_SHADER := preload("res://shaders/building_pbr.gdshader")
+const FOLIAGE_SHADER := preload("res://shaders/foliage_pbr.gdshader")
+const SCENERY_DETAIL_RANGE := 260.0
+var _last_streamed_index := -2147483648
 
 var player: Node3D
 var chunks: Dictionary = {}
@@ -71,6 +76,9 @@ func _process(_delta: float) -> void:
 
 func _update_chunks(force: bool) -> void:
 	var current_index := int(floor(-player.global_position.z / SEGMENT_LENGTH))
+	if not force and current_index == _last_streamed_index:
+		return
+	_last_streamed_index = current_index
 	var first_index := current_index - KEEP_BEHIND
 	var last_index := current_index + KEEP_AHEAD
 	for index in range(first_index, last_index + 1):
@@ -99,7 +107,7 @@ func _create_segment(index: int) -> Node3D:
 
 	var terrain_mesh := _add_box(root, "Terrain", Vector3(0, -0.62, 0), Vector3(WORLD_HALF_WIDTH * 2.0, 0.5, SEGMENT_LENGTH), _material(Color(0.30, 0.36, 0.19)))
 	var terrain_shader := ShaderMaterial.new()
-	terrain_shader.shader = load("res://shaders/procedural_terrain.gdshader")
+	terrain_shader.shader = TERRAIN_SHADER
 	terrain_shader.set_shader_parameter("base_color", Color(0.30, 0.36, 0.19))
 	terrain_shader.set_shader_parameter("noise_scale", 2.8)
 	terrain_shader.set_shader_parameter("bump_strength", 0.32)
@@ -517,12 +525,12 @@ func _add_house(root: Node3D, position: Vector3, rng: RandomNumberGenerator, var
 	var height := rng.randf_range(3.0, 4.5)
 	var wall_color := Color(0.72, 0.58, 0.40) if variant % 2 == 0 else Color(0.76, 0.70, 0.56)
 	var wall_material := ShaderMaterial.new()
-	wall_material.shader = load("res://shaders/building_pbr.gdshader")
+	wall_material.shader = BUILDING_SHADER
 	wall_material.set_shader_parameter("base_color", wall_color)
 	wall_material.set_shader_parameter("surface_roughness", 0.88)
 	_add_box(root, "Village house walls", position + Vector3(0, height * 0.5, 0), Vector3(width, height, depth), wall_material, true)
 	var roof_material := ShaderMaterial.new()
-	roof_material.shader = load("res://shaders/building_pbr.gdshader")
+	roof_material.shader = BUILDING_SHADER
 	roof_material.set_shader_parameter("base_color", Color(0.35, 0.25, 0.18))
 	roof_material.set_shader_parameter("surface_roughness", 0.94)
 	_add_box(root, "House flat roof", position + Vector3(0, height + 0.16, 0), Vector3(width + 0.4, 0.32, depth + 0.4), roof_material)
@@ -666,9 +674,10 @@ func _add_tree(root: Node3D, position: Vector3, rng: RandomNumberGenerator) -> v
 		mesh.radial_segments = 12
 		mesh.rings = 8
 		crown.mesh = mesh
+		crown.visibility_range_end = SCENERY_DETAIL_RANGE
 		crown.position = position + Vector3(cos(angle) * radius * 0.55, height + rng.randf_range(0.35, 1.15), sin(angle) * radius * 0.55)
 		var foliage_material := ShaderMaterial.new()
-		foliage_material.shader = load("res://shaders/foliage_pbr.gdshader")
+		foliage_material.shader = FOLIAGE_SHADER
 		foliage_material.set_shader_parameter("leaf_color", leaf_base.lerp(Color(0.23, 0.38, 0.12), rng.randf_range(0.0, 0.55)))
 		foliage_material.set_shader_parameter("leaf_variation", 0.22)
 		crown.material_override = foliage_material
@@ -680,6 +689,7 @@ func _add_shrub(root: Node3D, position: Vector3, rng: RandomNumberGenerator) -> 
 	mesh.radius = rng.randf_range(0.35, 0.75)
 	mesh.height = mesh.radius * 1.5
 	shrub.mesh = mesh
+	shrub.visibility_range_end = SCENERY_DETAIL_RANGE
 	shrub.position = position + Vector3(0, mesh.radius * 0.55, 0)
 	shrub.material_override = _material(Color(0.20, 0.32, 0.12))
 	root.add_child(shrub)
@@ -739,6 +749,8 @@ func _add_box(root: Node3D, label: String, position: Vector3, size: Vector3, mat
 	item.mesh = mesh
 	item.position = position
 	item.material_override = material
+	if not collision and not _is_core_road_visual(label):
+		item.visibility_range_end = SCENERY_DETAIL_RANGE
 	root.add_child(item)
 	if collision:
 		var body := StaticBody3D.new()
@@ -751,6 +763,10 @@ func _add_box(root: Node3D, label: String, position: Vector3, size: Vector3, mat
 		body.add_child(shape_node)
 		root.add_child(body)
 	return item
+
+func _is_core_road_visual(label: String) -> bool:
+	var key := label.to_lower()
+	return key.contains("terrain") or key.contains("carriageway") or key.contains("shoulder") or key.contains("edge line") or key.contains("centre line") or key.contains("center line") or key.contains("village long loop road") or key.contains("narrow village alley") or key.contains("connector") or key.contains("shortcut road") or key.contains("village gravel road") or key.contains("village dirt road") or key.contains("village stone road")
 
 func _material(color: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()

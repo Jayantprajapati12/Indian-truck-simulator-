@@ -11,6 +11,13 @@ var player: Node3D
 var chunks: Dictionary = {}
 var water_material: ShaderMaterial
 
+const ROAD_SURFACES := [
+	{"name": "Asphalt", "friction": 2.8, "suspension": 1.0, "color": Color(0.105, 0.115, 0.13)},
+	{"name": "Patched asphalt", "friction": 2.65, "suspension": 0.94, "color": Color(0.13, 0.135, 0.14)},
+	{"name": "Rough asphalt", "friction": 2.35, "suspension": 0.82, "color": Color(0.15, 0.145, 0.13)},
+	{"name": "Loose gravel", "friction": 1.65, "suspension": 0.76, "color": Color(0.31, 0.29, 0.25)}
+]
+
 func _ready() -> void:
 	_make_water_material()
 
@@ -46,7 +53,7 @@ func _create_segment(index: int) -> Node3D:
 	rng.seed = abs(hash("indian-world-%d" % index)) + 1
 
 	_add_box(root, "Terrain", Vector3(0, -0.62, 0), Vector3(WORLD_HALF_WIDTH * 2.0, 0.5, SEGMENT_LENGTH), _material(Color(0.30, 0.36, 0.19)))
-	_add_road(root)
+	_add_road(root, index)
 	_add_lane_markings(root)
 
 	var zone := _zone_for(index)
@@ -84,8 +91,11 @@ func _zone_for(index: int) -> String:
 		return "farmland"
 	return "rural"
 
-func _add_road(root: Node3D) -> void:
-	_add_box(root, "Continuous asphalt carriageway", Vector3(0, -0.20, 0), Vector3(ROAD_WIDTH, 0.30, SEGMENT_LENGTH + 0.08), _material(Color(0.105, 0.115, 0.13)), true)
+func _add_road(root: Node3D, index: int) -> void:
+	var surface: Dictionary = _surface_for(index)
+	_add_box(root, "Continuous %s carriageway" % surface["name"], Vector3(0, -0.20, 0), Vector3(ROAD_WIDTH, 0.30, SEGMENT_LENGTH + 0.08), _material(surface["color"]), true)
+	_add_surface_sensor(root, surface)
+	_add_surface_detail(root, surface, index)
 	_add_box(root, "Left shoulder", Vector3(-7.1, -0.30, 0), Vector3(2.2, 0.18, SEGMENT_LENGTH), _material(Color(0.34, 0.32, 0.25)))
 	_add_box(root, "Right shoulder", Vector3(7.1, -0.30, 0), Vector3(2.2, 0.18, SEGMENT_LENGTH), _material(Color(0.34, 0.32, 0.25)))
 	for side in [-1.0, 1.0]:
@@ -292,3 +302,51 @@ func _make_water_material() -> void:
 	shader.code = "shader_type spatial;\nrender_mode cull_disabled;\nuniform vec4 water_color : source_color = vec4(0.08, 0.32, 0.42, 0.82);\nvoid vertex() {\n float wave_a = sin(VERTEX.x * 1.7 + TIME * 1.4) * 0.035;\n float wave_b = cos(VERTEX.z * 1.2 + TIME * 1.1) * 0.025;\n VERTEX.y += wave_a + wave_b;\n}\nvoid fragment() {\n float ripple = sin(UV.x * 85.0 + TIME * 1.8) * cos(UV.y * 48.0 - TIME * 1.2);\n ALBEDO = water_color.rgb + vec3(0.025, 0.045, 0.055) * ripple;\n METALLIC = 0.12;\n ROUGHNESS = 0.22;\n ALPHA = water_color.a;\n}";
 	water_material = ShaderMaterial.new()
 	water_material.shader = shader
+
+func _surface_for(index: int) -> Dictionary:
+	var cycle := posmod(index, 16)
+	if cycle == 5 or cycle == 12:
+		return ROAD_SURFACES[2]
+	if cycle == 8:
+		return ROAD_SURFACES[3]
+	if cycle == 2 or cycle == 10 or cycle == 14:
+		return ROAD_SURFACES[1]
+	return ROAD_SURFACES[0]
+
+func _add_surface_sensor(root: Node3D, surface: Dictionary) -> void:
+	var area := Area3D.new()
+	area.name = "RoadSurfaceSensor"
+	area.position = Vector3(0.0, 0.55, 0.0)
+	area.collision_layer = 0
+	area.collision_mask = 1
+	area.monitoring = true
+	var shape_node := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(ROAD_WIDTH, 4.0, SEGMENT_LENGTH + 0.5)
+	shape_node.shape = shape
+	area.add_child(shape_node)
+	area.body_entered.connect(_on_surface_body_entered.bind(str(surface["name"]), float(surface["friction"]), float(surface["suspension"])))
+	root.add_child(area)
+
+func _on_surface_body_entered(body: Node3D, surface_name: String, friction: float, suspension_scale: float) -> void:
+	if body is TruckController:
+		(body as TruckController).set_road_surface(surface_name, friction, suspension_scale)
+
+func _add_surface_detail(root: Node3D, surface: Dictionary, index: int) -> void:
+	var surface_name := str(surface["name"])
+	if surface_name == "Patched asphalt":
+		for i in range(5):
+			var z := -48.0 + float(i) * 23.0
+			_add_box(root, "Asphalt repair patch", Vector3(-1.5 if i % 2 == 0 else 1.7, -0.043, z), Vector3(2.4, 0.018, 4.8), _material(Color(0.19, 0.18, 0.16)))
+	elif surface_name == "Rough asphalt":
+		for i in range(7):
+			var z := -50.0 + float(i) * 16.0
+			_add_box(root, "Rough road repair strip", Vector3(0.0, -0.041, z), Vector3(ROAD_WIDTH - 0.4, 0.018, 1.1), _material(Color(0.18, 0.17, 0.15)))
+		for i in range(3):
+			_add_box(root, "Shallow pothole marking", Vector3(-3.0 + float(i) * 2.8, -0.039, -32.0 + float(i) * 25.0), Vector3(0.75, 0.02, 1.25), _material(Color(0.055, 0.06, 0.065)))
+	elif surface_name == "Loose gravel":
+		var rng := RandomNumberGenerator.new()
+		rng.seed = index * 7919 + 17
+		for i in range(70):
+			var pebble := _add_box(root, "Highway gravel", Vector3(rng.randf_range(-5.6, 5.6), -0.035, rng.randf_range(-58.0, 58.0)), Vector3(rng.randf_range(0.08, 0.22), 0.035, rng.randf_range(0.12, 0.3)), _material(Color(0.42, 0.39, 0.33)))
+			pebble.rotation_degrees.y = rng.randf_range(0.0, 180.0)

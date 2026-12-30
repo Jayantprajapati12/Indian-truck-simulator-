@@ -25,6 +25,7 @@ var job_board_panel: PanelContainer
 var job_board_list: VBoxContainer
 var trailer: CargoTrailer
 var truck_audio: TruckAudio
+var last_audio_gear := 1
 var world_streamer: IndianWorldStreamer
 var rain_particles: GPUParticles3D
 var tyre_spray_particles: Array[GPUParticles3D] = []
@@ -73,6 +74,7 @@ func _ready() -> void:
 	add_child(truck_audio)
 	truck.apply_truck_profile(Career.get_selected_truck_profile())
 	_restore_driving_state()
+	last_audio_gear = truck.current_gear
 	_build_vehicle_lights()
 	_build_wipers()
 	_build_exhaust_effect()
@@ -1356,6 +1358,10 @@ func _process(delta: float) -> void:
 	if is_instance_valid(truck):
 		_update_driver_needs(delta)
 		truck_audio.update_engine(truck.engine_rpm, Input.get_action_strength("accelerate"), truck.engine_running)
+		if truck.current_gear != last_audio_gear:
+			if truck.engine_running:
+				truck_audio.play_gear_shift()
+			last_audio_gear = truck.current_gear
 		if Input.is_action_just_pressed("brake") and absf(truck.current_speed_kmh) > 8.0:
 			truck_audio.play_air_brake()
 		if Input.is_action_just_pressed("interact"):

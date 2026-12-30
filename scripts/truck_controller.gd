@@ -159,11 +159,67 @@ func _build_truck_detail_meshes() -> void:
 	if right_mirror != null:
 		_add_visual_box(details, "RightMirrorGlass", Vector3(1.25, 2.05, -1.65), Vector3(0.035, 0.28, 0.24), glass)
 
+	_build_cabin_interior()
+
 	# Metallic hubs follow each wheel's suspension and rotation.
 	for wheel_path in ["FrontLeftWheel", "FrontRightWheel", "RearLeftWheel", "RearRightWheel"]:
 		var wheel := get_node_or_null(NodePath(wheel_path)) as VehicleWheel3D
 		if wheel != null:
 			_add_wheel_hub(wheel, chrome, dark_metal)
+
+func _build_cabin_interior() -> void:
+	if get_node_or_null("CabinInterior") != null:
+		return
+	var interior := Node3D.new()
+	interior.name = "CabinInterior"
+	add_child(interior)
+	var dash_material := _visual_material(Color(0.055, 0.065, 0.07), 0.78, 0.12)
+	var trim_material := _visual_material(Color(0.20, 0.22, 0.23), 0.48, 0.42)
+	var seat_material := _visual_material(Color(0.095, 0.105, 0.11), 0.92, 0.0)
+	var display_material := _visual_material(Color(0.025, 0.11, 0.13), 0.3, 0.08)
+	_add_visual_box(interior, "Dashboard", Vector3(0.0, 1.34, -1.48), Vector3(1.82, 0.34, 0.48), dash_material)
+	_add_visual_box(interior, "InstrumentHood", Vector3(-0.48, 1.57, -1.27), Vector3(0.76, 0.16, 0.30), dash_material)
+	_add_visual_box(interior, "CentreConsole", Vector3(0.52, 1.12, -0.92), Vector3(0.48, 0.30, 0.72), trim_material)
+	_add_visual_box(interior, "InstrumentDisplay", Vector3(-0.48, 1.49, -1.105), Vector3(0.55, 0.12, 0.025), display_material)
+	_add_visual_box(interior, "CentreDisplay", Vector3(0.52, 1.47, -1.24), Vector3(0.28, 0.19, 0.025), display_material)
+	var steering_wheel := MeshInstance3D.new()
+	steering_wheel.name = "SteeringWheel"
+	var steering_ring := TorusMesh.new()
+	steering_ring.inner_radius = 0.235
+	steering_ring.outer_radius = 0.285
+	steering_ring.rings = 10
+	steering_ring.ring_segments = 24
+	steering_wheel.mesh = steering_ring
+	steering_wheel.position = Vector3(-0.48, 1.48, -0.96)
+	steering_wheel.material_override = trim_material
+	interior.add_child(steering_wheel)
+	var steering_column := MeshInstance3D.new()
+	steering_column.name = "SteeringColumn"
+	var column_mesh := CylinderMesh.new()
+	column_mesh.top_radius = 0.055
+	column_mesh.bottom_radius = 0.075
+	column_mesh.height = 0.48
+	steering_column.mesh = column_mesh
+	steering_column.position = Vector3(-0.48, 1.35, -0.82)
+	steering_column.rotation.x = PI * 0.5
+	steering_column.material_override = trim_material
+	interior.add_child(steering_column)
+	for seat_side in [-1.0, 1.0]:
+		var seat_x := seat_side * 0.52
+		_add_visual_box(interior, "SeatBase_%s" % str(seat_side), Vector3(seat_x, 0.96, -0.02), Vector3(0.58, 0.18, 0.72), seat_material)
+		_add_visual_box(interior, "SeatBack_%s" % str(seat_side), Vector3(seat_x, 1.34, 0.28), Vector3(0.58, 0.72, 0.18), seat_material, Vector3(-0.12, 0.0, 0.0))
+	var gear_lever := MeshInstance3D.new()
+	gear_lever.name = "GearLever"
+	var lever_mesh := CylinderMesh.new()
+	lever_mesh.top_radius = 0.035
+	lever_mesh.bottom_radius = 0.045
+	lever_mesh.height = 0.38
+	gear_lever.mesh = lever_mesh
+	gear_lever.position = Vector3(0.35, 1.25, -0.55)
+	gear_lever.material_override = trim_material
+	interior.add_child(gear_lever)
+	_add_visual_box(interior, "DoorTrimLeft", Vector3(-0.94, 1.25, -0.65), Vector3(0.10, 0.48, 1.25), dash_material)
+	_add_visual_box(interior, "DoorTrimRight", Vector3(0.94, 1.25, -0.65), Vector3(0.10, 0.48, 1.25), dash_material)
 
 func _add_wheel_hub(wheel: VehicleWheel3D, hub_material: Material, inset_material: Material) -> void:
 	var hub := MeshInstance3D.new()

@@ -1446,11 +1446,14 @@ func _process(delta: float) -> void:
 			job_button.text = "DELIVERY IN PROGRESS"
 			job_button.disabled = true
 			if Career.can_complete_trip():
-				var delivery_result: Dictionary = Career.complete_trip()
-				if bool(delivery_result.get("ok", false)):
-					trailer.load_cargo(0.0)
-					truck.set_cargo_mass(trailer.cargo_mass_kg)
-					status_label.text = "DELIVERED | NET ₹%d" % int(delivery_result.get("net", 0))
+				if Career.is_delivery_stop_ready(truck.current_speed_kmh):
+					var delivery_result: Dictionary = Career.complete_trip()
+					if bool(delivery_result.get("ok", false)):
+						trailer.load_cargo(0.0)
+						truck.set_cargo_mass(trailer.cargo_mass_kg)
+						status_label.text = "DELIVERED | NET ₹%d" % int(delivery_result.get("net", 0))
+				else:
+					dialogue_label.text = "DESTINATION REACHED: Stop the truck to unload cargo."
 		if distance_since_save >= 500.0:
 			GameSave.fuel_litres = truck.fuel_litres
 			GameSave.save_game()

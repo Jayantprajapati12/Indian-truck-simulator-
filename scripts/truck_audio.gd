@@ -4,15 +4,18 @@ class_name TruckAudio
 var engine_player: AudioStreamPlayer
 var horn_player: AudioStreamPlayer
 var brake_player: AudioStreamPlayer
+var gear_player: AudioStreamPlayer
 var _engine_running := true
 
 func _ready() -> void:
 	engine_player = _make_player("DieselEngine", _make_loop(110.0, 0.42, 3), -13.0)
 	horn_player = _make_player("TruckHorn", _make_tone(392.0, 0.8, 2), -5.0)
 	brake_player = _make_player("AirBrake", _make_noise_burst(0.22), -10.0)
+	gear_player = _make_player("GearShift", _make_shift_sound(), -9.0)
 	add_child(engine_player)
 	add_child(horn_player)
 	add_child(brake_player)
+	add_child(gear_player)
 	engine_player.play()
 
 func update_engine(rpm: float, throttle: float, running: bool) -> void:
@@ -27,6 +30,17 @@ func play_horn() -> void:
 
 func play_air_brake() -> void:
 	brake_player.play()
+
+func play_gear_shift() -> void:
+	gear_player.play()
+
+func _make_shift_sound() -> AudioStreamWAV:
+	return _make_pcm(0.18, func(t: float) -> float:
+		var envelope := exp(-t * 19.0)
+		var clunk := sin(TAU * 92.0 * t) * 0.48
+		var metallic := sin(TAU * 610.0 * t) * 0.12
+		return (clunk + metallic) * envelope
+	, false)
 
 func _make_player(player_name: String, stream: AudioStreamWAV, volume: float) -> AudioStreamPlayer:
 	var player := AudioStreamPlayer.new()

@@ -26,6 +26,8 @@ jobs:
         run: godot --headless --path . --script tests/traffic_signal_test.gd
       - name: Run turn indicator regression tests
         run: godot --headless --path . --script tests/turn_indicator_test.gd
+      - name: Run hazard warning light regression tests
+        run: godot --headless --path . --script tests/hazard_light_test.gd
       - name: Run player signal braking regression tests
         run: godot --headless --path . --script tests/player_signal_braking_test.gd
       - name: Run opposing traffic phase regression tests

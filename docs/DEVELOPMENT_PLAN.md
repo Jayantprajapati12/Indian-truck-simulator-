@@ -38,7 +38,7 @@
 3. Replace synthesized placeholder audio with recorded/engineered diesel RPM/load layers, gear changes, air brakes, horns, indicators, tyre/road noise, rain and ambient traffic.
 4. Expand traffic AI: add lane discipline, turn signals, safe overtaking, full intersection right-of-way, buses/motorcycles/tractors behavior and pedestrian-safe zones. Timed red/amber/green lights now make traffic slow and stop at village T-junction approaches.
 5. Build navigable road network and route guidance: real junctions, city streets, village links, weighbridges, depots, dhabas, NPC route choices and destination triggers. Toll plaza visuals and a one-time crossing fee are now implemented, but full road-network navigation remains outstanding.
-6. Add weather depth: current rain/fog, wet-road visuals and wipers are prototypes; add puddle physics, tyre spray, changing visibility, weather transitions and water interaction.
+6. Add weather depth: current rain/fog, wet-road visuals and wipers are prototypes; add puddle physics, more detailed tyre spray, changing visibility, weather transitions and water interaction.
 7. Add mountain/ghat roads, elevation, curves, bridges, tunnels, drainage, roadworks and roadside details.
 8. Complete career gameplay: truck purchase/sale, accessory customization, cargo selection/loading, driver assignment, parallel hired-driver trips, service-centre location requirements, repair and operating expenses. Paid fuel-station refuelling is now present.
 9. Add save migration/versioning, settings, graphics quality options, control remapping and accessibility.

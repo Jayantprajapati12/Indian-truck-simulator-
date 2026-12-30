@@ -40,8 +40,10 @@ func _physics_process(delta: float) -> void:
 			desired_speed = minf(desired_speed, safe_speed)
 			braking_for_traffic = true
 			if obstacle.is_in_group("traffic"):
-				# Keep a little more distance behind slower traffic than static objects.
+				# Follow slower traffic while moving toward the outer shoulder, never into the opposing lane.
 				desired_speed = minf(desired_speed, maxf(0.0, (gap - safe_following_gap_m) * 0.55))
+				if gap < detection_distance_m * 0.72:
+					_avoidance_offset = signf(_base_lane_x) * 1.15
 
 	var rate := braking_mps2 if braking_for_traffic else acceleration_mps2
 	current_speed_mps = move_toward(current_speed_mps, desired_speed, rate * delta)

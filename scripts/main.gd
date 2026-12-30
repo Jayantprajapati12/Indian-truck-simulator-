@@ -413,7 +413,7 @@ func _build_mobile_controls() -> void:
 	_make_action_button(root, "LIGHTS", Vector2(22, -250), Vector2(82, 52), _toggle_headlights)
 	_make_action_button(root, "WEATHER", Vector2(112, -250), Vector2(82, 52), _cycle_weather)
 	_make_action_button(root, "WALK / DRIVE", Vector2(22, -310), Vector2(90, 50), _toggle_walk_mode)
-	_make_action_button(root, "TALK (E)", Vector2(120, -310), Vector2(82, 50), _talk_to_guide)
+	_make_action_button(root, "TALK (E)", Vector2(120, -310), Vector2(58, 50), _talk_to_guide)
 	var horn := Button.new()
 	horn.text = "HORN"
 	horn.custom_minimum_size = Vector2(82, 58)

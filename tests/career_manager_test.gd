@@ -48,7 +48,7 @@ func _initialize() -> void:
 		"gross": 40000,
 		"fuel_cost": 3900,
 		"driver_cost": 1800,
-		"finish_at": 2000000000.0,
+		"finish_at": Time.get_unix_time_from_system() + 18000.0,
 		"duration_hours": 5.0
 	}
 	assert(manager.is_valid_dispatch_record(valid_dispatch, true), "Complete dispatch record should be accepted")
@@ -75,6 +75,9 @@ func _initialize() -> void:
 	invalid_dispatch = valid_dispatch.duplicate(true)
 	invalid_dispatch["driver_cost"] = 100001
 	assert(not manager.is_valid_dispatch_record(invalid_dispatch, true), "Unbounded driver costs must be rejected")
+	invalid_dispatch = valid_dispatch.duplicate(true)
+	invalid_dispatch["distance_km"] = "not-a-number"
+	assert(not manager.is_valid_dispatch_record(invalid_dispatch, true), "Non-numeric dispatch fields must be rejected")
 
 	manager.owned_trucks.append("ashok_8x4")
 	var duplicate_dispatch := valid_dispatch.duplicate(true)

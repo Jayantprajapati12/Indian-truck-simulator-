@@ -27,6 +27,7 @@
 - [x] Diesel exhaust smoke particle prototype, load/throttle-responsive particle density and engine-off shutoff
 - [x] Left/right indicator lamp blink visuals tied to the truck indicator state
 - [x] Automatic player turn-indicator cancellation after steering returns to centre; traffic avoidance indicators
+- [x] Player and trailer red/amber signal braking with regression tests; live cabin speed/RPM/gear/fuel readout
 - [x] Mixed 3D traffic prototypes with cars, buses and light goods vehicles
 - [x] Rollover detection with an on-screen crane recovery action, visible crane prototype and recovery fee
 

@@ -6,7 +6,7 @@ const TRUCK_PROFILES := {
 	"starter_truck":{"name":"Light Haul 4x2","capacity_kg":6000.0,"torque_nm":1250.0,"power_kw":210.0,"price":0,"max_speed_kmh":95.0},
 	"mid_truck":{"name":"Cargo 6x2","capacity_kg":14000.0,"torque_nm":1800.0,"power_kw":280.0,"price":650000,"max_speed_kmh":90.0},
 	"heavy_truck":{"name":"Heavy 10-Wheeler","capacity_kg":25000.0,"torque_nm":2400.0,"power_kw":360.0,"price":1450000,"max_speed_kmh":85.0},
-	"super_truck":{"name":"Multi-Axle Hauler","capacity_kg":25000.0,"torque_nm":2900.0,"power_kw":430.0,"price":2600000,"max_speed_kmh":80.0}
+	"super_truck":{"name":"Multi-Axle Hauler","capacity_kg":35000.0,"torque_nm":2900.0,"power_kw":430.0,"price":2600000,"max_speed_kmh":80.0}
 }
 const ROUTES := [["Bhopal","Indore",195.0],["Bhopal","Jabalpur",320.0],["Bhopal","Ujjain",145.0],["Indore","Nagpur",420.0],["Bhopal","Gwalior",430.0],["Indore","Pune",560.0],["Jabalpur","Raipur",360.0],["Ujjain","Jaipur",510.0],["Bhopal","Sagar",175.0],["Indore","Ahmedabad",390.0]]
 const CARGO_TYPES := [["Parcel boxes",1200.0],["Food supplies",2200.0],["Electrical goods",3500.0],["Furniture",4800.0],["Cement bags",6000.0],["Steel coils",8000.0],["Farm equipment",10000.0],["Packaged machinery",14000.0],["Construction materials",18000.0],["Industrial machinery",24000.0]]
@@ -81,7 +81,8 @@ func accept_next_job() -> bool:
 	if active_trip.is_empty():
 		return false
 	active_trip["status"] = "active"
-	next_job_number += 1
+	var selected_index := int(str(active_trip.job_id).trim_prefix("MP-"))
+	next_job_number = posmod(selected_index, job_templates.size()) + 1
 	save_career()
 	return true
 

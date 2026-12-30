@@ -286,6 +286,47 @@ func dispatch_driver_to_truck(driver_index: int, truck_id: String) -> bool:
 	save_career()
 	return true
 
+func dispatch_rental_driver_to_truck(truck_id: String) -> bool:
+	if not owned_trucks.has(truck_id) or truck_id == selected_truck:
+		return false
+	for dispatch in driver_dispatches:
+		if str(dispatch.get("truck_id", "")) == truck_id:
+			return false
+	var profile: Dictionary = TRUCK_PROFILES.get(truck_id, {})
+	if profile.is_empty():
+		return false
+	var chosen: Dictionary = {}
+	for offset in range(job_templates.size()):
+		var index := posmod(next_job_number - 1 + offset, job_templates.size())
+		var template: Dictionary = job_templates[index]
+		if float(template.weight_kg) <= float(profile.get("capacity_kg", 0.0)):
+			chosen = template.duplicate(true)
+			next_job_number = posmod(index + 1, job_templates.size()) + 1
+			break
+	if chosen.is_empty():
+		return false
+	var category := str(profile.get("category", "D"))
+	var distance := float(chosen.distance_km)
+	var gross := int(distance * float(CATEGORY_RATE_PER_KM.get(category, 95.0)) + float(chosen.weight_kg) * 0.8)
+	var duration_hours := distance / 55.0 + 1.5
+	var rental_number := driver_dispatches.size() + 1
+	driver_dispatches.append({
+		"driver_name":"Rental Driver %02d" % rental_number,
+		"driver_index":-1,
+		"truck_id":truck_id,
+		"truck_name":str(profile.get("name", truck_id)),
+		"category":category,
+		"route":str(chosen.route),
+		"distance_km":distance,
+		"gross":gross,
+		"fuel_cost":int(distance * 20.0),
+		"driver_cost":int(DRIVER_TRIP_RENT.get(category, 3000)),
+		"finish_at":Time.get_unix_time_from_system() + duration_hours * 3600.0,
+		"duration_hours":duration_hours
+	})
+	save_career()
+	return true
+
 func settle_driver_dispatches() -> void:
 	var now := Time.get_unix_time_from_system()
 	var changed := false

@@ -403,17 +403,17 @@ func _build_mobile_controls() -> void:
 	_make_hold(root, "▶", Vector2(104, -100), Vector2(72, 70), "steer_right", false)
 	_make_hold(root, "BRAKE", Vector2(-190, -100), Vector2(82, 70), "brake", true)
 	_make_hold(root, "GAS", Vector2(-100, -100), Vector2(82, 70), "accelerate", true)
-	_make_action_button(root, "↔ FWD / REV", Vector2(-285, -100), Vector2(88, 58), _toggle_direction)
-	_make_action_button(root, "AUTO / MAN", Vector2(-285, -165), Vector2(88, 52), _toggle_transmission_mode)
-	_make_action_button(root, "GEAR +", Vector2(-285, -225), Vector2(88, 48), func(): truck.shift_up())
-	_make_action_button(root, "GEAR -", Vector2(-285, -275), Vector2(88, 48), func(): truck.shift_down())
+	_make_action_button_right(root, "↔ FWD / REV", Vector2(-180, -240), Vector2(82, 50), _toggle_direction)
+	_make_action_button_right(root, "AUTO / MAN", Vector2(-90, -240), Vector2(82, 50), _toggle_transmission_mode)
+	_make_action_button_right(root, "GEAR +", Vector2(-180, -300), Vector2(82, 48), func(): truck.shift_up())
+	_make_action_button_right(root, "GEAR -", Vector2(-90, -300), Vector2(82, 48), func(): truck.shift_down())
 	_make_hold(root, "HANDBRAKE", Vector2(-190, -178), Vector2(82, 58), "handbrake", true)
 	_make_action_button(root, "LEFT IND", Vector2(22, -178), Vector2(82, 58), func(): truck.toggle_left_indicator())
 	_make_action_button(root, "RIGHT IND", Vector2(112, -178), Vector2(82, 58), func(): truck.toggle_right_indicator())
 	_make_action_button(root, "LIGHTS", Vector2(22, -250), Vector2(82, 52), _toggle_headlights)
 	_make_action_button(root, "WEATHER", Vector2(112, -250), Vector2(82, 52), _cycle_weather)
-	_make_action_button(root, "WALK / DRIVE", Vector2(205, -250), Vector2(105, 52), _toggle_walk_mode)
-	_make_action_button(root, "TALK (E)", Vector2(205, -310), Vector2(105, 52), _talk_to_guide)
+	_make_action_button(root, "WALK / DRIVE", Vector2(22, -310), Vector2(90, 50), _toggle_walk_mode)
+	_make_action_button(root, "TALK (E)", Vector2(120, -310), Vector2(82, 50), _talk_to_guide)
 	var horn := Button.new()
 	horn.text = "HORN"
 	horn.custom_minimum_size = Vector2(82, 58)
@@ -443,6 +443,17 @@ func _toggle_direction() -> void:
 func _toggle_transmission_mode() -> void:
 	truck.toggle_transmission_mode()
 	dialogue_label.text = "MANUAL TRANSMISSION" if truck.manual_transmission else "AUTOMATIC TRANSMISSION"
+
+func _make_action_button_right(root: Control, caption: String, offset: Vector2, button_size: Vector2, callback: Callable) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size = button_size
+	button.size = button_size
+	button.add_theme_font_size_override("font_size", 10)
+	button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	button.position = offset
+	button.pressed.connect(callback)
+	root.add_child(button)
 
 func _on_job_button_pressed() -> void:
 	if Career.active_trip.is_empty():

@@ -472,6 +472,8 @@ func _recover_truck_with_crane() -> void:
 	if recovery_in_progress or rollover_elapsed < 1.0:
 		return
 	recovery_in_progress = true
+	truck.controls_enabled = false
+	truck.freeze = true
 	if is_instance_valid(recovery_button):
 		recovery_button.disabled = true
 		recovery_button.text = "CRANE IS RECOVERING..."
@@ -479,8 +481,8 @@ func _recover_truck_with_crane() -> void:
 	crane.name = "RecoveryCraneTruck"
 	crane.global_position = truck.global_position + Vector3(6.0, 0.0, 0.0)
 	add_child(crane)
-	_add_traffic_box(crane,"CraneCarrier",Vector3(0,0.85,0),Vector3(2.25,1.35,5.8),_mat(Color(0.82,0.62,0.08)))
-	_add_traffic_box(crane,"CraneCab",Vector3(0,1.65,-1.75),Vector3(1.85,1.55,1.8),_mat(Color(0.86,0.68,0.10)))
+	_add_traffic_box(crane, "CraneCarrier", Vector3(0,0.85,0), Vector3(2.25,1.35,5.8), _mat(Color(0.82,0.62,0.08)))
+	_add_traffic_box(crane, "CraneCab", Vector3(0,1.65,-1.75), Vector3(1.85,1.55,1.8), _mat(Color(0.86,0.68,0.10)))
 	var boom := MeshInstance3D.new()
 	var boom_mesh := BoxMesh.new()
 	boom_mesh.size = Vector3(0.38,0.38,5.5)
@@ -489,21 +491,45 @@ func _recover_truck_with_crane() -> void:
 	boom.rotation.x = -0.45
 	boom.material_override = _mat(Color(0.22,0.24,0.25))
 	crane.add_child(boom)
+	var cable := MeshInstance3D.new()
+	var cable_mesh := CylinderMesh.new()
+	cable_mesh.top_radius = 0.025
+	cable_mesh.bottom_radius = 0.025
+	cable_mesh.height = 3.2
+	cable.mesh = cable_mesh
+	cable.position = Vector3(0,1.55,-2.4)
+	cable.material_override = _mat(Color(0.07,0.07,0.07))
+	crane.add_child(cable)
 	var hook := MeshInstance3D.new()
-	var hook_mesh := CylinderMesh.new()
-	hook_mesh.top_radius = 0.045
-	hook_mesh.bottom_radius = 0.045
-	hook_mesh.height = 2.0
+	var hook_mesh := TorusMesh.new()
+	hook_mesh.inner_radius = 0.10
+	hook_mesh.outer_radius = 0.16
+	hook_mesh.rings = 8
+	hook_mesh.ring_segments = 10
 	hook.mesh = hook_mesh
-	hook.position = Vector3(0,2.0,-2.4)
+	hook.position = Vector3(0,0.0,-2.4)
+	hook.rotation_degrees.x = 90.0
 	hook.material_override = _mat(Color(0.18,0.18,0.18))
 	crane.add_child(hook)
-	# Crane service rights the truck and places it safely beside the road.
-	truck.global_position += Vector3(0.0, 1.15, 0.0)
-	truck.global_rotation = Vector3(0.0, truck.global_rotation.y, 0.0)
+	var original_position := truck.global_position
+	var upright_rotation := Vector3(0.0, truck.global_rotation.y, 0.0)
+	var tween := create_tween()
+	tween.set_trans(Tween.TRANS_SINE)
+	tween.set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(hook, "position:y", -0.9, 1.2)
+	tween.parallel().tween_property(cable, "scale:y", 1.45, 1.2)
+	tween.tween_interval(0.45)
+	tween.tween_property(truck, "global_position", original_position + Vector3(0.0, 1.35, 0.0), 1.3)
+	tween.parallel().tween_property(truck, "global_rotation", upright_rotation, 1.3)
+	tween.tween_property(hook, "position:y", 0.0, 1.2)
+	tween.parallel().tween_property(cable, "scale:y", 1.0, 1.2)
+	await tween.finished
+	truck.global_position = original_position + Vector3(0.0, 0.65, 0.0)
+	truck.global_rotation = upright_rotation
 	truck.linear_velocity = Vector3.ZERO
 	truck.angular_velocity = Vector3.ZERO
 	truck.current_speed_kmh = 0.0
+	truck.freeze = false
 	truck.controls_enabled = true
 	truck.sleeping = false
 	Career.balance = maxi(0, Career.balance - 5000)
@@ -517,10 +543,9 @@ func _recover_truck_with_crane() -> void:
 		recovery_button.disabled = false
 		recovery_button.text = "🚧 CRANE RECOVERY  |  ₹5,000"
 	dialogue_label.text = "क्रेन रिकवरी पूरी। सर्विस शुल्क ₹5,000।"
-	get_tree().create_timer(3.0).timeout.connect(func():
-		if is_instance_valid(crane):
-			crane.queue_free()
-	)
+	await get_tree().create_timer(2.0).timeout
+	if is_instance_valid(crane):
+		crane.queue_free()
 	recovery_in_progress = false
 
 func _spawn_traffic() -> void:

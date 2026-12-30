@@ -41,6 +41,8 @@ var indicator_left := false
 var indicator_right := false
 var engine_running := true
 var controls_enabled := true
+var reverse_selected := false
+var manual_transmission := false
 var road_surface_name := "Asphalt"
 var target_friction_slip := 2.8
 var target_suspension_scale := 1.0
@@ -64,28 +66,29 @@ func _physics_process(delta: float) -> void:
 	var steering_input := Input.get_axis("steer_left", "steer_right") if controls_enabled else 0.0
 	steering = move_toward(steering, steering_input * max_steering_angle, steering_response * delta)
 
-	var forward_speed := linear_velocity.dot(-global_transform.basis.z)
-	current_speed_kmh = forward_speed * 3.6
-	_update_transmission(absf(forward_speed))
+	var signed_speed := linear_velocity.dot(-global_transform.basis.z)
+	current_speed_kmh = signed_speed * 3.6
+	if not manual_transmission:
+		_update_transmission(absf(signed_speed))
+	else:
+		_update_manual_rpm(absf(signed_speed))
 	engine_force = 0.0
 	brake = 0.0
 
-	if engine_running and fuel_litres > 0.0 and throttle > 0.0:
-		if forward_speed < -0.6:
-			brake = service_brake_power * throttle
-		elif forward_speed < max_forward_speed_kmh / 3.6:
-			var torque := _torque_at_rpm(engine_rpm)
+	if brake_input > 0.0:
+		brake = service_brake_power * (1.0 - brake_wear * 0.004) * brake_input
+	elif engine_running and fuel_litres > 0.0 and throttle > 0.0:
+		var desired_sign := -1.0 if reverse_selected else 1.0
+		if signed_speed * desired_sign < -0.6:
+			brake = service_brake_power * 0.8 * throttle
+		elif absf(signed_speed) < (max_reverse_speed_kmh if reverse_selected else max_forward_speed_kmh) / 3.6:
+			var torque := reverse_torque_nm if reverse_selected else _torque_at_rpm(engine_rpm)
 			var angular_speed := maxf(engine_rpm * TAU / 60.0, 1.0)
-			var power_limited_torque := engine_power_kw * 1000.0 / angular_speed
-			torque = minf(torque, power_limited_torque)
-			var wheel_force := torque * gear_ratios[current_gear - 1] * final_drive_ratio * drivetrain_efficiency / wheel_radius_m
-			engine_force = wheel_force * throttle
-	elif brake_input > 0.0:
-		if forward_speed > 0.8:
-			brake = service_brake_power * (1.0 - brake_wear * 0.004) * brake_input
-			brake_wear = minf(100.0, brake_wear + brake_input * delta * 0.002)
-		elif forward_speed > -max_reverse_speed_kmh / 3.6 and fuel_litres > 0.0:
-			engine_force = -(reverse_torque_nm * final_drive_ratio * drivetrain_efficiency / wheel_radius_m) * brake_input
+			if not reverse_selected:
+				torque = minf(torque, engine_power_kw * 1000.0 / angular_speed)
+			var ratio := gear_ratios[current_gear - 1] if not reverse_selected else 1.0
+			var wheel_force := torque * ratio * final_drive_ratio * drivetrain_efficiency / wheel_radius_m
+			engine_force = wheel_force * throttle * desired_sign
 
 	if controls_enabled and Input.is_action_pressed("handbrake"):
 		brake = maxf(brake, service_brake_power * 1.8)
@@ -100,6 +103,27 @@ func _physics_process(delta: float) -> void:
 		fuel_used_litres += consumed
 		if fuel_litres <= 0.0:
 			engine_running = false
+
+func _update_manual_rpm(speed_mps: float) -> void:
+	var wheel_rps := speed_mps / (TAU * wheel_radius_m)
+	var ratio := gear_ratios[clampi(current_gear - 1, 0, gear_ratios.size() - 1)] * final_drive_ratio
+	engine_rpm = clampf(maxf(idle_rpm, wheel_rps * 60.0 * ratio), idle_rpm, redline_rpm)
+
+func shift_up() -> void:
+	if manual_transmission:
+		current_gear = mini(current_gear + 1, gear_ratios.size())
+
+func shift_down() -> void:
+	if manual_transmission:
+		current_gear = maxi(current_gear - 1, 1)
+
+func toggle_direction() -> void:
+	if absf(current_speed_kmh) < 2.0:
+		reverse_selected = not reverse_selected
+
+func toggle_transmission_mode() -> void:
+	manual_transmission = not manual_transmission
+	current_gear = 1
 
 func _update_transmission(speed_mps: float) -> void:
 	var wheel_rps := speed_mps / (TAU * wheel_radius_m)
@@ -160,7 +184,7 @@ func _update_surface_response(delta: float) -> void:
 func apply_truck_profile(profile: Dictionary) -> void:
 	peak_torque_nm = float(profile.get("torque_nm", peak_torque_nm))
 	engine_power_kw = float(profile.get("power_kw", engine_power_kw))
-	max_forward_speed_kmh = float(profile.get("max_speed_kmh", max_forward_speed_kmh))
+	max_forward_speed_kmh = clampf(float(profile.get("max_speed_kmh", max_forward_speed_kmh)), 120.0, 220.0)
 
 func apply_distance_wear(distance_m: float) -> void:
 	if distance_m <= 0.0:

@@ -145,6 +145,7 @@ func _setup_input() -> void:
 	_add_key("refuel", KEY_G)
 	_add_key("engine_toggle", KEY_I)
 	_add_key("cycle_horn", KEY_H)
+	_add_key("toggle_cruise_control", KEY_V)
 
 func _add_key(action: String, key: Key) -> void:
 	if not InputMap.has_action(action):
@@ -1292,6 +1293,7 @@ func _build_mobile_controls() -> void:
 	_make_action_button(root, "DHABA MEAL", Vector2(22, -370), Vector2(110, 48), _try_dhaba_meal)
 	_make_action_button(root, "REFUEL (G)", Vector2(140, -370), Vector2(110, 48), _try_refuel)
 	_make_action_button(root, "ENGINE (I)", Vector2(22, -425), Vector2(110, 48), _toggle_engine)
+	_make_action_button(root, "CRUISE (V)", Vector2(140, -425), Vector2(110, 48), _toggle_cruise_control)
 	_build_virtual_steering(root)
 	var horn := Button.new()
 	horn.text = "HORN"
@@ -1324,6 +1326,15 @@ func _cycle_horn_type() -> void:
 	var mode := truck_audio.cycle_horn()
 	status_label.text = "HORN TYPE: " + mode
 
+
+func _toggle_cruise_control() -> void:
+	if not is_instance_valid(truck):
+		return
+	var enabled := truck.toggle_cruise_control()
+	if enabled:
+		dialogue_label.text = "CRUISE CONTROL: %.0f km/h" % truck.cruise_target_speed_kmh
+	else:
+		dialogue_label.text = "CRUISE CONTROL OFF (20 km/h से ऊपर, आगे की दिशा में चालू करें)।"
 
 func _toggle_engine() -> void:
 	if not is_instance_valid(truck):

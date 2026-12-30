@@ -150,3 +150,35 @@ func load_game() -> bool:
 	if saved_weather_state not in ["CLEAR", "RAIN", "FOG", "COLD", "SNOW"]:
 		saved_weather_state = "CLEAR"
 	return true
+
+func _safe_number(value: Variant, fallback: float, minimum: float, maximum: float) -> float:
+	if typeof(value) != TYPE_INT and typeof(value) != TYPE_FLOAT:
+		return fallback
+	var number := float(value)
+	if not is_finite(number):
+		return fallback
+	return clampf(number, minimum, maximum)
+
+func _safe_vector3(value: Variant, fallback: Vector3, limit: float) -> Vector3:
+	if typeof(value) != TYPE_VECTOR3:
+		return fallback
+	var candidate: Vector3 = value
+	if not is_finite(candidate.x) or not is_finite(candidate.y) or not is_finite(candidate.z):
+		return fallback
+	return Vector3(
+		clampf(candidate.x, -limit, limit),
+		clampf(candidate.y, -limit, limit),
+		clampf(candidate.z, -limit, limit)
+	)
+
+func _sanitize_owned_trucks(value: Variant) -> Array[String]:
+	var clean: Array[String] = []
+	if value is Array:
+		for item in value:
+			if item is String:
+				var truck_id := item.strip_edges()
+				if not truck_id.is_empty() and truck_id.length() <= 64 and not clean.has(truck_id):
+					clean.append(truck_id)
+	if clean.is_empty():
+		clean.append("starter_truck")
+	return clean

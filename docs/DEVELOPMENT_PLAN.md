@@ -23,12 +23,13 @@
 - [x] Contract cargo is loaded onto the trailer when accepted and unloaded on delivery; empty and loaded trailer mass affects the truck
 - [x] Prototype exterior accessory geometry: bull bar, mirrors and roof bar
 - [x] Procedural 3D truck exterior detail pass: glazing, grille, lamps, steps, fuel tanks, exhaust stacks and metallic wheel hubs
+- [x] Toggleable procedural cabin interior with dashboard, steering wheel, instrument display, centre console and seats
 - [x] Diesel exhaust smoke particle prototype, load/throttle-responsive particle density and engine-off shutoff
 - [x] Left/right indicator lamp blink visuals tied to the truck indicator state
 - [x] Mixed 3D traffic prototypes with cars, buses and light goods vehicles
 - [x] Rollover detection with an on-screen crane recovery action, visible crane prototype and recovery fee
 
-- Procedural diesel engine, horn and air-brake sound effects (placeholder synthesis, not recorded vehicle audio)
+- Procedural diesel engine, horn, air-brake and gear-change sound effects (placeholder synthesis, not recorded vehicle audio)
 - Roadside diesel station props and paid refuelling interaction; dhaba meal purchase and driver energy
 
 ## Remaining major work
@@ -44,9 +45,9 @@
 10. Profile frame time, memory and chunk generation on the target Android phone; optimize before increasing world density.
 
 ## Known limitations
-- The new procedural truck detail, traffic vehicle bodies and recovery crane are low-poly prototype geometry, not authored high-detail vehicle assets; no photorealistic texture packs or unique truck GLB models have been added yet.
+- The procedural truck exterior/interior, traffic vehicle bodies and recovery crane are low-poly prototype geometry, not authored high-detail vehicle assets; no photorealistic texture packs or unique truck GLB models have been added yet.
 - Crane recovery animates a cable and hook and rights the truck for ₹5,000, but the hook is not physically attached and cable tension/winch forces are not simulated.
-- Exhaust smoke and indicator lamp flashing are prototype visual effects; diesel audio, air-brake audio and a fully animated lighting/electrical system are still outstanding.
+- Exhaust smoke, indicator lamp flashing and tyre spray are prototype visual effects; synthesized diesel, horn, air-brake and gear-change audio still needs recorded/engineered samples and a fully animated lighting/electrical system is still outstanding.
 - All current scenery and vehicle models are prototype placeholder geometry, not photorealistic assets.
 - Traffic obstacle braking and signal compliance are simple ray-based prototypes. Timed red/amber/green signals are present at village T-junctions, but cross-traffic right-of-way, overtaking and safe lane changes are not implemented.
 - Rain/fog, wet-road material response, animated wipers and speed-responsive tyre spray are prototypes. Puddle physics, deeper water interaction and changing road-water depth are not implemented.

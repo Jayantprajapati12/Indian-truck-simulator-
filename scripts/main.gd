@@ -242,6 +242,8 @@ func _build_environment() -> void:
 	env.glow_enabled = true
 	env.glow_intensity = 0.32
 	env.glow_strength = 0.55
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_BG
+	env.ambient_light_sky_contribution = 0.72
 	world_environment.environment = env
 	add_child(world_environment)
 
@@ -835,16 +837,16 @@ func _update_vehicle_effects(delta: float) -> void:
 	var dusty_surface := truck.road_surface_name in ["Kachha dirt", "Wet mud", "Loose gravel", "Kachha gravel"]
 	if is_instance_valid(dust_particles):
 		dust_particles.emitting = dusty_surface and weather_state != "RAIN" and absf(truck.current_speed_kmh) > 7.0
-		dust_particles.amount = 10 if GameSettings.graphics_quality == "LOW" else 22 if GameSettings.graphics_quality == "MEDIUM" else 34
+		dust_particles.amount = 10 if GameSettings.graphics_quality == "LOW" else 22 if GameSettings.graphics_quality == "MEDIUM" else 34 if GameSettings.graphics_quality == "HIGH" else 48
 	_update_mud_accumulation(delta)
 	var spray_active := weather_state == "RAIN" and absf(truck.current_speed_kmh) > 12.0
 	var water_surface := truck.road_surface_name in ["Flooded road", "Wet mud"]
 	if is_instance_valid(water_splash_particles):
 		water_splash_particles.emitting = water_surface and absf(truck.current_speed_kmh) > 9.0
-		water_splash_particles.amount = 8 if GameSettings.graphics_quality == "LOW" else 16 if GameSettings.graphics_quality == "MEDIUM" else 24
+		water_splash_particles.amount = 8 if GameSettings.graphics_quality == "LOW" else 16 if GameSettings.graphics_quality == "MEDIUM" else 24 if GameSettings.graphics_quality == "HIGH" else 36
 	if is_instance_valid(mud_splash_particles):
 		mud_splash_particles.emitting = truck.road_surface_name == "Wet mud" and absf(truck.current_speed_kmh) > 5.0
-		mud_splash_particles.amount = 6 if GameSettings.graphics_quality == "LOW" else 12 if GameSettings.graphics_quality == "MEDIUM" else 20
+		mud_splash_particles.amount = 6 if GameSettings.graphics_quality == "LOW" else 12 if GameSettings.graphics_quality == "MEDIUM" else 20 if GameSettings.graphics_quality == "HIGH" else 30
 	var spray_limit := 16 if GameSettings.graphics_quality == "LOW" else 28 if GameSettings.graphics_quality == "MEDIUM" else 40
 	for spray in tyre_spray_particles:
 		spray.emitting = spray_active
@@ -2136,7 +2138,8 @@ func _build_settings_panel(layer: CanvasLayer) -> void:
 	settings_quality.add_item("LOW")
 	settings_quality.add_item("MEDIUM")
 	settings_quality.add_item("HIGH")
-	settings_quality.select(["LOW", "MEDIUM", "HIGH"].find(GameSettings.graphics_quality))
+	settings_quality.add_item("ULTRA")
+	settings_quality.select(maxi(0, ["LOW", "MEDIUM", "HIGH", "ULTRA"].find(GameSettings.graphics_quality)))
 	settings_quality.item_selected.connect(_on_graphics_quality_selected)
 	box.add_child(settings_quality)
 	var fps_label_control := Label.new()
@@ -2161,7 +2164,7 @@ func _toggle_settings_panel() -> void:
 	garage_panel.visible = false
 
 func _on_graphics_quality_selected(index: int) -> void:
-	GameSettings.set_graphics_quality(["LOW", "MEDIUM", "HIGH"][clampi(index, 0, 2)])
+	GameSettings.set_graphics_quality(["LOW", "MEDIUM", "HIGH", "ULTRA"][clampi(index, 0, 3)])
 	_apply_runtime_graphics_settings()
 
 func _on_fps_selected(index: int) -> void:
@@ -2171,11 +2174,11 @@ func _apply_runtime_graphics_settings() -> void:
 	if is_instance_valid(world_environment) and is_instance_valid(sun):
 		GameSettings.apply_graphics(world_environment.environment, sun, get_viewport())
 	if is_instance_valid(rain_particles):
-		rain_particles.amount = 55 if GameSettings.graphics_quality == "LOW" else 80 if GameSettings.graphics_quality == "MEDIUM" else 105
+		rain_particles.amount = 55 if GameSettings.graphics_quality == "LOW" else 80 if GameSettings.graphics_quality == "MEDIUM" else 105 if GameSettings.graphics_quality == "HIGH" else 140
 	if is_instance_valid(snow_particles):
-		snow_particles.amount = 45 if GameSettings.graphics_quality == "LOW" else 70 if GameSettings.graphics_quality == "MEDIUM" else 95
+		snow_particles.amount = 45 if GameSettings.graphics_quality == "LOW" else 70 if GameSettings.graphics_quality == "MEDIUM" else 95 if GameSettings.graphics_quality == "HIGH" else 125
 	if is_instance_valid(exhaust_particles):
-		exhaust_particles.amount = 16 if GameSettings.graphics_quality == "LOW" else 26 if GameSettings.graphics_quality == "MEDIUM" else 36
+		exhaust_particles.amount = 16 if GameSettings.graphics_quality == "LOW" else 26 if GameSettings.graphics_quality == "MEDIUM" else 36 if GameSettings.graphics_quality == "HIGH" else 48
 	if is_instance_valid(dust_particles):
 		dust_particles.amount = 10 if GameSettings.graphics_quality == "LOW" else 22 if GameSettings.graphics_quality == "MEDIUM" else 34
 	if is_instance_valid(water_splash_particles):

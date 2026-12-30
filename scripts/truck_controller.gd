@@ -580,14 +580,20 @@ static func calculate_signal_brake_input(speed_kmh: float, signal_distance_m: fl
 	return clampf((current_speed - safe_speed) / maxf(current_speed, 1.0), 0.0, 1.0)
 
 func toggle_left_indicator() -> void:
-	hazards_enabled = false
-	indicator_left = not indicator_left
+	if hazards_enabled:
+		hazards_enabled = false
+		indicator_left = true
+	else:
+		indicator_left = not indicator_left
 	indicator_right = false
 	_indicator_turn_started = false
 
 func toggle_right_indicator() -> void:
-	hazards_enabled = false
-	indicator_right = not indicator_right
+	if hazards_enabled:
+		hazards_enabled = false
+		indicator_right = true
+	else:
+		indicator_right = not indicator_right
 	indicator_left = false
 	_indicator_turn_started = false
 

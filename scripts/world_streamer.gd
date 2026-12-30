@@ -531,10 +531,14 @@ func _add_farmer_group(root: Node3D, rng: RandomNumberGenerator, position: Vecto
 		var farmer := Node3D.new()
 		farmer.name = "VillageFarmer"
 		farmer.position = position + Vector3(float(i) * 1.5, 0.0, float(i) * 1.2)
+		farmer.set_script(load("res://scripts/farmer_npc.gd"))
+		farmer.set("animation_phase", rng.randf_range(0.0, TAU))
+		farmer.add_to_group("ambient_npcs")
 		var shirt := _material(Color(0.65, 0.24 + rng.randf() * 0.2, 0.10))
 		_add_cylinder(farmer, "Farmer legs", Vector3(0.0, 0.48, 0.0), 0.16, 0.9, _material(Color(0.18, 0.20, 0.19)))
 		_add_box(farmer, "Farmer torso", Vector3(0.0, 1.15, 0.0), Vector3(0.62, 0.72, 0.34), shirt)
 		var head := MeshInstance3D.new()
+		head.name = "FarmerHead"
 		var head_mesh := SphereMesh.new()
 		head_mesh.radius = 0.20
 		head_mesh.height = 0.40
@@ -543,7 +547,10 @@ func _add_farmer_group(root: Node3D, rng: RandomNumberGenerator, position: Vecto
 		head.material_override = _material(Color(0.48, 0.31, 0.20))
 		farmer.add_child(head)
 		_add_box(farmer, "Farmer turban", Vector3(0.0, 1.88, 0.0), Vector3(0.48, 0.16, 0.42), _material(Color(0.72, 0.62, 0.28)))
-		_add_box(farmer, "Farmer arm", Vector3(0.40, 1.22, 0.02), Vector3(0.16, 0.60, 0.18), shirt)
+		var left_arm := _add_box(farmer, "FarmerArmLeft", Vector3(-0.40, 1.22, 0.02), Vector3(0.16, 0.60, 0.18), shirt)
+		var right_arm := _add_box(farmer, "FarmerArmRight", Vector3(0.40, 1.22, 0.02), Vector3(0.16, 0.60, 0.18), shirt)
+		left_arm.set_meta("rest_rotation", left_arm.rotation)
+		right_arm.set_meta("rest_rotation", right_arm.rotation)
 		root.add_child(farmer)
 
 func _add_dhaba(root: Node3D, position: Vector3, rng: RandomNumberGenerator) -> void:

@@ -45,6 +45,9 @@ var dialogue_label: Label
 var guide_position := Vector3.ZERO
 var autosave_elapsed := 0.0
 var driver_update_elapsed := 0.0
+var driver_energy := 100.0
+var meal_elapsed := 0.0
+var dhaba_hint_elapsed := 0.0
 var garage_panel: PanelContainer
 var garage_info: Label
 var save_panel: PanelContainer
@@ -636,6 +639,7 @@ func _build_mobile_controls() -> void:
 	_make_action_button(root, "WEATHER", Vector2(112, -250), Vector2(82, 52), _cycle_weather)
 	_make_action_button(root, "WALK / DRIVE", Vector2(22, -310), Vector2(90, 50), _toggle_walk_mode)
 	_make_action_button(root, "TALK (E)", Vector2(120, -310), Vector2(58, 50), _talk_to_guide)
+	_make_action_button(root, "DHABA MEAL", Vector2(22, -370), Vector2(110, 48), _try_dhaba_meal)
 	_build_virtual_steering(root)
 	var horn := Button.new()
 	horn.text = "HORN"
@@ -1144,19 +1148,23 @@ func _process(delta: float) -> void:
 	if on_foot:
 		_update_on_foot(delta)
 		if Input.is_action_just_pressed("interact"):
-			_talk_to_guide()
+			if not _try_dhaba_meal():
+				_talk_to_guide()
 		if Input.is_action_just_pressed("exit_vehicle"):
 			_toggle_walk_mode()
 		return
 	if Input.is_action_just_pressed("exit_vehicle") and absf(truck.current_speed_kmh) < 1.0:
 		_toggle_walk_mode()
 	if is_instance_valid(truck):
+		_update_driver_needs(delta)
+		if Input.is_action_just_pressed("interact"):
+			_try_dhaba_meal()
 		_update_vehicle_effects(delta)
 		_check_rollover(delta)
 		speed_label.text = "%03d km/h" % int(absf(truck.current_speed_kmh))
 		status_label.text = "%s | %s | %s | %s | %s | %s" % ["MANUAL G%d" % truck.current_gear if truck.manual_transmission else "AUTO", "REV" if truck.reverse_selected else "FWD", "NIGHT" if night_mode else "DAY", weather_state, truck.road_surface_name.to_upper(), "PUNCTURE" if not truck.punctured_wheels.is_empty() else "TYRES OK"]
 		rpm_label.text = "ENGINE: %04d RPM" % int(truck.engine_rpm)
-		fuel_label.text = "FUEL: %03d L | LOAD: %.1f T | AVG: %.2f km/L" % [int(truck.fuel_litres), trailer.cargo_mass_kg / 1000.0, truck.get_estimated_average_km_per_litre()]
+		fuel_label.text = "FUEL: %03d L | LOAD: %.1f T | DRIVER: %.0f%%" % [int(truck.fuel_litres), trailer.cargo_mass_kg / 1000.0, driver_energy]
 		var moved := truck.global_position.distance_to(last_position)
 		if moved < 5.0 and moved > 0.001:
 			distance_since_save += moved
@@ -1244,6 +1252,39 @@ func _toggle_walk_mode() -> void:
 		camera.current = true
 		truck.controls_enabled = true
 		dialogue_label.text = "आप वापस ट्रक में बैठ गए।"
+
+func _update_driver_needs(delta: float) -> void:
+	meal_elapsed += delta
+	if meal_elapsed >= 180.0:
+		meal_elapsed = 0.0
+		driver_energy = maxf(0.0, driver_energy - 5.0)
+	if driver_energy <= 25.0:
+		dhaba_hint_elapsed += delta
+		if dhaba_hint_elapsed >= 30.0:
+			dialogue_label.text = "DRIVER TIRED: Stop at a DHABA and buy a meal (₹250)."
+			dhaba_hint_elapsed = 0.0
+
+func _try_dhaba_meal() -> bool:
+	if not is_instance_valid(truck) or absf(truck.current_speed_kmh) > 2.0:
+		return false
+	var nearest_dhaba: Node3D = null
+	var nearest_distance := 18.0
+	for service in get_tree().get_nodes_in_group("dhaba_service"):
+		if not is_instance_valid(service) or not service is Node3D:
+			continue
+		var distance := truck.global_position.distance_to((service as Node3D).global_position)
+		if distance < nearest_distance:
+			nearest_distance = distance
+			nearest_dhaba = service as Node3D
+	if nearest_dhaba == null:
+		return false
+	if not Career.pay_maintenance(250):
+		dialogue_label.text = "DHABA: Meal costs ₹250. Insufficient cash."
+		return true
+	driver_energy = minf(100.0, driver_energy + 35.0)
+	dialogue_label.text = "DHABA: Meal purchased for ₹250. Driver energy %.0f%%." % driver_energy
+	career_label.text = "CASH: ₹%d | TRIPS: %d" % [Career.balance, Career.completed_trips]
+	return true
 
 func _update_on_foot(delta: float) -> void:
 	if not is_instance_valid(foot_player):

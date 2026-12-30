@@ -97,7 +97,13 @@ func _create_segment(index: int) -> Node3D:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = abs(hash("indian-world-%d" % index)) + 1
 
-	_add_box(root, "Terrain", Vector3(0, -0.62, 0), Vector3(WORLD_HALF_WIDTH * 2.0, 0.5, SEGMENT_LENGTH), _material(Color(0.30, 0.36, 0.19)))
+	var terrain_mesh := _add_box(root, "Terrain", Vector3(0, -0.62, 0), Vector3(WORLD_HALF_WIDTH * 2.0, 0.5, SEGMENT_LENGTH), _material(Color(0.30, 0.36, 0.19)))
+	var terrain_shader := ShaderMaterial.new()
+	terrain_shader.shader = load("res://shaders/procedural_terrain.gdshader")
+	terrain_shader.set_shader_parameter("base_color", Color(0.30, 0.36, 0.19))
+	terrain_shader.set_shader_parameter("noise_scale", 2.8)
+	terrain_shader.set_shader_parameter("bump_strength", 0.32)
+	terrain_mesh.material_override = terrain_shader
 	_add_road(root, index)
 	_add_lane_markings(root)
 	_add_rain_puddles(root, rng)

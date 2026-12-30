@@ -14,7 +14,7 @@ An Android-focused Indian truck driving simulator prototype built with Godot 4.3
 - Truck controller with different power, torque, cargo capacity, axle count and top speed profiles; ignition can be switched on/off and restarted after recoverable engine stalls.
 - Fifteen truck profiles grouped into A, B, C and D freight classes, including Indian, European and North American brands.
 - Category freight rates: A ₹190/km, B ₹155/km, C ₹125/km and D ₹95/km, with cargo-weight contribution.
-- Automatic transmission by default, optional manual gear selection, forward/reverse toggle, brake, handbrake, steering wheel and left/right touch buttons.
+- Mobile driving HUD uses 20 dedicated SVG dashboard icons for steering, accelerator, brake, parking brake, indicators, hazard, headlights, weather, direction, interaction, dhaba, fuel, engine, cruise control, gearbox and horn; touch controls retain explanatory tooltips. Automatic transmission by default, optional manual gear selection, forward/reverse toggle, brake and handbrake.
 - Cruise control can be enabled above 20 km/h in forward gear from the V key or the Android touch button; it holds the captured speed, applies limited downhill braking, and disengages on driver throttle/brake input, reverse selection or engine shutdown.
 - Hazard warning lights toggle from J or the mobile HUD. Both front and rear indicator lamps flash together; hazards stay latched until toggled off and temporarily take priority over left/right turn-indicator commands.
 - Separate Save / Resume panel and Garage panel. Offline save includes vehicle condition, position, active delivery, career and driver dispatch state.

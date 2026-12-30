@@ -22,6 +22,7 @@ var total_revenue := 0
 var total_expenses := 0
 var next_job_number := 1
 var last_result: Dictionary = {}
+var owned_accessories: Array[String] = []
 
 func _ready() -> void:
 	_build_job_templates()
@@ -139,6 +140,23 @@ func dismiss_driver(index: int) -> bool:
 	save_career()
 	return true
 
+func pay_maintenance(cost: int) -> bool:
+	if cost < 0 or balance < cost:
+		return false
+	balance -= cost
+	total_expenses += cost
+	save_career()
+	return true
+
+func install_accessory(accessory_id: String, cost: int) -> bool:
+	if accessory_id in owned_accessories:
+		return true
+	if not pay_maintenance(cost):
+		return false
+	owned_accessories.append(accessory_id)
+	save_career()
+	return true
+
 func buy_truck(truck_id: String, price: int) -> bool:
 	if truck_id.strip_edges().is_empty() or price < 0 or truck_id in owned_trucks or balance < price:
 		return false
@@ -161,6 +179,7 @@ func save_career() -> bool:
 	cfg.set_value("career", "total_revenue", total_revenue)
 	cfg.set_value("career", "total_expenses", total_expenses)
 	cfg.set_value("career", "next_job_number", next_job_number)
+	cfg.set_value("career", "owned_accessories", owned_accessories)
 	return cfg.save(SAVE_PATH) == OK
 
 func _load_career() -> bool:
@@ -177,6 +196,7 @@ func _load_career() -> bool:
 	total_revenue = int(cfg.get_value("career", "total_revenue", total_revenue))
 	total_expenses = int(cfg.get_value("career", "total_expenses", total_expenses))
 	next_job_number = maxi(1, int(cfg.get_value("career", "next_job_number", next_job_number)))
+	owned_accessories = cfg.get_value("career", "owned_accessories", owned_accessories)
 	if not active_trip.is_empty():
 		if not active_trip.has("progress_km") or not active_trip.has("distance_km"):
 			active_trip.clear()

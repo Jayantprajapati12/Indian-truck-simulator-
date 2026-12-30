@@ -16,7 +16,7 @@ An Android-focused Indian truck driving simulator prototype built with Godot 4.3
 - Remote driver trip timers use real elapsed time and settle after the game is reopened.
 - 100 generated freight contracts, capacity filtering, cargo mass and active trip progress.
 - Day/night, rain/fog, animated windshield wipers, wet-road material response, headlights and on-foot villager interaction.
-- Indian traffic mix prototypes: cars, buses, goods carriers, motorcycles and tractors, with forward obstacle braking.
+- Indian traffic mix prototypes: cars, buses, goods carriers, motorcycles and tractors, with forward obstacle braking, outer-shoulder avoidance, rotating wheels and illuminated brake lamps.
 - Streamed T-junction geometry and warnings, roadside diesel station props with paid refuelling, and dhaba meal service.
 - Trailer load-dependent cargo sway, raycast-based independent axle spring/damper forces, trailer braking response and pin-joint hitch foundation.
 - Collision damage now affects engine wear, gearbox, suspension and tyres; crash damage persists in offline saves and can be repaired with full engine service at a city workshop.

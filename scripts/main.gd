@@ -563,7 +563,7 @@ func _spawn_traffic() -> void:
 		traffic.travel_direction = direction
 		traffic.lane_center_x = lane_x
 		vehicle.name = "TrafficVehicle_%02d" % i
-		vehicle.position = Vector3(lane_x, 0.65, -45.0 - float(i) * 68.0)
+		vehicle.position = Vector3(lane_x, 0.0, -45.0 - float(i) * 68.0)
 		add_child(vehicle)
 		var is_motorcycle := i % 7 == 5
 		var is_tractor := i % 7 == 6

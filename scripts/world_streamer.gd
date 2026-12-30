@@ -123,6 +123,8 @@ func _add_village(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
 			_add_tree(root, Vector3(side * rng.randf_range(13.0, 42.0), 0.0, rng.randf_range(-55.0, 55.0)), rng)
 	_add_box(root, "Village bus stop platform", Vector3(-10.0, -0.12, 28.0), Vector3(4.0, 0.25, 9.0), _material(Color(0.48, 0.44, 0.34)))
 	_add_sign(root, "BUS STOP", Vector3(-10.0, 2.0, 23.0))
+	_add_parked_car(root, Vector3(22.0, 0.0, 34.0), rng, Color(0.68, 0.22, 0.12))
+	_add_parked_car(root, Vector3(-25.0, 0.0, -18.0), rng, Color(0.16, 0.34, 0.58))
 
 func _add_city(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
 	_add_sign(root, "शहर में आपका स्वागत है / CITY", Vector3(0, 3.0, -51.0))
@@ -138,6 +140,9 @@ func _add_city(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
 			_add_tree(root, Vector3(side * rng.randf_range(13.0, 17.0), 0.0, rng.randf_range(-50.0, 50.0)), rng)
 	_add_box(root, "City footpath left", Vector3(-8.2, -0.13, 0), Vector3(2.0, 0.24, SEGMENT_LENGTH), _material(Color(0.52, 0.50, 0.45)))
 	_add_box(root, "City footpath right", Vector3(8.2, -0.13, 0), Vector3(2.0, 0.24, SEGMENT_LENGTH), _material(Color(0.52, 0.50, 0.45)))
+	_add_parked_car(root, Vector3(-12.0, 0.0, 38.0), rng, Color(0.12, 0.38, 0.62))
+	_add_parked_car(root, Vector3(13.0, 0.0, 8.0), rng, Color(0.62, 0.58, 0.18))
+	_add_parked_car(root, Vector3(-12.0, 0.0, -35.0), rng, Color(0.55, 0.18, 0.16))
 
 func _add_farmland(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
 	for side in [-1.0, 1.0]:
@@ -159,6 +164,16 @@ func _add_rural_roadsides(root: Node3D, rng: RandomNumberGenerator, index: int) 
 	if index % 5 == 0:
 		_add_sign(root, "ढाबा 2 km  |  DHABA", Vector3(-9.0, 2.2, -45.0))
 		_add_dhaba(root, Vector3(-24.0, 0.0, 15.0), rng)
+
+func _add_parked_car(root: Node3D, position: Vector3, rng: RandomNumberGenerator, paint: Color) -> void:
+	_add_box(root, "Parked Indian car body", position + Vector3(0, 0.68, 0), Vector3(1.95, 0.72, 4.1), _material(paint))
+	_add_box(root, "Parked car cabin", position + Vector3(0, 1.28, 0.25), Vector3(1.62, 0.62, 2.0), _material(Color(0.16, 0.25, 0.29)))
+	for x in [-0.92, 0.92]:
+		for z in [-1.25, 1.25]:
+			var wheel := _add_cylinder(root, "Parked car tyre", position + Vector3(x, 0.42, z), 0.34, 0.20, _material(Color(0.035, 0.035, 0.04)))
+			wheel.rotation_degrees.z = 90.0
+	_add_box(root, "Car front windscreen", position + Vector3(0, 1.30, -0.78), Vector3(1.48, 0.48, 0.06), _material(Color(0.12, 0.25, 0.31)))
+	_add_box(root, "Car rear windscreen", position + Vector3(0, 1.30, 1.28), Vector3(1.48, 0.48, 0.06), _material(Color(0.12, 0.25, 0.31)))
 
 func _add_house(root: Node3D, position: Vector3, rng: RandomNumberGenerator, variant: int) -> void:
 	var width := rng.randf_range(5.0, 8.0)

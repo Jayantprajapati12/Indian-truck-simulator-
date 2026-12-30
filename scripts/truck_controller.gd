@@ -355,7 +355,11 @@ func _apply_truck_visual_profile(profile: Dictionary) -> void:
 	var hue := float(absi(str(profile.get("name", "Truck")).hash()) % 1000) / 1000.0
 	var paint := StandardMaterial3D.new()
 	paint.albedo_color = Color.from_hsv(hue, 0.58, 0.78)
-	paint.roughness = 0.58
+	paint.roughness = 0.36
+	paint.metallic = 0.32
+	paint.clearcoat_enabled = true
+	paint.clearcoat = 0.72
+	paint.clearcoat_roughness = 0.22
 	var cabin := get_node_or_null("Cabin") as MeshInstance3D
 	if cabin != null:
 		cabin.material_override = paint

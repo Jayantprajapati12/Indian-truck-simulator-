@@ -26,6 +26,7 @@
 - [x] Toggleable procedural cabin interior with dashboard, steering wheel, instrument display, centre console and seats
 - [x] Diesel exhaust smoke particle prototype, load/throttle-responsive particle density and engine-off shutoff
 - [x] Left/right indicator lamp blink visuals tied to the truck indicator state
+- [x] Automatic player turn-indicator cancellation after steering returns to centre; traffic avoidance indicators
 - [x] Mixed 3D traffic prototypes with cars, buses and light goods vehicles
 - [x] Rollover detection with an on-screen crane recovery action, visible crane prototype and recovery fee
 

@@ -141,12 +141,17 @@ func _spawn_truck() -> void:
 	truck.add_child(camera)
 
 func _spawn_traffic() -> void:
-	for i in range(5):
-		var vehicle := RigidBody3D.new()
+	for i in range(8):
+		var lane_x := -2.4 if i % 2 == 0 else 2.4
+		var direction := Vector3(0, 0, -1) if i % 2 == 0 else Vector3(0, 0, 1)
+		var vehicle := CharacterBody3D.new() as CharacterBody3D
+		vehicle.set_script(load("res://scripts/traffic_vehicle.gd"))
+		var traffic := vehicle as TrafficVehicle
+		traffic.speed_kmh = 38.0 + float(i % 4) * 9.0
+		traffic.travel_direction = direction
+		traffic.lane_center_x = lane_x
 		vehicle.name = "TrafficVehicle_%02d" % i
-		vehicle.mass = 1300.0
-		vehicle.freeze = true
-		vehicle.position = Vector3(-2.2 if i % 2 == 0 else 2.2, 0.65, -45.0 - float(i) * 55.0)
+		vehicle.position = Vector3(lane_x, 0.0, -45.0 - float(i) * 68.0)
 		add_child(vehicle)
 		var body := MeshInstance3D.new()
 		var body_mesh := BoxMesh.new()
@@ -244,6 +249,10 @@ func _process(_delta: float) -> void:
 		cabin_camera = not cabin_camera
 		camera.position = Vector3(0, 2.1, -0.35) if cabin_camera else Vector3(0, 5.2, 10.5)
 		camera.rotation_degrees = Vector3(-2, 0, 0) if cabin_camera else Vector3(-19, 0, 0)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
+		GameSave.save_game()
 
 func _toggle_day_night() -> void:
 	night_mode = not night_mode

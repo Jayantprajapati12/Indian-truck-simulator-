@@ -75,11 +75,14 @@ func _physics_process(delta: float) -> void:
 			brake = service_brake_power * throttle
 		elif forward_speed < max_forward_speed_kmh / 3.6:
 			var torque := _torque_at_rpm(engine_rpm)
+			var angular_speed := maxf(engine_rpm * TAU / 60.0, 1.0)
+			var power_limited_torque := engine_power_kw * 1000.0 / angular_speed
+			torque = minf(torque, power_limited_torque)
 			var wheel_force := torque * gear_ratios[current_gear - 1] * final_drive_ratio * drivetrain_efficiency / wheel_radius_m
 			engine_force = wheel_force * throttle
 	elif brake_input > 0.0:
 		if forward_speed > 0.8:
-			brake = service_brake_power * brake_input
+			brake = service_brake_power * (1.0 - brake_wear * 0.004) * brake_input
 			brake_wear = minf(100.0, brake_wear + brake_input * delta * 0.002)
 		elif forward_speed > -max_reverse_speed_kmh / 3.6 and fuel_litres > 0.0:
 			engine_force = -(reverse_torque_nm * final_drive_ratio * drivetrain_efficiency / wheel_radius_m) * brake_input

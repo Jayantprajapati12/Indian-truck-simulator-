@@ -53,6 +53,8 @@ var _wheel_nodes: Array[VehicleWheel3D] = []
 var _extra_axles: Array[VehicleWheel3D] = []
 var engine_power_kw := 210.0
 
+const TRUCK_PAINT_SHADER := preload("res://shaders/truck_paint.gdshader")
+
 func _ready() -> void:
 	add_to_group("player_truck")
 	mass = base_mass_kg + cargo_mass_kg
@@ -62,10 +64,37 @@ func _ready() -> void:
 			_wheel_nodes.append(wheel)
 			wheel.wheel_friction_slip = road_friction_slip
 	_build_truck_detail_meshes()
+	_apply_procedural_pbr_paint()
 
 # Procedural 3D detail pass. These are real MeshInstance3D objects, not 2D sprites.
 # Keep the geometry deliberately lightweight for Android; replace with authored
 # high-detail GLB assets as those become available.
+ 
+# Applies a reusable mobile-friendly PBR paint shader to the truck's painted panels.
+# Authored image texture maps can replace this procedural material later without
+# changing the truck scene hierarchy.
+func _apply_procedural_pbr_paint() -> void:
+	var paint := ShaderMaterial.new()
+	paint.shader = TRUCK_PAINT_SHADER
+	paint.set_shader_parameter("paint_color", Color(0.72, 0.08, 0.035, 1.0))
+	paint.set_shader_parameter("metallic", 0.72)
+	paint.set_shader_parameter("roughness", 0.28)
+	paint.set_shader_parameter("clearcoat", 0.65)
+	paint.set_shader_parameter("flake_scale", 180.0)
+	paint.set_shader_parameter("flake_strength", 0.035)
+	paint.set_shader_parameter("dirt_amount", 0.06)
+	paint.set_shader_parameter("dirt_scale", 13.0)
+	for node_path in ["Cabin", "Chassis"]:
+		var panel := get_node_or_null(NodePath(node_path)) as MeshInstance3D
+		if panel != null:
+			panel.material_override = paint
+	var details := get_node_or_null("VisualDetails") as Node3D
+	if details != null:
+		for panel_name in ["FrontBumper", "FrontGrille"]:
+			var panel := details.get_node_or_null(NodePath(panel_name)) as MeshInstance3D
+			if panel != null and panel_name == "FrontBumper":
+				panel.material_override = paint
+
 func _build_truck_detail_meshes() -> void:
 	if get_node_or_null("VisualDetails") != null:
 		return

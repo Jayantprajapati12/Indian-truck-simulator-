@@ -3,6 +3,7 @@ extends Node3D
 const TRUCK_SCENE := preload("res://scenes/truck.tscn")
 const TRAILER_SCENE := preload("res://scenes/trailer.tscn")
 const ROAD_LENGTH := 900.0
+const WORLD_STREAMER_SCRIPT := preload("res://scripts/world_streamer.gd")
 
 var truck: TruckController
 var speed_label: Label
@@ -21,13 +22,14 @@ var career_label: Label
 var job_label: Label
 var job_button: Button
 var trailer: CargoTrailer
+var world_streamer: IndianWorldStreamer
 
 func _ready() -> void:
 	_setup_input()
 	_build_environment()
-	_build_road()
 	_spawn_truck()
 	_spawn_trailer()
+	_build_world_streamer()
 	_build_hud()
 	last_position = truck.global_position
 	_build_mobile_controls()
@@ -75,6 +77,12 @@ func _build_environment() -> void:
 	sun.light_energy = 1.1
 	sun.shadow_enabled = true
 	add_child(sun)
+
+func _build_world_streamer() -> void:
+	world_streamer = WORLD_STREAMER_SCRIPT.new() as IndianWorldStreamer
+	world_streamer.name = "ContinuousIndianWorld"
+	add_child(world_streamer)
+	world_streamer.follow(truck)
 
 func _build_road() -> void:
 	var road_body := StaticBody3D.new()

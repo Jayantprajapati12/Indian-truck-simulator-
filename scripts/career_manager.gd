@@ -360,7 +360,12 @@ static func is_valid_dispatch_record(dispatch: Dictionary, known_truck: bool) ->
 		if str(dispatch.get(key, "")).strip_edges().is_empty():
 			return false
 	for key in ["distance_km", "gross", "fuel_cost", "driver_cost", "finish_at", "duration_hours"]:
-		if not dispatch.has(key) or not is_finite(float(dispatch[key])) or float(dispatch[key]) < 0.0:
+		if not dispatch.has(key):
+			return false
+		var value: Variant = dispatch[key]
+		if typeof(value) != TYPE_INT and typeof(value) != TYPE_FLOAT:
+			return false
+		if not is_finite(float(value)) or float(value) < 0.0:
 			return false
 	if float(dispatch.distance_km) <= 0.0 or float(dispatch.distance_km) > 5000.0:
 		return false

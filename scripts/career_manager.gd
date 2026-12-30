@@ -504,11 +504,23 @@ func _sanitize_career_state() -> void:
 	if not active_trip is Dictionary:
 		active_trip = {}
 	elif not active_trip.is_empty():
+		var required_text_fields := ["job_id", "route", "from", "to", "cargo", "category"]
+		var valid_text := true
+		for key in required_text_fields:
+			var field: Variant = active_trip.get(key, null)
+			if not field is String or str(field).strip_edges().is_empty() or str(field).length() > 96:
+				valid_text = false
 		var distance: Variant = active_trip.get("distance_km", null)
 		var progress: Variant = active_trip.get("progress_km", null)
+		var weight: Variant = active_trip.get("weight_kg", null)
 		var payout: Variant = active_trip.get("payout", null)
 		var fuel: Variant = active_trip.get("fuel_budget", null)
-		if distance == null or progress == null or payout == null or fuel == null or (typeof(distance) != TYPE_INT and typeof(distance) != TYPE_FLOAT) or (typeof(progress) != TYPE_INT and typeof(progress) != TYPE_FLOAT) or (typeof(payout) != TYPE_INT and typeof(payout) != TYPE_FLOAT) or (typeof(fuel) != TYPE_INT and typeof(fuel) != TYPE_FLOAT) or not is_finite(float(distance)) or not is_finite(float(progress)) or float(distance) <= 0.0 or float(distance) > 5000.0 or float(progress) < 0.0 or float(payout) < 0.0 or float(payout) > 100000000.0 or float(fuel) < 0.0 or float(fuel) > 100000000.0:
+		var numeric_fields := [distance, progress, weight, payout, fuel]
+		var valid_numbers := true
+		for field in numeric_fields:
+			if (typeof(field) != TYPE_INT and typeof(field) != TYPE_FLOAT) or not is_finite(float(field)):
+				valid_numbers = false
+		if not valid_text or not valid_numbers or not CATEGORY_RATE_PER_KM.has(str(active_trip.get("category", ""))) or float(distance) <= 0.0 or float(distance) > 5000.0 or float(progress) < 0.0 or float(weight) <= 0.0 or float(weight) > 100000.0 or float(payout) < 0.0 or float(payout) > 100000000.0 or float(fuel) < 0.0 or float(fuel) > 100000000.0:
 			active_trip = {}
 		else:
 			active_trip["progress_km"] = clampf(float(progress), 0.0, float(distance))

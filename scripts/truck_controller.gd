@@ -33,6 +33,9 @@ var current_gear := 1
 var fuel_used_litres := 0.0
 var engine_wear := 0.0
 var brake_wear := 0.0
+var tyre_wear := 0.0
+var oil_condition := 100.0
+var odometer_km := 0.0
 var indicator_left := false
 var indicator_right := false
 var engine_running := true
@@ -42,6 +45,7 @@ var target_friction_slip := 2.8
 var target_suspension_scale := 1.0
 var weather_friction_multiplier := 1.0
 var _wheel_nodes: Array[VehicleWheel3D] = []
+var engine_power_kw := 210.0
 
 func _ready() -> void:
 	add_to_group("player_truck")
@@ -107,7 +111,7 @@ func _update_transmission(speed_mps: float) -> void:
 func _torque_at_rpm(rpm: float) -> float:
 	var normalized := clampf((rpm - idle_rpm) / maxf(redline_rpm - idle_rpm, 1.0), 0.0, 1.0)
 	var curve := 0.72 + 0.28 * sin(normalized * PI)
-	return peak_torque_nm * curve * (1.0 - engine_wear * 0.003)
+	return peak_torque_nm * curve * (1.0 - engine_wear * 0.003) * (0.75 + oil_condition * 0.0025)
 
 func set_cargo_mass(value_kg: float) -> void:
 	cargo_mass_kg = clampf(value_kg, 0.0, 30000.0)
@@ -141,10 +145,35 @@ func set_weather_condition(wetness: float) -> void:
 
 func _update_surface_response(delta: float) -> void:
 	var blend := clampf(surface_response * delta, 0.0, 1.0)
-	var effective_friction := target_friction_slip * weather_friction_multiplier
+	var effective_friction := target_friction_slip * weather_friction_multiplier * (1.0 - tyre_wear * 0.003)
 	road_friction_slip = lerpf(road_friction_slip, effective_friction, blend)
 	for i in range(_wheel_nodes.size()):
 		var wheel := _wheel_nodes[i]
 		wheel.wheel_friction_slip = road_friction_slip
 		var base_stiffness := 28.0 if i < 2 else 32.0
 		wheel.suspension_stiffness = base_stiffness * target_suspension_scale
+
+func apply_truck_profile(profile: Dictionary) -> void:
+	peak_torque_nm = float(profile.get("torque_nm", peak_torque_nm))
+	engine_power_kw = float(profile.get("power_kw", engine_power_kw))
+	max_forward_speed_kmh = float(profile.get("max_speed_kmh", max_forward_speed_kmh))
+
+func apply_distance_wear(distance_m: float) -> void:
+	if distance_m <= 0.0:
+		return
+	odometer_km += distance_m / 1000.0
+	tyre_wear = minf(100.0, tyre_wear + distance_m * 0.000012)
+	oil_condition = maxf(0.0, oil_condition - distance_m * 0.00001)
+	engine_wear = minf(100.0, engine_wear + distance_m * 0.0000015)
+
+func replace_tires() -> void:
+	tyre_wear = 0.0
+
+func change_engine_oil() -> void:
+	oil_condition = 100.0
+
+func service_brakes() -> void:
+	brake_wear = 0.0
+
+func get_maintenance_report() -> String:
+	return "Tyres %.0f%% worn | Oil %.0f%% used | Brakes %.0f%% worn | Engine %.0f%% worn | %.0f km" % [tyre_wear, 100.0 - oil_condition, brake_wear, engine_wear, odometer_km]

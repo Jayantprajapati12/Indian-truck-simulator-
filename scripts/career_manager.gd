@@ -32,6 +32,7 @@ var next_job_number := 1
 var last_result: Dictionary = {}
 var owned_accessories: Array[String] = []
 var rented_driver: Dictionary = {}
+var driver_dispatches: Array[Dictionary] = []
 const CATEGORY_RATE_PER_KM := {"A":190.0,"B":155.0,"C":125.0,"D":95.0}
 const DRIVER_TRIP_RENT := {"A":6500,"B":5200,"C":4000,"D":3000}
 
@@ -231,6 +232,78 @@ func buy_truck(truck_id: String, price: int) -> bool:
 	save_career()
 	return true
 
+func dispatch_driver_to_truck(driver_index: int, truck_id: String) -> bool:
+	if driver_index < 0 or driver_index >= hired_drivers.size():
+		return false
+	if not owned_trucks.has(truck_id) or truck_id == selected_truck:
+		return false
+	for dispatch in driver_dispatches:
+		if str(dispatch.get("truck_id", "")) == truck_id or str(dispatch.get("driver_name", "")) == str(hired_drivers[driver_index].get("name", "")):
+			return false
+	var profile: Dictionary = TRUCK_PROFILES.get(truck_id, {})
+	if profile.is_empty():
+		return false
+	var chosen: Dictionary = {}
+	for offset in range(job_templates.size()):
+		var index := posmod(next_job_number - 1 + offset, job_templates.size())
+		var template: Dictionary = job_templates[index]
+		if float(template.weight_kg) <= float(profile.get("capacity_kg", 0.0)):
+			chosen = template.duplicate(true)
+			next_job_number = posmod(index + 1, job_templates.size()) + 1
+			break
+	if chosen.is_empty():
+		return false
+	var category := str(profile.get("category", "D"))
+	var distance := float(chosen.distance_km)
+	var gross := int(distance * float(CATEGORY_RATE_PER_KM.get(category, 95.0)) + float(chosen.weight_kg) * 0.8)
+	var duration_hours := distance / 55.0 + 1.5
+	driver_dispatches.append({
+		"driver_name":str(hired_drivers[driver_index].get("name", "Driver")),
+		"driver_index":driver_index,
+		"truck_id":truck_id,
+		"truck_name":str(profile.get("name", truck_id)),
+		"category":category,
+		"route":str(chosen.route),
+		"distance_km":distance,
+		"gross":gross,
+		"fuel_cost":int(distance * 20.0),
+		"driver_cost":int(hired_drivers[driver_index].get("salary_per_trip", 1800)),
+		"finish_at":Time.get_unix_time_from_system() + duration_hours * 3600.0,
+		"duration_hours":duration_hours
+	})
+	hired_drivers[driver_index]["status"] = "on trip"
+	save_career()
+	return true
+
+func settle_driver_dispatches() -> void:
+	var now := Time.get_unix_time_from_system()
+	for i in range(driver_dispatches.size() - 1, -1, -1):
+		var dispatch: Dictionary = driver_dispatches[i]
+		if now < float(dispatch.get("finish_at", now + 1.0)):
+			continue
+		var gross := int(dispatch.get("gross", 0))
+		var fuel_cost := int(dispatch.get("fuel_cost", 0))
+		var driver_cost := int(dispatch.get("driver_cost", 0))
+		balance += gross - fuel_cost - driver_cost
+		total_revenue += gross
+		total_expenses += fuel_cost + driver_cost
+		completed_trips += 1
+		var driver_name := str(dispatch.get("driver_name", ""))
+		for d in range(hired_drivers.size()):
+			if str(hired_drivers[d].get("name", "")) == driver_name:
+				hired_drivers[d]["status"] = "available"
+		driver_dispatches.remove_at(i)
+	save_career()
+
+func get_driver_dispatch_text() -> String:
+	if driver_dispatches.is_empty():
+		return "No remote driver trips running."
+	var lines: Array[String] = []
+	for dispatch in driver_dispatches:
+		var remaining_hours := maxf(0.0, (float(dispatch.get("finish_at", 0.0)) - Time.get_unix_time_from_system()) / 3600.0)
+		lines.append("%s • %s • %s • %.1f h left" % [str(dispatch.get("driver_name", "Driver")), str(dispatch.get("truck_name", "Truck")), str(dispatch.get("route", "Route")), remaining_hours])
+	return "\n".join(lines)
+
 func save_career() -> bool:
 	var cfg := ConfigFile.new()
 	cfg.set_value("career", "balance", balance)
@@ -245,6 +318,7 @@ func save_career() -> bool:
 	cfg.set_value("career", "next_job_number", next_job_number)
 	cfg.set_value("career", "owned_accessories", owned_accessories)
 	cfg.set_value("career", "rented_driver", rented_driver)
+	cfg.set_value("career", "driver_dispatches", driver_dispatches)
 	return cfg.save(SAVE_PATH) == OK
 
 func _load_career() -> bool:
@@ -273,9 +347,11 @@ func _load_career() -> bool:
 	next_job_number = maxi(1, int(cfg.get_value("career", "next_job_number", next_job_number)))
 	owned_accessories = cfg.get_value("career", "owned_accessories", owned_accessories)
 	rented_driver = cfg.get_value("career", "rented_driver", rented_driver)
+	driver_dispatches = cfg.get_value("career", "driver_dispatches", driver_dispatches)
 	if not active_trip.is_empty():
 		if not active_trip.has("progress_km") or not active_trip.has("distance_km"):
 			active_trip.clear()
 		else:
 			active_trip["progress_km"] = clampf(float(active_trip.progress_km), 0.0, float(active_trip.distance_km))
+	settle_driver_dispatches()
 	return true

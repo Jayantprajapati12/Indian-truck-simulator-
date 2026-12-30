@@ -26,6 +26,8 @@ An Android-focused Indian truck driving simulator prototype built with Godot 4.3
 - City truck workshops have a forecourt and service point; the garage panel requires the truck to be stopped near a workshop.
 - Procedurally synthesized diesel engine loop, air-brake and gear-change effects, plus three selectable synthesized horn tones (single-tone, dual-tone and air-horn style); all remain synthesized placeholders pending recorded/engineered vehicle audio.
 - Toggleable cabin camera with procedural dashboard, steering wheel, instrument display, centre console and seats.
+- Procedural PBR terrain shader with multi-scale surface noise, bump-derived normal detail and roughness variation; truck paint also has procedural micro-normal/roughness detail.
+- Off-road dust plume on loose surfaces and persistent short tyre-track marks on dirt, mud and gravel; cinematic filmic tone mapping, restrained glow and contrast/saturation grading.
 
 ## Open in Godot
 1. Open the repository folder in Godot 4.3 or later.
@@ -44,4 +46,5 @@ A manual-only Godot validation workflow is configured to import/parse the projec
 - Synthesized engine/horn/brake/gear sounds are placeholders, not recorded vehicle audio.
 - Crane recovery now animates a cable and hook, but the lift is not a physically tensioned winch simulation.
 - Farmer and crop visuals, night lighting and weather effects are procedural prototypes; NPC behavior, lighting quality and mobile touch layout need real-device testing.
+- The sky is procedural rather than a captured HDRI; true volumetric light shafts, screen-space ambient occlusion and camera motion blur are not enabled in the mobile renderer profile. Terrain tracks are visual marks, not deforming collision geometry.
 - The game is an evolving prototype, not a bug-free finished release.

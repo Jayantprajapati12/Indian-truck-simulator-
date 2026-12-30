@@ -34,6 +34,8 @@ var local_guide: Node3D
 var dialogue_label: Label
 var guide_position := Vector3.ZERO
 var autosave_elapsed := 0.0
+var garage_panel: PanelContainer
+var garage_info: Label
 const AUTOSAVE_INTERVAL := 5.0
 
 func _ready() -> void:
@@ -108,8 +110,6 @@ func _save_driving_state() -> void:
 	var speed := absf(truck.current_speed_kmh)
 	GameSave.resume_was_moving = speed > 5.0
 	GameSave.resume_position = truck.global_position
-	if GameSave.resume_was_moving:
-		GameSave.resume_position += truck.global_transform.basis.x * 6.7
 	GameSave.resume_rotation = truck.global_rotation
 	GameSave.fuel_litres = truck.fuel_litres
 	GameSave.engine_running = truck.engine_running
@@ -367,6 +367,11 @@ func _build_hud() -> void:
 	job_button.text = "ACCEPT DELIVERY"
 	job_button.pressed.connect(_on_job_button_pressed)
 	column.add_child(job_button)
+	var garage_button := Button.new()
+	garage_button.text = "GARAGE / SERVICE"
+	garage_button.pressed.connect(_toggle_garage)
+	column.add_child(garage_button)
+	_build_garage_panel(layer)
 	dialogue_label = Label.new()
 	dialogue_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dialogue_label.custom_minimum_size = Vector2(250, 50)
@@ -431,6 +436,84 @@ func _make_action_button(root: Control, caption: String, offset: Vector2, button
 	button.position = offset
 	button.pressed.connect(callback)
 	root.add_child(button)
+
+
+func _build_garage_panel(layer: CanvasLayer) -> void:
+	garage_panel = PanelContainer.new()
+	garage_panel.position = Vector2(14, 190)
+	garage_panel.custom_minimum_size = Vector2(285, 330)
+	garage_panel.add_theme_stylebox_override("panel", _panel_style())
+	garage_panel.visible = false
+	layer.add_child(garage_panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 5)
+	garage_panel.add_child(box)
+	var heading := Label.new()
+	heading.text = "GARAGE • UPGRADES • SERVICE"
+	box.add_child(heading)
+	garage_info = Label.new()
+	garage_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(garage_info)
+	_add_garage_button(box, "CHANGE ENGINE OIL • ₹5,000", _service_oil)
+	_add_garage_button(box, "BRAKE SERVICE • ₹7,500", _service_brakes)
+	_add_garage_button(box, "REPLACE TYRES • ₹18,000", _service_tires)
+	_add_garage_button(box, "FIT LED HEADLIGHTS • ₹12,000", _install_leds)
+	_add_garage_button(box, "BUY MID TRUCK • ₹6,50,000", func(): _buy_truck("mid_truck"))
+	_add_garage_button(box, "BUY HEAVY TRUCK • ₹14,50,000", func(): _buy_truck("heavy_truck"))
+	_add_garage_button(box, "BUY MULTI-AXLE • ₹26,00,000", func(): _buy_truck("super_truck"))
+
+func _add_garage_button(parent: VBoxContainer, caption: String, callback: Callable) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.pressed.connect(callback)
+	parent.add_child(button)
+
+func _toggle_garage() -> void:
+	garage_panel.visible = not garage_panel.visible
+	_update_garage_info()
+
+func _update_garage_info() -> void:
+	if is_instance_valid(garage_info):
+		garage_info.text = "CASH ₹%d\n%s\nCapacity: %.1f t | Engine: %.0f kW" % [Career.balance, truck.get_maintenance_report(), Career.get_selected_capacity_kg() / 1000.0, truck.engine_power_kw]
+
+func _service_oil() -> void:
+	if Career.pay_maintenance(5000):
+		truck.change_engine_oil()
+	_update_garage_info()
+	_save_driving_state()
+
+func _service_brakes() -> void:
+	if Career.pay_maintenance(7500):
+		truck.service_brakes()
+	_update_garage_info()
+	_save_driving_state()
+
+func _service_tires() -> void:
+	if Career.pay_maintenance(18000):
+		truck.replace_tires()
+	_update_garage_info()
+	_save_driving_state()
+
+func _install_leds() -> void:
+	if Career.install_accessory("led_headlights", 12000):
+		for lamp in headlight_nodes:
+			lamp.light_energy = 5.0
+		headlights_on = true
+		_update_headlights()
+	_update_garage_info()
+	_save_driving_state()
+
+func _buy_truck(truck_id: String) -> void:
+	if not Career.active_trip.is_empty():
+		dialogue_label.text = "पहले चालू डिलीवरी पूरी करें, फिर ट्रक बदलें।"
+		return
+	var profile: Dictionary = Career.TRUCK_PROFILES.get(truck_id, {})
+	if profile.is_empty():
+		return
+	if Career.buy_truck(truck_id, int(profile.price)):
+		truck.apply_truck_profile(profile)
+		_update_garage_info()
+		_save_driving_state()
 
 func _panel_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()

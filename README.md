@@ -19,6 +19,8 @@ An Android-focused Indian truck driving simulator prototype built with Godot 4.3
 - Indian traffic mix prototypes: cars, buses, goods carriers, motorcycles and tractors, with forward obstacle braking.
 - Streamed T-junction geometry and warnings, roadside diesel station props with paid refuelling, and dhaba meal service.
 - Trailer load-dependent cargo sway, raycast-based independent axle spring/damper forces, trailer braking response and pin-joint hitch foundation.
+- Collision damage now affects engine wear, gearbox, suspension and tyres; crash damage persists in offline saves and can be repaired with full engine service at a city workshop.
+- City truck workshops have a forecourt and service point; the garage panel requires the truck to be stopped near a workshop.
 - Procedurally synthesized diesel engine loop, horn tone and air-brake sound effects; these are placeholders pending recorded/engineered audio.
 
 ## Open in Godot
@@ -33,7 +35,7 @@ The latest code validation workflow imports/parses the project and starts the ma
 - The fifteen profiles still use a shared placeholder base truck mesh with profile-based body length, axle layout and paint; they are not fifteen fully modeled brand-specific vehicles.
 - Remote driver dispatch uses a saved travel-time/economy calculation, not a second live 3D truck simulation.
 - Freight route distances and completion are career progression data; full road-network navigation and destination depots remain future work.
-- Traffic intersection right-of-way, overtaking and signals remain incomplete; junctions are currently visual/physical road geometry without signal-aware traffic AI.
+- Traffic intersection right-of-way, overtaking and signals remain incomplete; traffic now yields to detected obstacles and shifts toward its outer shoulder behind slower traffic.
 - Trailer spring forces, load shift, cargo securing and braking are simulation approximations and need runtime tuning.
 - Synthesized engine/horn/brake sounds are placeholders, not recorded vehicle audio.
 - Crane recovery now animates a cable and hook, but the lift is not a physically tensioned winch simulation.

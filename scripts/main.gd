@@ -1237,7 +1237,7 @@ func _mat(color: Color) -> StandardMaterial3D:
 func _on_truck_body_entered(body: Node) -> void:
 	if collision_cooldown > 0.0 or not is_instance_valid(truck):
 		return
-	if not body.is_in_group("traffic") and not (body is RigidBody3D):
+	if not body.is_in_group("traffic") and not (body is RigidBody3D) and not (body is StaticBody3D):
 		return
 	var impact_speed := absf(truck.current_speed_kmh)
 	if impact_speed < 18.0:

@@ -362,9 +362,13 @@ static func is_valid_dispatch_record(dispatch: Dictionary, known_truck: bool) ->
 	for key in ["distance_km", "gross", "fuel_cost", "driver_cost", "finish_at", "duration_hours"]:
 		if not dispatch.has(key) or not is_finite(float(dispatch[key])) or float(dispatch[key]) < 0.0:
 			return false
-	if float(dispatch.distance_km) <= 0.0 or float(dispatch.duration_hours) <= 0.0:
+	if float(dispatch.distance_km) <= 0.0 or float(dispatch.distance_km) > 5000.0:
 		return false
-	if int(dispatch.gross) > 100000000 or int(dispatch.fuel_cost) > 100000000 or int(dispatch.driver_cost) > 100000000:
+	if float(dispatch.duration_hours) <= 0.0 or float(dispatch.duration_hours) > 168.0:
+		return false
+	if float(dispatch.finish_at) > Time.get_unix_time_from_system() + 604800.0:
+		return false
+	if int(dispatch.gross) > 100000000 or int(dispatch.fuel_cost) > 100000000 or int(dispatch.driver_cost) > 100000:
 		return false
 	return true
 

@@ -916,6 +916,7 @@ func _build_garage_panel(layer: CanvasLayer) -> void:
 	driver_note.text = "Owned driver: ₹1,800 per completed trip. Rental fees: A ₹6,500 • B ₹5,200 • C ₹4,000 • D ₹3,000. Remote trips use real elapsed time, including while the game is closed.\n" + Career.get_driver_dispatch_text()
 	driver_page.add_child(driver_note)
 
+	_add_garage_button(outer, "REPAIR PUNCTURED TYRES • ₹2,500 EACH", _repair_punctures)
 	_add_garage_button(outer, "CLOSE GARAGE", _toggle_garage)
 
 func _add_fleet_truck_button(parent: VBoxContainer, truck_id: String) -> void:
@@ -957,6 +958,13 @@ func _service_oil() -> void:
 func _service_brakes() -> void:
 	if Career.pay_maintenance(7500):
 		truck.service_brakes()
+	_update_garage_info()
+	_save_driving_state()
+
+func _repair_punctures() -> void:
+	var count := truck.punctured_wheels.size()
+	if count > 0 and Career.pay_maintenance(count * 2500):
+		truck.repair_punctures()
 	_update_garage_info()
 	_save_driving_state()
 
@@ -1146,7 +1154,7 @@ func _process(delta: float) -> void:
 		_update_vehicle_effects(delta)
 		_check_rollover(delta)
 		speed_label.text = "%03d km/h" % int(absf(truck.current_speed_kmh))
-		status_label.text = "%s | %s | %s | %s | %s" % ["MANUAL G%d" % truck.current_gear if truck.manual_transmission else "AUTO", "REV" if truck.reverse_selected else "FWD", "NIGHT" if night_mode else "DAY", weather_state, truck.road_surface_name.to_upper()]
+		status_label.text = "%s | %s | %s | %s | %s | %s" % ["MANUAL G%d" % truck.current_gear if truck.manual_transmission else "AUTO", "REV" if truck.reverse_selected else "FWD", "NIGHT" if night_mode else "DAY", weather_state, truck.road_surface_name.to_upper(), "PUNCTURE" if not truck.punctured_wheels.is_empty() else "TYRES OK"]
 		rpm_label.text = "ENGINE: %04d RPM" % int(truck.engine_rpm)
 		fuel_label.text = "FUEL: %03d L | LOAD: %.1f T | AVG: %.2f km/L" % [int(truck.fuel_litres), trailer.cargo_mass_kg / 1000.0, truck.get_estimated_average_km_per_litre()]
 		var moved := truck.global_position.distance_to(last_position)

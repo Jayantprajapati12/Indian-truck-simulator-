@@ -18,6 +18,7 @@ An Android-focused Indian truck driving simulator prototype built with Godot 4.3
 - Cruise control can be enabled above 20 km/h in forward gear from the V key or the Android touch button; it holds the captured speed, applies limited downhill braking, and disengages on driver throttle/brake input, reverse selection or engine shutdown.
 - Hazard warning lights toggle from J or the mobile HUD. Both front and rear indicator lamps flash together; hazards stay latched until toggled off and temporarily take priority over left/right turn-indicator commands.
 - Separate Save / Resume panel and Garage panel. Offline save includes vehicle condition, position, active delivery, career and driver dispatch state.
+- Local save hardening: numeric vehicle/career values are clamped, non-finite values fall back safely, saved position/rotation vectors are bounded, owned-truck IDs are cleaned and de-duplicated, and invalid weather states reset to CLEAR before saving/loading.
 - Garage tabs for engine oil, brake, tyre, engine, gearbox and suspension maintenance; accessories; class-based fleet; and drivers.
 - Poor maintenance affects fuel use, estimated average, tyre grip, braking, engine torque, gearbox efficiency and suspension response; pothole zones apply localized grip/suspension penalties and contribute to puncture risk.
 - Accessories currently include premium tyres, LED headlights, front bull bar, roof accessory bar and mirror upgrade.

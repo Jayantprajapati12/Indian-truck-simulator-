@@ -532,7 +532,12 @@ func _load_career() -> bool:
 	completed_trips = int(_safe_career_number(cfg.get_value("career", "completed_trips", completed_trips), float(completed_trips), 0.0, 2000000000.0))
 	lifetime_distance_km = _safe_career_number(cfg.get_value("career", "lifetime_distance_km", lifetime_distance_km), lifetime_distance_km, 0.0, 1000000000.0)
 	var loaded_trucks: Variant = cfg.get_value("career", "owned_trucks", owned_trucks)
-	owned_trucks = loaded_trucks if loaded_trucks is Array else ["starter_truck"]
+	owned_trucks = ["starter_truck"]
+	if loaded_trucks is Array:
+		owned_trucks.clear()
+		for item in loaded_trucks:
+			if item is String:
+				owned_trucks.append(item)
 	var loaded_selected: Variant = cfg.get_value("career", "selected_truck", selected_truck)
 	selected_truck = str(loaded_selected) if loaded_selected is String else "starter_truck"
 	var truck_migrations := {"mid_truck":"bharat_6x2", "heavy_truck":"ashok_8x4", "super_truck":"volvo_fh"}
@@ -545,11 +550,19 @@ func _load_career() -> bool:
 	total_expenses = int(_safe_career_number(cfg.get_value("career", "total_expenses", total_expenses), float(total_expenses), 0.0, 2000000000.0))
 	next_job_number = int(_safe_career_number(cfg.get_value("career", "next_job_number", next_job_number), float(next_job_number), 1.0, float(maxi(1, job_templates.size()))))
 	var loaded_accessories: Variant = cfg.get_value("career", "owned_accessories", owned_accessories)
-	owned_accessories = loaded_accessories if loaded_accessories is Array else []
+	owned_accessories.clear()
+	if loaded_accessories is Array:
+		for item in loaded_accessories:
+			if item is String:
+				owned_accessories.append(item)
 	var loaded_rental: Variant = cfg.get_value("career", "rented_driver", rented_driver)
 	rented_driver = loaded_rental if loaded_rental is Dictionary else {}
 	var loaded_dispatches: Variant = cfg.get_value("career", "driver_dispatches", driver_dispatches)
-	driver_dispatches = loaded_dispatches if loaded_dispatches is Array else []
+	driver_dispatches.clear()
+	if loaded_dispatches is Array:
+		for item in loaded_dispatches:
+			if item is Dictionary:
+				driver_dispatches.append(item)
 	var loaded_active: Variant = cfg.get_value("career", "active_trip", active_trip)
 	active_trip = loaded_active if loaded_active is Dictionary else {}
 	_sanitize_career_state()

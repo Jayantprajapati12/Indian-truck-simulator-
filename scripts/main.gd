@@ -38,6 +38,8 @@ var rollover_elapsed := 0.0
 var recovery_button: Button
 var recovery_in_progress := false
 var headlight_nodes: Array[SpotLight3D] = []
+var brake_lamp_materials: Array[StandardMaterial3D] = []
+var reverse_lamp_materials: Array[StandardMaterial3D] = []
 var wiper_pivots: Array[Node3D] = []
 var wiper_elapsed := 0.0
 var collision_cooldown := 0.0
@@ -308,6 +310,37 @@ func _build_vehicle_lights() -> void:
 		truck.add_child(lamp)
 		headlight_nodes.append(lamp)
 
+	for side in [-1.0, 1.0]:
+		var brake_lamp := MeshInstance3D.new()
+		brake_lamp.name = "RearBrakeLamp"
+		var brake_mesh := BoxMesh.new()
+		brake_mesh.size = Vector3(0.24, 0.15, 0.055)
+		brake_lamp.mesh = brake_mesh
+		brake_lamp.position = Vector3(side * 0.78, 1.08, 2.18)
+		var brake_material := StandardMaterial3D.new()
+		brake_material.albedo_color = Color(0.16, 0.015, 0.008)
+		brake_material.emission_enabled = true
+		brake_material.emission = Color(1.0, 0.025, 0.008)
+		brake_material.emission_energy_multiplier = 0.18
+		brake_lamp.material_override = brake_material
+		truck.add_child(brake_lamp)
+		brake_lamp_materials.append(brake_material)
+
+		var reverse_lamp := MeshInstance3D.new()
+		reverse_lamp.name = "ReverseLamp"
+		var reverse_mesh := BoxMesh.new()
+		reverse_mesh.size = Vector3(0.18, 0.10, 0.055)
+		reverse_lamp.mesh = reverse_mesh
+		reverse_lamp.position = Vector3(side * 0.48, 0.88, 2.18)
+		var reverse_material := StandardMaterial3D.new()
+		reverse_material.albedo_color = Color(0.08, 0.08, 0.08)
+		reverse_material.emission_enabled = true
+		reverse_material.emission = Color(0.85, 0.92, 1.0)
+		reverse_material.emission_energy_multiplier = 0.0
+		reverse_lamp.material_override = reverse_material
+		truck.add_child(reverse_lamp)
+		reverse_lamp_materials.append(reverse_material)
+
 func _build_wipers() -> void:
 	for side in [-1.0, 1.0]:
 		var pivot := Node3D.new()
@@ -504,6 +537,11 @@ func _update_vehicle_effects(delta: float) -> void:
 	if instrument_readout != null:
 		instrument_readout.text = "%03d km/h  |  %04d RPM\nG%d  |  %03d L" % [int(absf(truck.current_speed_kmh)), int(truck.engine_rpm), truck.current_gear, int(truck.fuel_litres)]
 		instrument_readout.modulate = Color(1.0, 0.32, 0.16) if not truck.engine_running else Color(0.35, 0.95, 0.82)
+	var brake_active := truck.brake > 1.0 or (Input.is_action_pressed("brake") and absf(truck.current_speed_kmh) > 1.0)
+	for material in brake_lamp_materials:
+		material.emission_energy_multiplier = 2.2 if brake_active else 0.18
+	for material in reverse_lamp_materials:
+		material.emission_energy_multiplier = 1.8 if truck.reverse_selected and absf(truck.current_speed_kmh) < 2.0 else 0.0
 	var left_active := truck.indicator_left
 	var right_active := truck.indicator_right
 	for i in range(indicator_materials.size()):

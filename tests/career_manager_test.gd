@@ -40,6 +40,21 @@ func _initialize() -> void:
 	assert(manager.balance == 350000, "The exact listed truck price must be deducted")
 	assert(not manager.buy_truck("bharat_6x2", 650000), "Duplicate truck purchases must be rejected")
 
+	manager.hired_drivers = [
+		{"name":"Assigned Driver", "salary_per_trip":1800, "status":"available", "owned":true}
+	]
+	manager.rented_driver = {"name":"Assigned Driver", "rent":1800, "category":"B", "owned":true, "status":"assigned"}
+	assert(not manager.dismiss_driver(0), "A driver assigned to the current delivery must not be dismissible")
+	manager.rented_driver.clear()
+	manager.hired_drivers = [
+		{"name":"Company Driver 01", "salary_per_trip":1800, "status":"available", "owned":true},
+		{"name":"Company Driver 03", "salary_per_trip":1800, "status":"available", "owned":true}
+	]
+	manager.balance = 100000
+	assert(manager.hire_default_driver(), "Default driver hiring should succeed when funds and slots are available")
+	assert(str(manager.hired_drivers[2].get("name", "")) == "Company Driver 02", "Default driver hiring must fill the first unused name without duplicates")
+	manager.hired_drivers.clear()
+
 	manager.rented_driver.clear()
 	assert(not manager.rent_driver("", "B"), "Rental driver names must not be empty")
 	assert(not manager.rent_driver("   ", "B"), "Whitespace-only rental driver names must be rejected")

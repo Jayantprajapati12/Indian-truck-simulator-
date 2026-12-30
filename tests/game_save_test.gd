@@ -1,0 +1,33 @@
+extends SceneTree
+
+func _initialize() -> void:
+	var save_script = load("res://scripts/game_save.gd")
+	assert(save_script != null, "Game save script must load")
+	var save = save_script.new()
+
+	assert(is_equal_approx(save._safe_number(42.5, 0.0, 0.0, 100.0), 42.5), "Valid numeric values must be preserved")
+	assert(is_equal_approx(save._safe_number(INF, 7.0, 0.0, 100.0), 7.0), "Infinite values must use the fallback")
+	assert(is_equal_approx(save._safe_number(NAN, 9.0, 0.0, 100.0), 9.0), "NaN values must use the fallback")
+	assert(is_equal_approx(save._safe_number(150.0, 0.0, 0.0, 100.0), 100.0), "Values above the maximum must be clamped")
+
+	var safe_position: Vector3 = save._safe_vector3(Vector3(12.0, -4.0, 8.0), Vector3.ZERO, 100.0)
+	assert(safe_position == Vector3(12.0, -4.0, 8.0), "Valid saved positions must be preserved")
+	assert(save._safe_vector3(Vector3(INF, 0.0, 0.0), Vector3.ZERO, 100.0) == Vector3.ZERO, "Non-finite positions must be rejected")
+	assert(save._safe_vector3(Vector3(500.0, 0.0, 0.0), Vector3.ZERO, 100.0).x == 100.0, "Extreme positions must be bounded")
+
+	var trucks: Array[String] = save._sanitize_owned_trucks(["starter_truck", "", "starter_truck", "heavy_truck", 12])
+	assert(trucks == ["starter_truck", "heavy_truck"], "Owned truck IDs must be cleaned and de-duplicated")
+	assert(save._sanitize_owned_trucks([]) == ["starter_truck"], "The starter truck must remain available")
+
+	save.money = 9999999999
+	save.fuel_litres = 999.0
+	save.saved_gear = 99
+	save.saved_weather_state = "INVALID"
+	assert(save.save_game(), "Sanitized offline save must be writable")
+	assert(save.money == 2000000000, "Saved money must be capped")
+	assert(is_equal_approx(save.fuel_litres, 280.0), "Saved fuel must be capped")
+	assert(save.saved_gear == 12, "Saved gear must be capped")
+	assert(save.saved_weather_state == "CLEAR", "Invalid weather must reset to CLEAR")
+
+	print("GAME_SAVE_TESTS_PASSED: numeric bounds, NaN/INF rejection, vector bounds, truck ID cleanup and save sanitization")
+	quit(0)

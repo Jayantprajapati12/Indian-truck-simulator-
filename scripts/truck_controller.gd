@@ -39,6 +39,7 @@ var engine_running := true
 var road_surface_name := "Asphalt"
 var target_friction_slip := 2.8
 var target_suspension_scale := 1.0
+var weather_friction_multiplier := 1.0
 var _wheel_nodes: Array[VehicleWheel3D] = []
 
 func _ready() -> void:
@@ -133,9 +134,13 @@ func set_road_surface(surface_name: String, friction: float, suspension_scale: f
 	target_friction_slip = clampf(friction, 0.8, 3.5)
 	target_suspension_scale = clampf(suspension_scale, 0.65, 1.15)
 
+func set_weather_condition(wetness: float) -> void:
+	weather_friction_multiplier = clampf(1.0 - wetness * 0.22, 0.72, 1.0)
+
 func _update_surface_response(delta: float) -> void:
 	var blend := clampf(surface_response * delta, 0.0, 1.0)
-	road_friction_slip = lerpf(road_friction_slip, target_friction_slip, blend)
+	var effective_friction := target_friction_slip * weather_friction_multiplier
+	road_friction_slip = lerpf(road_friction_slip, effective_friction, blend)
 	for i in range(_wheel_nodes.size()):
 		var wheel := _wheel_nodes[i]
 		wheel.wheel_friction_slip = road_friction_slip

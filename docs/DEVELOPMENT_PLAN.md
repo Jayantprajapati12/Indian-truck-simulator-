@@ -12,7 +12,7 @@
 - [x] Dirt, gravel and stone-like side-road foundations; junction navigation is not yet implemented
 - [x] Animated water shader and pond/canal/bridge foundations
 - [x] Basic two-way traffic with forward obstacle detection, braking response and timed signal compliance at village T-junctions
-- [x] Rain particle effect and fog mode; wet-weather tyre-grip reduction (prototype)
+- [x] Rain particle effect and fog mode; wet-weather tyre-grip reduction, animated wipers and speed-responsive tyre water spray (prototype)
 - [x] Offline ConfigFile save foundation
 - [x] Cargo trailer with four wheel visuals, braking response, pin-joint hitch, visible cargo restraint straps and restoring force to limit cargo shift
 - [x] RPM, fuel, load, road surface, weather and career HUD indicators
@@ -49,9 +49,9 @@
 - Exhaust smoke and indicator lamp flashing are prototype visual effects; diesel audio, air-brake audio and a fully animated lighting/electrical system are still outstanding.
 - All current scenery and vehicle models are prototype placeholder geometry, not photorealistic assets.
 - Traffic obstacle braking and signal compliance are simple ray-based prototypes. Timed red/amber/green signals are present at village T-junctions, but cross-traffic right-of-way, overtaking and safe lane changes are not implemented.
-- Rain/fog, wet-road material response and animated wipers are prototypes. Puddle physics, tyre spray and water interaction are not implemented.
+- Rain/fog, wet-road material response, animated wipers and speed-responsive tyre spray are prototypes. Puddle physics, deeper water interaction and changing road-water depth are not implemented.
 - Potholes have collision geometry and localized grip/suspension and puncture-risk sensors; impact and suspension response still need in-game tuning.
-- Collision damage uses relative impact speed, excludes static road/terrain contact and is intentionally mild (up to 2.5% per event at the 120 km/h cap). It is not a structural crash simulation.
+- Collision damage uses relative impact speed, excludes static road/terrain contact, adds at most 2.5% per event at the 120 km/h cap and caps accumulated condition loss at 25%. It is intentionally forgiving and is not a structural crash simulation.
 - Trailer wheels are visual-only; independent raycast spring/damper forces act at four axle points, but wheel-ground contact geometry, load shift/tipping and multi-axle braking remain approximations.
 - On-foot mode and villager dialogue are a prototype interaction; the NPC is not yet a full navigation/quest character.
 - Accessory geometry is currently visual placeholder geometry, not a garage customization system.
@@ -67,7 +67,7 @@
 
 
 ## Persistent driving, fleet and garage systems
-- Added a local autosave snapshot every five seconds and on Android application pause / window close. The snapshot stores truck position, rotation, fuel, engine state and maintenance condition, while career saving retains active delivery progress.
+- Added a versioned local save (version 2), value clamping on load, a local autosave snapshot every five seconds and on Android application pause / window close. The snapshot stores truck position, rotation, fuel, engine state and maintenance condition, while career saving retains active delivery progress.
 - On relaunch, a truck previously moving above the save threshold is restored stopped and offset toward the roadside; a previously stopped truck resumes at its saved location. This is an initial safe-resume approximation and still needs device testing for Android lifecycle behavior and roadside placement.
 - Added 100 generated freight contracts across ten route pairs and ten cargo categories. Contract previews filter loads by the selected truck's rated capacity.
 - Added four engine/capacity profiles, purchase options, a garage service panel, oil/brake/tyre/engine wear, tyre replacement, premium tyre grip and LED headlight upgrades.

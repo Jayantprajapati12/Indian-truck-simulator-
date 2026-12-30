@@ -1363,6 +1363,8 @@ func _process(delta: float) -> void:
 		_toggle_walk_mode()
 	if is_instance_valid(truck):
 		_update_driver_needs(delta)
+		if is_instance_valid(trailer):
+			trailer.set_brake_input(maxf(Input.get_action_strength("brake"), truck.traffic_signal_brake_input))
 		truck_audio.update_engine(truck.engine_rpm, Input.get_action_strength("accelerate"), truck.engine_running)
 		if truck.current_gear != last_audio_gear:
 			if truck.engine_running:

@@ -311,7 +311,7 @@ func _mat(color: Color) -> StandardMaterial3D:
 func _process(_delta: float) -> void:
 	if is_instance_valid(truck):
 		speed_label.text = "%03d km/h" % int(absf(truck.current_speed_kmh))
-		status_label.text = "GEAR: %d | %s" % [truck.current_gear, "NIGHT" if night_mode else "DAY"]
+		status_label.text = "GEAR: %d | %s | %s" % [truck.current_gear, "NIGHT" if night_mode else "DAY", truck.road_surface_name.to_upper()]
 		rpm_label.text = "ENGINE: %04d RPM" % int(truck.engine_rpm)
 		fuel_label.text = "FUEL: %03d L | LOAD: %.1f T" % [int(truck.fuel_litres), trailer.cargo_mass_kg / 1000.0]
 		var moved := truck.global_position.distance_to(last_position)

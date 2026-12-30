@@ -6,13 +6,13 @@
 - [x] Fuel consumption, cargo/load mass adjustment, refuelling API and basic wear variables
 - [x] Touch controls, chase/cabin camera toggle, day/night toggle and separate headlight controls
 - [x] Continuous streamed road sections with forward generation and behind-player cleanup
-- [x] Procedural rural, village, city and farmland scenery, houses, shopfronts, signs, dhaba and parked vehicle placeholders
+- [x] Procedural rural, village, city and farmland scenery, houses with warm window/interior lights, streetlights, crop rows, farmer figures, shopfronts, signs, dhaba and parked vehicle placeholders
 - [x] Highway surface types: asphalt, patched asphalt, rough asphalt and loose gravel; surface-dependent friction and suspension settings
 - [x] Collidable recessed pothole sections and raised speed breakers
 - [x] Dirt, gravel and stone-like side-road foundations; junction navigation is not yet implemented
 - [x] Animated water shader and pond/canal/bridge foundations
 - [x] Basic two-way traffic with forward obstacle detection, braking response and timed signal compliance at village T-junctions
-- [x] Rain particle effect and fog mode; wet-weather tyre-grip reduction, animated wipers and speed-responsive tyre water spray (prototype)
+- [x] Light drizzle, fog and cold mist, snowfall particles, light roadside snow cover, reflective rain puddles, wet/snow-tinted road materials, wet-weather grip response, animated wipers and speed-responsive tyre spray (prototype)
 - [x] Offline ConfigFile save foundation
 - [x] Cargo trailer with four wheel visuals, braking response, pin-joint hitch, visible cargo restraint straps and restoring force to limit cargo shift
 - [x] RPM, fuel, load, road surface, weather and career HUD indicators
@@ -24,6 +24,8 @@
 - [x] Prototype exterior accessory geometry: bull bar, mirrors and roof bar
 - [x] Procedural 3D truck exterior detail pass: glazing, grille, lamps, steps, fuel tanks, exhaust stacks and metallic wheel hubs
 - [x] Toggleable procedural cabin interior with dashboard, steering wheel, instrument display, centre console and seats
+- [x] Day/night lighting with sunlight, moonlight, visible moon disc, softened directional shadows, switchable street/house lights, player and AI traffic headlights, rear brake lamps, reverse lamps and trailer brake lamps
+- [x] Three selectable synthesized horn styles: single-tone, dual-tone and air-horn style
 - [x] Diesel exhaust smoke particle prototype, load/throttle-responsive particle density and engine-off shutoff
 - [x] Left/right indicator lamp blink visuals tied to the truck indicator state
 - [x] Automatic player turn-indicator cancellation after steering returns to centre; traffic avoidance indicators
@@ -50,10 +52,10 @@
 ## Known limitations
 - The procedural truck exterior/interior, traffic vehicle bodies and recovery crane are low-poly prototype geometry, not authored high-detail vehicle assets; no photorealistic texture packs or unique truck GLB models have been added yet.
 - Crane recovery animates a cable and hook and rights the truck for ₹5,000, but the hook is not physically attached and cable tension/winch forces are not simulated.
-- Exhaust smoke, indicator lamp flashing and tyre spray are prototype visual effects; synthesized diesel, horn, air-brake and gear-change audio still needs recorded/engineered samples and a fully animated lighting/electrical system is still outstanding.
+- Exhaust smoke, indicator lamp flashing, snowfall, puddles and tyre spray are prototype visual effects; synthesized diesel, horn, air-brake and gear-change audio still needs recorded/engineered samples and lighting needs visual and performance tuning on a real Android device.
 - All current scenery and vehicle models are prototype placeholder geometry, not photorealistic assets.
 - Traffic obstacle braking and signal compliance are simple ray-based prototypes. Timed red/amber/green signals are present at village T-junctions, but cross-traffic right-of-way, overtaking and safe lane changes are not implemented.
-- Rain/fog, wet-road material response, animated wipers and speed-responsive tyre spray are prototypes. Puddle physics, deeper water interaction and changing road-water depth are not implemented.
+- Rain/fog/cold/snow, wet-road and snow-tinted materials, reflective puddles, animated wipers and speed-responsive tyre spray are prototypes. Puddle physics, deeper water interaction and changing road-water depth are not implemented.
 - Potholes have collision geometry and localized grip/suspension and puncture-risk sensors; impact and suspension response still need in-game tuning.
 - Collision damage uses relative impact speed, excludes static road/terrain contact, adds at most 2.5% per event at the 120 km/h cap and caps accumulated condition loss at 25%. It is intentionally forgiving and is not a structural crash simulation.
 - Trailer wheels are visual-only; independent raycast spring/damper forces act at four axle points, but wheel-ground contact geometry, load shift/tipping and multi-axle braking remain approximations.

@@ -437,6 +437,7 @@ func get_driver_dispatch_text() -> String:
 	return "\n".join(lines)
 
 func save_career() -> bool:
+	_sanitize_career_state()
 	var cfg := ConfigFile.new()
 	cfg.set_value("career", "balance", balance)
 	cfg.set_value("career", "completed_trips", completed_trips)
@@ -452,6 +453,76 @@ func save_career() -> bool:
 	cfg.set_value("career", "rented_driver", rented_driver)
 	cfg.set_value("career", "driver_dispatches", driver_dispatches)
 	return cfg.save(SAVE_PATH) == OK
+
+func _sanitize_career_state() -> void:
+	balance = clampi(balance, -2000000000, 2000000000)
+	completed_trips = clampi(completed_trips, 0, 2000000000)
+	total_revenue = clampi(total_revenue, 0, 2000000000)
+	total_expenses = clampi(total_expenses, 0, 2000000000)
+	lifetime_distance_km = _safe_career_number(lifetime_distance_km, 0.0, 0.0, 1000000000.0)
+	next_job_number = clampi(next_job_number, 1, maxi(1, job_templates.size()))
+	var clean_trucks: Array[String] = ["starter_truck"]
+	if owned_trucks is Array:
+		for item in owned_trucks:
+			if item is String and TRUCK_PROFILES.has(item) and not clean_trucks.has(item):
+				clean_trucks.append(item)
+	owned_trucks = clean_trucks
+	if not TRUCK_PROFILES.has(selected_truck) or not owned_trucks.has(selected_truck):
+		selected_truck = "starter_truck"
+	var clean_drivers: Array[Dictionary] = []
+	var seen_names: Dictionary = {}
+	if hired_drivers is Array:
+		for value in hired_drivers:
+			if not value is Dictionary:
+				continue
+			var driver_name := str(value.get("name", "")).strip_edges()
+			var salary: Variant = value.get("salary_per_trip", 1800)
+			if driver_name.is_empty() or driver_name.length() > 48 or seen_names.has(driver_name.to_lower()):
+				continue
+			if (typeof(salary) != TYPE_INT and typeof(salary) != TYPE_FLOAT) or not is_finite(float(salary)) or float(salary) < 0.0 or float(salary) > 100000.0:
+				continue
+			seen_names[driver_name.to_lower()] = true
+			clean_drivers.append({"name":driver_name, "salary_per_trip":int(salary), "status":str(value.get("status", "available")) if str(value.get("status", "available")) in ["available", "on trip"] else "available", "owned":true})
+			if clean_drivers.size() >= 5:
+				break
+	hired_drivers = clean_drivers
+	if not rented_driver is Dictionary:
+		rented_driver = {}
+	elif not rented_driver.is_empty():
+		var rental_name := str(rented_driver.get("name", "")).strip_edges()
+		var rental_cost: Variant = rented_driver.get("rent", -1)
+		if rental_name.is_empty() or rental_name.length() > 48 or (typeof(rental_cost) != TYPE_INT and typeof(rental_cost) != TYPE_FLOAT) or not is_finite(float(rental_cost)) or float(rental_cost) < 0.0 or float(rental_cost) > 100000.0:
+			rented_driver = {}
+		else:
+			rented_driver = {"name":rental_name, "rent":int(rental_cost), "category":str(rented_driver.get("category", "D")) if CATEGORY_RATE_PER_KM.has(str(rented_driver.get("category", "D"))) else "D", "owned":bool(rented_driver.get("owned", false))}
+	var clean_accessories: Array[String] = []
+	if owned_accessories is Array:
+		for item in owned_accessories:
+			if item is String and not item.strip_edges().is_empty() and item.length() <= 64 and not clean_accessories.has(item):
+				clean_accessories.append(item)
+	owned_accessories = clean_accessories
+	if not active_trip is Dictionary:
+		active_trip = {}
+	elif not active_trip.is_empty():
+		var distance: Variant = active_trip.get("distance_km", null)
+		var progress: Variant = active_trip.get("progress_km", null)
+		var payout: Variant = active_trip.get("payout", null)
+		var fuel: Variant = active_trip.get("fuel_budget", null)
+		if distance == null or progress == null or payout == null or fuel == null or (typeof(distance) != TYPE_INT and typeof(distance) != TYPE_FLOAT) or (typeof(progress) != TYPE_INT and typeof(progress) != TYPE_FLOAT) or (typeof(payout) != TYPE_INT and typeof(payout) != TYPE_FLOAT) or (typeof(fuel) != TYPE_INT and typeof(fuel) != TYPE_FLOAT) or not is_finite(float(distance)) or not is_finite(float(progress)) or float(distance) <= 0.0 or float(distance) > 5000.0 or float(progress) < 0.0 or float(payout) < 0.0 or float(payout) > 100000000.0 or float(fuel) < 0.0 or float(fuel) > 100000000.0:
+			active_trip = {}
+		else:
+			active_trip["progress_km"] = clampf(float(progress), 0.0, float(distance))
+	if not driver_dispatches is Array:
+		driver_dispatches = []
+	_sanitize_driver_dispatches()
+
+func _safe_career_number(value: Variant, fallback: float, minimum: float, maximum: float) -> float:
+	if typeof(value) != TYPE_INT and typeof(value) != TYPE_FLOAT:
+		return fallback
+	var number := float(value)
+	if not is_finite(number):
+		return fallback
+	return clampf(number, minimum, maximum)
 
 func _load_career() -> bool:
 	var cfg := ConfigFile.new()

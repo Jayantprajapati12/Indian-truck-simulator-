@@ -644,7 +644,7 @@ func _build_garage_panel(layer: CanvasLayer) -> void:
 	_add_garage_button(driver_page, "DISPATCH DRIVER ON ANOTHER TRUCK", _dispatch_company_driver)
 	var driver_note := Label.new()
 	driver_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	driver_note.text = "Owned driver: ₹1,800 per completed trip. Rental driver: category-based fee. Remote driver jobs continue on real elapsed time, even while the game is closed.\n" + Career.get_driver_dispatch_text()
+	driver_note.text = "Owned driver: ₹1,800 per completed trip. Rental fees: A ₹6,500 • B ₹5,200 • C ₹4,000 • D ₹3,000. Remote trips use real elapsed time, including while the game is closed.\n" + Career.get_driver_dispatch_text()
 	driver_page.add_child(driver_note)
 
 	_add_garage_button(outer, "CLOSE GARAGE", _toggle_garage)
@@ -796,6 +796,9 @@ func _assign_first_driver() -> void:
 	_update_garage_info()
 
 func _release_driver() -> void:
+	if not Career.active_trip.is_empty():
+		dialogue_label.text = "Active delivery में driver release नहीं कर सकते।"
+		return
 	Career.rented_driver.clear()
 	Career.save_career()
 	_update_garage_info()

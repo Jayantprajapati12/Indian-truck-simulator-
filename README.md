@@ -52,7 +52,10 @@ An Android-focused Indian truck driving simulator prototype built with Godot 4.3
 2. Let Godot import the project.
 3. Run the main scene.
 
-## Validation and release status
+## Validation
+
+The manual Godot validation workflow now includes regression coverage for save-version compatibility and transmission gear-index bounds, in addition to the existing gameplay tests. Future-version save files are rejected rather than interpreted by an older build; legacy saves without version metadata remain readable. Transmission code clamps restored or malformed gear indices to the available gearbox range.
+ and release status
 A manual-only Godot validation workflow is configured to import/parse the project, start the main scene headlessly and run career, collision-damage, traffic-signal, turn-indicator, hazard-light, player signal-braking, opposing-phase, weather-cycle, horn-mode, delivery-unload and shallow-water-resistance regression tests. It has intentionally not been run after the latest gameplay changes, so the current branch is not runtime-validated. This is not the same as testing on an Android phone. The Android export preset and APK release pipeline have not yet been configured; no APK is claimed as built.
 
 ## Known limitations

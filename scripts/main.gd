@@ -1299,6 +1299,7 @@ func _build_mobile_controls() -> void:
 	_build_virtual_steering(root)
 	var horn := Button.new()
 	horn.text = "♬"
+	horn.tooltip_text = "हॉर्न"
 	horn.custom_minimum_size = Vector2(82, 58)
 	horn.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	horn.position = Vector2(-100, -178)
@@ -1442,6 +1443,7 @@ func _control_hint(icon_caption: String) -> String:
 func _make_action_button_right(root: Control, caption: String, offset: Vector2, button_size: Vector2, callback: Callable) -> void:
 	var button := Button.new()
 	button.text = caption
+	button.tooltip_text = _control_hint(caption)
 	button.custom_minimum_size = button_size
 	button.size = button_size
 	button.add_theme_font_size_override("font_size", 10)
@@ -1525,6 +1527,7 @@ func _on_job_button_pressed() -> void:
 func _make_action_button(root: Control, caption: String, offset: Vector2, button_size: Vector2, callback: Callable) -> void:
 	var button := Button.new()
 	button.text = caption
+	button.tooltip_text = _control_hint(caption)
 	button.custom_minimum_size = button_size
 	button.size = button_size
 	button.add_theme_font_size_override("font_size", 11)

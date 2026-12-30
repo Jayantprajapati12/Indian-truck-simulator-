@@ -17,6 +17,8 @@ var brake_wear := 0.0
 var tyre_wear := 0.0
 var tyre_quality_multiplier := 1.0
 var oil_condition := 100.0
+var transmission_condition := 100.0
+var suspension_condition := 100.0
 var odometer_km := 0.0
 var saved_gear := 1
 var reverse_selected := false
@@ -42,6 +44,8 @@ func save_game() -> bool:
 	config.set_value("vehicle", "tyre_wear", tyre_wear)
 	config.set_value("vehicle", "tyre_quality_multiplier", tyre_quality_multiplier)
 	config.set_value("vehicle", "oil_condition", oil_condition)
+	config.set_value("vehicle", "transmission_condition", transmission_condition)
+	config.set_value("vehicle", "suspension_condition", suspension_condition)
 	config.set_value("vehicle", "odometer_km", odometer_km)
 	config.set_value("vehicle", "saved_gear", saved_gear)
 	config.set_value("vehicle", "reverse_selected", reverse_selected)
@@ -67,6 +71,8 @@ func load_game() -> bool:
 	tyre_wear = float(config.get_value("vehicle", "tyre_wear", tyre_wear))
 	tyre_quality_multiplier = float(config.get_value("vehicle", "tyre_quality_multiplier", tyre_quality_multiplier))
 	oil_condition = float(config.get_value("vehicle", "oil_condition", oil_condition))
+	transmission_condition = float(config.get_value("vehicle", "transmission_condition", transmission_condition))
+	suspension_condition = float(config.get_value("vehicle", "suspension_condition", suspension_condition))
 	odometer_km = float(config.get_value("vehicle", "odometer_km", odometer_km))
 	saved_gear = maxi(1, int(config.get_value("vehicle", "saved_gear", saved_gear)))
 	reverse_selected = bool(config.get_value("vehicle", "reverse_selected", false))

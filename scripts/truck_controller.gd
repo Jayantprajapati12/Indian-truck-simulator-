@@ -1,18 +1,42 @@
 extends VehicleBody3D
 class_name TruckController
 
-@export var engine_power := 11500.0
-@export var service_brake_power := 180.0
-@export var reverse_power := 4200.0
+@export_group("Engine and transmission")
+@export var peak_torque_nm := 1250.0
+@export var idle_rpm := 650.0
+@export var redline_rpm := 2300.0
+@export var upshift_rpm := 1950.0
+@export var downshift_rpm := 950.0
+@export var gear_ratios: Array[float] = [3.8, 2.45, 1.62, 1.18, 0.88, 0.68]
+@export var final_drive_ratio := 4.1
+@export var drivetrain_efficiency := 0.86
+@export var wheel_radius_m := 0.48
+@export var max_forward_speed_kmh := 105.0
+@export var max_reverse_speed_kmh := 16.0
+@export_group("Brakes and steering")
+@export var service_brake_power := 210.0
+@export var reverse_torque_nm := 650.0
 @export var max_steering_angle := 0.42
 @export var steering_response := 2.8
-@export var max_forward_speed_kmh := 105.0
-@export var max_reverse_speed_kmh := 18.0
+@export_group("Mass and condition")
+@export var base_mass_kg := 7200.0
+@export var cargo_mass_kg := 0.0
+@export var fuel_litres := 280.0
+@export var tank_capacity_litres := 280.0
 
 var current_speed_kmh := 0.0
+var engine_rpm := 650.0
+var current_gear := 1
+var fuel_used_litres := 0.0
+var engine_wear := 0.0
+var brake_wear := 0.0
+var indicator_left := false
+var indicator_right := false
+var engine_running := true
 
 func _ready() -> void:
 	add_to_group("player_truck")
+	mass = base_mass_kg + cargo_mass_kg
 
 func _physics_process(delta: float) -> void:
 	var throttle := Input.get_action_strength("accelerate")
@@ -22,21 +46,71 @@ func _physics_process(delta: float) -> void:
 
 	var forward_speed := linear_velocity.dot(-global_transform.basis.z)
 	current_speed_kmh = forward_speed * 3.6
-	var forward_limit := max_forward_speed_kmh / 3.6
-	var reverse_limit := max_reverse_speed_kmh / 3.6
+	_update_transmission(absf(forward_speed))
 	engine_force = 0.0
 	brake = 0.0
 
-	if throttle > 0.0:
-		if forward_speed < -0.5:
+	if engine_running and fuel_litres > 0.0 and throttle > 0.0:
+		if forward_speed < -0.6:
 			brake = service_brake_power * throttle
-		elif forward_speed < forward_limit:
-			engine_force = engine_power * throttle
+		elif forward_speed < max_forward_speed_kmh / 3.6:
+			var torque := _torque_at_rpm(engine_rpm)
+			var wheel_force := torque * gear_ratios[current_gear - 1] * final_drive_ratio * drivetrain_efficiency / wheel_radius_m
+			engine_force = wheel_force * throttle
 	elif brake_input > 0.0:
 		if forward_speed > 0.8:
 			brake = service_brake_power * brake_input
-		elif forward_speed > -reverse_limit:
-			engine_force = -reverse_power * brake_input
+			brake_wear = minf(100.0, brake_wear + brake_input * delta * 0.002)
+		elif forward_speed > -max_reverse_speed_kmh / 3.6 and fuel_litres > 0.0:
+			engine_force = -(reverse_torque_nm * final_drive_ratio * drivetrain_efficiency / wheel_radius_m) * brake_input
 
 	if Input.is_action_pressed("handbrake"):
-		brake = maxf(brake, service_brake_power * 1.7)
+		brake = maxf(brake, service_brake_power * 1.8)
+
+	if throttle > 0.75 and engine_rpm > upshift_rpm:
+		engine_wear = minf(100.0, engine_wear + delta * 0.0008)
+	if throttle > 0.0 and fuel_litres > 0.0:
+		var load_factor := 1.0 + cargo_mass_kg / maxf(base_mass_kg, 1.0)
+		var litres_per_second := 0.00042 * throttle * load_factor * (0.7 + engine_rpm / redline_rpm)
+		var consumed := litres_per_second * delta
+		fuel_litres = maxf(0.0, fuel_litres - consumed)
+		fuel_used_litres += consumed
+		if fuel_litres <= 0.0:
+			engine_running = false
+
+func _update_transmission(speed_mps: float) -> void:
+	var wheel_rps := speed_mps / (TAU * wheel_radius_m)
+	var ratio := gear_ratios[current_gear - 1] * final_drive_ratio
+	engine_rpm = maxf(idle_rpm, wheel_rps * 60.0 * ratio)
+	if current_gear < gear_ratios.size() and engine_rpm > upshift_rpm:
+		current_gear += 1
+	elif current_gear > 1 and engine_rpm < downshift_rpm:
+		current_gear -= 1
+	ratio = gear_ratios[current_gear - 1] * final_drive_ratio
+	engine_rpm = clampf(maxf(idle_rpm, wheel_rps * 60.0 * ratio), idle_rpm, redline_rpm)
+
+func _torque_at_rpm(rpm: float) -> float:
+	var normalized := clampf((rpm - idle_rpm) / maxf(redline_rpm - idle_rpm, 1.0), 0.0, 1.0)
+	var curve := 0.72 + 0.28 * sin(normalized * PI)
+	return peak_torque_nm * curve * (1.0 - engine_wear * 0.003)
+
+func set_cargo_mass(value_kg: float) -> void:
+	cargo_mass_kg = clampf(value_kg, 0.0, 25000.0)
+	mass = base_mass_kg + cargo_mass_kg
+
+func refuel(litres: float) -> float:
+	var added := minf(maxf(litres, 0.0), tank_capacity_litres - fuel_litres)
+	fuel_litres += added
+	if fuel_litres > 0.0:
+		engine_running = true
+	return added
+
+func toggle_left_indicator() -> void:
+	indicator_left = not indicator_left
+	if indicator_left:
+		indicator_right = false
+
+func toggle_right_indicator() -> void:
+	indicator_right = not indicator_right
+	if indicator_right:
+		indicator_left = false

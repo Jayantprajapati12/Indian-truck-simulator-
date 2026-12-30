@@ -1,7 +1,7 @@
 extends Node
 
 const SAVE_PATH := "user://indian_truck_save.cfg"
-const SAVE_VERSION := 2
+const SAVE_VERSION := 3
 
 var money := 250000
 var owned_trucks: Array[String] = ["starter_truck"]
@@ -25,6 +25,9 @@ var odometer_km := 0.0
 var saved_gear := 1
 var reverse_selected := false
 var manual_transmission := false
+var saved_weather_state := "CLEAR"
+var saved_night_mode := false
+var mud_accumulation := 0.0
 
 func _ready() -> void:
 	load_game()
@@ -54,6 +57,9 @@ func save_game() -> bool:
 	config.set_value("vehicle", "saved_gear", saved_gear)
 	config.set_value("vehicle", "reverse_selected", reverse_selected)
 	config.set_value("vehicle", "manual_transmission", manual_transmission)
+	config.set_value("world", "weather_state", saved_weather_state)
+	config.set_value("world", "night_mode", saved_night_mode)
+	config.set_value("vehicle", "mud_accumulation", mud_accumulation)
 	return config.save(SAVE_PATH) == OK
 
 func load_game() -> bool:
@@ -82,6 +88,9 @@ func load_game() -> bool:
 	saved_gear = maxi(1, int(config.get_value("vehicle", "saved_gear", saved_gear)))
 	reverse_selected = bool(config.get_value("vehicle", "reverse_selected", false))
 	manual_transmission = bool(config.get_value("vehicle", "manual_transmission", false))
+	saved_weather_state = str(config.get_value("world", "weather_state", saved_weather_state))
+	saved_night_mode = bool(config.get_value("world", "night_mode", saved_night_mode))
+	mud_accumulation = float(config.get_value("vehicle", "mud_accumulation", mud_accumulation))
 	# Clamp imported values so older or edited save files cannot inject invalid
 	# vehicle state into physics or the HUD.
 	fuel_litres = clampf(fuel_litres, 0.0, 280.0)
@@ -93,5 +102,8 @@ func load_game() -> bool:
 	transmission_condition = clampf(transmission_condition, 0.0, 100.0)
 	suspension_condition = clampf(suspension_condition, 0.0, 100.0)
 	collision_damage = clampf(collision_damage, 0.0, 25.0)
+	mud_accumulation = clampf(mud_accumulation, 0.0, 1.0)
+	if saved_weather_state not in ["CLEAR", "RAIN", "FOG", "COLD", "SNOW"]:
+		saved_weather_state = "CLEAR"
 	odometer_km = maxf(0.0, odometer_km)
 	return true

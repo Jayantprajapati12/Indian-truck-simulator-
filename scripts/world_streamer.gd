@@ -15,7 +15,11 @@ const ROAD_SURFACES := [
 	{"name": "Asphalt", "friction": 2.8, "suspension": 1.0, "color": Color(0.105, 0.115, 0.13)},
 	{"name": "Patched asphalt", "friction": 2.65, "suspension": 0.94, "color": Color(0.13, 0.135, 0.14)},
 	{"name": "Rough asphalt", "friction": 2.35, "suspension": 0.82, "color": Color(0.15, 0.145, 0.13)},
-	{"name": "Loose gravel", "friction": 1.65, "suspension": 0.76, "color": Color(0.31, 0.29, 0.25)}
+	{"name": "Loose gravel", "friction": 1.65, "suspension": 0.76, "color": Color(0.31, 0.29, 0.25)},
+	{"name": "Kachha dirt", "friction": 1.25, "suspension": 0.66, "color": Color(0.36, 0.27, 0.17)},
+	{"name": "Wet mud", "friction": 0.95, "suspension": 0.62, "color": Color(0.23, 0.19, 0.14)},
+	{"name": "Stone road", "friction": 1.45, "suspension": 0.72, "color": Color(0.34, 0.34, 0.31)},
+	{"name": "Flooded road", "friction": 1.05, "suspension": 0.70, "color": Color(0.19, 0.25, 0.26)}
 ]
 
 func _ready() -> void:
@@ -159,7 +163,9 @@ func _add_shortcut_surface_sensor(root: Node3D, side: float, kind: String) -> vo
 	area.add_child(shape_node)
 	var friction := 1.2 if kind == "dirt" else 1.45 if kind == "gravel" else 1.65
 	var suspension := 0.66 if kind == "dirt" else 0.72 if kind == "gravel" else 0.78
-	area.body_entered.connect(_on_surface_body_entered.bind("Kachha " + kind, friction, suspension))
+	var surface_name := "Kachha " + kind
+	area.body_entered.connect(_on_surface_body_entered.bind(surface_name, friction, suspension))
+	area.body_exited.connect(_on_surface_body_exited.bind(surface_name))
 	root.add_child(area)
 
 func _add_village(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
@@ -351,12 +357,18 @@ func _make_water_material() -> void:
 	water_material.shader = shader
 
 func _surface_for(index: int) -> Dictionary:
-	var cycle := posmod(index, 16)
+	var cycle := posmod(index, 18)
 	if cycle == 5 or cycle == 12:
 		return ROAD_SURFACES[2]
 	if cycle == 8:
 		return ROAD_SURFACES[3]
-	if cycle == 2 or cycle == 10 or cycle == 14:
+	if cycle == 9:
+		return ROAD_SURFACES[4]
+	if cycle == 10:
+		return ROAD_SURFACES[5]
+	if cycle == 15:
+		return ROAD_SURFACES[7]
+	if cycle == 2 or cycle == 14:
 		return ROAD_SURFACES[1]
 	return ROAD_SURFACES[0]
 
@@ -373,11 +385,18 @@ func _add_surface_sensor(root: Node3D, surface: Dictionary) -> void:
 	shape_node.shape = shape
 	area.add_child(shape_node)
 	area.body_entered.connect(_on_surface_body_entered.bind(str(surface["name"]), float(surface["friction"]), float(surface["suspension"])))
+	area.body_exited.connect(_on_surface_body_exited.bind(str(surface["name"])))
 	root.add_child(area)
 
 func _on_surface_body_entered(body: Node3D, surface_name: String, friction: float, suspension_scale: float) -> void:
 	if body is TruckController:
 		(body as TruckController).set_road_surface(surface_name, friction, suspension_scale)
+
+func _on_surface_body_exited(body: Node3D, surface_name: String) -> void:
+	if body is TruckController:
+		var truck := body as TruckController
+		if truck.road_surface_name == surface_name:
+			truck.set_road_surface("Asphalt", 2.8, 1.0)
 
 func _add_surface_detail(root: Node3D, surface: Dictionary, index: int) -> void:
 	var surface_name := str(surface["name"])
@@ -389,12 +408,24 @@ func _add_surface_detail(root: Node3D, surface: Dictionary, index: int) -> void:
 		for i in range(7):
 			var z := -50.0 + float(i) * 16.0
 			_add_box(root, "Rough road repair strip", Vector3(0.0, -0.041, z), Vector3(ROAD_WIDTH - 0.4, 0.018, 1.1), _material(Color(0.18, 0.17, 0.15)))
-	elif surface_name == "Loose gravel":
+	elif surface_name == "Loose gravel" or surface_name == "Stone road":
 		var rng := RandomNumberGenerator.new()
 		rng.seed = index * 7919 + 17
 		for i in range(70):
-			var pebble := _add_box(root, "Highway gravel", Vector3(rng.randf_range(-5.6, 5.6), -0.035, rng.randf_range(-58.0, 58.0)), Vector3(rng.randf_range(0.08, 0.22), 0.035, rng.randf_range(0.12, 0.3)), _material(Color(0.42, 0.39, 0.33)))
+			var pebble := _add_box(root, "Road aggregate", Vector3(rng.randf_range(-5.6, 5.6), -0.035, rng.randf_range(-58.0, 58.0)), Vector3(rng.randf_range(0.08, 0.22), 0.035, rng.randf_range(0.12, 0.3)), _material(Color(0.42, 0.39, 0.33)))
 			pebble.rotation_degrees.y = rng.randf_range(0.0, 180.0)
+	elif surface_name == "Kachha dirt" or surface_name == "Wet mud":
+		for rut_index in range(8):
+			var rut_z := -51.0 + float(rut_index) * 14.0
+			for lane_x in [-1.35, 1.35]:
+				_add_box(root, "Mud tyre rut", Vector3(lane_x, -0.045, rut_z), Vector3(0.24, 0.025, 7.5), _material(Color(0.16, 0.12, 0.08)))
+		if surface_name == "Wet mud":
+			for puddle_index in range(5):
+				var puddle := _add_box(root, "Mud puddle", Vector3(-4.0 + float(puddle_index) * 2.0, -0.035, -42.0 + float(puddle_index) * 19.0), Vector3(1.5, 0.018, 3.8), _material(Color(0.08, 0.19, 0.22, 0.78)))
+				puddle.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	elif surface_name == "Flooded road":
+		var flood := _add_box(root, "Shallow flood water", Vector3(0.0, -0.035, 0.0), Vector3(ROAD_WIDTH - 0.2, 0.025, SEGMENT_LENGTH - 2.0), _material(Color(0.10, 0.27, 0.32, 0.58)))
+		flood.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 
 func _add_rough_road_with_potholes(root: Node3D, surface: Dictionary, index: int) -> void:
 	var road_material := _material(surface["color"])

@@ -184,6 +184,16 @@ func _build_cabin_interior() -> void:
 	_add_visual_box(interior, "CentreConsole", Vector3(0.52, 1.12, -0.92), Vector3(0.48, 0.30, 0.72), trim_material)
 	_add_visual_box(interior, "InstrumentDisplay", Vector3(-0.48, 1.49, -1.105), Vector3(0.55, 0.12, 0.025), display_material)
 	_add_visual_box(interior, "CentreDisplay", Vector3(0.52, 1.47, -1.24), Vector3(0.28, 0.19, 0.025), display_material)
+	var readout := Label3D.new()
+	readout.name = "InstrumentReadout"
+	readout.position = Vector3(-0.48, 1.50, -1.085)
+	readout.rotation.x = deg_to_rad(-8.0)
+	readout.pixel_size = 0.0018
+	readout.font_size = 30
+	readout.outline_size = 3
+	readout.modulate = Color(0.35, 0.95, 0.82)
+	readout.text = "000 km/h  |  0000 RPM"
+	interior.add_child(readout)
 	var steering_wheel := MeshInstance3D.new()
 	steering_wheel.name = "SteeringWheel"
 	var steering_ring := TorusMesh.new()

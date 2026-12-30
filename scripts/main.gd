@@ -116,6 +116,7 @@ func _setup_input() -> void:
 	_add_key("interact", KEY_E)
 	_add_key("refuel", KEY_G)
 	_add_key("engine_toggle", KEY_I)
+	_add_key("cycle_horn", KEY_H)
 
 func _add_key(action: String, key: Key) -> void:
 	if not InputMap.has_action(action):
@@ -889,11 +890,12 @@ func _build_mobile_controls() -> void:
 	horn.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	horn.position = Vector2(-100, -178)
 	horn.button_down.connect(func():
-		status_label.text = "HORN: ON"
+		status_label.text = "HORN: " + truck_audio.get_horn_mode_name()
 		truck_audio.play_horn()
 	)
 	horn.button_up.connect(func(): status_label.text = "DRIVING")
 	root.add_child(horn)
+	_make_action_button_right(root, "HORN TYPE (H)", Vector2(-100, -365), Vector2(125, 46), _cycle_horn_type)
 
 func _make_hold(root: Control, caption: String, offset: Vector2, button_size: Vector2, action: String, right_side: bool) -> void:
 	var button := Button.new()
@@ -907,6 +909,12 @@ func _make_hold(root: Control, caption: String, offset: Vector2, button_size: Ve
 	button.button_down.connect(func(): Input.action_press(action))
 	button.button_up.connect(func(): Input.action_release(action))
 	root.add_child(button)
+
+
+func _cycle_horn_type() -> void:
+	var mode := truck_audio.cycle_horn()
+	status_label.text = "HORN TYPE: " + mode
+
 
 func _toggle_engine() -> void:
 	if not is_instance_valid(truck):

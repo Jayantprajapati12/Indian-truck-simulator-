@@ -90,8 +90,7 @@ func _physics_process(delta: float) -> void:
 		if signal_state == "RED" or signal_state == "AMBER":
 			# Hold before the stop line. The braking envelope reaches zero speed
 			# at 5.5 m, avoiding the previous tendency to creep through a red light.
-			var stopping_gap := signal_distance - 5.5
-			var signal_safe_speed := 0.0 if stopping_gap <= 0.0 else sqrt(2.0 * braking_mps2 * stopping_gap)
+			var signal_safe_speed := calculate_signal_approach_speed(signal_distance, braking_mps2)
 			desired_speed = minf(desired_speed, signal_safe_speed)
 			braking_for_traffic = true
 
@@ -123,3 +122,10 @@ func _physics_process(delta: float) -> void:
 	var target_x := _base_lane_x + _avoidance_offset
 	global_position.x = move_toward(global_position.x, target_x, lane_return_rate * delta)
 	_avoidance_offset = move_toward(_avoidance_offset, 0.0, lane_return_rate * delta)
+
+
+static func calculate_signal_approach_speed(signal_distance_m: float, braking_mps2: float, stop_line_offset_m: float = 5.5) -> float:
+	var stopping_gap := signal_distance_m - stop_line_offset_m
+	if stopping_gap <= 0.0:
+		return 0.0
+	return sqrt(2.0 * maxf(braking_mps2, 0.0) * stopping_gap)

@@ -3,7 +3,7 @@
 An Android-focused Indian truck driving simulator prototype built with Godot 4.3.
 
 ## Current systems in code
-- Continuous streamed Indian roads and procedural village, city and farmland scenery, with crop rows, static farmer figures, streetlight poles and illuminated house windows.
+- Continuous streamed Indian roads and procedural village, city and farmland scenery, with crop rows, lightly animated farmer figures, streetlight poles and illuminated house windows.
 - Truck controller with different power, torque, cargo capacity, axle count and top speed profiles; ignition can be switched on/off and restarted after recoverable engine stalls.
 - Fifteen truck profiles grouped into A, B, C and D freight classes, including Indian, European and North American brands.
 - Category freight rates: A ₹190/km, B ₹155/km, C ₹125/km and D ₹95/km, with cargo-weight contribution.
@@ -45,6 +45,6 @@ A manual-only Godot validation workflow is configured to import/parse the projec
 - Trailer spring forces, restrained cargo shift and braking are simulation approximations and need runtime tuning.
 - Synthesized engine/horn/brake/gear sounds are placeholders, not recorded vehicle audio.
 - Crane recovery now animates a cable and hook, but the lift is not a physically tensioned winch simulation.
-- Farmer and crop visuals, night lighting and weather effects are procedural prototypes; NPC behavior, lighting quality and mobile touch layout need real-device testing.
+- Farmer and crop visuals, night lighting and weather effects are procedural prototypes; farmer animation is idle-only, with no walking, work tasks or traffic-aware navigation. Lighting quality and mobile touch layout need real-device testing.
 - The sky is procedural rather than a captured HDRI; true volumetric light shafts, screen-space ambient occlusion and camera motion blur are not enabled in the mobile renderer profile. Terrain tracks are visual marks, not deforming collision geometry.
 - The game is an evolving prototype, not a bug-free finished release.

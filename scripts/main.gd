@@ -606,6 +606,7 @@ func _spawn_traffic() -> void:
 		for side in [-1.0,1.0] if not is_motorcycle else [0.0]:
 			for z in axle_positions:
 				var wheel := MeshInstance3D.new()
+				wheel.name = "TrafficWheel"
 				var wheel_mesh := CylinderMesh.new()
 				wheel_mesh.top_radius = 0.36 if not is_bus else 0.43
 				if is_motorcycle:

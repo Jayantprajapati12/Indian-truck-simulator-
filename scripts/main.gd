@@ -30,6 +30,7 @@ var world_streamer: IndianWorldStreamer
 var rain_particles: GPUParticles3D
 var snow_particles: GPUParticles3D
 var moon: DirectionalLight3D
+var moon_visual: MeshInstance3D
 var tyre_spray_particles: Array[GPUParticles3D] = []
 var exhaust_particles: GPUParticles3D
 var indicator_lamps: Array[MeshInstance3D] = []
@@ -211,7 +212,8 @@ func _build_environment() -> void:
 	sun.rotation_degrees = Vector3(-42, -25, 0)
 	sun.light_energy = 1.1
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 120.0
+	sun.shadow_blur = 1.4
+	sun.directional_shadow_max_distance = 100.0
 	add_child(sun)
 
 	moon = DirectionalLight3D.new()
@@ -220,6 +222,7 @@ func _build_environment() -> void:
 	moon.light_color = Color(0.52, 0.63, 0.88)
 	moon.light_energy = 0.22
 	moon.shadow_enabled = true
+	moon.shadow_blur = 2.0
 	moon.directional_shadow_max_distance = 85.0
 	moon.visible = false
 	add_child(moon)
@@ -308,6 +311,22 @@ func _spawn_truck() -> void:
 	camera.rotation_degrees = Vector3(-19, 0, 0)
 	camera.current = true
 	truck.add_child(camera)
+	moon_visual = MeshInstance3D.new()
+	moon_visual.name = "VisibleMoonDisc"
+	var moon_mesh := SphereMesh.new()
+	moon_mesh.radius = 4.2
+	moon_mesh.height = 8.4
+	moon_visual.mesh = moon_mesh
+	moon_visual.position = Vector3(72.0, 66.0, -185.0)
+	var moon_material := StandardMaterial3D.new()
+	moon_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	moon_material.albedo_color = Color(0.62, 0.72, 0.95)
+	moon_material.emission_enabled = true
+	moon_material.emission = Color(0.45, 0.58, 0.92)
+	moon_material.emission_energy_multiplier = 0.85
+	moon_visual.material_override = moon_material
+	moon_visual.visible = false
+	camera.add_child(moon_visual)
 
 func _build_vehicle_lights() -> void:
 	for side in [-1.0, 1.0]:
@@ -1746,6 +1765,7 @@ func _toggle_day_night() -> void:
 	sun.visible = not night_mode
 	sun.light_energy = 0.0 if night_mode else 1.1
 	moon.visible = night_mode
+	moon_visual.visible = night_mode
 	world_environment.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	world_environment.environment.ambient_light_color = Color(0.20, 0.25, 0.39) if night_mode else Color(0.62, 0.68, 0.78)
 	world_environment.environment.ambient_light_energy = 0.42 if night_mode else 0.7
@@ -1811,3 +1831,5 @@ func _apply_runtime_graphics_settings() -> void:
 		GameSettings.apply_graphics(world_environment.environment, sun, get_viewport())
 	if is_instance_valid(rain_particles):
 		rain_particles.amount = 55 if GameSettings.graphics_quality == "LOW" else 80 if GameSettings.graphics_quality == "MEDIUM" else 105
+	if is_instance_valid(snow_particles):
+		snow_particles.amount = 45 if GameSettings.graphics_quality == "LOW" else 70 if GameSettings.graphics_quality == "MEDIUM" else 95

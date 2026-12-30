@@ -1,24 +1,22 @@
 # Indian Truck Simulator
 
-An Android-focused Indian truck driving simulator project built with Godot 4.
+An Android-focused Indian truck driving simulator prototype built with Godot 4.
 
-## Current milestone
+## Current code foundations
+- Continuous streamed highway and procedural rural, village, city and farmland scenery
+- Multiple road-surface types, collidable potholes and speed breakers
+- Truck controller with automatic transmission, fuel use, load mass and basic tyre/suspension response
+- Basic two-way traffic with obstacle braking
+- Rain/fog prototypes, wet-weather grip adjustment and controllable headlights
+- Cargo trailer with wheel visuals, collision shapes and braking response
+- Offline career save and delivery-contract foundation
 
-This repository now contains the first lightweight 3D prototype scaffold:
-- A simple road, lane markings, daylight environment, and placeholder truck.
-- Basic acceleration, braking, and steering using keyboard controls.
-- Mobile-friendly GL Compatibility renderer configuration.
-
-## Run
-
-1. Open this folder in Godot 4.3 or later.
-2. Import the project.
+## Open in Godot
+1. Open the repository folder in Godot 4.3 or later.
+2. Let Godot import the project.
 3. Run the main scene.
 
-## Future milestones
+## Important status
+This is still a prototype. The truck, traffic, trailer and scenery use placeholder geometry. Many systems are foundations and have not yet been runtime-tested on an Android device. Detailed models, complete traffic/junction AI, audio, route navigation, garage UI, fuel stations, realistic weather interaction and final performance tuning remain future work.
 
-Touch controls, improved Indian truck model, traffic AI, Indian highway and village map, cargo and trip system, economy, garage, local save system, weather, and audio.
-
-## Important
-
-This is an early prototype, not the finished open-world game. The current truck is a placeholder and the driving controls are a first test.
+The project is designed to remain playable offline. Routine code changes do not require an APK export.

@@ -1484,6 +1484,8 @@ func _process(delta: float) -> void:
 			_try_refuel()
 		if Input.is_action_just_pressed("engine_toggle"):
 			_toggle_engine()
+		if Input.is_action_just_pressed("cycle_horn"):
+			_cycle_horn_type()
 		_update_vehicle_effects(delta)
 		_update_wipers(delta)
 		_check_rollover(delta)

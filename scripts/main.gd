@@ -4,6 +4,7 @@ const TRUCK_SCENE := preload("res://scenes/truck.tscn")
 const TRAILER_SCENE := preload("res://scenes/trailer.tscn")
 const ROAD_LENGTH := 900.0
 const WORLD_STREAMER_SCRIPT := preload("res://scripts/world_streamer.gd")
+const MINI_MAP_SCRIPT := preload("res://scripts/truck_minimap.gd")
 
 var truck: TruckController
 var speed_label: Label
@@ -75,6 +76,11 @@ var settings_quality: OptionButton
 var settings_fps: OptionButton
 var steering_pad: PanelContainer
 var steering_touch_id := -1
+var mini_map: TruckMiniMap
+var pause_panel: PanelContainer
+var pause_button: Button
+var resume_corner_button: Button
+var game_paused := false
 const AUTOSAVE_INTERVAL := 5.0
 
 func _ready() -> void:
@@ -107,6 +113,7 @@ func _ready() -> void:
 	last_position = truck.global_position
 	terrain_track_last_position = truck.global_position
 	_build_mobile_controls()
+	_build_pause_and_minimap_ui()
 	traffic_rng.randomize()
 	_spawn_traffic()
 
@@ -1047,6 +1054,92 @@ func _build_hud() -> void:
 	dialogue_label.custom_minimum_size = Vector2(250, 50)
 	column.add_child(dialogue_label)
 
+func _build_pause_and_minimap_ui() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "NavigationAndPauseUI"
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(layer)
+	mini_map = MINI_MAP_SCRIPT.new() as TruckMiniMap
+	mini_map.name = "LiveMiniMap"
+	mini_map.player = truck
+	mini_map.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	mini_map.position = Vector2(-164.0, 14.0)
+	mini_map.size = Vector2(148.0, 148.0)
+	layer.add_child(mini_map)
+	pause_button = Button.new()
+	pause_button.text = "Ⅱ PAUSE"
+	pause_button.custom_minimum_size = Vector2(104.0, 42.0)
+	pause_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	pause_button.position = Vector2(-122.0, 170.0)
+	pause_button.pressed.connect(_open_pause_menu)
+	layer.add_child(pause_button)
+	resume_corner_button = Button.new()
+	resume_corner_button.text = "▶ RESUME"
+	resume_corner_button.custom_minimum_size = Vector2(104.0, 42.0)
+	resume_corner_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	resume_corner_button.position = Vector2(-122.0, 218.0)
+	resume_corner_button.visible = false
+	resume_corner_button.process_mode = Node.PROCESS_MODE_ALWAYS
+	resume_corner_button.pressed.connect(_resume_game)
+	layer.add_child(resume_corner_button)
+	pause_panel = PanelContainer.new()
+	pause_panel.name = "PauseMenu"
+	pause_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	pause_panel.position = Vector2(-155.0, -145.0)
+	pause_panel.custom_minimum_size = Vector2(310.0, 290.0)
+	pause_panel.visible = false
+	pause_panel.process_mode = Node.PROCESS_MODE_ALWAYS
+	pause_panel.add_theme_stylebox_override("panel", _panel_style())
+	layer.add_child(pause_panel)
+	var menu := VBoxContainer.new()
+	menu.add_theme_constant_override("separation", 12)
+	pause_panel.add_child(menu)
+	var heading := Label.new()
+	heading.text = "GAME PAUSED"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size", 22)
+	menu.add_child(heading)
+	var hint := Label.new()
+	hint.text = "आपकी ड्राइविंग स्थिति सुरक्षित की गई है।"
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	menu.add_child(hint)
+	var resume := Button.new()
+	resume.text = "▶ RESUME DRIVING"
+	resume.custom_minimum_size.y = 48.0
+	resume.pressed.connect(_resume_game)
+	menu.add_child(resume)
+	var save_exit := Button.new()
+	save_exit.text = "SAVE & EXIT GAME"
+	save_exit.custom_minimum_size.y = 44.0
+	save_exit.pressed.connect(_save_and_exit_game)
+	menu.add_child(save_exit)
+	var cancel := Button.new()
+	cancel.text = "CLOSE MENU"
+	cancel.pressed.connect(_resume_game)
+	menu.add_child(cancel)
+
+func _open_pause_menu() -> void:
+	if game_paused:
+		return
+	_save_driving_state()
+	game_paused = true
+	get_tree().paused = true
+	pause_panel.visible = true
+	resume_corner_button.visible = true
+
+func _resume_game() -> void:
+	game_paused = false
+	pause_panel.visible = false
+	resume_corner_button.visible = false
+	get_tree().paused = false
+
+func _save_and_exit_game() -> void:
+	_save_driving_state()
+	get_tree().paused = false
+	game_paused = false
+	get_tree().quit()
+
 func _build_mobile_controls() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -1741,7 +1834,7 @@ func _process(delta: float) -> void:
 			cabin_interior.visible = cabin_camera
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_save_driving_state()
 
 func _toggle_walk_mode() -> void:

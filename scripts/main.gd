@@ -107,6 +107,10 @@ func _ready() -> void:
 	_build_mud_effects()
 	_spawn_trailer()
 	_build_world_streamer()
+	_apply_weather()
+	if GameSave.saved_night_mode:
+		_toggle_day_night()
+	_update_mud_accumulation(0.0)
 	_build_hud()
 	if not Career.active_trip.is_empty():
 		trailer.load_cargo(float(Career.active_trip.get("weight_kg", 0.0)))
@@ -147,6 +151,9 @@ func _add_key(action: String, key: Key) -> void:
 	var event := InputEventKey.new()
 	event.physical_keycode = key
 	InputMap.action_add_event(action, event)
+
+	weather_state = GameSave.saved_weather_state
+	mud_accumulation = GameSave.mud_accumulation
 
 func _restore_driving_state() -> void:
 	truck.fuel_litres = GameSave.fuel_litres
@@ -209,6 +216,9 @@ func _save_driving_state() -> void:
 	GameSave.saved_gear = truck.current_gear
 	GameSave.reverse_selected = truck.reverse_selected
 	GameSave.manual_transmission = truck.manual_transmission
+	GameSave.saved_weather_state = weather_state
+	GameSave.saved_night_mode = night_mode
+	GameSave.mud_accumulation = mud_accumulation
 	GameSave.resume_valid = true
 	GameSave.save_game()
 	Career.save_career()

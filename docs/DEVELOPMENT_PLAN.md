@@ -13,9 +13,13 @@
 - [x] RigidBody3D cargo trailer with configurable cargo mass and pin-joint hitch foundation
 - [x] RPM, fuel, load and career distance HUD; indicator controls
 
+- [x] Offline career manager with contracts, delivery progress, payout and fuel expense accounting
+- [x] Hire/dismiss driver roster foundation
+- [x] Truck ownership and purchase economy foundation
+
 ## Next implementation blocks
 1. Validate truck/trailer articulation and tune stability; add actual trailer wheels and brake response.
-2. Add trip contracts, route distance tracking, payout, fuel costs, repair costs and garage economy.
+2. Add driver assignment and parallel hired-driver trips, route map and actual depot/fuel-stop gameplay.
 3. Upgrade traffic to lane-following with headway, braking, turn signals and collision avoidance.
 4. Build streamed Indian world chunks: towns, villages, tolls, bridges, ghats, signs, fuel stations, dhabas and terrain.
 5. Add rain/wet grip, fog, complete day-night cycle and audio.

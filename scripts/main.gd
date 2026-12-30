@@ -1885,7 +1885,8 @@ func _process(delta: float) -> void:
 			var route_total := float(Career.active_trip.get("distance_km", 0.0))
 			var route_progress := float(Career.active_trip.get("progress_km", 0.0))
 			var route_remaining := maxf(0.0, route_total - route_progress)
-			navigation_label.text = "NAV → %s | %.1f / %.1f km | %.1f km left" % [str(Career.active_trip.get("to", "Destination")), route_progress, route_total, route_remaining]
+			var route_hint := _get_next_road_instruction()
+			navigation_label.text = "NAV → %s | %.1f / %.1f km | %.1f km left\n%s" % [str(Career.active_trip.get("to", "Destination")), route_progress, route_total, route_remaining, route_hint]
 		career_label.text = "CASH: ₹%d | TRIPS: %d" % [Career.balance, Career.completed_trips]
 		job_label.text = Career.get_board_text()
 		if Career.active_trip.is_empty():
@@ -1924,6 +1925,24 @@ func _process(delta: float) -> void:
 			cabin_shell.visible = not cabin_camera
 		if cabin_interior != null:
 			cabin_interior.visible = cabin_camera
+
+func _get_next_road_instruction() -> String:
+	# The streamed prototype contains a repeating T-junction pattern every ten
+	# 120 m segments. Give a local road cue, not a fabricated GPS route.
+	if not is_instance_valid(truck):
+		return "ROAD: awaiting vehicle position"
+	var travelled_m := maxf(0.0, -truck.global_position.z)
+	var segment_index := int(floor(travelled_m / 120.0))
+	var offset := posmod(segment_index, 10)
+	var segments_until_junction := posmod(7 - offset, 10)
+	if segments_until_junction == 0:
+		segments_until_junction = 10
+	var junction_distance := float(segments_until_junction) * 120.0 - fposmod(travelled_m, 120.0)
+	if junction_distance <= 35.0:
+		var branch_side := "LEFT" if posmod(segment_index + 1, 2) == 0 else "RIGHT"
+		return "ROAD: T-JUNCTION AHEAD — %s SIDE ROAD" % branch_side
+	return "ROAD: T-JUNCTION IN %.0f m" % junction_distance
+
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_FOCUS_OUT:

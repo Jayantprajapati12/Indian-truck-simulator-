@@ -31,6 +31,7 @@ var last_audio_gear := 1
 var world_streamer: IndianWorldStreamer
 var rain_particles: GPUParticles3D
 var snow_particles: GPUParticles3D
+var fog_mist_particles: GPUParticles3D
 var moon: DirectionalLight3D
 var moon_visual: MeshInstance3D
 var tyre_spray_particles: Array[GPUParticles3D] = []
@@ -544,6 +545,39 @@ func _build_weather_effects() -> void:
 	truck.add_child(snow_particles)
 	_build_tyre_spray_effects()
 
+	# Low-cost layered mist puffs add near-field depth on the Mobile renderer.
+	# This supplements distance fog; it is not physically volumetric fog.
+	fog_mist_particles = GPUParticles3D.new()
+	fog_mist_particles.name = "NearFieldFogMist"
+	fog_mist_particles.amount = 28
+	fog_mist_particles.lifetime = 9.0
+	fog_mist_particles.position = Vector3(0.0, 1.1, -12.0)
+	fog_mist_particles.local_coords = true
+	fog_mist_particles.emitting = false
+	var mist_process := ParticleProcessMaterial.new()
+	mist_process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	mist_process.emission_box_extents = Vector3(22.0, 2.2, 34.0)
+	mist_process.direction = Vector3(0.0, 0.0, 1.0)
+	mist_process.spread = 180.0
+	mist_process.gravity = Vector3.ZERO
+	mist_process.initial_velocity_min = 0.08
+	mist_process.initial_velocity_max = 0.28
+	mist_process.scale_min = 1.8
+	mist_process.scale_max = 4.2
+	mist_process.color = Color(0.68, 0.75, 0.82, 0.055)
+	fog_mist_particles.process_material = mist_process
+	var mist_mesh := SphereMesh.new()
+	mist_mesh.radius = 0.5
+	mist_mesh.height = 1.0
+	var mist_material := StandardMaterial3D.new()
+	mist_material.albedo_color = Color(0.68, 0.75, 0.82, 0.055)
+	mist_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mist_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mist_material.no_depth_test = false
+	mist_mesh.material = mist_material
+	fog_mist_particles.draw_pass_1 = mist_mesh
+	truck.add_child(fog_mist_particles)
+
 func _build_tyre_spray_effects() -> void:
 	var wheel_positions := [
 		Vector3(-1.02, 0.42, -1.35),
@@ -599,6 +633,7 @@ func _apply_weather() -> void:
 	var is_snow := weather_state == "SNOW"
 	rain_particles.emitting = is_rain
 	snow_particles.emitting = is_snow
+	fog_mist_particles.emitting = is_fog
 	env.fog_enabled = is_fog
 	env.fog_light_color = Color(0.58, 0.66, 0.72) if is_rain else Color(0.68, 0.75, 0.84)
 	env.fog_density = 0.004 if is_rain else 0.010 if weather_state == "FOG" else 0.007 if weather_state == "COLD" else 0.0
@@ -2216,6 +2251,8 @@ func _apply_runtime_graphics_settings() -> void:
 		rain_particles.amount = 55 if GameSettings.graphics_quality == "LOW" else 80 if GameSettings.graphics_quality == "MEDIUM" else 105 if GameSettings.graphics_quality == "HIGH" else 140
 	if is_instance_valid(snow_particles):
 		snow_particles.amount = 45 if GameSettings.graphics_quality == "LOW" else 70 if GameSettings.graphics_quality == "MEDIUM" else 95 if GameSettings.graphics_quality == "HIGH" else 125
+	if is_instance_valid(fog_mist_particles):
+		fog_mist_particles.amount = 8 if GameSettings.graphics_quality == "LOW" else 14 if GameSettings.graphics_quality == "MEDIUM" else 22 if GameSettings.graphics_quality == "HIGH" else 28
 	if is_instance_valid(exhaust_particles):
 		exhaust_particles.amount = 16 if GameSettings.graphics_quality == "LOW" else 26 if GameSettings.graphics_quality == "MEDIUM" else 36 if GameSettings.graphics_quality == "HIGH" else 48
 	if is_instance_valid(dust_particles):

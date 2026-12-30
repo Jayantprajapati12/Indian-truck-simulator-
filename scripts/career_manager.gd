@@ -147,6 +147,9 @@ func record_trip_distance(distance_km: float) -> void:
 func can_complete_trip() -> bool:
 	return not active_trip.is_empty() and float(active_trip.progress_km) + 0.001 >= float(active_trip.distance_km)
 
+static func is_delivery_stop_ready(speed_kmh: float, max_unload_speed_kmh: float = 2.0) -> bool:
+	return absf(speed_kmh) <= maxf(max_unload_speed_kmh, 0.0)
+
 func complete_trip() -> Dictionary:
 	if active_trip.is_empty():
 		return {"ok":false,"message":"No active delivery"}

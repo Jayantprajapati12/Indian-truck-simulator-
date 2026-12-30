@@ -29,7 +29,7 @@ void fragment() {
     METALLIC = metallic;
     ROUGHNESS = clamp(roughness + grime * 0.35 + (micro_a - 0.5) * 0.035, 0.08, 1.0);
     vec2 micro_normal = vec2(micro_a - micro_b, micro_b - micro_a) * flake_strength * 1.8;
-    NORMAL_MAP = normalize(vec3(0.5 - micro_normal.x * 0.5, 0.5 - micro_normal.y * 0.5, 1.0));
+    NORMAL_MAP = vec3(0.5 - micro_normal.x * 0.5, 0.5 - micro_normal.y * 0.5, 1.0);
     NORMAL_MAP_DEPTH = 0.22;
     SPECULAR = 0.62;
     CLEARCOAT = clearcoat;

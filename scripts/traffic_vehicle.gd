@@ -17,6 +17,8 @@ var _avoidance_offset := 0.0
 var wheel_visuals: Array[MeshInstance3D] = []
 var brake_lamps: Array[MeshInstance3D] = []
 var indicator_materials: Array[StandardMaterial3D] = []
+var traffic_headlights: Array[SpotLight3D] = []
+var traffic_rear_lamps: Array[StandardMaterial3D] = []
 var indicator_elapsed := 0.0
 var indicator_lit := false
 
@@ -30,6 +32,7 @@ func _ready() -> void:
 		brake_lamps.append(child as MeshInstance3D)
 	add_to_group("traffic")
 	_build_traffic_indicators()
+	_build_traffic_lighting()
 
 func _build_traffic_indicators() -> void:
 	for side in [-1.0, 1.0]:
@@ -48,6 +51,36 @@ func _build_traffic_indicators() -> void:
 			lamp.material_override = material
 			add_child(lamp)
 			indicator_materials.append(material)
+
+func _build_traffic_lighting() -> void:
+	for side in [-1.0, 1.0]:
+		var front := SpotLight3D.new()
+		front.name = "TrafficHeadlight"
+		front.position = Vector3(side * 0.58, 0.92, -1.9 if travel_direction.z < 0.0 else 1.9)
+		front.rotation.y = 0.0 if travel_direction.z < 0.0 else PI
+		front.light_color = Color(1.0, 0.91, 0.72)
+		front.light_energy = 2.0
+		front.spot_range = 25.0
+		front.spot_angle = 32.0
+		front.shadow_enabled = false
+		front.add_to_group("night_lights")
+		front.visible = false
+		add_child(front)
+		traffic_headlights.append(front)
+		var rear := MeshInstance3D.new()
+		rear.name = "TrafficRearLamp"
+		var mesh := BoxMesh.new()
+		mesh.size = Vector3(0.22, 0.13, 0.05)
+		rear.mesh = mesh
+		rear.position = Vector3(side * 0.62, 0.78, 1.9 if travel_direction.z < 0.0 else -1.9)
+		var material := StandardMaterial3D.new()
+		material.albedo_color = Color(0.18, 0.015, 0.01)
+		material.emission_enabled = true
+		material.emission = Color(1.0, 0.025, 0.008)
+		material.emission_energy_multiplier = 0.2
+		rear.material_override = material
+		add_child(rear)
+		traffic_rear_lamps.append(material)
 
 func _physics_process(delta: float) -> void:
 	var desired_speed := maxf(0.0, speed_kmh / 3.6)
@@ -106,6 +139,8 @@ func _physics_process(delta: float) -> void:
 		if lamp_material != null:
 			lamp_material.emission = Color(0.85, 0.025, 0.008) if braking_for_traffic else Color(0.12, 0.005, 0.002)
 			lamp_material.emission_energy_multiplier = 1.8 if braking_for_traffic else 0.25
+	for lamp_material in traffic_rear_lamps:
+		lamp_material.emission_energy_multiplier = 2.0 if braking_for_traffic else 0.2
 
 	# Flash the appropriate indicator while moving around a slower vehicle.
 	indicator_elapsed += delta

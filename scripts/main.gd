@@ -1,6 +1,7 @@
 extends Node3D
 
 const TRUCK_SCENE := preload("res://scenes/truck.tscn")
+const TRAILER_SCENE := preload("res://scenes/trailer.tscn")
 const ROAD_LENGTH := 900.0
 
 var truck: TruckController
@@ -16,12 +17,14 @@ var fuel_label: Label
 var trip_label: Label
 var last_position := Vector3.ZERO
 var distance_since_save := 0.0
+var trailer: CargoTrailer
 
 func _ready() -> void:
 	_setup_input()
 	_build_environment()
 	_build_road()
 	_spawn_truck()
+	_spawn_trailer()
 	_build_hud()
 	last_position = truck.global_position
 	_build_mobile_controls()
@@ -146,6 +149,19 @@ func _spawn_truck() -> void:
 	camera.current = true
 	truck.add_child(camera)
 
+func _spawn_trailer() -> void:
+	trailer = TRAILER_SCENE.instantiate() as CargoTrailer
+	trailer.position = truck.position + Vector3(0, 0.8, 7.0)
+	add_child(trailer)
+	var hitch := PinJoint3D.new()
+	hitch.name = "TrailerHitch"
+	add_child(hitch)
+	hitch.global_position = truck.global_position + Vector3(0, 1.0, 2.5)
+	hitch.node_a = truck.get_path()
+	hitch.node_b = trailer.get_path()
+	trailer.load_cargo(4500.0)
+	truck.set_cargo_mass(trailer.cargo_mass_kg)
+
 func _spawn_traffic() -> void:
 	for i in range(8):
 		var lane_x := -2.4 if i % 2 == 0 else 2.4
@@ -269,7 +285,7 @@ func _process(_delta: float) -> void:
 		speed_label.text = "%03d km/h" % int(absf(truck.current_speed_kmh))
 		status_label.text = "GEAR: %d | %s" % [truck.current_gear, "NIGHT" if night_mode else "DAY"]
 		rpm_label.text = "ENGINE: %04d RPM" % int(truck.engine_rpm)
-		fuel_label.text = "FUEL: %03d L" % int(truck.fuel_litres)
+		fuel_label.text = "FUEL: %03d L | LOAD: %.1f T" % [int(truck.fuel_litres), trailer.cargo_mass_kg / 1000.0]
 		var moved := truck.global_position.distance_to(last_position)
 		if moved < 5.0:
 			distance_since_save += moved

@@ -46,6 +46,9 @@ func set_weather_wetness(value: float) -> void:
 func set_snow_cover(value: float) -> void:
 	snow_cover = clampf(value, 0.0, 1.0)
 	_update_road_weather_materials()
+	for bank in get_tree().get_nodes_in_group("snow_banks"):
+		if is_instance_valid(bank):
+			bank.visible = snow_cover > 0.0
 
 func _update_road_weather_materials() -> void:
 	for i in range(road_materials.size() - 1, -1, -1):
@@ -125,8 +128,7 @@ func _create_segment(index: int) -> Node3D:
 		_add_water_feature(root, rng, false)
 	if posmod(index, 10) == 7:
 		_add_t_junction(root, rng, index)
-	if snow_cover > 0.0:
-		_add_snow_roadside_edges(root)
+	_add_snow_roadside_edges(root)
 	chunk_road_materials[index] = road_materials.slice(material_start)
 
 	return root
@@ -505,7 +507,9 @@ func _add_snow_roadside_edges(root: Node3D) -> void:
 	var snow_material := _material(Color(0.72, 0.78, 0.84))
 	snow_material.roughness = 0.94
 	for side in [-1.0, 1.0]:
-		_add_box(root, "Light snow roadside bank", Vector3(side * 8.3, -0.20, 0.0), Vector3(1.5, 0.12, SEGMENT_LENGTH), snow_material)
+		var bank := _add_box(root, "Light snow roadside bank", Vector3(side * 8.3, -0.20, 0.0), Vector3(1.5, 0.12, SEGMENT_LENGTH), snow_material)
+		bank.add_to_group("snow_banks")
+		bank.visible = snow_cover > 0.0
 
 func _add_crop_patch(root: Node3D, position: Vector3, rng: RandomNumberGenerator, crop_color: Color) -> void:
 	for plant in range(2):

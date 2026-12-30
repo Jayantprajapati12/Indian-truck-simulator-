@@ -353,16 +353,51 @@ func dispatch_rental_driver_to_truck(truck_id: String) -> bool:
 	save_career()
 	return true
 
+static func is_valid_dispatch_record(dispatch: Dictionary, known_truck: bool) -> bool:
+	if not known_truck:
+		return false
+	for key in ["driver_name", "truck_id", "route"]:
+		if str(dispatch.get(key, "")).strip_edges().is_empty():
+			return false
+	for key in ["distance_km", "gross", "fuel_cost", "driver_cost", "finish_at", "duration_hours"]:
+		if not dispatch.has(key) or not is_finite(float(dispatch[key])) or float(dispatch[key]) < 0.0:
+			return false
+	if float(dispatch.distance_km) <= 0.0 or float(dispatch.duration_hours) <= 0.0:
+		return false
+	if int(dispatch.gross) > 100000000 or int(dispatch.fuel_cost) > 100000000 or int(dispatch.driver_cost) > 100000000:
+		return false
+	return true
+
+func _sanitize_driver_dispatches() -> void:
+	var clean: Array[Dictionary] = []
+	if driver_dispatches is Array:
+		for value in driver_dispatches:
+			if not value is Dictionary:
+				continue
+			var truck_id := str(value.get("truck_id", ""))
+			if not TRUCK_PROFILES.has(truck_id) or not owned_trucks.has(truck_id):
+				continue
+			if not is_valid_dispatch_record(value, true):
+				continue
+			clean.append(value.duplicate(true))
+			if clean.size() >= 5:
+				break
+	driver_dispatches = clean
+
 func settle_driver_dispatches() -> void:
 	var now := Time.get_unix_time_from_system()
 	var changed := false
 	for i in range(driver_dispatches.size() - 1, -1, -1):
 		var dispatch: Dictionary = driver_dispatches[i]
-		if now < float(dispatch.get("finish_at", now + 1.0)):
+		if not is_valid_dispatch_record(dispatch, true):
+			driver_dispatches.remove_at(i)
+			changed = true
 			continue
-		var gross := int(dispatch.get("gross", 0))
-		var fuel_cost := int(dispatch.get("fuel_cost", 0))
-		var driver_cost := int(dispatch.get("driver_cost", 0))
+		if now < float(dispatch.finish_at):
+			continue
+		var gross := int(dispatch.gross)
+		var fuel_cost := int(dispatch.fuel_cost)
+		var driver_cost := int(dispatch.driver_cost)
 		balance += gross - fuel_cost - driver_cost
 		total_revenue += gross
 		total_expenses += fuel_cost + driver_cost
@@ -429,6 +464,7 @@ func _load_career() -> bool:
 	owned_accessories = cfg.get_value("career", "owned_accessories", owned_accessories)
 	rented_driver = cfg.get_value("career", "rented_driver", rented_driver)
 	driver_dispatches = cfg.get_value("career", "driver_dispatches", driver_dispatches)
+	_sanitize_driver_dispatches()
 	if not active_trip.is_empty():
 		if not active_trip.has("progress_km") or not active_trip.has("distance_km"):
 			active_trip.clear()

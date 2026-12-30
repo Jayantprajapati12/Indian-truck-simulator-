@@ -70,10 +70,9 @@ func get_board_text() -> String:
 	var job := _make_next_job_preview()
 	if job.is_empty():
 		return "NO AVAILABLE DELIVERY FOR THIS TRUCK"
-	return "AVAILABLE DELIVERY\n%s\n%s\nClass %s • ₹%d/km\nCargo: %s (%.1f t)\nDistance: %.0f km\nGross payout: ₹%d\nEstimated fuel budget: ₹%d\nExpected balance after fuel: ₹%d" % [
-		str(job.job_id), str(job.route), str(job.category), int(CATEGORY_RATE_PER_KM.get(str(job.category), 95.0)), str(job.cargo), float(job.weight_kg) / 1000.0,
-		float(job.distance_km), int(job.payout), int(job.fuel_budget),
-		int(job.payout) - int(job.fuel_budget)
+	return "AVAILABLE DELIVERY\n%s\n%s\nClass %s\nCargo: %s (%.1f t)\nDistance: %.0f km\nLoad capacity: %.1f t" % [
+		str(job.job_id), str(job.route), str(job.category), str(job.cargo), float(job.weight_kg) / 1000.0,
+		float(job.distance_km), get_selected_capacity_kg() / 1000.0
 	]
 
 func _make_next_job_preview() -> Dictionary:

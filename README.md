@@ -15,6 +15,7 @@ An Android-focused Indian truck driving simulator prototype built with Godot 4.3
 - Fifteen truck profiles grouped into A, B, C and D freight classes, including Indian, European and North American brands.
 - Category freight rates: A ₹190/km, B ₹155/km, C ₹125/km and D ₹95/km, with cargo-weight contribution.
 - Automatic transmission by default, optional manual gear selection, forward/reverse toggle, brake, handbrake, steering wheel and left/right touch buttons.
+- Cruise control can be enabled above 20 km/h in forward gear from the V key or the Android touch button; it holds the captured speed, applies limited downhill braking, and disengages on driver throttle/brake input, reverse selection or engine shutdown.
 - Separate Save / Resume panel and Garage panel. Offline save includes vehicle condition, position, active delivery, career and driver dispatch state.
 - Garage tabs for engine oil, brake, tyre, engine, gearbox and suspension maintenance; accessories; class-based fleet; and drivers.
 - Poor maintenance affects fuel use, estimated average, tyre grip, braking, engine torque, gearbox efficiency and suspension response; pothole zones apply localized grip/suspension penalties and contribute to puncture risk.

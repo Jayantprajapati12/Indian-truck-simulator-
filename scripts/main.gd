@@ -1282,8 +1282,8 @@ func _build_mobile_controls() -> void:
 	_make_hold(root, "▲", Vector2(-100, -100), Vector2(82, 70), "accelerate", true)
 	_make_action_button_right(root, "⇄", Vector2(-180, -240), Vector2(82, 50), _toggle_direction)
 	_make_action_button_right(root, "⚙", Vector2(-90, -240), Vector2(82, 50), _toggle_transmission_mode)
-	_make_action_button_right(root, "▲", Vector2(-180, -300), Vector2(82, 48), func(): truck.shift_up())
-	_make_action_button_right(root, "▼", Vector2(-90, -300), Vector2(82, 48), func(): truck.shift_down())
+	_make_action_button_right(root, "＋", Vector2(-180, -300), Vector2(82, 48), func(): truck.shift_up())
+	_make_action_button_right(root, "－", Vector2(-90, -300), Vector2(82, 48), func(): truck.shift_down())
 	_make_hold(root, "Ⓟ", Vector2(-190, -178), Vector2(82, 58), "handbrake", true)
 	_make_action_button(root, "←", Vector2(22, -178), Vector2(82, 58), func(): truck.toggle_left_indicator())
 	_make_action_button(root, "→", Vector2(112, -178), Vector2(82, 58), func(): truck.toggle_right_indicator())
@@ -1315,6 +1315,7 @@ func _make_hold(root: Control, caption: String, offset: Vector2, button_size: Ve
 	var button := Button.new()
 	button.text = caption
 	button.tooltip_text = _control_hint(caption)
+	_apply_control_icon(button, caption)
 	button.custom_minimum_size = button_size
 	button.size = button_size
 	button.add_theme_font_size_override("font_size", 14)
@@ -1419,10 +1420,30 @@ func _set_virtual_steering(local_x: float) -> void:
 	elif axis > 0.12:
 		Input.action_press("steer_right", axis)
 
+func _apply_control_icon(button: Button, caption: String) -> void:
+	var icon_paths := {
+		"◀": "steer_left", "▶": "steer_right",
+		"■": "brake", "▲": "accelerator", "Ⓟ": "parking",
+		"←": "left", "→": "right", "△": "hazard",
+		"☼": "headlight", "☁": "weather", "⇄": "direction",
+		"▢": "interact", "◉": "meal", "⛽": "fuel",
+		"⏻": "engine", "◴": "cruise", "⚙": "gearbox",
+		"＋": "gear_up", "－": "gear_down", "≋": "horn"
+	}
+	if not icon_paths.has(caption):
+		return
+	var icon_texture := load("res://assets/icons/%s.svg" % icon_paths[caption]) as Texture2D
+	if icon_texture != null:
+		button.icon = icon_texture
+		button.text = ""
+		button.expand_icon = true
+
 func _control_hint(icon_caption: String) -> String:
 	match icon_caption:
 		"■": return "ब्रेक"
-		"▲": return "एक्सीलरेटर / गियर बढ़ाएँ"
+		"▲": return "एक्सीलरेटर"
+		"＋": return "गियर बढ़ाएँ"
+		"－": return "गियर घटाएँ"
 		"▼": return "गियर घटाएँ"
 		"Ⓟ": return "पार्किंग ब्रेक"
 		"←": return "बायाँ इंडिकेटर"

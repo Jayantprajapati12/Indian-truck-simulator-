@@ -35,6 +35,7 @@ var moon_visual: MeshInstance3D
 var tyre_spray_particles: Array[GPUParticles3D] = []
 var exhaust_particles: GPUParticles3D
 var dust_particles: GPUParticles3D
+var water_splash_particles: GPUParticles3D
 var terrain_track_marks: Array[MeshInstance3D] = []
 var terrain_track_last_position := Vector3.ZERO
 var traffic_rng := RandomNumberGenerator.new()
@@ -93,6 +94,7 @@ func _ready() -> void:
 	_apply_owned_accessories()
 	_build_weather_effects()
 	_build_dust_effects()
+	_build_water_splash_effect()
 	_spawn_trailer()
 	_build_world_streamer()
 	_build_hud()
@@ -619,7 +621,10 @@ func _update_terrain_tracks() -> void:
 	if truck.road_surface_name not in ["Kachha dirt", "Wet mud", "Loose gravel", "Kachha gravel"]:
 		terrain_track_last_position = truck.global_position
 		return
-	if truck.global_position.distance_to(terrain_track_last_position) < 1.35:
+	var track_spacing := 2.6 if GameSettings.graphics_quality == "LOW" else 1.8 if GameSettings.graphics_quality == "MEDIUM" else 1.35
+	if GameSettings.graphics_quality == "LOW" and terrain_track_marks.size() >= 24:
+		return
+	if truck.global_position.distance_to(terrain_track_last_position) < track_spacing:
 		return
 	terrain_track_last_position = truck.global_position
 	var side_y := -0.34 if absf(truck.global_position.x) > 7.0 else -0.015
@@ -675,6 +680,37 @@ func _build_dust_effects() -> void:
 	dust_particles.draw_pass_1 = dust_mesh
 	truck.add_child(dust_particles)
 
+func _build_water_splash_effect() -> void:
+	water_splash_particles = GPUParticles3D.new()
+	water_splash_particles.name = "RoadWaterSplash"
+	water_splash_particles.position = Vector3(0.0, 0.18, 0.0)
+	water_splash_particles.amount = 24
+	water_splash_particles.lifetime = 0.7
+	water_splash_particles.emitting = false
+	water_splash_particles.local_coords = false
+	var process := ParticleProcessMaterial.new()
+	process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	process.emission_box_extents = Vector3(1.5, 0.08, 1.8)
+	process.direction = Vector3(0.0, 0.65, 0.0)
+	process.spread = 62.0
+	process.gravity = Vector3(0.0, -3.4, 0.0)
+	process.initial_velocity_min = 0.8
+	process.initial_velocity_max = 3.2
+	process.scale_min = 0.035
+	process.scale_max = 0.11
+	process.color = Color(0.62, 0.78, 0.86, 0.55)
+	water_splash_particles.process_material = process
+	var droplet := SphereMesh.new()
+	droplet.radius = 0.055
+	droplet.height = 0.11
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.62, 0.78, 0.86, 0.55)
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	droplet.material = material
+	water_splash_particles.draw_pass_1 = droplet
+	truck.add_child(water_splash_particles)
+
 func _build_indicator_lamps() -> void:
 	for side in [-1.0, 1.0]:
 		for end_z in [-1.0, 1.0]:
@@ -727,6 +763,10 @@ func _update_vehicle_effects(delta: float) -> void:
 		dust_particles.emitting = dusty_surface and weather_state != "RAIN" and absf(truck.current_speed_kmh) > 7.0
 		dust_particles.amount = 10 if GameSettings.graphics_quality == "LOW" else 22 if GameSettings.graphics_quality == "MEDIUM" else 34
 	var spray_active := weather_state == "RAIN" and absf(truck.current_speed_kmh) > 12.0
+	var water_surface := truck.road_surface_name in ["Flooded road", "Wet mud"]
+	if is_instance_valid(water_splash_particles):
+		water_splash_particles.emitting = water_surface and absf(truck.current_speed_kmh) > 9.0
+		water_splash_particles.amount = 8 if GameSettings.graphics_quality == "LOW" else 16 if GameSettings.graphics_quality == "MEDIUM" else 24
 	var spray_limit := 16 if GameSettings.graphics_quality == "LOW" else 28 if GameSettings.graphics_quality == "MEDIUM" else 40
 	for spray in tyre_spray_particles:
 		spray.emitting = spray_active
@@ -1970,3 +2010,9 @@ func _apply_runtime_graphics_settings() -> void:
 		rain_particles.amount = 55 if GameSettings.graphics_quality == "LOW" else 80 if GameSettings.graphics_quality == "MEDIUM" else 105
 	if is_instance_valid(snow_particles):
 		snow_particles.amount = 45 if GameSettings.graphics_quality == "LOW" else 70 if GameSettings.graphics_quality == "MEDIUM" else 95
+	if is_instance_valid(exhaust_particles):
+		exhaust_particles.amount = 16 if GameSettings.graphics_quality == "LOW" else 26 if GameSettings.graphics_quality == "MEDIUM" else 36
+	if is_instance_valid(dust_particles):
+		dust_particles.amount = 10 if GameSettings.graphics_quality == "LOW" else 22 if GameSettings.graphics_quality == "MEDIUM" else 34
+	if is_instance_valid(water_splash_particles):
+		water_splash_particles.amount = 8 if GameSettings.graphics_quality == "LOW" else 16 if GameSettings.graphics_quality == "MEDIUM" else 24

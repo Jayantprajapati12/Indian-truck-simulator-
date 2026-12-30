@@ -8,8 +8,18 @@ class_name CargoTrailer
 @export var cargo_shift_strength := 0.000018
 @export var roll_stability := 3.8
 @export var yaw_damping := 1.6
+@export var suspension_stiffness := 52000.0
+@export var suspension_damping := 7800.0
+@export var suspension_rest_length := 0.48
+@export var suspension_travel := 0.28
 
 var wheel_visuals: Array[MeshInstance3D] = []
+var wheel_anchors: Array[Vector3] = [
+	Vector3(-1.12, 0.52, -2.0),
+	Vector3(1.12, 0.52, -2.0),
+	Vector3(-1.12, 0.52, 2.0),
+	Vector3(1.12, 0.52, 2.0)
+]
 var cargo_visual: MeshInstance3D
 var _previous_velocity := Vector3.ZERO
 var _cargo_offset := Vector3.ZERO
@@ -28,6 +38,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if delta <= 0.0:
 		return
+	_update_independent_axle_suspension()
 	var local_velocity := global_transform.basis.inverse() * linear_velocity
 	var wheel_rotation := -local_velocity.z / 0.48 * delta
 	for wheel in wheel_visuals:
@@ -66,6 +77,27 @@ func _physics_process(delta: float) -> void:
 		-local_angular.z * roll_stability * mass
 	)
 	apply_torque(global_transform.basis * stability_torque)
+
+func _update_independent_axle_suspension() -> void:
+	var space := get_world_3d().direct_space_state
+	for anchor in wheel_anchors:
+		var world_anchor := global_transform * anchor
+		var ray_start := world_anchor + Vector3.UP * 0.12
+		var ray_end := world_anchor - Vector3.UP * (suspension_rest_length + suspension_travel)
+		var query := PhysicsRayQueryParameters3D.create(ray_start, ray_end)
+		query.exclude = [get_rid()]
+		query.collision_mask = 1
+		var hit := space.intersect_ray(query)
+		if hit.is_empty():
+			continue
+		var hit_position: Vector3 = hit.position
+		var current_length := ray_start.distance_to(hit_position) - 0.12
+		var compression := clampf(suspension_rest_length - current_length, 0.0, suspension_travel)
+		var point_velocity := linear_velocity + angular_velocity.cross(hit_position - global_position)
+		var damping_force := -point_velocity.dot(Vector3.UP) * suspension_damping
+		var spring_force := compression * suspension_stiffness
+		var force_y := clampf(spring_force + damping_force, 0.0, 95000.0)
+		apply_force(Vector3.UP * force_y, world_anchor - global_position)
 
 func load_cargo(weight_kg: float) -> void:
 	cargo_mass_kg = clampf(weight_kg, 0.0, max_cargo_mass_kg)

@@ -264,9 +264,11 @@ func _make_hold(root: Control, caption: String, offset: Vector2, button_size: Ve
 	root.add_child(button)
 
 func _on_job_button_pressed() -> void:
-	if Career.active_trip.is_empty() and not Career.available_jobs.is_empty():
-		Career.accept_job(str(Career.available_jobs[0].get("id","")))
-		Career.save_career()
+	if Career.active_trip.is_empty():
+		Career.accept_next_job()
+		job_label.text = Career.get_board_text()
+		job_button.text = "DELIVERY IN PROGRESS"
+		job_button.disabled = true
 
 func _make_action_button(root: Control, caption: String, offset: Vector2, button_size: Vector2, callback: Callable) -> void:
 	var button := Button.new()
@@ -307,22 +309,22 @@ func _process(_delta: float) -> void:
 		var moved := truck.global_position.distance_to(last_position)
 		if moved < 5.0:
 			distance_since_save += moved
-			Career.add_trip_distance(moved / 1000.0)
+			Career.record_trip_distance(moved / 1000.0)
 			GameSave.total_distance_km += moved / 1000.0
 		last_position = truck.global_position
 		trip_label.text = "CAREER DISTANCE: %.2f km" % Career.lifetime_distance_km
 		career_label.text = "CASH: ₹%d | TRIPS: %d" % [Career.balance, Career.completed_trips]
+		job_label.text = Career.get_board_text()
 		if Career.active_trip.is_empty():
-			var next_job: Dictionary = Career.available_jobs[0] if not Career.available_jobs.is_empty() else {}
-			job_label.text = "AVAILABLE: %s → %s\n%s | %.0f km | ₹%d" % [next_job.get("from","-"), next_job.get("to","-"), next_job.get("cargo",""), next_job.get("distance",0.0), next_job.get("payout",0)] if not next_job.is_empty() else "NO CONTRACTS"
 			job_button.text = "ACCEPT DELIVERY"
-			job_button.disabled = next_job.is_empty()
+			job_button.disabled = false
 		else:
-			job_label.text = "%s → %s\n%.1f / %.0f km" % [Career.active_trip.get("from",""), Career.active_trip.get("to",""), Career.active_trip.get("progress_km",0.0), Career.active_trip.get("distance",0.0)]
 			job_button.text = "DELIVERY IN PROGRESS"
 			job_button.disabled = true
-			if float(Career.active_trip.progress_km) >= float(Career.active_trip.distance):
-				Career.complete_trip()
+			if Career.can_complete_trip():
+				var delivery_result: Dictionary = Career.complete_trip()
+				if bool(delivery_result.get("ok", false)):
+					status_label.text = "DELIVERED | NET ₹%d" % int(delivery_result.get("net", 0))
 		if distance_since_save >= 500.0:
 			GameSave.fuel_litres = truck.fuel_litres
 			GameSave.save_game()

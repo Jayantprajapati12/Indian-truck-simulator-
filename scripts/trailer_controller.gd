@@ -28,6 +28,17 @@ var _cargo_offset := Vector3.ZERO
 var _brake_input := 0.0
 
 func _ready() -> void:
+	empty_mass_kg = sanitize_trailer_value(empty_mass_kg, 5200.0, 100.0, 100000.0)
+	max_cargo_mass_kg = sanitize_trailer_value(max_cargo_mass_kg, 35000.0, 0.0, 100000.0)
+	cargo_mass_kg = sanitize_trailer_value(cargo_mass_kg, 0.0, 0.0, max_cargo_mass_kg)
+	brake_strength = sanitize_trailer_value(brake_strength, 2.4, 0.0, 12.0)
+	cargo_shift_strength = sanitize_trailer_value(cargo_shift_strength, 0.000018, 0.0, 0.001)
+	roll_stability = sanitize_trailer_value(roll_stability, 3.8, 0.0, 20.0)
+	yaw_damping = sanitize_trailer_value(yaw_damping, 1.6, 0.0, 20.0)
+	suspension_stiffness = sanitize_trailer_value(suspension_stiffness, 52000.0, 1000.0, 200000.0)
+	suspension_damping = sanitize_trailer_value(suspension_damping, 7800.0, 100.0, 50000.0)
+	suspension_rest_length = sanitize_trailer_value(suspension_rest_length, 0.48, 0.1, 1.5)
+	suspension_travel = sanitize_trailer_value(suspension_travel, 0.28, 0.05, 0.8)
 	mass = empty_mass_kg + cargo_mass_kg
 	_previous_velocity = linear_velocity
 	cargo_visual = get_node_or_null("CargoVisual") as MeshInstance3D
@@ -51,9 +62,7 @@ func _physics_process(delta: float) -> void:
 
 	# Consume the externally supplied brake value once per physics frame.
 	# Keeping the previous frame's value would latch trailer brakes permanently.
-	var active_brake_input := maxf(_brake_input, Input.get_action_strength("brake"))
-	if Input.is_action_pressed("handbrake"):
-		active_brake_input = 1.0
+	var active_brake_input := resolve_brake_input(_brake_input, Input.get_action_strength("brake"), Input.is_action_pressed("handbrake"))
 	_brake_input = 0.0
 	if active_brake_input > 0.0:
 		var horizontal_velocity := Vector3(linear_velocity.x, 0.0, linear_velocity.z)
@@ -247,7 +256,7 @@ func _build_cargo_straps() -> void:
 		cargo_straps.append(strap)
 
 func load_cargo(weight_kg: float) -> void:
-	cargo_mass_kg = clampf(weight_kg, 0.0, max_cargo_mass_kg)
+	cargo_mass_kg = sanitize_trailer_value(weight_kg, 0.0, 0.0, max_cargo_mass_kg)
 	mass = empty_mass_kg + cargo_mass_kg
 	_cargo_offset = Vector3.ZERO
 	_update_cargo_visual()

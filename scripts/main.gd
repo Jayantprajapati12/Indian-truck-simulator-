@@ -1491,7 +1491,7 @@ func _update_driver_needs(delta: float) -> void:
 func _on_weighbridge_reached(_gate: Area3D) -> void:
 	var cargo_tonnes := trailer.cargo_mass_kg / 1000.0
 	var capacity_tonnes := float(Career.get_selected_truck_profile().get("capacity_kg", 0.0)) / 1000.0
-	var gross_tonnes := (truck.mass + trailer.mass) / 1000.0
+	var gross_tonnes := (truck.base_mass_kg + trailer.empty_mass_kg + trailer.cargo_mass_kg) / 1000.0
 	if trailer.cargo_mass_kg > float(Career.get_selected_truck_profile().get("capacity_kg", 0.0)) + 1.0:
 		dialogue_label.text = "WEIGHBRIDGE: OVERLOAD %.1f t / %.1f t. Cargo must be reduced." % [cargo_tonnes, capacity_tonnes]
 	else:

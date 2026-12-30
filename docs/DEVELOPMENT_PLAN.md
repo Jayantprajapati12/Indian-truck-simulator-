@@ -12,19 +12,19 @@
 - [x] Dirt, gravel and stone-like side-road foundations; junction navigation is not yet implemented
 - [x] Animated water shader and pond/canal/bridge foundations
 - [x] Basic two-way traffic with forward obstacle detection and braking response
-- [x] Rain particle effect and fog mode; wet-weather tyre-grip reduction
+- [x] Rain particle effect and fog mode; wet-weather tyre-grip reduction (prototype)
 - [x] Offline ConfigFile save foundation
-- [x] Cargo trailer with four wheel visuals/collision shapes, wheel rotation, braking response and pin-joint hitch foundation
+- [x] Cargo trailer with four wheel visuals/collision shapes, basic wheel rotation, braking response and pin-joint hitch foundation
 - [x] RPM, fuel, load, road surface, weather and career HUD indicators
 - [x] Offline contract board and career accounting foundation, including delivery progress, payouts, hired-driver roster and truck ownership data
 
 ## Remaining major work
-1. Validate and tune vehicle/trailer physics on-device; add suspension travel tuning, trailer articulation stability, proper trailer axle/suspension and brake distribution.
+1. Validate and tune vehicle/trailer physics on-device; add independent trailer axle suspension, brake distribution and stable articulation.
 2. Replace placeholder truck, trailer, cars, buses and buildings with detailed original 3D models, interiors, mirrors, lights, materials and optimized LODs.
 3. Implement actual audio: diesel engine load/RPM layers, gear changes, air brakes, horns, indicators, tyre/road noise, rain and ambient traffic.
-4. Expand traffic AI: lane discipline, safe following distance, turn signals, overtaking rules, junctions, traffic lights, buses, motorcycles, tractors and pedestrian-safe zones.
+4. Expand traffic AI: current obstacle braking is only a prototype; add lane discipline, turn signals, overtaking rules, junctions, traffic lights, buses, motorcycles, tractors and pedestrian-safe zones.
 5. Build navigable road network and route guidance: real junctions, city streets, village links, toll plazas, fuel stations, weighbridges, depots, dhabas and destination triggers.
-6. Add weather depth: wet-road visuals, puddles, tyre spray, wipers, changing visibility, weather transitions and water interaction.
+6. Add weather depth: current rain/fog and wet-grip are prototypes; add wet-road visuals, puddles, tyre spray, wipers, changing visibility, weather transitions and water interaction.
 7. Add mountain/ghat roads, elevation, curves, bridges, tunnels, drainage, roadworks and roadside details.
 8. Complete career gameplay: garage UI, truck purchase/sale, customization, cargo selection/loading, driver assignment, parallel hired-driver trips, fuel/service stops, repair and operating expenses.
 9. Add save migration/versioning, settings, graphics quality options, control remapping and accessibility.
@@ -35,7 +35,7 @@
 - Traffic obstacle braking is a simple ray-based prototype; it is not a complete Indian traffic simulation and has not been runtime-tested.
 - Rain and fog are visual prototypes. Wetness reduces the configured tyre friction value, but puddle physics, tyre spray, wipers and water interaction are not implemented.
 - Potholes and speed breakers have collision geometry, but their impact and suspension response need in-game tuning.
-- Trailer wheel visuals and collision shapes exist, but independent axle suspension and a physically accurate multi-axle braking system do not.
+- Trailer wheel visuals and collision shapes exist and rotate with trailer speed; independent axle suspension and a physically accurate multi-axle braking system do not.
 - Side roads are not yet connected to a navigable route graph.
 - Contract distances are career data; there is no complete route/destination system yet to guarantee that each named city trip is geographically represented.
 - The engine, tyre and drivetrain calculations are approximations, not calibrated real-truck telemetry.

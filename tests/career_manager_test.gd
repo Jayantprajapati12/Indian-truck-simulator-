@@ -79,6 +79,26 @@ func _initialize() -> void:
 	invalid_dispatch["distance_km"] = "not-a-number"
 	assert(not manager.is_valid_dispatch_record(invalid_dispatch, true), "Non-numeric dispatch fields must be rejected")
 
+	manager.balance = 9999999999
+	manager.completed_trips = -10
+	manager.total_revenue = 9999999999
+	manager.lifetime_distance_km = INF
+	manager.owned_trucks = ["starter_truck", "unknown_truck", "starter_truck"]
+	manager.hired_drivers = [
+		{"name":"Driver One", "salary_per_trip":1800, "status":"available"},
+		{"name":"driver one", "salary_per_trip":1800, "status":"available"},
+		{"name":"Invalid Salary", "salary_per_trip":INF, "status":"available"}
+	]
+	manager.active_trip = {"distance_km":INF, "progress_km":0.0, "payout":1000, "fuel_budget":500}
+	manager._sanitize_career_state()
+	assert(manager.balance == 2000000000, "Career balance must be clamped")
+	assert(manager.completed_trips == 0, "Negative completed-trip totals must be rejected")
+	assert(manager.total_revenue == 2000000000, "Career revenue must be clamped")
+	assert(manager.lifetime_distance_km == 0.0, "Non-finite career distance must reset")
+	assert(manager.owned_trucks == ["starter_truck"], "Unknown and duplicate owned trucks must be removed")
+	assert(manager.hired_drivers.size() == 1, "Duplicate names and invalid driver salaries must be removed")
+	assert(manager.active_trip.is_empty(), "Malformed active trips must be cleared")
+
 	manager.owned_trucks.append("ashok_8x4")
 	var duplicate_dispatch := valid_dispatch.duplicate(true)
 	var same_truck_dispatch := valid_dispatch.duplicate(true)

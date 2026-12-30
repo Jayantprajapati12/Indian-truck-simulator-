@@ -33,6 +33,7 @@ func _ready() -> void:
 	cargo_visual = get_node_or_null("CargoVisual") as MeshInstance3D
 	_build_cargo_straps()
 	_build_trailer_lamps()
+	_build_trailer_exterior_details()
 	for node_name in ["WheelFrontLeft", "WheelFrontRight", "WheelRearLeft", "WheelRearRight"]:
 		var wheel := get_node_or_null(NodePath(node_name)) as MeshInstance3D
 		if wheel != null:
@@ -112,6 +113,77 @@ func _build_trailer_lamps() -> void:
 		lamp.material_override = material
 		add_child(lamp)
 		trailer_lamp_materials.append(material)
+
+func _build_trailer_exterior_details() -> void:
+	var frame_mat := _trailer_material(Color(0.075, 0.085, 0.095), 0.78, 0.62)
+	var alloy_mat := _trailer_material(Color(0.48, 0.53, 0.57), 0.28, 0.82)
+	var rubber_mat := _trailer_material(Color(0.025, 0.028, 0.03), 0.96, 0.0)
+	var amber_mat := _trailer_material(Color(1.0, 0.30, 0.025), 0.34, 0.05)
+	var red_mat := _trailer_material(Color(0.72, 0.02, 0.012), 0.30, 0.05)
+	# Structural side rails and cross-members add visible depth to the trailer frame.
+	for side in [-1.0, 1.0]:
+		_add_trailer_box("TrailerSideRail_%s" % str(side), Vector3(side * 1.16, 0.56, 0.0), Vector3(0.14, 0.24, 7.35), frame_mat)
+		_add_trailer_box("TrailerUpperRubRail_%s" % str(side), Vector3(side * 1.24, 1.58, 0.0), Vector3(0.07, 0.12, 7.45), alloy_mat)
+		_add_trailer_box("TrailerMudflap_%s" % str(side), Vector3(side * 1.12, 0.34, 2.75), Vector3(0.42, 0.62, 0.07), rubber_mat)
+		for marker_index in range(7):
+			var marker_z := -3.0 + float(marker_index) * 1.0
+			_add_trailer_box("TrailerAmberReflector_%s_%d" % [str(side), marker_index], Vector3(side * 1.255, 0.92, marker_z), Vector3(0.035, 0.12, 0.24), amber_mat)
+		for axle_index in range(4):
+			_add_trailer_box("AxleBracket_%s_%d" % [str(side), axle_index], Vector3(side * 1.12, 0.43, wheel_anchors[axle_index].z), Vector3(0.18, 0.28, 0.36), frame_mat)
+	for cross_z in [-2.7, -0.9, 0.9, 2.7]:
+		_add_trailer_box("TrailerCrossMember_%s" % str(cross_z), Vector3(0.0, 0.48, cross_z), Vector3(2.28, 0.16, 0.14), frame_mat)
+	# Rear door locking bars, hinges, bumper and reflective safety panels.
+	_add_trailer_box("RearBumper", Vector3(0.0, 0.48, 3.82), Vector3(2.42, 0.18, 0.16), alloy_mat)
+	for side in [-1.0, 1.0]:
+		_add_trailer_box("RearDoorLockBar_%s" % str(side), Vector3(side * 0.72, 1.52, 3.77), Vector3(0.055, 1.55, 0.06), alloy_mat)
+		for hinge_y in [0.82, 1.48, 2.12]:
+			_add_trailer_box("RearDoorHinge_%s_%s" % [str(side), str(hinge_y)], Vector3(side * 1.12, hinge_y, 3.79), Vector3(0.10, 0.18, 0.10), frame_mat)
+		_add_trailer_box("RearReflector_%s" % str(side), Vector3(side * 0.83, 0.62, 3.91), Vector3(0.42, 0.12, 0.025), red_mat)
+	# Wheel hubs and lug bolts are attached to the visual wheels and rotate with them.
+	for wheel_index in range(wheel_visuals.size()):
+		var wheel := wheel_visuals[wheel_index]
+		var side_sign := -1.0 if wheel.position.x < 0.0 else 1.0
+		var hub := MeshInstance3D.new()
+		hub.name = "TrailerAlloyHub"
+		var hub_mesh := CylinderMesh.new()
+		hub_mesh.top_radius = 0.19
+		hub_mesh.bottom_radius = 0.19
+		hub_mesh.height = 0.055
+		hub_mesh.radial_segments = 20
+		hub.mesh = hub_mesh
+		hub.rotation.z = PI * 0.5
+		hub.position.x = side_sign * 0.19
+		hub.material_override = alloy_mat
+		wheel.add_child(hub)
+		for bolt_index in range(8):
+			var angle := float(bolt_index) * TAU / 8.0
+			var bolt := MeshInstance3D.new()
+			bolt.name = "TrailerLugBolt_%d" % bolt_index
+			var bolt_mesh := SphereMesh.new()
+			bolt_mesh.radius = 0.025
+			bolt_mesh.height = 0.05
+			bolt.mesh = bolt_mesh
+			bolt.position = Vector3(side_sign * 0.225, cos(angle) * 0.145, sin(angle) * 0.145)
+			bolt.material_override = frame_mat
+			wheel.add_child(bolt)
+
+func _add_trailer_box(node_name: String, at: Vector3, dimensions: Vector3, material: Material) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.name = node_name
+	var mesh := BoxMesh.new()
+	mesh.size = dimensions
+	instance.mesh = mesh
+	instance.position = at
+	instance.material_override = material
+	add_child(instance)
+	return instance
+
+func _trailer_material(color: Color, roughness: float, metallic: float) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = roughness
+	material.metallic = metallic
+	return material
 
 func _update_independent_axle_suspension() -> void:
 	var space := get_world_3d().direct_space_state

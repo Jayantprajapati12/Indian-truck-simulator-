@@ -114,7 +114,7 @@ func _torque_at_rpm(rpm: float) -> float:
 	return peak_torque_nm * curve * (1.0 - engine_wear * 0.003) * (0.75 + oil_condition * 0.0025)
 
 func set_cargo_mass(value_kg: float) -> void:
-	cargo_mass_kg = clampf(value_kg, 0.0, 30000.0)
+	cargo_mass_kg = clampf(value_kg, 0.0, 40000.0)
 	mass = base_mass_kg + cargo_mass_kg
 	center_of_mass = Vector3(0.0, -0.18 if cargo_mass_kg > 0.0 else 0.0, 0.0)
 

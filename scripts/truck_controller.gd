@@ -421,18 +421,17 @@ func apply_distance_wear(distance_m: float) -> void:
 	suspension_condition = maxf(0.0, suspension_condition - distance_m * 0.000001)
 
 func apply_collision_damage(impact_speed_kmh: float) -> float:
+	# Light, forgiving arcade-style damage: ordinary bumps barely affect condition.
 	var impact := clampf(impact_speed_kmh, 0.0, 120.0)
-	if impact < 12.0:
+	if impact < 22.0:
 		return 0.0
-	var severity := clampf((impact - 8.0) / 65.0, 0.0, 1.0)
-	var damage := severity * 22.0
+	var normalized_impact := clampf((impact - 22.0) / 98.0, 0.0, 1.0)
+	var damage := pow(normalized_impact, 1.65) * 2.5
 	collision_damage = clampf(collision_damage + damage, 0.0, 100.0)
-	engine_wear = minf(100.0, engine_wear + damage * 0.42)
-	transmission_condition = maxf(0.0, transmission_condition - damage * 0.28)
-	suspension_condition = maxf(0.0, suspension_condition - damage * 0.36)
-	tyre_wear = minf(100.0, tyre_wear + damage * 0.18)
-	if impact >= 72.0:
-		engine_running = false
+	engine_wear = minf(100.0, engine_wear + damage * 0.08)
+	transmission_condition = maxf(0.0, transmission_condition - damage * 0.05)
+	suspension_condition = maxf(0.0, suspension_condition - damage * 0.10)
+	tyre_wear = minf(100.0, tyre_wear + damage * 0.06)
 	return damage
 
 func repair_collision_damage() -> void:

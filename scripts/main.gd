@@ -17,6 +17,8 @@ var fuel_label: Label
 var trip_label: Label
 var last_position := Vector3.ZERO
 var distance_since_save := 0.0
+var career_label: Label
+var job_label: Label
 var trailer: CargoTrailer
 
 func _ready() -> void:
@@ -213,6 +215,12 @@ func _build_hud() -> void:
 	column.add_child(fuel_label)
 	trip_label = Label.new()
 	column.add_child(trip_label)
+	career_label = Label.new()
+	column.add_child(career_label)
+	job_label = Label.new()
+	job_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	job_label.custom_minimum_size = Vector2(210, 42)
+	column.add_child(job_label)
 
 func _build_mobile_controls() -> void:
 	var layer := CanvasLayer.new()
@@ -289,12 +297,21 @@ func _process(_delta: float) -> void:
 		var moved := truck.global_position.distance_to(last_position)
 		if moved < 5.0:
 			distance_since_save += moved
+			Career.add_trip_distance(moved / 1000.0)
 			GameSave.total_distance_km += moved / 1000.0
 		last_position = truck.global_position
-		trip_label.text = "CAREER DISTANCE: %.2f km" % GameSave.total_distance_km
+		trip_label.text = "CAREER DISTANCE: %.2f km" % Career.lifetime_distance_km
+		career_label.text = "CASH: ₹%d | TRIPS: %d" % [Career.balance, Career.completed_trips]
+		if Career.active_trip.is_empty():
+			job_label.text = "NO ACTIVE DELIVERY"
+		else:
+			job_label.text = "%s → %s\n%.1f / %.0f km" % [Career.active_trip.from, Career.active_trip.to, Career.active_trip.progress_km, Career.active_trip.distance]
+			if float(Career.active_trip.progress_km) >= float(Career.active_trip.distance):
+				Career.complete_trip()
 		if distance_since_save >= 500.0:
 			GameSave.fuel_litres = truck.fuel_litres
 			GameSave.save_game()
+			Career.save_career()
 			distance_since_save = 0.0
 	if Input.is_action_just_pressed("toggle_lights"):
 		_toggle_day_night()
@@ -308,6 +325,7 @@ func _notification(what: int) -> void:
 		if is_instance_valid(truck):
 			GameSave.fuel_litres = truck.fuel_litres
 		GameSave.save_game()
+		Career.save_career()
 
 func _toggle_day_night() -> void:
 	night_mode = not night_mode

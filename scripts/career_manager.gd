@@ -1,11 +1,15 @@
 extends Node
 
 const SAVE_PATH := "user://indian_truck_career.cfg"
-const JOB_TEMPLATES: Array[Dictionary] = [
-	{"route":"Bhopal → Indore","from":"Bhopal","to":"Indore","cargo":"Industrial electrical goods","distance_km":195.0,"weight_kg":4500.0,"payout":18500,"fuel_budget":3900},
-	{"route":"Bhopal → Jabalpur","from":"Bhopal","to":"Jabalpur","cargo":"Packaged supplies","distance_km":320.0,"weight_kg":6500.0,"payout":26500,"fuel_budget":6100},
-	{"route":"Bhopal → Ujjain","from":"Bhopal","to":"Ujjain","cargo":"Building materials","distance_km":145.0,"weight_kg":8000.0,"payout":14500,"fuel_budget":3200}
-]
+var job_templates: Array[Dictionary] = []
+const TRUCK_PROFILES := {
+	"starter_truck":{"name":"Light Haul 4x2","capacity_kg":6000.0,"torque_nm":1250.0,"power_kw":210.0,"price":0,"max_speed_kmh":95.0},
+	"mid_truck":{"name":"Cargo 6x2","capacity_kg":14000.0,"torque_nm":1800.0,"power_kw":280.0,"price":650000,"max_speed_kmh":90.0},
+	"heavy_truck":{"name":"Heavy 10-Wheeler","capacity_kg":25000.0,"torque_nm":2400.0,"power_kw":360.0,"price":1450000,"max_speed_kmh":85.0},
+	"super_truck":{"name":"Multi-Axle Hauler","capacity_kg":25000.0,"torque_nm":2900.0,"power_kw":430.0,"price":2600000,"max_speed_kmh":80.0}
+}
+const ROUTES := [["Bhopal","Indore",195.0],["Bhopal","Jabalpur",320.0],["Bhopal","Ujjain",145.0],["Indore","Nagpur",420.0],["Bhopal","Gwalior",430.0],["Indore","Pune",560.0],["Jabalpur","Raipur",360.0],["Ujjain","Jaipur",510.0],["Bhopal","Sagar",175.0],["Indore","Ahmedabad",390.0]]
+const CARGO_TYPES := [["Parcel boxes",1200.0],["Food supplies",2200.0],["Electrical goods",3500.0],["Furniture",4800.0],["Cement bags",6000.0],["Steel coils",8000.0],["Farm equipment",10000.0],["Packaged machinery",14000.0],["Construction materials",18000.0],["Industrial machinery",24000.0]]
 
 var balance := 250000
 var completed_trips := 0
@@ -20,7 +24,25 @@ var next_job_number := 1
 var last_result: Dictionary = {}
 
 func _ready() -> void:
+	_build_job_templates()
 	_load_career()
+
+func _build_job_templates() -> void:
+	job_templates.clear()
+	for route_index in range(ROUTES.size()):
+		var route: Array = ROUTES[route_index]
+		for cargo_index in range(CARGO_TYPES.size()):
+			var cargo: Array = CARGO_TYPES[cargo_index]
+			var weight := float(cargo[1]) * (0.82 + float(route_index % 3) * 0.12)
+			var distance := float(route[2]) + float((cargo_index * 17 + route_index * 11) % 95)
+			var payout := int(distance * (72.0 + weight / 900.0))
+			job_templates.append({"route":"%s → %s" % [route[0],route[1]],"from":route[0],"to":route[1],"cargo":cargo[0],"distance_km":distance,"weight_kg":weight,"payout":payout,"fuel_budget":int(distance * 20.0)})
+
+func get_selected_truck_profile() -> Dictionary:
+	return TRUCK_PROFILES.get(selected_truck, TRUCK_PROFILES["starter_truck"]).duplicate(true)
+
+func get_selected_capacity_kg() -> float:
+	return float(get_selected_truck_profile().get("capacity_kg", 6000.0))
 
 func get_board_text() -> String:
 	if not active_trip.is_empty():
@@ -39,16 +61,24 @@ func get_board_text() -> String:
 	]
 
 func _make_next_job_preview() -> Dictionary:
-	var template: Dictionary = JOB_TEMPLATES[(next_job_number - 1) % JOB_TEMPLATES.size()]
-	var job := template.duplicate(true)
-	job["job_id"] = "MP-%04d" % next_job_number
-	job["progress_km"] = 0.0
-	return job
+	if job_templates.is_empty():
+		return {}
+	for offset in range(job_templates.size()):
+		var index := posmod(next_job_number - 1 + offset, job_templates.size())
+		var template: Dictionary = job_templates[index]
+		if float(template.weight_kg) <= get_selected_capacity_kg():
+			var job := template.duplicate(true)
+			job["job_id"] = "MP-%04d" % (index + 1)
+			job["progress_km"] = 0.0
+			return job
+	return {}
 
 func accept_next_job() -> bool:
 	if not active_trip.is_empty():
 		return false
 	active_trip = _make_next_job_preview()
+	if active_trip.is_empty():
+		return false
 	active_trip["status"] = "active"
 	next_job_number += 1
 	save_career()

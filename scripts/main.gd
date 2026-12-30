@@ -19,6 +19,7 @@ var last_position := Vector3.ZERO
 var distance_since_save := 0.0
 var career_label: Label
 var job_label: Label
+var job_button: Button
 var trailer: CargoTrailer
 
 func _ready() -> void:
@@ -221,6 +222,10 @@ func _build_hud() -> void:
 	job_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	job_label.custom_minimum_size = Vector2(210, 42)
 	column.add_child(job_label)
+	job_button = Button.new()
+	job_button.text = "ACCEPT DELIVERY"
+	job_button.pressed.connect(_on_job_button_pressed)
+	column.add_child(job_button)
 
 func _build_mobile_controls() -> void:
 	var layer := CanvasLayer.new()
@@ -257,6 +262,11 @@ func _make_hold(root: Control, caption: String, offset: Vector2, button_size: Ve
 	button.button_down.connect(func(): Input.action_press(action))
 	button.button_up.connect(func(): Input.action_release(action))
 	root.add_child(button)
+
+func _on_job_button_pressed() -> void:
+	if Career.active_trip.is_empty() and not Career.available_jobs.is_empty():
+		Career.accept_job(str(Career.available_jobs[0].get("id","")))
+		Career.save_career()
 
 func _make_action_button(root: Control, caption: String, offset: Vector2, button_size: Vector2, callback: Callable) -> void:
 	var button := Button.new()
@@ -303,9 +313,14 @@ func _process(_delta: float) -> void:
 		trip_label.text = "CAREER DISTANCE: %.2f km" % Career.lifetime_distance_km
 		career_label.text = "CASH: ₹%d | TRIPS: %d" % [Career.balance, Career.completed_trips]
 		if Career.active_trip.is_empty():
-			job_label.text = "NO ACTIVE DELIVERY"
+			var next_job: Dictionary = Career.available_jobs[0] if not Career.available_jobs.is_empty() else {}
+			job_label.text = "AVAILABLE: %s → %s\n%s | %.0f km | ₹%d" % [next_job.get("from","-"), next_job.get("to","-"), next_job.get("cargo",""), next_job.get("distance",0.0), next_job.get("payout",0)] if not next_job.is_empty() else "NO CONTRACTS"
+			job_button.text = "ACCEPT DELIVERY"
+			job_button.disabled = next_job.is_empty()
 		else:
-			job_label.text = "%s → %s\n%.1f / %.0f km" % [Career.active_trip.from, Career.active_trip.to, Career.active_trip.progress_km, Career.active_trip.distance]
+			job_label.text = "%s → %s\n%.1f / %.0f km" % [Career.active_trip.get("from",""), Career.active_trip.get("to",""), Career.active_trip.get("progress_km",0.0), Career.active_trip.get("distance",0.0)]
+			job_button.text = "DELIVERY IN PROGRESS"
+			job_button.disabled = true
 			if float(Career.active_trip.progress_km) >= float(Career.active_trip.distance):
 				Career.complete_trip()
 		if distance_since_save >= 500.0:

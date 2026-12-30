@@ -33,6 +33,28 @@ func _ready() -> void:
 	load_game()
 
 func save_game() -> bool:
+	# Sanitize in-memory state before writing so corrupted runtime values never
+	# become the next persistent save.
+	money = clampi(money, 0, 2000000000)
+	owned_trucks = _sanitize_owned_trucks(owned_trucks)
+	completed_trips = clampi(completed_trips, 0, 2000000000)
+	total_distance_km = _safe_number(total_distance_km, 0.0, 0.0, 1000000000.0)
+	fuel_litres = _safe_number(fuel_litres, 0.0, 0.0, 280.0)
+	engine_wear = _safe_number(engine_wear, 0.0, 0.0, 100.0)
+	brake_wear = _safe_number(brake_wear, 0.0, 0.0, 100.0)
+	tyre_wear = _safe_number(tyre_wear, 0.0, 0.0, 100.0)
+	tyre_quality_multiplier = _safe_number(tyre_quality_multiplier, 1.0, 0.75, 1.35)
+	oil_condition = _safe_number(oil_condition, 100.0, 0.0, 100.0)
+	transmission_condition = _safe_number(transmission_condition, 100.0, 0.0, 100.0)
+	suspension_condition = _safe_number(suspension_condition, 100.0, 0.0, 100.0)
+	collision_damage = _safe_number(collision_damage, 0.0, 0.0, 25.0)
+	odometer_km = _safe_number(odometer_km, 0.0, 0.0, 1000000000.0)
+	mud_accumulation = _safe_number(mud_accumulation, 0.0, 0.0, 1.0)
+	saved_gear = clampi(saved_gear, 1, 12)
+	resume_position = _safe_vector3(resume_position, Vector3.ZERO, 1000000.0)
+	resume_rotation = _safe_vector3(resume_rotation, Vector3.ZERO, 1000000.0)
+	if saved_weather_state not in ["CLEAR", "RAIN", "FOG", "COLD", "SNOW"]:
+		saved_weather_state = "CLEAR"
 	var config := ConfigFile.new()
 	config.set_value("meta", "save_version", SAVE_VERSION)
 	config.set_value("career", "money", money)

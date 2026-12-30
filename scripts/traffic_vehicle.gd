@@ -14,11 +14,14 @@ var current_speed_mps := 0.0
 var braking_for_traffic := false
 var _base_lane_x := 0.0
 var _avoidance_offset := 0.0
+var wheel_visuals: Array[MeshInstance3D] = []
 
 func _ready() -> void:
 	travel_direction = travel_direction.normalized()
 	current_speed_mps = speed_kmh / 3.6
 	_base_lane_x = lane_center_x
+	for child in find_children("TrafficWheel", "MeshInstance3D", true, false):
+		wheel_visuals.append(child as MeshInstance3D)
 	add_to_group("traffic")
 
 func _physics_process(delta: float) -> void:
@@ -49,6 +52,9 @@ func _physics_process(delta: float) -> void:
 	current_speed_mps = move_toward(current_speed_mps, desired_speed, rate * delta)
 	velocity = forward * current_speed_mps
 	move_and_slide()
+	var wheel_rotation := current_speed_mps / 0.34 * delta
+	for wheel in wheel_visuals:
+		wheel.rotate_object_local(Vector3.UP, wheel_rotation)
 
 	# Return smoothly to the authored lane centre after avoiding a collision.
 	var target_x := _base_lane_x + _avoidance_offset

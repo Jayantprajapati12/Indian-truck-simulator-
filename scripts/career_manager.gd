@@ -309,7 +309,7 @@ func dispatch_rental_driver_to_truck(truck_id: String) -> bool:
 	var distance := float(chosen.distance_km)
 	var gross := int(distance * float(CATEGORY_RATE_PER_KM.get(category, 95.0)) + float(chosen.weight_kg) * 0.8)
 	var duration_hours := distance / 55.0 + 1.5
-	var rental_number := driver_dispatches.size() + 1
+	var rental_number := int(Time.get_unix_time_from_system()) % 100000
 	driver_dispatches.append({
 		"driver_name":"Rental Driver %02d" % rental_number,
 		"driver_index":-1,

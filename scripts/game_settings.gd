@@ -16,11 +16,16 @@ func _ready() -> void:
 	Engine.max_fps = target_fps
 
 func set_graphics_quality(value: String) -> void:
-	graphics_quality = value
+	var normalized := value.strip_edges().to_upper()
+	if normalized not in ["LOW", "MEDIUM", "HIGH", "ULTRA"]:
+		return
+	graphics_quality = normalized
 	_save()
 
 func set_target_fps(value: int) -> void:
-	target_fps = 60 if value >= 60 else 30
+	if value not in [30, 60]:
+		return
+	target_fps = value
 	Engine.max_fps = target_fps
 	_save()
 

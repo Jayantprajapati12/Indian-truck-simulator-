@@ -204,11 +204,11 @@ func _add_water_feature(root: Node3D, rng: RandomNumberGenerator, bridge: bool) 
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(15.0, SEGMENT_LENGTH * 0.82) if bridge else Vector2(19.0, 24.0)
 	water.mesh = plane
-	water.position = Vector3(side * 38.0, -0.04, 0.0 if bridge else rng.randf_range(-35.0, 35.0))
+	water.position = Vector3(0.0, -1.45, 0.0) if bridge else Vector3(side * 38.0, -0.18, rng.randf_range(-35.0, 35.0))
 	water.material_override = water_material
 	root.add_child(water)
 	if bridge:
-		_add_box(root, "Bridge deck extension", Vector3(0, 0.02, 0), Vector3(ROAD_WIDTH + 2.0, 0.25, SEGMENT_LENGTH), _material(Color(0.35, 0.35, 0.34)))
+		_add_box(root, "Bridge deck extension", Vector3(0, 0.02, 0), Vector3(ROAD_WIDTH + 2.0, 0.25, SEGMENT_LENGTH), _material(Color(0.35, 0.35, 0.34)), true)
 		for rail_side in [-1.0, 1.0]:
 			_add_box(root, "Bridge safety barrier", Vector3(rail_side * 6.4, 0.65, 0), Vector3(0.25, 1.1, SEGMENT_LENGTH), _material(Color(0.65, 0.64, 0.58)))
 	else:

@@ -33,11 +33,14 @@ var foot_camera: Camera3D
 var local_guide: Node3D
 var dialogue_label: Label
 var guide_position := Vector3.ZERO
+var autosave_elapsed := 0.0
+const AUTOSAVE_INTERVAL := 5.0
 
 func _ready() -> void:
 	_setup_input()
 	_build_environment()
 	_spawn_truck()
+	_restore_driving_state()
 	_build_vehicle_lights()
 	_build_weather_effects()
 	_spawn_trailer()
@@ -70,6 +73,43 @@ func _add_key(action: String, key: Key) -> void:
 	var event := InputEventKey.new()
 	event.physical_keycode = key
 	InputMap.action_add_event(action, event)
+
+func _restore_driving_state() -> void:
+	if not GameSave.resume_valid:
+		truck.fuel_litres = GameSave.fuel_litres
+		truck.engine_running = GameSave.engine_running
+		return
+	truck.global_position = GameSave.resume_position
+	truck.global_rotation = GameSave.resume_rotation
+	truck.fuel_litres = GameSave.fuel_litres
+	truck.engine_running = GameSave.engine_running and truck.fuel_litres > 0.0
+	truck.linear_velocity = Vector3.ZERO
+	truck.angular_velocity = Vector3.ZERO
+	truck.current_speed_kmh = 0.0
+	truck.sleeping = false
+	if GameSave.resume_was_moving:
+		truck.global_position += truck.global_transform.basis.x * 6.7
+	truck.linear_velocity = Vector3.ZERO
+	truck.angular_velocity = Vector3.ZERO
+	GameSave.resume_was_moving = false
+	GameSave.resume_position = truck.global_position
+	GameSave.resume_rotation = truck.global_rotation
+	GameSave.save_game()
+
+func _save_driving_state() -> void:
+	if not is_instance_valid(truck):
+		return
+	var speed := absf(truck.current_speed_kmh)
+	GameSave.resume_was_moving = speed > 5.0
+	GameSave.resume_position = truck.global_position
+	if GameSave.resume_was_moving:
+		GameSave.resume_position += truck.global_transform.basis.x * 6.7
+	GameSave.resume_rotation = truck.global_rotation
+	GameSave.fuel_litres = truck.fuel_litres
+	GameSave.engine_running = truck.engine_running
+	GameSave.resume_valid = true
+	GameSave.save_game()
+	Career.save_career()
 
 func _build_environment() -> void:
 	world_environment = WorldEnvironment.new()
@@ -401,6 +441,10 @@ func _mat(color: Color) -> StandardMaterial3D:
 	return material
 
 func _process(delta: float) -> void:
+	autosave_elapsed += delta
+	if autosave_elapsed >= AUTOSAVE_INTERVAL:
+		_save_driving_state()
+		autosave_elapsed = 0.0
 	if on_foot:
 		_update_on_foot(delta)
 		if Input.is_action_just_pressed("interact"):
@@ -454,10 +498,7 @@ func _process(delta: float) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
-		if is_instance_valid(truck):
-			GameSave.fuel_litres = truck.fuel_litres
-		GameSave.save_game()
-		Career.save_career()
+		_save_driving_state()
 
 func _toggle_walk_mode() -> void:
 	if not on_foot:

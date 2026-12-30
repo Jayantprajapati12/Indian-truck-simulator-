@@ -34,6 +34,7 @@ var fuel_used_litres := 0.0
 var engine_wear := 0.0
 var brake_wear := 0.0
 var tyre_wear := 0.0
+var tyre_quality_multiplier := 1.0
 var oil_condition := 100.0
 var odometer_km := 0.0
 var indicator_left := false
@@ -145,7 +146,7 @@ func set_weather_condition(wetness: float) -> void:
 
 func _update_surface_response(delta: float) -> void:
 	var blend := clampf(surface_response * delta, 0.0, 1.0)
-	var effective_friction := target_friction_slip * weather_friction_multiplier * (1.0 - tyre_wear * 0.003)
+	var effective_friction := target_friction_slip * weather_friction_multiplier * tyre_quality_multiplier * (1.0 - tyre_wear * 0.003)
 	road_friction_slip = lerpf(road_friction_slip, effective_friction, blend)
 	for i in range(_wheel_nodes.size()):
 		var wheel := _wheel_nodes[i]
@@ -168,6 +169,10 @@ func apply_distance_wear(distance_m: float) -> void:
 
 func replace_tires() -> void:
 	tyre_wear = 0.0
+
+func fit_premium_tires() -> void:
+	tyre_wear = 0.0
+	tyre_quality_multiplier = 1.12
 
 func change_engine_oil() -> void:
 	oil_condition = 100.0

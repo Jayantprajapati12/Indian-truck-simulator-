@@ -31,6 +31,7 @@
 - [x] Diesel exhaust smoke particle prototype, load/throttle-responsive particle density and engine-off shutoff
 - [x] Procedural terrain PBR noise, bump-derived normal detail and roughness variation; truck paint micro-normal detail
 - [x] Off-road dust trail and persistent visual tyre-track marks on loose surfaces
+- [x] Speed-triggered water-splash particles on flooded-road and wet-mud surfaces; LOW/MEDIUM/HIGH quality caps for exhaust, dust, splash and tyre-track effects
 - [x] Lightweight ambient farmer idle animation (head/arm/body sway; no pathfinding or work-task AI)
 - [x] Cinematic filmic tone mapping with restrained glow and color grading
 - [x] Left/right indicator lamp blink visuals tied to the truck indicator state

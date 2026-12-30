@@ -49,14 +49,17 @@ func _physics_process(delta: float) -> void:
 	for wheel in wheel_visuals:
 		wheel.rotate_object_local(Vector3.UP, wheel_rotation)
 
-	_brake_input = maxf(_brake_input, Input.get_action_strength("brake"))
+	# Consume the externally supplied brake value once per physics frame.
+	# Keeping the previous frame's value would latch trailer brakes permanently.
+	var active_brake_input := maxf(_brake_input, Input.get_action_strength("brake"))
 	if Input.is_action_pressed("handbrake"):
-		_brake_input = maxf(_brake_input, 1.0)
-	if _brake_input > 0.0:
+		active_brake_input = 1.0
+	_brake_input = 0.0
+	if active_brake_input > 0.0:
 		var horizontal_velocity := Vector3(linear_velocity.x, 0.0, linear_velocity.z)
-		apply_central_force(-horizontal_velocity * mass * brake_strength * _brake_input)
+		apply_central_force(-horizontal_velocity * mass * brake_strength * active_brake_input)
 	for lamp_material in trailer_lamp_materials:
-		lamp_material.emission_energy_multiplier = 2.0 if _brake_input > 0.05 else 0.22
+		lamp_material.emission_energy_multiplier = 2.0 if active_brake_input > 0.05 else 0.22
 
 	# Cargo inertia shifts under acceleration and cornering. The resulting
 	# off-centre force creates a small, mass-dependent trailer sway response.

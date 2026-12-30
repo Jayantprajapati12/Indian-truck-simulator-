@@ -99,6 +99,17 @@ func _initialize() -> void:
 	assert(manager.hired_drivers.size() == 1, "Duplicate names and invalid driver salaries must be removed")
 	assert(manager.active_trip.is_empty(), "Malformed active trips must be cleared")
 
+	manager.active_trip = {"distance_km":200.0, "progress_km":20.0, "weight_kg":3000.0, "payout":1000, "fuel_budget":500}
+	manager._sanitize_career_state()
+	assert(manager.active_trip.is_empty(), "Active trips missing display-critical route fields must be cleared")
+	manager.active_trip = {
+		"job_id":"TEST-0002", "route":"Bhopal → Indore", "from":"Bhopal", "to":"Indore",
+		"cargo":"Electrical goods", "category":"Z", "distance_km":200.0, "progress_km":20.0,
+		"weight_kg":3000.0, "payout":1000, "fuel_budget":500
+	}
+	manager._sanitize_career_state()
+	assert(manager.active_trip.is_empty(), "Unknown active-trip truck categories must be cleared")
+
 	manager.owned_trucks.append("ashok_8x4")
 	var duplicate_dispatch := valid_dispatch.duplicate(true)
 	var same_truck_dispatch := valid_dispatch.duplicate(true)

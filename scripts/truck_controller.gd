@@ -320,6 +320,17 @@ func _physics_process(delta: float) -> void:
 			var wheel_force := torque * ratio * final_drive_ratio * drivetrain_efficiency * transmission_factor / wheel_radius_m
 			engine_force = wheel_force * throttle * desired_sign
 
+	# Shallow-water resistance: flooded sections slow the heavy truck progressively.
+	# This is a stable arcade approximation, not a full fluid/ buoyancy solver.
+	var water_drag_factor := 0.0
+	if road_surface_name == "Flooded road":
+		water_drag_factor = 0.72
+	elif road_surface_name == "Wet mud":
+		water_drag_factor = 0.28
+	if water_drag_factor > 0.0:
+		var horizontal_velocity := Vector3(linear_velocity.x, 0.0, linear_velocity.z)
+		apply_central_force(-horizontal_velocity * mass * water_drag_factor)
+
 	if controls_enabled and Input.is_action_pressed("handbrake"):
 		brake = maxf(brake, service_brake_power * 1.8)
 		if absf(current_speed_kmh) > 5.0:

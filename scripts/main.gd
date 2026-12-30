@@ -24,6 +24,7 @@ var job_button: Button
 var job_board_panel: PanelContainer
 var job_board_list: VBoxContainer
 var trailer: CargoTrailer
+var truck_audio: TruckAudio
 var world_streamer: IndianWorldStreamer
 var rain_particles: GPUParticles3D
 var exhaust_particles: GPUParticles3D
@@ -63,6 +64,9 @@ func _ready() -> void:
 	_setup_input()
 	_build_environment()
 	_spawn_truck()
+	truck_audio = TruckAudio.new()
+	truck_audio.name = "TruckAudio"
+	add_child(truck_audio)
 	truck.apply_truck_profile(Career.get_selected_truck_profile())
 	_restore_driving_state()
 	_build_vehicle_lights()
@@ -646,7 +650,10 @@ func _build_mobile_controls() -> void:
 	horn.custom_minimum_size = Vector2(82, 58)
 	horn.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	horn.position = Vector2(-100, -178)
-	horn.button_down.connect(func(): status_label.text = "HORN: ON")
+	horn.button_down.connect(func():
+		status_label.text = "HORN: ON"
+		truck_audio.play_horn()
+	)
 	horn.button_up.connect(func(): status_label.text = "DRIVING")
 	root.add_child(horn)
 
@@ -1157,6 +1164,9 @@ func _process(delta: float) -> void:
 		_toggle_walk_mode()
 	if is_instance_valid(truck):
 		_update_driver_needs(delta)
+		truck_audio.update_engine(truck.engine_rpm, Input.get_action_strength("accelerate"), truck.engine_running)
+		if Input.is_action_just_pressed("brake") and absf(truck.current_speed_kmh) > 8.0:
+			truck_audio.play_air_brake()
 		if Input.is_action_just_pressed("interact"):
 			_try_dhaba_meal()
 		_update_vehicle_effects(delta)

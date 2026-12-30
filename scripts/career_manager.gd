@@ -55,6 +55,8 @@ func get_board_text() -> String:
 			int(active_trip.payout), int(active_trip.fuel_budget)
 		]
 	var job := _make_next_job_preview()
+	if job.is_empty():
+		return "NO AVAILABLE DELIVERY FOR THIS TRUCK"
 	return "AVAILABLE DELIVERY\n%s\n%s\nCargo: %s (%.1f t)\nDistance: %.0f km\nGross payout: ₹%d\nEstimated fuel budget: ₹%d\nExpected balance after fuel: ₹%d" % [
 		str(job.job_id), str(job.route), str(job.cargo), float(job.weight_kg) / 1000.0,
 		float(job.distance_km), int(job.payout), int(job.fuel_budget),

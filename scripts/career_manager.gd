@@ -497,7 +497,12 @@ func _sanitize_career_state() -> void:
 		if rental_name.is_empty() or rental_name.length() > 48 or (typeof(rental_cost) != TYPE_INT and typeof(rental_cost) != TYPE_FLOAT) or not is_finite(float(rental_cost)) or float(rental_cost) < 0.0 or float(rental_cost) > 100000.0:
 			rented_driver = {}
 		else:
-			rented_driver = {"name":rental_name, "rent":int(rental_cost), "category":str(rented_driver.get("category", "D")) if CATEGORY_RATE_PER_KM.has(str(rented_driver.get("category", "D"))) else "D", "owned":bool(rented_driver.get("owned", false))}
+			var rental_owned: Variant = rented_driver.get("owned", false)
+			var rental_status := str(rented_driver.get("status", "assigned" if bool(rental_owned) else "reserved"))
+			if typeof(rental_owned) != TYPE_BOOL or rental_status not in ["reserved", "assigned"]:
+				rented_driver = {}
+			else:
+				rented_driver = {"name":rental_name, "rent":int(rental_cost), "category":str(rented_driver.get("category", "D")) if CATEGORY_RATE_PER_KM.has(str(rented_driver.get("category", "D"))) else "D", "owned":rental_owned, "status":rental_status}
 	var clean_accessories: Array[String] = []
 	if owned_accessories is Array:
 		for item in owned_accessories:

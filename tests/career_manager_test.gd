@@ -40,6 +40,29 @@ func _initialize() -> void:
 	assert(manager.balance == 350000, "The exact listed truck price must be deducted")
 	assert(not manager.buy_truck("bharat_6x2", 650000), "Duplicate truck purchases must be rejected")
 
+	var valid_dispatch := {
+		"driver_name": "Test Driver",
+		"truck_id": "bharat_6x2",
+		"route": "Bhopal → Indore",
+		"distance_km": 195.0,
+		"gross": 40000,
+		"fuel_cost": 3900,
+		"driver_cost": 1800,
+		"finish_at": 2000000000.0,
+		"duration_hours": 5.0
+	}
+	assert(manager.is_valid_dispatch_record(valid_dispatch, true), "Complete dispatch record should be accepted")
+	assert(not manager.is_valid_dispatch_record(valid_dispatch, false), "Dispatch for an unowned truck must be rejected")
+	var invalid_dispatch := valid_dispatch.duplicate(true)
+	invalid_dispatch["finish_at"] = INF
+	assert(not manager.is_valid_dispatch_record(invalid_dispatch, true), "Non-finite dispatch timestamps must be rejected")
+	invalid_dispatch = valid_dispatch.duplicate(true)
+	invalid_dispatch["driver_cost"] = -1
+	assert(not manager.is_valid_dispatch_record(invalid_dispatch, true), "Negative dispatch costs must be rejected")
+	invalid_dispatch = valid_dispatch.duplicate(true)
+	invalid_dispatch["gross"] = 100000001
+	assert(not manager.is_valid_dispatch_record(invalid_dispatch, true), "Unbounded dispatch payouts must be rejected")
+
 	var available_text: String = manager.get_board_text()
 	assert(not available_text.contains("₹"), "Available job must not reveal payout")
 	assert(not available_text.to_lower().contains("fuel budget"), "Available job must not reveal fuel budget")

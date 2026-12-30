@@ -33,6 +33,8 @@
 - [x] Off-road dust trail and persistent visual tyre-track marks on loose surfaces
 - [x] Speed-triggered water-splash particles on flooded-road and wet-mud surfaces; LOW/MEDIUM/HIGH quality caps for exhaust, dust, splash and tyre-track effects
 - [x] Compact live mini-map with player heading and nearby traffic markers; pause/resume menu and save-before-exit action, with lifecycle autosave on application pause or focus loss
+- [x] Add a 1920×1080 logical viewport, 4× 3D MSAA, FXAA, anisotropic texture filtering and LOW / MEDIUM / HIGH / ULTRA graphics profiles; tune shadows, glow and particle counts by profile
+- [x]  Extend the procedural truck exterior with PBR paint, cabin glazing/interior, chassis rails, wheel guards, splash flaps, roof markers and rear towing details
 - [x] Build drivable long winding village loop roads, narrow residential alleys and short connector lanes with surface sensors; render village road layout on mini-map
 - [x] Lightweight ambient farmer idle animation (head/arm/body sway; no pathfinding or work-task AI)
 - [x] Cinematic filmic tone mapping with restrained glow and color grading

@@ -75,7 +75,7 @@ func _ready() -> void:
 	_build_hud()
 	if not Career.active_trip.is_empty():
 		trailer.load_cargo(float(Career.active_trip.get("weight_kg", 0.0)))
-		truck.set_cargo_mass(trailer.mass)
+		truck.set_cargo_mass(trailer.cargo_mass_kg)
 		job_label.text = Career.get_board_text()
 		job_button.text = "DELIVERY IN PROGRESS"
 		job_button.disabled = true
@@ -353,7 +353,7 @@ func _spawn_trailer() -> void:
 	hitch.node_b = trailer.get_path()
 	var saved_load := float(Career.active_trip.get("weight_kg", 0.0)) if not Career.active_trip.is_empty() else 0.0
 	trailer.load_cargo(saved_load)
-	truck.set_cargo_mass(trailer.mass)
+	truck.set_cargo_mass(trailer.cargo_mass_kg)
 
 
 func _build_exhaust_effect() -> void:
@@ -794,7 +794,7 @@ func _accept_selected_job(job_id: String) -> void:
 		return
 	job_board_panel.visible = false
 	trailer.load_cargo(float(Career.active_trip.get("weight_kg", 0.0)))
-	truck.set_cargo_mass(trailer.mass)
+	truck.set_cargo_mass(trailer.cargo_mass_kg)
 	job_label.text = Career.get_board_text()
 	job_button.text = "DELIVERY IN PROGRESS"
 	job_button.disabled = true
@@ -1187,7 +1187,7 @@ func _process(delta: float) -> void:
 				var delivery_result: Dictionary = Career.complete_trip()
 				if bool(delivery_result.get("ok", false)):
 					trailer.load_cargo(0.0)
-					truck.set_cargo_mass(trailer.mass)
+					truck.set_cargo_mass(trailer.cargo_mass_kg)
 					status_label.text = "DELIVERED | NET ₹%d" % int(delivery_result.get("net", 0))
 		if distance_since_save >= 500.0:
 			GameSave.fuel_litres = truck.fuel_litres

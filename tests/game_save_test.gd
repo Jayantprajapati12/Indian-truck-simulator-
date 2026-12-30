@@ -21,6 +21,20 @@ func _initialize() -> void:
 	assert(not save._is_supported_save_version(0), "Invalid save versions must be rejected")
 	assert(not save._is_supported_save_version("3"), "Non-integer save versions must be rejected")
 
+	var save_config := ConfigFile.new()
+	save_config.set_value("meta", "save_version", save.SAVE_VERSION + 1)
+	save_config.set_value("career", "money", 12345)
+	assert(save_config.save(save.SAVE_PATH) == OK, "Future-version fixture must be writable")
+	save.money = 777
+	assert(not save.load_game(), "Future-version save files must be rejected")
+	assert(save.money == 777, "Rejected save files must not partially overwrite current state")
+
+	var legacy_config := ConfigFile.new()
+	legacy_config.set_value("career", "money", 12345)
+	assert(legacy_config.save(save.SAVE_PATH) == OK, "Legacy save fixture must be writable")
+	assert(save.load_game(), "Legacy saves without version metadata must remain readable")
+	assert(save.money == 12345, "Legacy save values must be loaded")
+
 	var trucks: Array[String] = save._sanitize_owned_trucks(["starter_truck", "", "starter_truck", "heavy_truck", 12])
 	assert(trucks == ["starter_truck", "heavy_truck"], "Owned truck IDs must be cleaned and de-duplicated")
 	assert(save._sanitize_owned_trucks([]) == ["starter_truck"], "The starter truck must remain available")

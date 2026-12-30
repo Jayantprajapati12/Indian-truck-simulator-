@@ -7,7 +7,7 @@ var target_fps := 60
 func _ready() -> void:
 	var config := ConfigFile.new()
 	if config.load(SETTINGS_PATH) == OK:
-		graphics_quality = str(config.get_value("graphics", "quality", graphics_quality)).to_upper()
+		graphics_quality = str(config.get_value("graphics", "quality", graphics_quality)).strip_edges().to_upper()
 		target_fps = int(config.get_value("performance", "target_fps", target_fps))
 	if graphics_quality not in ["LOW", "MEDIUM", "HIGH", "ULTRA"]:
 		graphics_quality = "HIGH"

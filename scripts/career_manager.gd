@@ -244,6 +244,8 @@ func buy_truck(truck_id: String, price: int) -> bool:
 func dispatch_driver_to_truck(driver_index: int, truck_id: String) -> bool:
 	if driver_index < 0 or driver_index >= hired_drivers.size() or str(hired_drivers[driver_index].get("status", "available")) != "available":
 		return false
+	if not rented_driver.is_empty() and str(rented_driver.get("name", "")) == str(hired_drivers[driver_index].get("name", "")):
+		return false
 	if not owned_trucks.has(truck_id) or truck_id == selected_truck:
 		return false
 	for dispatch in driver_dispatches:

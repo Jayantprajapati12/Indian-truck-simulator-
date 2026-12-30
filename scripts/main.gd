@@ -511,9 +511,13 @@ func _build_tyre_spray_effects() -> void:
 		tyre_spray_particles.append(spray)
 
 func _cycle_weather() -> void:
-	var states := ["CLEAR", "RAIN", "FOG", "COLD", "SNOW"]
-	weather_state = states[(states.find(weather_state) + 1) % states.size()]
+	weather_state = get_next_weather_state(weather_state)
 	_apply_weather()
+
+static func get_next_weather_state(current_state: String) -> String:
+	var states := ["CLEAR", "RAIN", "FOG", "COLD", "SNOW"]
+	var current_index := states.find(current_state)
+	return states[(current_index + 1) % states.size()]
 
 func _apply_weather() -> void:
 	var env := world_environment.environment

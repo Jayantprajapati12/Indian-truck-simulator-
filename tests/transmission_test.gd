@@ -11,7 +11,8 @@ func _initialize() -> void:
 	var invalid_ratios: Array[float] = [3.8, -1.0, INF, 0.0, 0.88]
 	var safe_ratios: Array[float] = truck_script.sanitize_gear_ratios(invalid_ratios)
 	assert(safe_ratios == [3.8, 1.0, 1.0, 1.0, 0.88], "Invalid gear ratios must be replaced with safe positive values")
-	var default_ratios: Array[float] = truck_script.sanitize_gear_ratios([])
+	var empty_ratios: Array[float] = []
+	var default_ratios: Array[float] = truck_script.sanitize_gear_ratios(empty_ratios)
 	assert(default_ratios.size() == 6 and is_equal_approx(default_ratios[0], 3.8), "Empty gearbox definitions must restore the default six-speed ratios")
 	print("TRANSMISSION_TESTS_PASSED: gear index bounds, ratio validation and empty gearbox fallback")
 	quit(0)

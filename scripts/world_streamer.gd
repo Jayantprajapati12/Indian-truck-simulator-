@@ -2,6 +2,7 @@ extends Node3D
 class_name IndianWorldStreamer
 
 signal toll_gate_reached(gate: Area3D)
+signal weighbridge_reached(gate: Area3D)
 
 const SEGMENT_LENGTH := 120.0
 const KEEP_BEHIND := 2
@@ -271,8 +272,33 @@ func _add_city(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
 	_add_parked_car(root, Vector3(-12.0, 0.0, -35.0), rng, Color(0.55, 0.18, 0.16))
 	_add_fuel_station(root, Vector3(16.0, 0.0, -12.0))
 	_add_service_garage(root, Vector3(-39.0, 0.0, 17.0))
+	_add_weighbridge(root, Vector3(0.0, 0.0, 35.0))
 	if posmod(index, 4) == 0:
 		_add_toll_plaza(root, Vector3(0.0, 0.0, -31.0))
+
+func _add_weighbridge(root: Node3D, position: Vector3) -> void:
+	_add_box(root, "Weighbridge scale", position + Vector3(0.0, -0.12, 0.0), Vector3(11.0, 0.20, 7.0), _material(Color(0.24, 0.27, 0.29)), true)
+	_add_box(root, "Weighbridge approach plate", position + Vector3(0.0, -0.20, 4.2), Vector3(11.0, 0.12, 1.6), _material(Color(0.36, 0.37, 0.35)), true)
+	_add_sign(root, "WEIGHBRIDGE • वाहन वजन", position + Vector3(-7.2, 2.2, -1.0))
+	_add_box(root, "Weighbridge display post", position + Vector3(-6.5, 1.1, -3.0), Vector3(0.30, 2.2, 0.30), _material(Color(0.20, 0.22, 0.23)), true)
+	var trigger := Area3D.new()
+	trigger.name = "WeighbridgeTrigger"
+	trigger.position = position + Vector3(0.0, 1.0, 0.0)
+	trigger.collision_layer = 0
+	trigger.collision_mask = 1
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(11.0, 2.0, 6.0)
+	shape.shape = box
+	trigger.add_child(shape)
+	trigger.body_entered.connect(_on_weighbridge_body_entered.bind(trigger))
+	root.add_child(trigger)
+
+func _on_weighbridge_body_entered(body: Node3D, gate: Area3D) -> void:
+	if not body.is_in_group("player_truck") or bool(gate.get_meta("checked", false)):
+		return
+	gate.set_meta("checked", true)
+	weighbridge_reached.emit(gate)
 
 func _add_toll_plaza(root: Node3D, position: Vector3) -> void:
 	# Open, two-lane toll canopy with side booths and a trigger over the carriageway.

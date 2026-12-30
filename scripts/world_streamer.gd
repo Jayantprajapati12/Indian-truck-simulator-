@@ -12,6 +12,7 @@ var chunks: Dictionary = {}
 var water_material: ShaderMaterial
 var weather_wetness := 0.0
 var road_materials: Array[StandardMaterial3D] = []
+var chunk_road_materials: Dictionary = {}
 
 const ROAD_SURFACES := [
 	{"name": "Asphalt", "friction": 2.8, "suspension": 1.0, "color": Color(0.105, 0.115, 0.13)},
@@ -57,9 +58,14 @@ func _update_chunks(force: bool) -> void:
 		if index < first_index or index > last_index:
 			var old_chunk: Node3D = chunks[index]
 			old_chunk.queue_free()
+			if chunk_road_materials.has(index):
+				for material in chunk_road_materials[index]:
+					road_materials.erase(material)
+				chunk_road_materials.erase(index)
 			chunks.erase(index)
 
 func _create_segment(index: int) -> Node3D:
+	var material_start := road_materials.size()
 	var root := Node3D.new()
 	root.name = "WorldSegment_%d" % index
 	root.position.z = -float(index) * SEGMENT_LENGTH - SEGMENT_LENGTH * 0.5
@@ -98,6 +104,7 @@ func _create_segment(index: int) -> Node3D:
 		_add_water_feature(root, rng, false)
 	if posmod(index, 10) == 7:
 		_add_t_junction(root, rng, index)
+	chunk_road_materials[index] = road_materials.slice(material_start)
 
 	return root
 

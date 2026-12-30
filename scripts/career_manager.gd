@@ -193,12 +193,15 @@ func hire_driver(driver_name: String) -> bool:
 	return true
 
 func rent_driver(driver_name: String, category: String) -> bool:
+	var clean_name := driver_name.strip_edges()
 	if not active_trip.is_empty() or not rented_driver.is_empty() or not CATEGORY_RATE_PER_KM.has(category):
+		return false
+	if clean_name.is_empty() or clean_name.length() > 48:
 		return false
 	var rent := int(DRIVER_TRIP_RENT.get(category, 3000))
 	if balance < rent:
 		return false
-	rented_driver = {"name":driver_name,"category":category,"rent":rent,"status":"reserved","owned":false}
+	rented_driver = {"name":clean_name,"category":category,"rent":rent,"status":"reserved","owned":false}
 	save_career()
 	return true
 

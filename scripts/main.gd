@@ -27,6 +27,12 @@ var rain_particles: GPUParticles3D
 var headlight_nodes: Array[SpotLight3D] = []
 var headlights_on := false
 var weather_state := "CLEAR"
+var on_foot := false
+var foot_player: CharacterBody3D
+var foot_camera: Camera3D
+var local_guide: Node3D
+var dialogue_label: Label
+var guide_position := Vector3.ZERO
 
 func _ready() -> void:
 	_setup_input()
@@ -55,6 +61,8 @@ func _setup_input() -> void:
 	_add_key("toggle_day_night", KEY_N)
 	_add_key("toggle_headlights", KEY_L)
 	_add_key("cycle_weather", KEY_R)
+	_add_key("exit_vehicle", KEY_F)
+	_add_key("interact", KEY_E)
 
 func _add_key(action: String, key: Key) -> void:
 	if not InputMap.has_action(action):
@@ -307,6 +315,10 @@ func _build_hud() -> void:
 	job_button.text = "ACCEPT DELIVERY"
 	job_button.pressed.connect(_on_job_button_pressed)
 	column.add_child(job_button)
+	dialogue_label = Label.new()
+	dialogue_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dialogue_label.custom_minimum_size = Vector2(250, 50)
+	column.add_child(dialogue_label)
 
 func _build_mobile_controls() -> void:
 	var layer := CanvasLayer.new()
@@ -324,6 +336,8 @@ func _build_mobile_controls() -> void:
 	_make_action_button(root, "RIGHT IND", Vector2(112, -178), Vector2(82, 58), func(): truck.toggle_right_indicator())
 	_make_action_button(root, "LIGHTS", Vector2(22, -250), Vector2(82, 52), _toggle_headlights)
 	_make_action_button(root, "WEATHER", Vector2(112, -250), Vector2(82, 52), _cycle_weather)
+	_make_action_button(root, "WALK / DRIVE", Vector2(205, -250), Vector2(105, 52), _toggle_walk_mode)
+	_make_action_button(root, "TALK (E)", Vector2(205, -310), Vector2(105, 52), _talk_to_guide)
 	var horn := Button.new()
 	horn.text = "HORN"
 	horn.custom_minimum_size = Vector2(82, 58)
@@ -383,7 +397,16 @@ func _mat(color: Color) -> StandardMaterial3D:
 	material.roughness = 0.78
 	return material
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if on_foot:
+		_update_on_foot(delta)
+		if Input.is_action_just_pressed("interact"):
+			_talk_to_guide()
+		if Input.is_action_just_pressed("exit_vehicle"):
+			_toggle_walk_mode()
+		return
+	if Input.is_action_just_pressed("exit_vehicle") and absf(truck.current_speed_kmh) < 1.0:
+		_toggle_walk_mode()
 	if is_instance_valid(truck):
 		speed_label.text = "%03d km/h" % int(absf(truck.current_speed_kmh))
 		status_label.text = "GEAR: %d | %s | %s | %s" % [truck.current_gear, "NIGHT" if night_mode else "DAY", weather_state, truck.road_surface_name.to_upper()]
@@ -430,6 +453,99 @@ func _notification(what: int) -> void:
 			GameSave.fuel_litres = truck.fuel_litres
 		GameSave.save_game()
 		Career.save_career()
+
+func _toggle_walk_mode() -> void:
+	if not on_foot:
+		if absf(truck.current_speed_kmh) > 1.0:
+			dialogue_label.text = "पहले ट्रक पूरी तरह रोकें।"
+			return
+		on_foot = true
+		truck.controls_enabled = false
+		foot_player = CharacterBody3D.new()
+		foot_player.name = "PlayerOnFoot"
+		foot_player.position = truck.global_position + truck.global_transform.basis.x * 2.8
+		var capsule := CapsuleShape3D.new()
+		capsule.radius = 0.34
+		capsule.height = 1.65
+		var collider := CollisionShape3D.new()
+		collider.shape = capsule
+		collider.position.y = 0.86
+		foot_player.add_child(collider)
+		var body_mesh := CapsuleMesh.new()
+		body_mesh.radius = 0.34
+		body_mesh.height = 1.65
+		var body_visual := MeshInstance3D.new()
+		body_visual.mesh = body_mesh
+		body_visual.position.y = 0.86
+		body_visual.material_override = _mat(Color(0.18, 0.32, 0.62))
+		foot_player.add_child(body_visual)
+		add_child(foot_player)
+		foot_camera = Camera3D.new()
+		foot_camera.position = Vector3(0, 1.55, 3.0)
+		foot_camera.rotation_degrees.x = -8.0
+		foot_player.add_child(foot_camera)
+		foot_camera.current = true
+		camera.current = false
+		_spawn_local_guide()
+		dialogue_label.text = "आप ट्रक से उतर गए। लोकल आदमी से रास्ता पूछने के लिए TALK दबाएँ।"
+	else:
+		on_foot = false
+		if is_instance_valid(foot_player):
+			foot_player.queue_free()
+		if is_instance_valid(local_guide):
+			local_guide.queue_free()
+		camera.current = true
+		truck.controls_enabled = true
+		dialogue_label.text = "आप वापस ट्रक में बैठ गए।"
+
+func _update_on_foot(delta: float) -> void:
+	if not is_instance_valid(foot_player):
+		return
+	var move_input := Input.get_vector("steer_left", "steer_right", "brake", "accelerate")
+	var move_dir := truck.global_transform.basis * Vector3(move_input.x, 0.0, -move_input.y)
+	move_dir.y = 0.0
+	if move_dir.length() > 1.0:
+		move_dir = move_dir.normalized()
+	foot_player.velocity.x = move_dir.x * 3.2
+	foot_player.velocity.z = move_dir.z * 3.2
+	foot_player.velocity.y -= 22.0 * delta
+	foot_player.move_and_slide()
+
+func _spawn_local_guide() -> void:
+	local_guide = Node3D.new()
+	local_guide.name = "VillageRoadGuide"
+	guide_position = truck.global_position + truck.global_transform.basis.x * 7.0 + truck.global_transform.basis.z * 15.0
+	local_guide.global_position = guide_position
+	var person := MeshInstance3D.new()
+	var mesh := CapsuleMesh.new()
+	mesh.radius = 0.38
+	mesh.height = 1.7
+	person.mesh = mesh
+	person.position.y = 0.85
+	person.material_override = _mat(Color(0.58, 0.32, 0.16))
+	local_guide.add_child(person)
+	var head := MeshInstance3D.new()
+	var head_mesh := SphereMesh.new()
+	head_mesh.radius = 0.27
+	head_mesh.height = 0.54
+	head.mesh = head_mesh
+	head.position.y = 1.85
+	head.material_override = _mat(Color(0.48, 0.29, 0.18))
+	local_guide.add_child(head)
+	var marker := Label3D.new()
+	marker.text = "गाँव वाला"
+	marker.position.y = 2.45
+	marker.font_size = 28
+	local_guide.add_child(marker)
+	add_child(local_guide)
+
+func _talk_to_guide() -> void:
+	if not on_foot or not is_instance_valid(local_guide) or not is_instance_valid(foot_player):
+		return
+	if foot_player.global_position.distance_to(local_guide.global_position) > 4.5:
+		dialogue_label.text = "गाँव वाले के पास जाकर TALK दबाएँ।"
+		return
+	dialogue_label.text = "गाँव वाला: आगे मुख्य सड़क खुदी है। दाईं तरफ पुराना कच्चा रास्ता है। ट्रक खाली हो तो धीरे निकल जाएगा, लेकिन माल लदा है तो बहुत धीमे चलना—गड्ढों में सामान खिसक सकता है।"
 
 func _toggle_headlights() -> void:
 	headlights_on = not headlights_on

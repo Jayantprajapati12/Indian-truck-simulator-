@@ -13,7 +13,8 @@
 - [x] RigidBody3D cargo trailer with configurable cargo mass and pin-joint hitch foundation
 - [x] RPM, fuel, load and career distance HUD; indicator controls
 
-- [x] Offline career manager with contracts, delivery progress, payout and fuel expense accounting
+- [x] Offline career manager with persistent contract acceptance, distance progress, payout and fuel-budget accounting
+- [x] Contract board HUD showing the current offer or active delivery
 - [x] Hire/dismiss driver roster foundation
 - [x] Truck ownership and purchase economy foundation
 
@@ -25,6 +26,9 @@
 5. Add rain/wet grip, fog, complete day-night cycle and audio.
 6. Add detailed truck assets, interior, mirrors, lights, customization and LOD/texture optimization.
 7. Run Godot headless validation, then test on target Android phone; export APK only after successful validation.
+
+## Current contract-system limitation
+- Contract progress is connected to measured truck movement, but the present test highway is only 900 metres long. Long-distance contracts cannot be completed until streamed road sections and route-distance scaling are implemented. Do not treat the contract loop as fully playable yet.
 
 ## Engineering notes
 - This is an incremental prototype, not a complete simulator.

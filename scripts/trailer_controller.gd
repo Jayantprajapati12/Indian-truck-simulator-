@@ -19,7 +19,7 @@ func _physics_process(delta: float) -> void:
 	var local_velocity := global_transform.basis.inverse() * linear_velocity
 	var wheel_rotation := -local_velocity.z / 0.48 * delta
 	for wheel in wheel_visuals:
-		wheel.rotate_object_local(Vector3.RIGHT, wheel_rotation)
+		wheel.rotate_object_local(Vector3.UP, wheel_rotation)
 	if Input.get_action_strength("brake") > 0.0:
 		var horizontal_velocity := Vector3(linear_velocity.x, 0.0, linear_velocity.z)
 		apply_central_force(-horizontal_velocity * mass * brake_strength)

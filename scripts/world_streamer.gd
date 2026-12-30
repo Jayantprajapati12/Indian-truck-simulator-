@@ -116,6 +116,7 @@ func _add_side_road(root: Node3D, side: float, kind: String, rng: RandomNumberGe
 		material_color = Color(0.47, 0.44, 0.38)
 	elif kind == "stone":
 		material_color = Color(0.39, 0.40, 0.39)
+	_add_box(root, "Shortcut road connection", Vector3(side * 9.0, -0.27, 4.0), Vector3(12.0, 0.22, 7.0), _material(material_color), true)
 	var road := _add_box(root, "Village %s road" % kind, Vector3(side * 19.0, -0.27, 4.0), Vector3(25.0, 0.22, 7.0), _material(material_color), true)
 	road.rotation_degrees.y = 0.0
 	for i in range(18):
@@ -126,6 +127,8 @@ func _add_side_road(root: Node3D, side: float, kind: String, rng: RandomNumberGe
 	if kind == "dirt":
 		for i in range(5):
 			_add_box(root, "Wheel rut", Vector3(side * 18.0, -0.145, -45.0 + float(i) * 21.0), Vector3(0.18, 0.025, 12.0), _material(Color(0.28, 0.23, 0.16)))
+		for i in range(6):
+			_add_box(root, "Deep shortcut rut", Vector3(side * 18.0, -0.12, -38.0 + float(i) * 15.0), Vector3(0.22, 0.08, 4.0), _material(Color(0.20, 0.16, 0.11)), true)
 
 func _add_village(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
 	_add_sign(root, "गाँव / VILLAGE", Vector3(10.0, 2.4, -48.0))

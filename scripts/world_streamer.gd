@@ -242,6 +242,8 @@ func _add_shortcut_surface_sensor(root: Node3D, side: float, kind: String) -> vo
 
 func _add_village(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
 	_add_sign(root, "गाँव / VILLAGE", Vector3(10.0, 2.4, -48.0))
+	_add_street_lights(root, rng, 3)
+	_add_farmer_group(root, rng, Vector3(37.0, 0.0, 12.0))
 	for side in [-1.0, 1.0]:
 		for i in range(5):
 			var x := side * rng.randf_range(17.0, 35.0)
@@ -256,6 +258,7 @@ func _add_village(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
 
 func _add_city(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
 	_add_sign(root, "शहर में आपका स्वागत है / CITY", Vector3(0, 3.0, -51.0))
+	_add_street_lights(root, rng, 6)
 	for side in [-1.0, 1.0]:
 		for i in range(4):
 			var x := side * (18.0 + float(i % 2) * 12.0)
@@ -345,9 +348,14 @@ func _add_farmland(root: Node3D, rng: RandomNumberGenerator, index: int) -> void
 	for side in [-1.0, 1.0]:
 		for row in range(7):
 			var x := side * (15.0 + float(row) * 4.0)
-			_add_box(root, "Farm crop strip", Vector3(x, -0.29, 0), Vector3(1.8, 0.10, SEGMENT_LENGTH), _material(Color(0.24 + rng.randf() * 0.12, 0.34 + rng.randf() * 0.12, 0.12)))
+			var crop_color := Color(0.24 + rng.randf() * 0.12, 0.34 + rng.randf() * 0.12, 0.12)
+			_add_box(root, "Farm crop strip", Vector3(x, -0.29, 0), Vector3(1.8, 0.10, SEGMENT_LENGTH), _material(crop_color))
+			for crop_index in range(12):
+				var crop_z := -52.0 + float(crop_index) * 9.0 + rng.randf_range(-2.0, 2.0)
+				_add_crop_patch(root, Vector3(x, -0.20, crop_z), rng, crop_color)
 		_add_house(root, Vector3(side * 39.0, 0, rng.randf_range(-40.0, 40.0)), rng, 2)
 		_add_tree(root, Vector3(side * 14.0, 0, rng.randf_range(-50.0, 50.0)), rng)
+	_add_farmer_group(root, rng, Vector3(31.0, 0.0, -18.0))
 
 func _add_rural_roadsides(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
 	for side in [-1.0, 1.0]:
@@ -396,7 +404,86 @@ func _add_house(root: Node3D, position: Vector3, rng: RandomNumberGenerator, var
 	_add_box(root, "House flat roof", position + Vector3(0, height + 0.16, 0), Vector3(width + 0.4, 0.32, depth + 0.4), _material(Color(0.35, 0.25, 0.18)))
 	_add_box(root, "House door", position + Vector3(0, 1.0, -depth * 0.5 - 0.035), Vector3(0.95, 2.0, 0.08), _material(Color(0.22, 0.13, 0.08)))
 	for side in [-1.0, 1.0]:
-		_add_box(root, "House window", position + Vector3(side * width * 0.28, 2.0, -depth * 0.5 - 0.04), Vector3(0.9, 0.8, 0.08), _material(Color(0.18, 0.35, 0.44)))
+		var window := MeshInstance3D.new()
+		window.name = "Warm lit house window"
+		var window_mesh := BoxMesh.new()
+		window_mesh.size = Vector3(0.9, 0.8, 0.08)
+		window.mesh = window_mesh
+		window.position = position + Vector3(side * width * 0.28, 2.0, -depth * 0.5 - 0.04)
+		var window_material := StandardMaterial3D.new()
+		window_material.albedo_color = Color(0.95, 0.65, 0.28)
+		window_material.emission_enabled = true
+		window_material.emission = Color(1.0, 0.48, 0.16)
+		window_material.emission_energy_multiplier = 0.7
+		window.material_override = window_material
+		root.add_child(window)
+		var interior_light := OmniLight3D.new()
+		interior_light.name = "HouseInteriorLight"
+		interior_light.position = window.position + Vector3(0.0, 0.0, 0.8)
+		interior_light.light_color = Color(1.0, 0.68, 0.38)
+		interior_light.light_energy = 0.35
+		interior_light.omni_range = 5.0
+		interior_light.shadow_enabled = false
+		interior_light.add_to_group("night_lights")
+		root.add_child(interior_light)
+
+func _add_street_lights(root: Node3D, rng: RandomNumberGenerator, count: int) -> void:
+	for i in range(count):
+		var side := -1.0 if i % 2 == 0 else 1.0
+		var z := -48.0 + float(i) * 18.0
+		var x := side * 9.0
+		_add_cylinder(root, "Streetlight pole", Vector3(x, 3.1, z), 0.10, 6.2, _material(Color(0.20, 0.21, 0.22)))
+		_add_box(root, "Streetlight arm", Vector3(x - side * 0.65, 6.05, z), Vector3(1.5, 0.10, 0.12), _material(Color(0.20, 0.21, 0.22)))
+		var lamp := OmniLight3D.new()
+		lamp.name = "StreetLight"
+		lamp.position = Vector3(x - side * 1.2, 5.9, z)
+		lamp.light_color = Color(1.0, 0.78, 0.52)
+		lamp.light_energy = 1.1
+		lamp.omni_range = 13.0
+		lamp.shadow_enabled = false
+		lamp.add_to_group("night_lights")
+		root.add_child(lamp)
+		var bulb := MeshInstance3D.new()
+		var bulb_mesh := SphereMesh.new()
+		bulb_mesh.radius = 0.16
+		bulb_mesh.height = 0.32
+		bulb.mesh = bulb_mesh
+		bulb.position = lamp.position
+		var bulb_material := StandardMaterial3D.new()
+		bulb_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		bulb_material.albedo_color = Color(1.0, 0.82, 0.58)
+		bulb_material.emission_enabled = true
+		bulb_material.emission = Color(1.0, 0.70, 0.35)
+		bulb_material.emission_energy_multiplier = 1.5
+		bulb.material_override = bulb_material
+		root.add_child(bulb)
+
+func _add_crop_patch(root: Node3D, position: Vector3, rng: RandomNumberGenerator, crop_color: Color) -> void:
+	for plant in range(5):
+		var offset := Vector3(rng.randf_range(-0.65, 0.65), 0.0, rng.randf_range(-1.2, 1.2))
+		var stem := _add_cylinder(root, "Crop stem", position + offset + Vector3(0.0, 0.28, 0.0), 0.035, 0.55, _material(crop_color.lightened(0.12)))
+		stem.rotation_degrees.z = rng.randf_range(-12.0, 12.0)
+		_add_box(root, "Crop leaves", position + offset + Vector3(0.0, 0.40, 0.0), Vector3(0.30, 0.055, 0.10), _material(crop_color.darkened(0.12)))
+
+func _add_farmer_group(root: Node3D, rng: RandomNumberGenerator, position: Vector3) -> void:
+	for i in range(2):
+		var farmer := Node3D.new()
+		farmer.name = "VillageFarmer"
+		farmer.position = position + Vector3(float(i) * 1.5, 0.0, float(i) * 1.2)
+		var shirt := _material(Color(0.65, 0.24 + rng.randf() * 0.2, 0.10))
+		_add_cylinder(farmer, "Farmer legs", Vector3(0.0, 0.48, 0.0), 0.16, 0.9, _material(Color(0.18, 0.20, 0.19)))
+		_add_box(farmer, "Farmer torso", Vector3(0.0, 1.15, 0.0), Vector3(0.62, 0.72, 0.34), shirt)
+		var head := MeshInstance3D.new()
+		var head_mesh := SphereMesh.new()
+		head_mesh.radius = 0.20
+		head_mesh.height = 0.40
+		head.mesh = head_mesh
+		head.position = Vector3(0.0, 1.68, 0.0)
+		head.material_override = _material(Color(0.48, 0.31, 0.20))
+		farmer.add_child(head)
+		_add_box(farmer, "Farmer turban", Vector3(0.0, 1.88, 0.0), Vector3(0.48, 0.16, 0.42), _material(Color(0.72, 0.62, 0.28)))
+		_add_box(farmer, "Farmer arm", Vector3(0.40, 1.22, 0.02), Vector3(0.16, 0.60, 0.18), shirt)
+		root.add_child(farmer)
 
 func _add_dhaba(root: Node3D, position: Vector3, rng: RandomNumberGenerator) -> void:
 	_add_box(root, "Dhaba building", position + Vector3(0, 1.8, 0), Vector3(10.0, 3.6, 7.0), _material(Color(0.64, 0.43, 0.25)), true)

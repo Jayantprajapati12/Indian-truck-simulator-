@@ -1031,7 +1031,19 @@ func _add_garage_button(parent: VBoxContainer, caption: String, callback: Callab
 	button.pressed.connect(callback)
 	parent.add_child(button)
 
+func _is_near_workshop() -> bool:
+	if not is_instance_valid(truck) or absf(truck.current_speed_kmh) > 2.0:
+		return false
+	for service in get_tree().get_nodes_in_group("truck_workshop"):
+		if is_instance_valid(service) and service is Node3D:
+			if truck.global_position.distance_to((service as Node3D).global_position) <= 27.0:
+				return true
+	return false
+
 func _toggle_garage() -> void:
+	if not garage_panel.visible and not _is_near_workshop():
+		dialogue_label.text = "ट्रक वर्कशॉप के पास रोकें और फिर गैराज खोलें।"
+		return
 	garage_panel.visible = not garage_panel.visible
 	save_panel.visible = false
 	_update_garage_info()

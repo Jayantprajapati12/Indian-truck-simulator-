@@ -239,7 +239,7 @@ func _add_city(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
 	_add_parked_car(root, Vector3(-12.0, 0.0, 38.0), rng, Color(0.12, 0.38, 0.62))
 	_add_parked_car(root, Vector3(13.0, 0.0, 8.0), rng, Color(0.62, 0.58, 0.18))
 	_add_parked_car(root, Vector3(-12.0, 0.0, -35.0), rng, Color(0.55, 0.18, 0.16))
-	_add_fuel_station(root, Vector3(28.0, 0.0, -12.0))
+	_add_fuel_station(root, Vector3(16.0, 0.0, -12.0))
 
 func _add_farmland(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
 	for side in [-1.0, 1.0]:

@@ -86,6 +86,9 @@ func _restore_driving_state() -> void:
 	truck.tyre_quality_multiplier = GameSave.tyre_quality_multiplier
 	truck.oil_condition = GameSave.oil_condition
 	truck.odometer_km = GameSave.odometer_km
+	truck.current_gear = clampi(GameSave.saved_gear, 1, truck.gear_ratios.size())
+	truck.reverse_selected = GameSave.reverse_selected
+	truck.manual_transmission = GameSave.manual_transmission
 	if not GameSave.resume_valid:
 		return
 	truck.global_position = GameSave.resume_position
@@ -126,6 +129,9 @@ func _save_driving_state() -> void:
 	GameSave.tyre_quality_multiplier = truck.tyre_quality_multiplier
 	GameSave.oil_condition = truck.oil_condition
 	GameSave.odometer_km = truck.odometer_km
+	GameSave.saved_gear = truck.current_gear
+	GameSave.reverse_selected = truck.reverse_selected
+	GameSave.manual_transmission = truck.manual_transmission
 	GameSave.resume_valid = true
 	GameSave.save_game()
 	Career.save_career()

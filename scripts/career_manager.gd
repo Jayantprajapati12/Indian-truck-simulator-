@@ -417,6 +417,17 @@ func _sanitize_driver_dispatches() -> void:
 			if clean.size() >= TRUCK_PROFILES.size():
 				break
 	driver_dispatches = clean
+	var busy_driver_names: Dictionary = {}
+	for dispatch in driver_dispatches:
+		busy_driver_names[str(dispatch.get("driver_name", "")).to_lower()] = true
+	if not active_trip.is_empty() and active_trip.has("driver_name"):
+		busy_driver_names[str(active_trip.get("driver_name", "")).to_lower()] = true
+	for i in range(hired_drivers.size()):
+		var driver_name := str(hired_drivers[i].get("name", "")).to_lower()
+		if busy_driver_names.has(driver_name):
+			hired_drivers[i]["status"] = "on trip"
+		elif str(hired_drivers[i].get("status", "available")) == "on trip":
+			hired_drivers[i]["status"] = "available"
 
 func settle_driver_dispatches() -> void:
 	var now := Time.get_unix_time_from_system()

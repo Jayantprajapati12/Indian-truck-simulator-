@@ -52,3 +52,11 @@
 - Keep mobile performance and storage use in scope for every asset/system.
 - Do not claim runtime validation, photorealism, complete simulation or a finished APK until those have actually been tested.
 - Do not trigger APK exports/builds as part of routine feature coding; validate only when explicitly needed.
+
+
+## Persistent driving, fleet and garage systems
+- Added a local autosave snapshot every five seconds and on Android application pause / window close. The snapshot stores truck position, rotation, fuel, engine state and maintenance condition, while career saving retains active delivery progress.
+- On relaunch, a truck previously moving above the save threshold is restored stopped and offset toward the roadside; a previously stopped truck resumes at its saved location. This is an initial safe-resume approximation and still needs device testing for Android lifecycle behavior and roadside placement.
+- Added 100 generated freight contracts across ten route pairs and ten cargo categories. Contract previews filter loads by the selected truck's rated capacity.
+- Added four engine/capacity profiles, purchase options, a garage service panel, oil/brake/tyre/engine wear, tyre replacement, premium tyre grip and LED headlight upgrades.
+- Limitations: purchased truck profiles currently change performance and rated cargo capacity but still use the same placeholder truck model; accessory inventory is limited; driver-specific maintenance, detailed engine component failures, tyre models and cargo dynamics remain unfinished. No APK export or runtime validation was performed.

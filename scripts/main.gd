@@ -28,6 +28,8 @@ var truck_audio: TruckAudio
 var last_audio_gear := 1
 var world_streamer: IndianWorldStreamer
 var rain_particles: GPUParticles3D
+var snow_particles: GPUParticles3D
+var moon: DirectionalLight3D
 var tyre_spray_particles: Array[GPUParticles3D] = []
 var exhaust_particles: GPUParticles3D
 var indicator_lamps: Array[MeshInstance3D] = []
@@ -211,6 +213,16 @@ func _build_environment() -> void:
 	sun.directional_shadow_max_distance = 120.0
 	add_child(sun)
 
+	moon = DirectionalLight3D.new()
+	moon.name = "Moonlight"
+	moon.rotation_degrees = Vector3(-28.0, 145.0, 0.0)
+	moon.light_color = Color(0.52, 0.63, 0.88)
+	moon.light_energy = 0.22
+	moon.shadow_enabled = true
+	moon.directional_shadow_max_distance = 85.0
+	moon.visible = false
+	add_child(moon)
+
 func _build_world_streamer() -> void:
 	world_streamer = WORLD_STREAMER_SCRIPT.new() as IndianWorldStreamer
 	world_streamer.name = "ContinuousIndianWorld"
@@ -370,6 +382,12 @@ func _update_wipers(delta: float) -> void:
 func _update_headlights() -> void:
 	for lamp in headlight_nodes:
 		lamp.visible = headlights_on or night_mode
+	_update_world_lights()
+
+func _update_world_lights() -> void:
+	for light_node in get_tree().get_nodes_in_group("night_lights"):
+		if is_instance_valid(light_node):
+			light_node.visible = night_mode
 
 func _build_weather_effects() -> void:
 	rain_particles = GPUParticles3D.new()
@@ -400,6 +418,37 @@ func _build_weather_effects() -> void:
 	rain_mesh.material = rain_material
 	rain_particles.draw_pass_1 = rain_mesh
 	truck.add_child(rain_particles)
+	_build_tyre_spray_effects()
+	truck.add_child(rain_particles)
+snow_particles = GPUParticles3D.new()
+	snow_particles.name = "SnowfallParticles"
+	snow_particles.amount = 150
+	snow_particles.lifetime = 5.0
+	snow_particles.emitting = false
+	snow_particles.local_coords = true
+	snow_particles.position = Vector3(0.0, 9.0, -2.0)
+	var snow_process := ParticleProcessMaterial.new()
+	snow_process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	snow_process.emission_box_extents = Vector3(16.0, 3.0, 30.0)
+	snow_process.direction = Vector3(0.0, -1.0, 0.0)
+	snow_process.spread = 18.0
+	snow_process.gravity = Vector3(0.0, -1.8, 0.0)
+	snow_process.initial_velocity_min = 0.35
+	snow_process.initial_velocity_max = 1.1
+	snow_process.scale_min = 0.035
+	snow_process.scale_max = 0.085
+	snow_process.color = Color(0.92, 0.96, 1.0, 0.85)
+	snow_particles.process_material = snow_process
+	var snow_mesh := SphereMesh.new()
+	snow_mesh.radius = 0.045
+	snow_mesh.height = 0.09
+	var snow_material := StandardMaterial3D.new()
+	snow_material.albedo_color = Color(0.92, 0.96, 1.0, 0.85)
+	snow_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	snow_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	snow_mesh.material = snow_material
+	snow_particles.draw_pass_1 = snow_mesh
+	truck.add_child(snow_particles)
 	_build_tyre_spray_effects()
 
 func _build_tyre_spray_effects() -> void:
@@ -442,23 +491,25 @@ func _build_tyre_spray_effects() -> void:
 		tyre_spray_particles.append(spray)
 
 func _cycle_weather() -> void:
-	if weather_state == "CLEAR":
-		weather_state = "RAIN"
-	elif weather_state == "RAIN":
-		weather_state = "FOG"
-	else:
-		weather_state = "CLEAR"
+	var states := ["CLEAR", "RAIN", "FOG", "COLD", "SNOW"]
+	weather_state = states[(states.find(weather_state) + 1) % states.size()]
 	_apply_weather()
 
 func _apply_weather() -> void:
 	var env := world_environment.environment
-	rain_particles.emitting = weather_state == "RAIN"
-	env.fog_enabled = weather_state != "CLEAR"
-	env.fog_light_color = Color(0.58, 0.66, 0.72)
-	env.fog_density = 0.004 if weather_state == "RAIN" else 0.012 if weather_state == "FOG" else 0.0
-	truck.set_weather_condition(1.0 if weather_state == "RAIN" else 0.25 if weather_state == "FOG" else 0.0)
+	var is_rain := weather_state == "RAIN"
+	var is_fog := weather_state == "FOG" or weather_state == "COLD"
+	var is_snow := weather_state == "SNOW"
+	rain_particles.emitting = is_rain
+	snow_particles.emitting = is_snow
+	env.fog_enabled = is_fog
+	env.fog_light_color = Color(0.58, 0.66, 0.72) if is_rain else Color(0.68, 0.75, 0.84)
+	env.fog_density = 0.004 if is_rain else 0.010 if weather_state == "FOG" else 0.007 if weather_state == "COLD" else 0.0
+	if is_snow:
+		env.ambient_light_color = Color(0.67, 0.73, 0.82) if not night_mode else Color(0.22, 0.29, 0.43)
+	truck.set_weather_condition(1.0 if is_rain else 0.25 if is_fog else 0.35 if is_snow else 0.0)
 	if is_instance_valid(world_streamer):
-		world_streamer.set_weather_wetness(1.0 if weather_state == "RAIN" else 0.0)
+		world_streamer.set_weather_wetness(1.0 if is_rain else 0.35 if is_snow else 0.0)
 
 func _spawn_trailer() -> void:
 	trailer = TRAILER_SCENE.instantiate() as CargoTrailer
@@ -1683,10 +1734,15 @@ func _toggle_headlights() -> void:
 
 func _toggle_day_night() -> void:
 	night_mode = not night_mode
-	sun.light_energy = 0.18 if night_mode else 1.1
-	sun.rotation_degrees.x = -12 if night_mode else -42
-	world_environment.environment.ambient_light_energy = 0.22 if night_mode else 0.7
+	sun.visible = not night_mode
+	sun.light_energy = 0.0 if night_mode else 1.1
+	moon.visible = night_mode
+	world_environment.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	world_environment.environment.ambient_light_color = Color(0.20, 0.25, 0.39) if night_mode else Color(0.62, 0.68, 0.78)
+	world_environment.environment.ambient_light_energy = 0.42 if night_mode else 0.7
+	world_environment.environment.background_color = Color(0.018, 0.028, 0.065) if night_mode else Color(0.62, 0.75, 0.88)
 	_update_headlights()
+	_update_world_lights()
 
 func _build_settings_panel(layer: CanvasLayer) -> void:
 	settings_panel = PanelContainer.new()

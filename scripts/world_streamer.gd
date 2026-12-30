@@ -113,14 +113,15 @@ func _create_segment(index: int) -> Node3D:
 
 func _add_t_junction(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
 	var side := -1.0 if index % 2 == 0 else 1.0
-	_add_traffic_signal(root, Vector3(-5.2, 0.0, -2.0), Vector3(0.0, 0.0, -1.0))
-	_add_traffic_signal(root, Vector3(5.2, 0.0, -14.0), Vector3(0.0, 0.0, 1.0))
+	_add_traffic_signal(root, Vector3(-5.2, 0.0, -2.0), Vector3(0.0, 0.0, -1.0), 0.0)
+	_add_traffic_signal(root, Vector3(5.2, 0.0, -14.0), Vector3(0.0, 0.0, 1.0), 10.0)
 
-func _add_traffic_signal(root: Node3D, position: Vector3, direction: Vector3) -> void:
+func _add_traffic_signal(root: Node3D, position: Vector3, direction: Vector3, phase_offset: float = 0.0) -> void:
 	var signal_node := Node3D.new()
 	signal_node.name = "VillageTrafficSignal"
 	signal_node.set_script(load("res://scripts/traffic_signal.gd"))
 	signal_node.set("controlled_direction", direction)
+	signal_node.set("cycle_offset_seconds", phase_offset)
 	signal_node.position = position
 	root.add_child(signal_node)
 	_add_box(signal_node, "SignalPole", Vector3(0.0, 2.1, 0.0), Vector3(0.16, 4.2, 0.16), _material(Color(0.18, 0.19, 0.20)), true)

@@ -15,13 +15,14 @@ An Android-focused Indian truck driving simulator prototype built with Godot 4.3
 - Company driver hire, category-priced rental drivers, driver assignment and timed remote dispatches on additional owned trucks.
 - Remote driver trip timers use real elapsed time and settle after the game is reopened.
 - 100 generated freight contracts, capacity filtering, cargo mass and active trip progress.
-- Day/night, rain/fog, animated windshield wipers, wet-road material response, headlights and on-foot villager interaction.
+- Day/night, rain/fog, animated windshield wipers, wet-road material response, speed-responsive tyre water spray, headlights and on-foot villager interaction.
 - Indian traffic mix prototypes: cars, buses, goods carriers, motorcycles and tractors, with forward obstacle braking, outer-shoulder avoidance, rotating wheels, illuminated brake lamps and timed red/amber/green signal response at village T-junctions.
 - Streamed T-junction geometry and warnings, roadside diesel station props with paid refuelling, and dhaba meal service.
 - Trailer load-dependent cargo sway, raycast-based independent axle spring/damper forces, trailer braking response, visible cargo restraint straps and restoring force to limit load shift.
 - Collision damage is intentionally light and forgiving: only relative-speed impacts above 22 km/h add a small amount (maximum 2.5% per event at the 120 km/h cap, with accumulated condition loss capped at 25%); static road/terrain contacts are excluded. Damage persists in offline saves and can be repaired with full engine service at a city workshop.
 - City truck workshops have a forecourt and service point; the garage panel requires the truck to be stopped near a workshop.
-- Procedurally synthesized diesel engine loop, horn tone and air-brake sound effects; these are placeholders pending recorded/engineered audio.
+- Procedurally synthesized diesel engine loop, horn, air-brake and gear-change sound effects; these are placeholders pending recorded/engineered audio.
+- Toggleable cabin camera with procedural dashboard, steering wheel, instrument display, centre console and seats.
 
 ## Open in Godot
 1. Open the repository folder in Godot 4.3 or later.
@@ -35,9 +36,9 @@ The latest code validation workflow imports/parses the project and starts the ma
 - The fifteen profiles still use a shared placeholder base truck mesh with profile-based body length, axle layout and paint; they are not fifteen fully modeled brand-specific vehicles.
 - Remote driver dispatch uses a saved travel-time/economy calculation, not a second live 3D truck simulation.
 - Freight route distances and completion are career progression data; full road-network navigation and destination depots remain future work.
-- Traffic intersection right-of-way, overtaking and signals remain incomplete; traffic now yields to detected obstacles and shifts toward its outer shoulder behind slower traffic.
-- Trailer spring forces, load shift, cargo securing and braking are simulation approximations and need runtime tuning.
-- Synthesized engine/horn/brake sounds are placeholders, not recorded vehicle audio.
+- Timed red/amber/green signals now control basic traffic stopping at village T-junctions. Cross-traffic right-of-way, safe overtaking and fully planned lane changes remain incomplete.
+- Trailer spring forces, restrained cargo shift and braking are simulation approximations and need runtime tuning.
+- Synthesized engine/horn/brake/gear sounds are placeholders, not recorded vehicle audio.
 - Crane recovery now animates a cable and hook, but the lift is not a physically tensioned winch simulation.
 - NPC behavior, lighting and mobile touch layout need real-device testing.
 - The game is an evolving prototype, not a bug-free finished release.

@@ -835,7 +835,7 @@ func _update_traffic_stream() -> void:
 		var relative_z := vehicle.global_position.z - truck.global_position.z
 		# Recycle vehicles after they leave the streamed driving corridor so
 		# the road keeps ambient traffic without spawning an ever-growing pool.
-		if relative_z > 155.0 or relative_z < -920.0:
+		if TrafficVehicle.should_recycle_traffic(relative_z):
 			var lane := -2.4 if traffic_rng.randf() < 0.5 else 2.4
 			var direction := Vector3(0.0, 0.0, -1.0) if lane < 0.0 else Vector3(0.0, 0.0, 1.0)
 			vehicle.travel_direction = direction
@@ -910,6 +910,12 @@ func _spawn_traffic() -> void:
 				wheel.position = Vector3(side*body_size.x*0.5,0.36,z)
 				wheel.material_override = _mat(Color(0.025,0.028,0.03))
 				vehicle.add_child(wheel)
+		# Common low-poly details make traffic silhouettes easier to distinguish at road distance.
+		for side in [-1.0, 1.0]:
+			_add_traffic_box(vehicle, "TrafficMirrorArm", Vector3(side * body_size.x * 0.52, body_y + 0.48, -body_size.z * 0.30), Vector3(0.07, 0.10, 0.34), _mat(Color(0.12, 0.13, 0.14)))
+			_add_traffic_box(vehicle, "TrafficMirror", Vector3(side * (body_size.x * 0.52 + 0.12), body_y + 0.50, -body_size.z * 0.30), Vector3(0.10, 0.22, 0.18), _mat(Color(0.055, 0.12, 0.15)))
+		_add_traffic_box(vehicle, "TrafficFrontBumper", Vector3(0.0, 0.43, -body_size.z * 0.5 - 0.08), Vector3(body_size.x * 0.92, 0.18, 0.18), _mat(Color(0.16, 0.17, 0.18)))
+		_add_traffic_box(vehicle, "TrafficRearBumper", Vector3(0.0, 0.43, body_size.z * 0.5 + 0.08), Vector3(body_size.x * 0.92, 0.18, 0.18), _mat(Color(0.16, 0.17, 0.18)))
 		for side in [-1.0,1.0]:
 			_add_traffic_box(vehicle,"Headlamp",Vector3(side*0.68,0.76,-body_size.z*0.5-0.025),Vector3(0.22,0.16,0.06),_mat(Color(0.92,0.88,0.68)))
 			var brake_material := _mat(Color(0.16, 0.015, 0.01))

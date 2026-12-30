@@ -48,6 +48,7 @@ var target_friction_slip := 2.8
 var target_suspension_scale := 1.0
 var weather_friction_multiplier := 1.0
 var _wheel_nodes: Array[VehicleWheel3D] = []
+var _extra_axles: Array[VehicleWheel3D] = []
 var engine_power_kw := 210.0
 
 func _ready() -> void:
@@ -185,6 +186,62 @@ func apply_truck_profile(profile: Dictionary) -> void:
 	peak_torque_nm = float(profile.get("torque_nm", peak_torque_nm))
 	engine_power_kw = float(profile.get("power_kw", engine_power_kw))
 	max_forward_speed_kmh = clampf(float(profile.get("max_speed_kmh", max_forward_speed_kmh)), 120.0, 220.0)
+	_apply_truck_visual_profile(profile)
+
+func _apply_truck_visual_profile(profile: Dictionary) -> void:
+	var axle_count := clampi(int(profile.get("axles", 2)), 2, 4)
+	var extra_count := axle_count - 2
+	var chassis := get_node_or_null("Chassis") as MeshInstance3D
+	var collision := get_node_or_null("BodyCollision") as CollisionShape3D
+	var chassis_length := 4.5 + float(extra_count) * 1.15
+	if chassis != null:
+		var chassis_mesh := BoxMesh.new()
+		chassis_mesh.size = Vector3(2.15, 0.65, chassis_length)
+		chassis.mesh = chassis_mesh
+	if collision != null:
+		var body_shape := BoxShape3D.new()
+		body_shape.size = Vector3(2.1, 1.15, chassis_length + 0.3)
+		collision.shape = body_shape
+	for wheel in _extra_axles:
+		if is_instance_valid(wheel):
+			wheel.queue_free()
+	_extra_axles.clear()
+	var wheel_visual_source := get_node_or_null("RearLeftWheel/WheelVisual") as MeshInstance3D
+	for axle_index in range(extra_count):
+		var z_position := 2.65 + float(axle_index) * 1.05
+		for side in [-1.0, 1.0]:
+			var wheel := VehicleWheel3D.new()
+			wheel.name = "ExtraAxle%d_%s" % [axle_index + 1, "Left" if side < 0.0 else "Right"]
+			wheel.position = Vector3(side * 1.02, 0.48, z_position)
+			wheel.use_as_traction = true
+			wheel.wheel_radius = 0.48
+			wheel.wheel_rest_length = 0.28
+			wheel.suspension_travel = 0.22
+			wheel.suspension_stiffness = 32.0
+			wheel.damping_compression = 0.7
+			wheel.damping_relaxation = 0.85
+			wheel.wheel_friction_slip = road_friction_slip
+			add_child(wheel)
+			if wheel_visual_source != null:
+				var visual := MeshInstance3D.new()
+				visual.name = "WheelVisual"
+				visual.mesh = wheel_visual_source.mesh
+				visual.rotation = wheel_visual_source.rotation
+				wheel.add_child(visual)
+			_extra_axles.append(wheel)
+			_wheel_nodes.append(wheel)
+	var hue := float(absi(str(profile.get("name", "Truck")).hash()) % 1000) / 1000.0
+	var paint := StandardMaterial3D.new()
+	paint.albedo_color = Color.from_hsv(hue, 0.58, 0.78)
+	paint.roughness = 0.58
+	var cabin := get_node_or_null("Cabin") as MeshInstance3D
+	if cabin != null:
+		cabin.material_override = paint
+	var chassis_paint := StandardMaterial3D.new()
+	chassis_paint.albedo_color = Color.from_hsv(hue, 0.42, 0.30)
+	chassis_paint.roughness = 0.82
+	if chassis != null:
+		chassis.material_override = chassis_paint
 
 func apply_distance_wear(distance_m: float) -> void:
 	if distance_m <= 0.0:

@@ -67,8 +67,8 @@ func _ready() -> void:
 		if wheel != null:
 			_wheel_nodes.append(wheel)
 			var wheel_name := str(wheel.name)
-		var puncture_factor := 0.24 if wheel_name in punctured_wheels else 1.0
-		wheel.wheel_friction_slip = road_friction_slip * puncture_factor
+			var puncture_factor := 0.24 if wheel_name in punctured_wheels else 1.0
+			wheel.wheel_friction_slip = road_friction_slip * puncture_factor
 	_build_truck_detail_meshes()
 	_apply_procedural_pbr_paint()
 

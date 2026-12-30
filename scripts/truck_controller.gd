@@ -41,6 +41,7 @@ var suspension_condition := 100.0
 var odometer_km := 0.0
 var indicator_left := false
 var indicator_right := false
+var _indicator_turn_started := false
 var engine_running := true
 var controls_enabled := true
 var reverse_selected := false
@@ -275,6 +276,7 @@ func _physics_process(delta: float) -> void:
 	var brake_input := Input.get_action_strength("brake") if controls_enabled else 0.0
 	var steering_input := Input.get_axis("steer_left", "steer_right") if controls_enabled else 0.0
 	steering = move_toward(steering, steering_input * max_steering_angle, steering_response * delta)
+	_update_indicator_auto_cancel(delta)
 
 	var signed_speed := linear_velocity.dot(-global_transform.basis.z)
 	current_speed_kmh = signed_speed * 3.6
@@ -374,13 +376,24 @@ func refuel(litres: float) -> float:
 
 func toggle_left_indicator() -> void:
 	indicator_left = not indicator_left
-	if indicator_left:
-		indicator_right = false
+	indicator_right = false
+	_indicator_turn_started = false
 
 func toggle_right_indicator() -> void:
 	indicator_right = not indicator_right
-	if indicator_right:
+	indicator_left = false
+	_indicator_turn_started = false
+
+func _update_indicator_auto_cancel(_delta: float) -> void:
+	if not indicator_left and not indicator_right:
+		_indicator_turn_started = false
+		return
+	if absf(steering) >= 0.12:
+		_indicator_turn_started = true
+	elif _indicator_turn_started and absf(steering) <= 0.035 and absf(current_speed_kmh) >= 5.0:
 		indicator_left = false
+		indicator_right = false
+		_indicator_turn_started = false
 
 func set_road_surface(surface_name: String, friction: float, suspension_scale: float) -> void:
 	road_surface_name = surface_name

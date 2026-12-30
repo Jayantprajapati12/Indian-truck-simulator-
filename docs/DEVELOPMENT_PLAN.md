@@ -22,6 +22,11 @@
 - [x] Long parallel kachha shortcut segments with low-grip surface sensors, deeper ruts and muddy puddle visuals
 - [x] Contract cargo is loaded onto the trailer when accepted and unloaded on delivery; empty and loaded trailer mass affects the truck
 - [x] Prototype exterior accessory geometry: bull bar, mirrors and roof bar
+- [x] Procedural 3D truck exterior detail pass: glazing, grille, lamps, steps, fuel tanks, exhaust stacks and metallic wheel hubs
+- [x] Diesel exhaust smoke particle prototype, load/throttle-responsive particle density and engine-off shutoff
+- [x] Left/right indicator lamp blink visuals tied to the truck indicator state
+- [x] Mixed 3D traffic prototypes with cars, buses and light goods vehicles
+- [x] Rollover detection with an on-screen crane recovery action, visible crane prototype and recovery fee
 
 ## Remaining major work
 1. Validate and tune vehicle/trailer physics on-device; add independent trailer axle suspension, brake distribution, load securing/shift simulation and stable articulation.
@@ -36,6 +41,9 @@
 10. Profile frame time, memory and chunk generation on the target Android phone; optimize before increasing world density.
 
 ## Known limitations
+- The new procedural truck detail, traffic vehicle bodies and recovery crane are low-poly prototype geometry, not authored high-detail vehicle assets; no photorealistic texture packs or unique truck GLB models have been added yet.
+- Crane recovery currently rights the truck after a rollover and charges a fixed ₹5,000 fee; cable tension, hook attachment, winch animation and physically simulated lifting are not implemented.
+- Exhaust smoke and indicator lamp flashing are prototype visual effects; diesel audio, air-brake audio and a fully animated lighting/electrical system are still outstanding.
 - All current scenery and vehicle models are prototype placeholder geometry, not photorealistic assets.
 - Traffic obstacle braking is a simple ray-based prototype; it is not a complete Indian traffic simulation and has not been runtime-tested.
 - Rain and fog are visual prototypes. Wetness reduces the configured tyre friction value, but puddle physics, tyre spray, wipers and water interaction are not implemented.

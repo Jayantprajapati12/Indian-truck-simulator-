@@ -34,7 +34,7 @@ An Android-focused Indian truck driving simulator prototype built with Godot 4.3
 - Off-road dust plume on loose surfaces and persistent short tyre-track marks on dirt, mud and gravel; cinematic filmic tone mapping, restrained glow and contrast/saturation grading.
 - Off-road water-splash particle feedback on flooded-road and wet-mud surfaces, plus graphics-quality-scaled exhaust, dust, splash and tyre-track effects.
 - Compact live mini-map with player heading and nearby traffic markers; pause menu with explicit resume and save-before-exit controls, plus lifecycle autosave on app pause/focus loss.
-- Procedural long winding village loop roads, narrow residential alleys and short connecting lanes, with drivable collision surfaces and surface-specific handling; the mini-map draws the village loop and alley layout.
+- Procedural long winding village loop roads, narrow residential alleys and short connecting lanes, with drivable collision surfaces and surface-specific handling; the mini-map draws the village loop and alley layout. World streaming now only rebuilds its chunk window when the truck crosses a segment boundary, reuses preloaded terrain/building/foliage shader resources, and distance-culls non-road scenery meshes beyond 260 m while preserving road and collision geometry.
 
 ## Open in Godot
 1. Open the repository folder in Godot 4.3 or later.

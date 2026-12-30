@@ -529,6 +529,9 @@ func _apply_weather() -> void:
 	if is_instance_valid(world_streamer):
 		world_streamer.set_weather_wetness(1.0 if is_rain else 0.35 if is_snow else 0.0)
 		world_streamer.set_snow_cover(0.55 if is_snow else 0.0)
+	for puddle in get_tree().get_nodes_in_group("rain_puddles"):
+		if is_instance_valid(puddle):
+			puddle.visible = is_rain
 
 func _spawn_trailer() -> void:
 	trailer = TRAILER_SCENE.instantiate() as CargoTrailer

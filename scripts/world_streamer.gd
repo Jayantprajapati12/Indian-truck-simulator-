@@ -584,6 +584,9 @@ func _add_surface_detail(root: Node3D, surface: Dictionary, index: int) -> void:
 
 func _add_rough_road_with_potholes(root: Node3D, surface: Dictionary, index: int) -> void:
 	var road_material := _material(surface["color"])
+	road_material.roughness = lerpf(0.86, 0.22, weather_wetness)
+	road_material.albedo_color = Color(surface["color"]).lerp(Color(0.075, 0.10, 0.13), weather_wetness * 0.48)
+	road_materials.append(road_material)
 	var pit_centres := [Vector2(-3.0, -31.0), Vector2(3.0, 12.0), Vector2(-1.0, 43.0)]
 	var tile_width := ROAD_WIDTH / 6.0
 	var tile_length := 4.0

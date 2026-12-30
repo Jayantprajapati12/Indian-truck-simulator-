@@ -41,6 +41,7 @@ var suspension_condition := 100.0
 var odometer_km := 0.0
 var indicator_left := false
 var indicator_right := false
+var hazards_enabled := false
 var _indicator_turn_started := false
 var engine_running := true
 var controls_enabled := true
@@ -579,16 +580,26 @@ static func calculate_signal_brake_input(speed_kmh: float, signal_distance_m: fl
 	return clampf((current_speed - safe_speed) / maxf(current_speed, 1.0), 0.0, 1.0)
 
 func toggle_left_indicator() -> void:
+	hazards_enabled = false
 	indicator_left = not indicator_left
 	indicator_right = false
 	_indicator_turn_started = false
 
 func toggle_right_indicator() -> void:
+	hazards_enabled = false
 	indicator_right = not indicator_right
 	indicator_left = false
 	_indicator_turn_started = false
 
+func toggle_hazards() -> void:
+	hazards_enabled = not hazards_enabled
+	indicator_left = hazards_enabled
+	indicator_right = hazards_enabled
+	_indicator_turn_started = false
+
 func _update_indicator_auto_cancel(_delta: float) -> void:
+	if hazards_enabled:
+		return
 	if not indicator_left and not indicator_right:
 		_indicator_turn_started = false
 		return

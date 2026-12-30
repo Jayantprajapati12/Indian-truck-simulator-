@@ -278,12 +278,12 @@ func _add_toll_plaza(root: Node3D, position: Vector3) -> void:
 	# Open, two-lane toll canopy with side booths and a trigger over the carriageway.
 	_add_box(root, "Toll canopy", position + Vector3(0.0, 4.2, 0.0), Vector3(15.0, 0.38, 5.2), _material(Color(0.78, 0.72, 0.48)), true)
 	_add_box(root, "Toll fascia", position + Vector3(0.0, 4.75, -2.35), Vector3(14.6, 0.85, 0.24), _material(Color(0.08, 0.24, 0.17)))
-	_add_sign(root, "TOLL PLAZA • टोल", position + Vector3(0.0, 4.55, -2.52))
+	_add_sign(root, "TOLL PLAZA • टोल", position + Vector3(0.0, 2.7, -2.52))
 	for side in [-1.0, 1.0]:
 		_add_box(root, "Toll support", position + Vector3(side * 6.8, 2.0, 0.0), Vector3(0.35, 4.0, 0.35), _material(Color(0.72, 0.70, 0.62)), true)
 		_add_box(root, "Toll booth", position + Vector3(side * 7.7, 1.35, 0.0), Vector3(1.7, 2.7, 3.0), _material(Color(0.68, 0.70, 0.64)), true)
 		_add_box(root, "Toll booth window", position + Vector3(side * 7.7, 1.65, -1.54), Vector3(1.15, 0.72, 0.06), _material(Color(0.08, 0.18, 0.22)))
-		_add_sign(root, "₹150", position + Vector3(side * 7.7, 3.1, -1.8))
+		_add_sign(root, "₹150", position + Vector3(side * 7.7, 0.9, -1.8))
 	var trigger := Area3D.new()
 	trigger.name = "TollGateTrigger"
 	trigger.position = position + Vector3(0.0, 1.1, 0.0)

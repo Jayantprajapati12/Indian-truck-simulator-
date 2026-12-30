@@ -21,3 +21,5 @@ jobs:
         run: godot --headless --editor --path . --quit
       - name: Start main scene headlessly
         run: godot --headless --path . --quit-after 3
+      - name: Run career manager regression tests
+        run: godot --headless --path . --script tests/career_manager_test.gd

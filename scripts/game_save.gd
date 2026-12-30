@@ -1,6 +1,7 @@
 extends Node
 
 const SAVE_PATH := "user://indian_truck_save.cfg"
+const SAVE_VERSION := 2
 
 var money := 250000
 var owned_trucks: Array[String] = ["starter_truck"]
@@ -30,6 +31,7 @@ func _ready() -> void:
 
 func save_game() -> bool:
 	var config := ConfigFile.new()
+	config.set_value("meta", "save_version", SAVE_VERSION)
 	config.set_value("career", "money", money)
 	config.set_value("career", "owned_trucks", owned_trucks)
 	config.set_value("career", "completed_trips", completed_trips)
@@ -80,4 +82,16 @@ func load_game() -> bool:
 	saved_gear = maxi(1, int(config.get_value("vehicle", "saved_gear", saved_gear)))
 	reverse_selected = bool(config.get_value("vehicle", "reverse_selected", false))
 	manual_transmission = bool(config.get_value("vehicle", "manual_transmission", false))
+	# Clamp imported values so older or edited save files cannot inject invalid
+	# vehicle state into physics or the HUD.
+	fuel_litres = clampf(fuel_litres, 0.0, 280.0)
+	engine_wear = clampf(engine_wear, 0.0, 100.0)
+	brake_wear = clampf(brake_wear, 0.0, 100.0)
+	tyre_wear = clampf(tyre_wear, 0.0, 100.0)
+	tyre_quality_multiplier = clampf(tyre_quality_multiplier, 0.75, 1.35)
+	oil_condition = clampf(oil_condition, 0.0, 100.0)
+	transmission_condition = clampf(transmission_condition, 0.0, 100.0)
+	suspension_condition = clampf(suspension_condition, 0.0, 100.0)
+	collision_damage = clampf(collision_damage, 0.0, 25.0)
+	odometer_km = maxf(0.0, odometer_km)
 	return true

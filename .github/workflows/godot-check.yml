@@ -26,6 +26,8 @@ jobs:
         run: godot --headless --path . --script tests/game_settings_test.gd
       - name: Run truck damage regression tests
         run: godot --headless --path . --script tests/truck_damage_test.gd
+      - name: Run transmission regression tests
+        run: godot --headless --path . --script tests/transmission_test.gd
       - name: Run traffic signal regression tests
         run: godot --headless --path . --script tests/traffic_signal_test.gd
       - name: Run turn indicator regression tests

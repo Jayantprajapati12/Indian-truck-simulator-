@@ -155,6 +155,17 @@ func _build_trailer_exterior_details() -> void:
 		hub.position.x = side_sign * 0.19
 		hub.material_override = alloy_mat
 		wheel.add_child(hub)
+		for tread_index in range(16):
+			var tread_angle := float(tread_index) * TAU / 16.0
+			var tread := MeshInstance3D.new()
+			tread.name = "TrailerTyreTread_%d" % tread_index
+			var tread_mesh := BoxMesh.new()
+			tread_mesh.size = Vector3(0.08, 0.105, 0.17)
+			tread.mesh = tread_mesh
+			tread.position = Vector3(0.0, cos(tread_angle) * 0.47, sin(tread_angle) * 0.47)
+			tread.rotation.x = -tread_angle
+			tread.material_override = rubber_mat
+			wheel.add_child(tread)
 		for bolt_index in range(8):
 			var angle := float(bolt_index) * TAU / 8.0
 			var bolt := MeshInstance3D.new()

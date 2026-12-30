@@ -38,6 +38,7 @@ var recovery_in_progress := false
 var headlight_nodes: Array[SpotLight3D] = []
 var wiper_pivots: Array[Node3D] = []
 var wiper_elapsed := 0.0
+var collision_cooldown := 0.0
 var headlights_on := false
 var weather_state := "CLEAR"
 var on_foot := false
@@ -125,6 +126,7 @@ func _restore_driving_state() -> void:
 	truck.oil_condition = GameSave.oil_condition
 	truck.transmission_condition = GameSave.transmission_condition
 	truck.suspension_condition = GameSave.suspension_condition
+	truck.collision_damage = GameSave.collision_damage
 	truck.odometer_km = GameSave.odometer_km
 	truck.current_gear = clampi(GameSave.saved_gear, 1, truck.gear_ratios.size())
 	truck.reverse_selected = GameSave.reverse_selected
@@ -170,6 +172,7 @@ func _save_driving_state() -> void:
 	GameSave.oil_condition = truck.oil_condition
 	GameSave.transmission_condition = truck.transmission_condition
 	GameSave.suspension_condition = truck.suspension_condition
+	GameSave.collision_damage = truck.collision_damage
 	GameSave.odometer_km = truck.odometer_km
 	GameSave.saved_gear = truck.current_gear
 	GameSave.reverse_selected = truck.reverse_selected
@@ -277,6 +280,7 @@ func _spawn_truck() -> void:
 	truck = TRUCK_SCENE.instantiate() as TruckController
 	truck.position = Vector3(0, 0.1, 4.0)
 	add_child(truck)
+	truck.body_entered.connect(_on_truck_body_entered)
 	camera = Camera3D.new()
 	camera.name = "ChaseCamera"
 	camera.position = Vector3(0, 5.2, 10.5)
@@ -1065,6 +1069,7 @@ func _service_engine() -> void:
 	if Career.pay_maintenance(25000):
 		truck.engine_wear = maxf(0.0, truck.engine_wear - 55.0)
 		truck.oil_condition = maxf(truck.oil_condition, 85.0)
+		truck.repair_collision_damage()
 	_update_garage_info()
 	_save_driving_state()
 
@@ -1217,7 +1222,23 @@ func _mat(color: Color) -> StandardMaterial3D:
 	material.roughness = 0.78
 	return material
 
+func _on_truck_body_entered(body: Node) -> void:
+	if collision_cooldown > 0.0 or not is_instance_valid(truck):
+		return
+	if not body.is_in_group("traffic") and not (body is RigidBody3D):
+		return
+	var impact_speed := absf(truck.current_speed_kmh)
+	if impact_speed < 18.0:
+		return
+	var damage := truck.apply_collision_damage(impact_speed)
+	if damage <= 0.0:
+		return
+	collision_cooldown = 2.5
+	dialogue_label.text = "टक्कर! वाहन क्षति %.0f%% | गैराज में मरम्मत कराएँ।" % damage
+	_save_driving_state()
+
 func _process(delta: float) -> void:
+	collision_cooldown = maxf(0.0, collision_cooldown - delta)
 	autosave_elapsed += delta
 	driver_update_elapsed += delta
 	if driver_update_elapsed >= 1.0:

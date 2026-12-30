@@ -21,10 +21,15 @@ void fragment() {
     vec2 cell = floor(UV * flake_scale);
     float flake = step(0.985, hash21(cell));
     float dirt = hash21(floor(UV * dirt_scale));
+    float micro_a = hash21(floor(UV * flake_scale * 0.7));
+    float micro_b = hash21(floor(UV * flake_scale * 1.4 + vec2(17.0, 9.0)));
     float grime = smoothstep(0.55, 0.98, dirt) * dirt_amount;
     ALBEDO = base * (1.0 - grime) + vec3(flake * flake_strength);
     METALLIC = metallic;
-    ROUGHNESS = clamp(roughness + grime * 0.35, 0.08, 1.0);
+    ROUGHNESS = clamp(roughness + grime * 0.35 + (micro_a - 0.5) * 0.035, 0.08, 1.0);
+    vec2 micro_normal = vec2(micro_a - micro_b, micro_b - micro_a) * flake_strength * 1.8;
+    NORMAL_MAP = normalize(vec3(-micro_normal.x, -micro_normal.y, 1.0));
+    NORMAL_MAP_DEPTH = 0.22;
     SPECULAR = 0.62;
     CLEARCOAT = clearcoat;
     CLEARCOAT_GLOSS = 0.82;

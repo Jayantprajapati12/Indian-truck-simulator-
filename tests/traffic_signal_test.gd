@@ -2,6 +2,14 @@ extends SceneTree
 
 func _initialize() -> void:
 	var traffic_script = load("res://scripts/traffic_vehicle.gd")
+	var signal_script = load("res://scripts/traffic_signal.gd")
+	assert(signal_script != null, "Traffic signal controller script must load")
+	assert(signal_script.sanitize_phase_duration(0.0) == 1.0, "Zero-length signal phases must be clamped")
+	assert(signal_script.sanitize_phase_duration(-5.0) == 1.0, "Negative signal phases must be clamped")
+	assert(signal_script.sanitize_phase_duration(500.0) == 120.0, "Unbounded signal phases must be capped")
+	assert(signal_script.sanitize_phase_duration(INF) == 1.0, "Infinite signal phases must use a safe fallback")
+	assert(signal_script.get_phase_for_elapsed(0.0, 0.0, 0.0, 0.0) == "RED", "Invalid zero-duration cycles must remain deterministic")
+	assert(signal_script.get_phase_for_elapsed(1.0, -4.0, 0.0, 0.0) == "AMBER", "Sanitized phases must advance predictably")
 	assert(traffic_script != null, "Traffic vehicle script must load")
 	var safe_speed: float = traffic_script.calculate_signal_approach_speed(25.0, 6.5)
 	assert(safe_speed > 0.0 and safe_speed < 20.0, "Traffic should approach a red light at a controlled speed")

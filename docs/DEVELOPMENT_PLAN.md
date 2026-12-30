@@ -27,6 +27,9 @@
 - [x] Day/night lighting with sunlight, moonlight, visible moon disc, softened directional shadows, switchable street/house lights, player and AI traffic headlights, rear brake lamps, reverse lamps and trailer brake lamps
 - [x] Three selectable synthesized horn styles: single-tone, dual-tone and air-horn style
 - [x] Diesel exhaust smoke particle prototype, load/throttle-responsive particle density and engine-off shutoff
+- [x] Procedural terrain PBR noise, bump-derived normal detail and roughness variation; truck paint micro-normal detail
+- [x] Off-road dust trail and persistent visual tyre-track marks on loose surfaces
+- [x] Cinematic filmic tone mapping with restrained glow and color grading
 - [x] Left/right indicator lamp blink visuals tied to the truck indicator state
 - [x] Automatic player turn-indicator cancellation after steering returns to centre; traffic avoidance indicators
 - [x] Player and trailer red/amber signal braking; opposing signal phase safety; live cabin speed/RPM/gear/fuel readout; front/rear turn lamps, brake lamps and reverse lamps
@@ -51,6 +54,7 @@
 
 ## Known limitations
 - The procedural truck exterior/interior, traffic vehicle bodies and recovery crane are low-poly prototype geometry, not authored high-detail vehicle assets; no photorealistic texture packs or unique truck GLB models have been added yet.
+- The sky is procedural rather than a captured HDRI; true volumetric light shafts, screen-space ambient occlusion and camera motion blur are not enabled in the mobile renderer profile. Dynamic tyre tracks are visual marks, not deforming collision geometry.
 - Crane recovery animates a cable and hook and rights the truck for ₹5,000, but the hook is not physically attached and cable tension/winch forces are not simulated.
 - Exhaust smoke, indicator lamp flashing, snowfall, puddles and tyre spray are prototype visual effects; synthesized diesel, horn, air-brake and gear-change audio still needs recorded/engineered samples and lighting needs visual and performance tuning on a real Android device.
 - All current scenery and vehicle models are prototype placeholder geometry, not photorealistic assets.

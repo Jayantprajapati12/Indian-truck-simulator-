@@ -194,9 +194,9 @@ func _build_weather_effects() -> void:
 	rain_particles.emitting = false
 	rain_particles.local_coords = true
 	rain_particles.position = Vector3(0.0, 7.0, 0.0)
-	rain_particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	rain_particles.emission_box_extents = Vector3(12.0, 3.0, 28.0)
 	var rain_process := ParticleProcessMaterial.new()
+	rain_process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	rain_process.emission_box_extents = Vector3(12.0, 3.0, 28.0)
 	rain_process.direction = Vector3(0.0, -1.0, 0.0)
 	rain_process.spread = 4.0
 	rain_process.gravity = Vector3(0.0, -22.0, 0.0)

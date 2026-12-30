@@ -1278,27 +1278,27 @@ func _build_mobile_controls() -> void:
 	layer.add_child(root)
 	_make_hold(root, "◀", Vector2(22, -100), Vector2(72, 70), "steer_left", false)
 	_make_hold(root, "▶", Vector2(104, -100), Vector2(72, 70), "steer_right", false)
-	_make_hold(root, "BRAKE", Vector2(-190, -100), Vector2(82, 70), "brake", true)
-	_make_hold(root, "GAS", Vector2(-100, -100), Vector2(82, 70), "accelerate", true)
-	_make_action_button_right(root, "↔ FWD / REV", Vector2(-180, -240), Vector2(82, 50), _toggle_direction)
-	_make_action_button_right(root, "AUTO / MAN", Vector2(-90, -240), Vector2(82, 50), _toggle_transmission_mode)
-	_make_action_button_right(root, "GEAR +", Vector2(-180, -300), Vector2(82, 48), func(): truck.shift_up())
-	_make_action_button_right(root, "GEAR -", Vector2(-90, -300), Vector2(82, 48), func(): truck.shift_down())
-	_make_hold(root, "HANDBRAKE", Vector2(-190, -178), Vector2(82, 58), "handbrake", true)
-	_make_action_button(root, "LEFT IND", Vector2(22, -178), Vector2(82, 58), func(): truck.toggle_left_indicator())
-	_make_action_button(root, "RIGHT IND", Vector2(112, -178), Vector2(82, 58), func(): truck.toggle_right_indicator())
-	_make_action_button(root, "HAZARD (J)", Vector2(202, -250), Vector2(82, 52), func(): truck.toggle_hazards())
-	_make_action_button(root, "LIGHTS", Vector2(22, -250), Vector2(82, 52), _toggle_headlights)
-	_make_action_button(root, "WEATHER", Vector2(112, -250), Vector2(82, 52), _cycle_weather)
-	_make_action_button(root, "WALK / DRIVE", Vector2(22, -310), Vector2(90, 50), _toggle_walk_mode)
-	_make_action_button(root, "TALK (E)", Vector2(120, -310), Vector2(58, 50), _talk_to_guide)
-	_make_action_button(root, "DHABA MEAL", Vector2(22, -370), Vector2(110, 48), _try_dhaba_meal)
-	_make_action_button(root, "REFUEL (G)", Vector2(140, -370), Vector2(110, 48), _try_refuel)
-	_make_action_button(root, "ENGINE (I)", Vector2(22, -425), Vector2(110, 48), _toggle_engine)
-	_make_action_button(root, "CRUISE (V)", Vector2(140, -425), Vector2(110, 48), _toggle_cruise_control)
+	_make_hold(root, "■", Vector2(-190, -100), Vector2(82, 70), "brake", true)
+	_make_hold(root, "▲", Vector2(-100, -100), Vector2(82, 70), "accelerate", true)
+	_make_action_button_right(root, "⇄", Vector2(-180, -240), Vector2(82, 50), _toggle_direction)
+	_make_action_button_right(root, "⚙", Vector2(-90, -240), Vector2(82, 50), _toggle_transmission_mode)
+	_make_action_button_right(root, "▲", Vector2(-180, -300), Vector2(82, 48), func(): truck.shift_up())
+	_make_action_button_right(root, "▼", Vector2(-90, -300), Vector2(82, 48), func(): truck.shift_down())
+	_make_hold(root, "Ⓟ", Vector2(-190, -178), Vector2(82, 58), "handbrake", true)
+	_make_action_button(root, "←", Vector2(22, -178), Vector2(82, 58), func(): truck.toggle_left_indicator())
+	_make_action_button(root, "→", Vector2(112, -178), Vector2(82, 58), func(): truck.toggle_right_indicator())
+	_make_action_button(root, "△", Vector2(202, -250), Vector2(82, 52), func(): truck.toggle_hazards())
+	_make_action_button(root, "☼", Vector2(22, -250), Vector2(82, 52), _toggle_headlights)
+	_make_action_button(root, "☁", Vector2(112, -250), Vector2(82, 52), _cycle_weather)
+	_make_action_button(root, "⇄", Vector2(22, -310), Vector2(90, 50), _toggle_walk_mode)
+	_make_action_button(root, "▢", Vector2(120, -310), Vector2(58, 50), _talk_to_guide)
+	_make_action_button(root, "◉", Vector2(22, -370), Vector2(110, 48), _try_dhaba_meal)
+	_make_action_button(root, "⛽", Vector2(140, -370), Vector2(110, 48), _try_refuel)
+	_make_action_button(root, "⏻", Vector2(22, -425), Vector2(110, 48), _toggle_engine)
+	_make_action_button(root, "◴", Vector2(140, -425), Vector2(110, 48), _toggle_cruise_control)
 	_build_virtual_steering(root)
 	var horn := Button.new()
-	horn.text = "HORN"
+	horn.text = "♬"
 	horn.custom_minimum_size = Vector2(82, 58)
 	horn.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	horn.position = Vector2(-100, -178)
@@ -1308,11 +1308,12 @@ func _build_mobile_controls() -> void:
 	)
 	horn.button_up.connect(func(): status_label.text = "DRIVING")
 	root.add_child(horn)
-	_make_action_button_right(root, "HORN TYPE (H)", Vector2(-100, -365), Vector2(125, 46), _cycle_horn_type)
+	_make_action_button_right(root, "≋", Vector2(-100, -365), Vector2(125, 46), _cycle_horn_type)
 
 func _make_hold(root: Control, caption: String, offset: Vector2, button_size: Vector2, action: String, right_side: bool) -> void:
 	var button := Button.new()
 	button.text = caption
+	button.tooltip_text = _control_hint(caption)
 	button.custom_minimum_size = button_size
 	button.size = button_size
 	button.add_theme_font_size_override("font_size", 14)
@@ -1416,6 +1417,27 @@ func _set_virtual_steering(local_x: float) -> void:
 		Input.action_press("steer_left", absf(axis))
 	elif axis > 0.12:
 		Input.action_press("steer_right", axis)
+
+func _control_hint(icon_caption: String) -> String:
+	match icon_caption:
+		"■": return "ब्रेक"
+		"▲": return "एक्सीलरेटर / गियर बढ़ाएँ"
+		"▼": return "गियर घटाएँ"
+		"Ⓟ": return "पार्किंग ब्रेक"
+		"←": return "बायाँ इंडिकेटर"
+		"→": return "दायाँ इंडिकेटर"
+		"△": return "Hazard warning lights"
+		"☼": return "हेडलाइट"
+		"☁": return "मौसम बदलें"
+		"⇄": return "दिशा / ड्राइव मोड बदलें"
+		"▢": return "बातचीत"
+		"◉": return "ढाबे पर खाना"
+		"⛽": return "डीजल भरवाएँ"
+		"⏻": return "इंजन चालू / बंद"
+		"◴": return "Cruise control"
+		"⚙": return "गियरबॉक्स मोड"
+		"≋": return "हॉर्न प्रकार बदलें"
+		_: return icon_caption
 
 func _make_action_button_right(root: Control, caption: String, offset: Vector2, button_size: Vector2, callback: Callable) -> void:
 	var button := Button.new()

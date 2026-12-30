@@ -40,6 +40,14 @@ func _initialize() -> void:
 	assert(manager.balance == 350000, "The exact listed truck price must be deducted")
 	assert(not manager.buy_truck("bharat_6x2", 650000), "Duplicate truck purchases must be rejected")
 
+	manager.rented_driver.clear()
+	assert(not manager.rent_driver("", "B"), "Rental driver names must not be empty")
+	assert(not manager.rent_driver("   ", "B"), "Whitespace-only rental driver names must be rejected")
+	assert(not manager.rent_driver("x".repeat(49), "B"), "Overlong rental driver names must be rejected")
+	assert(manager.rent_driver("  Test Rental Driver  ", "B"), "Valid rental driver names must be accepted")
+	assert(str(manager.rented_driver.get("name", "")) == "Test Rental Driver", "Rental driver names must be trimmed")
+	manager.rented_driver.clear()
+
 	var valid_dispatch := {
 		"driver_name": "Test Driver",
 		"truck_id": "bharat_6x2",

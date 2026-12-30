@@ -277,6 +277,7 @@ func dispatch_driver_to_truck(driver_index: int, truck_id: String) -> bool:
 
 func settle_driver_dispatches() -> void:
 	var now := Time.get_unix_time_from_system()
+	var changed := false
 	for i in range(driver_dispatches.size() - 1, -1, -1):
 		var dispatch: Dictionary = driver_dispatches[i]
 		if now < float(dispatch.get("finish_at", now + 1.0)):
@@ -293,7 +294,9 @@ func settle_driver_dispatches() -> void:
 			if str(hired_drivers[d].get("name", "")) == driver_name:
 				hired_drivers[d]["status"] = "available"
 		driver_dispatches.remove_at(i)
-	save_career()
+		changed = true
+	if changed:
+		save_career()
 
 func get_driver_dispatch_text() -> String:
 	if driver_dispatches.is_empty():

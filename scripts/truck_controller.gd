@@ -57,6 +57,8 @@ var punctured_wheels: Array[String] = []
 var _rough_surface_distance_m := 0.0
 var collision_damage := 0.0
 var traffic_signal_brake_input := 0.0
+var cruise_control_enabled := false
+var cruise_target_speed_kmh := 0.0
 var _puncture_rng := RandomNumberGenerator.new()
 
 const TRUCK_PAINT_SHADER := preload("res://shaders/truck_paint.gdshader")
@@ -430,6 +432,14 @@ func _physics_process(delta: float) -> void:
 
 	var signed_speed := linear_velocity.dot(-global_transform.basis.z)
 	current_speed_kmh = signed_speed * 3.6
+	if cruise_control_enabled:
+		if not controls_enabled or reverse_selected or not engine_running or fuel_litres <= 0.0 or brake_input > 0.05 or throttle > 0.05:
+			cruise_control_enabled = false
+		else:
+			var speed_error := cruise_target_speed_kmh - current_speed_kmh
+			throttle = clampf(speed_error * 0.055, 0.0, 0.62)
+			if speed_error < -3.0:
+				brake_input = clampf(-speed_error * 0.035, 0.0, 0.22)
 	if not manual_transmission:
 		_update_transmission(absf(signed_speed))
 	else:
@@ -486,6 +496,16 @@ func _update_manual_rpm(speed_mps: float) -> void:
 	var wheel_rps := speed_mps / (TAU * wheel_radius_m)
 	var ratio := gear_ratios[clampi(current_gear - 1, 0, gear_ratios.size() - 1)] * final_drive_ratio
 	engine_rpm = clampf(maxf(idle_rpm, wheel_rps * 60.0 * ratio), idle_rpm, redline_rpm)
+
+func toggle_cruise_control() -> bool:
+	if cruise_control_enabled:
+		cruise_control_enabled = false
+		return false
+	if not engine_running or fuel_litres <= 0.0 or reverse_selected or absf(current_speed_kmh) < 20.0:
+		return false
+	cruise_target_speed_kmh = clampf(current_speed_kmh, 25.0, max_forward_speed_kmh)
+	cruise_control_enabled = true
+	return true
 
 func shift_up() -> void:
 	if manual_transmission:

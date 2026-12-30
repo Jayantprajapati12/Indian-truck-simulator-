@@ -3,7 +3,7 @@
 An Android-focused Indian truck driving simulator prototype built with Godot 4.3.
 
 ## Current systems in code
-- Continuous streamed Indian roads and procedural village, city and farmland scenery.
+- Continuous streamed Indian roads and procedural village, city and farmland scenery, with crop rows, static farmer figures, streetlight poles and illuminated house windows.
 - Truck controller with different power, torque, cargo capacity, axle count and top speed profiles; ignition can be switched on/off and restarted after recoverable engine stalls.
 - Fifteen truck profiles grouped into A, B, C and D freight classes, including Indian, European and North American brands.
 - Category freight rates: A ₹190/km, B ₹155/km, C ₹125/km and D ₹95/km, with cargo-weight contribution.

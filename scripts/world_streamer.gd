@@ -304,6 +304,66 @@ func _add_village(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
 	_add_sign(root, "BUS STOP", Vector3(-10.0, 2.0, 23.0))
 	_add_parked_car(root, Vector3(22.0, 0.0, 34.0), rng, Color(0.68, 0.22, 0.12))
 	_add_parked_car(root, Vector3(-25.0, 0.0, -18.0), rng, Color(0.16, 0.34, 0.58))
+	_add_village_road_network(root, index)
+
+func _add_village_road_network(root: Node3D, index: int) -> void:
+	# Long village bypass loop: two main connectors joined by a winding rural lane.
+	var side := -1.0 if posmod(index, 2) == 0 else 1.0
+	var a := Vector3(side * 6.0, -0.20, 43.0)
+	var b := Vector3(side * 15.0, -0.20, 34.0)
+	var c := Vector3(side * 31.0, -0.20, 24.0)
+	var d := Vector3(side * 35.0, -0.20, -8.0)
+	var e := Vector3(side * 25.0, -0.20, -34.0)
+	var f := Vector3(side * 7.0, -0.20, -43.0)
+	for pair in [[a,b],[b,c],[c,d],[d,e],[e,f]]:
+		_add_village_road_link(root, pair[0], pair[1], 5.4, "gravel", "Village long loop road")
+	# Short narrow residential alleys branch from the loop to house clusters.
+	var alley_sets := [
+		[Vector3(side * 15.0, -0.20, 34.0), Vector3(side * 21.0, -0.20, 16.0), Vector3(side * 17.0, -0.20, 1.0)],
+		[Vector3(side * 31.0, -0.20, 18.0), Vector3(side * 20.0, -0.20, 5.0), Vector3(side * 18.0, -0.20, -12.0)],
+		[Vector3(side * 35.0, -0.20, -8.0), Vector3(side * 25.0, -0.20, -20.0), Vector3(side * 15.0, -0.20, -29.0)]
+	]
+	for alley in alley_sets:
+		for i in range(alley.size() - 1):
+			_add_village_road_link(root, alley[i], alley[i + 1], 3.2, "dirt", "Narrow village alley")
+	# Small connecting lanes make alternate short cuts between parallel alleys.
+	_add_village_road_link(root, Vector3(side * 21.0, -0.20, 16.0), Vector3(side * 25.0, -0.20, -20.0), 2.8, "stone", "Village short connector")
+	_add_sign(root, "लंबा गाँव मार्ग / LONG VILLAGE LOOP", Vector3(side * 9.0, 2.0, 42.0))
+	_add_sign(root, "छोटी गली / NARROW LANE", Vector3(side * 18.0, 1.8, 10.0))
+
+func _add_village_road_link(root: Node3D, start: Vector3, finish: Vector3, width: float, surface_kind: String, road_label: String) -> void:
+	var delta := finish - start
+	var length := Vector2(delta.x, delta.z).length()
+	if length < 0.5:
+		return
+	var centre := (start + finish) * 0.5
+	var road_color := Color(0.44, 0.40, 0.31)
+	var friction := 1.35
+	var suspension := 0.70
+	if surface_kind == "dirt":
+		road_color = Color(0.36, 0.27, 0.17)
+		friction = 1.20
+		suspension = 0.66
+	elif surface_kind == "stone":
+		road_color = Color(0.34, 0.34, 0.31)
+		friction = 1.45
+		suspension = 0.72
+	var road := _add_box(root, road_label, centre + Vector3(0.0, -0.01, 0.0), Vector3(width, 0.22, length + 0.8), _material(road_color), true)
+	road.rotation.y = atan2(delta.x, delta.z)
+	var sensor := Area3D.new()
+	sensor.name = "VillageLaneSurfaceSensor"
+	sensor.position = centre + Vector3(0.0, 1.1, 0.0)
+	sensor.rotation.y = road.rotation.y
+	sensor.collision_layer = 0
+	sensor.collision_mask = 1
+	var shape_node := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(width + 0.4, 3.0, length + 1.0)
+	shape_node.shape = shape
+	sensor.add_child(shape_node)
+	sensor.body_entered.connect(_on_surface_body_entered.bind("Kachha " + surface_kind, friction, suspension))
+	sensor.body_exited.connect(_on_surface_body_exited.bind("Kachha " + surface_kind))
+	root.add_child(sensor)
 
 func _add_city(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
 	_add_sign(root, "शहर में आपका स्वागत है / CITY", Vector3(0, 3.0, -51.0))

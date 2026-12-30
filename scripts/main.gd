@@ -37,6 +37,7 @@ var exhaust_particles: GPUParticles3D
 var dust_particles: GPUParticles3D
 var terrain_track_marks: Array[MeshInstance3D] = []
 var terrain_track_last_position := Vector3.ZERO
+var traffic_rng := RandomNumberGenerator.new()
 var indicator_lamps: Array[MeshInstance3D] = []
 var indicator_materials: Array[StandardMaterial3D] = []
 var indicator_elapsed := 0.0
@@ -104,6 +105,7 @@ func _ready() -> void:
 	last_position = truck.global_position
 	terrain_track_last_position = truck.global_position
 	_build_mobile_controls()
+	traffic_rng.randomize()
 	_spawn_traffic()
 
 func _setup_input() -> void:
@@ -823,6 +825,28 @@ func _recover_truck_with_crane() -> void:
 		crane.queue_free()
 	recovery_in_progress = false
 
+func _update_traffic_stream() -> void:
+	if not is_instance_valid(truck):
+		return
+	for item in get_tree().get_nodes_in_group("traffic"):
+		var vehicle := item as TrafficVehicle
+		if vehicle == null or not is_instance_valid(vehicle):
+			continue
+		var relative_z := vehicle.global_position.z - truck.global_position.z
+		# Recycle vehicles after they leave the streamed driving corridor so
+		# the road keeps ambient traffic without spawning an ever-growing pool.
+		if relative_z > 155.0 or relative_z < -920.0:
+			var lane := -2.4 if traffic_rng.randf() < 0.5 else 2.4
+			var direction := Vector3(0.0, 0.0, -1.0) if lane < 0.0 else Vector3(0.0, 0.0, 1.0)
+			vehicle.travel_direction = direction
+			vehicle.lane_center_x = lane
+			vehicle.global_position = Vector3(lane, 0.0, truck.global_position.z - traffic_rng.randf_range(260.0, 720.0))
+			vehicle.global_rotation = Vector3(0.0, PI if direction.z > 0.0 else 0.0, 0.0)
+			vehicle.current_speed_mps = traffic_rng.randf_range(24.0, 62.0) / 3.6
+			vehicle.speed_kmh = vehicle.current_speed_mps * 3.6
+			vehicle.braking_for_traffic = false
+			vehicle.set_meta("traffic_recycled", int(vehicle.get_meta("traffic_recycled", 0)) + 1)
+
 func _spawn_traffic() -> void:
 	# Indian traffic mix: buses, goods carriers, cars, motorcycles and tractors.
 	for i in range(16):
@@ -836,6 +860,7 @@ func _spawn_traffic() -> void:
 		traffic.lane_center_x = lane_x
 		vehicle.name = "TrafficVehicle_%02d" % i
 		vehicle.position = Vector3(lane_x, 0.0, -45.0 - float(i) * 68.0)
+		vehicle.rotation.y = PI if direction.z > 0.0 else 0.0
 		add_child(vehicle)
 		var is_motorcycle := i % 7 == 5
 		var is_tractor := i % 7 == 6
@@ -1566,6 +1591,7 @@ func _on_truck_body_entered(body: Node) -> void:
 
 func _process(delta: float) -> void:
 	collision_cooldown = maxf(0.0, collision_cooldown - delta)
+	_update_traffic_stream()
 	autosave_elapsed += delta
 	driver_update_elapsed += delta
 	if driver_update_elapsed >= 1.0:

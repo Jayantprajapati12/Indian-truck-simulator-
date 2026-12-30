@@ -274,6 +274,8 @@ func _physics_process(delta: float) -> void:
 	_update_surface_response(delta)
 	var throttle := Input.get_action_strength("accelerate") if controls_enabled else 0.0
 	var brake_input := Input.get_action_strength("brake") if controls_enabled else 0.0
+	if controls_enabled:
+		brake_input = maxf(brake_input, _get_traffic_signal_brake_input())
 	var steering_input := Input.get_axis("steer_left", "steer_right") if controls_enabled else 0.0
 	steering = move_toward(steering, steering_input * max_steering_angle, steering_response * delta)
 	_update_indicator_auto_cancel(delta)
@@ -373,6 +375,33 @@ func refuel(litres: float) -> float:
 	if fuel_litres > 0.0:
 		engine_running = true
 	return added
+
+func _get_traffic_signal_brake_input() -> float:
+	var forward := -global_transform.basis.z
+	var best_brake := 0.0
+	for signal_node in get_tree().get_nodes_in_group("traffic_signals"):
+		if not is_instance_valid(signal_node) or not (signal_node is Node3D):
+			continue
+		var direction: Vector3 = signal_node.get("controlled_direction")
+		if direction.length_squared() < 0.5 or forward.dot(direction.normalized()) < 0.85:
+			continue
+		var offset: Vector3 = (signal_node as Node3D).global_position - global_position
+		var distance := offset.dot(forward)
+		if distance <= 0.0 or distance > 42.0 or absf(offset.x) > 8.0:
+			continue
+		var state := str(signal_node.get("state"))
+		if state != "RED" and state != "AMBER":
+			continue
+		best_brake = maxf(best_brake, calculate_signal_brake_input(current_speed_kmh, distance, service_brake_power / maxf(mass, 1.0) * 1.8))
+	return best_brake
+
+static func calculate_signal_brake_input(speed_kmh: float, signal_distance_m: float, braking_mps2: float, stop_line_offset_m: float = 5.5) -> float:
+	var stopping_gap := signal_distance_m - stop_line_offset_m
+	var safe_speed := 0.0 if stopping_gap <= 0.0 else sqrt(2.0 * maxf(braking_mps2, 0.0) * stopping_gap)
+	var current_speed := absf(speed_kmh) / 3.6
+	if current_speed <= safe_speed:
+		return 0.0
+	return clampf((current_speed - safe_speed) / maxf(current_speed, 1.0), 0.0, 1.0)
 
 func toggle_left_indicator() -> void:
 	indicator_left = not indicator_left

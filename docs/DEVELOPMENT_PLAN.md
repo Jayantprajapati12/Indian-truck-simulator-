@@ -6,7 +6,7 @@
 - [x] Fuel consumption, cargo/load mass adjustment, refuelling API and basic wear variables
 - [x] Touch controls, chase/cabin camera toggle, day/night toggle and separate headlight controls
 - [x] Continuous streamed road sections with forward generation and behind-player cleanup
-- [x] Procedural rural, village, city and farmland scenery, houses with warm window/interior lights, streetlights, crop rows, farmer figures, shopfronts, signs, dhaba and parked vehicle placeholders
+- [x] Procedural rural, village, city and farmland scenery, houses with warm window/interior lights, streetlights, crop rows, lightly animated farmer figures, shopfronts, signs, dhaba and parked vehicle placeholders
 - [x] Highway surface types: asphalt, patched asphalt, rough asphalt and loose gravel; surface-dependent friction and suspension settings
 - [x] Collidable recessed pothole sections and raised speed breakers
 - [x] Dirt, gravel and stone-like side-road foundations; junction navigation is not yet implemented
@@ -29,6 +29,7 @@
 - [x] Diesel exhaust smoke particle prototype, load/throttle-responsive particle density and engine-off shutoff
 - [x] Procedural terrain PBR noise, bump-derived normal detail and roughness variation; truck paint micro-normal detail
 - [x] Off-road dust trail and persistent visual tyre-track marks on loose surfaces
+- [x] Lightweight ambient farmer idle animation (head/arm/body sway; no pathfinding or work-task AI)
 - [x] Cinematic filmic tone mapping with restrained glow and color grading
 - [x] Left/right indicator lamp blink visuals tied to the truck indicator state
 - [x] Automatic player turn-indicator cancellation after steering returns to centre; traffic avoidance indicators
@@ -63,7 +64,7 @@
 - Potholes have collision geometry and localized grip/suspension and puncture-risk sensors; impact and suspension response still need in-game tuning.
 - Collision damage uses relative impact speed, excludes static road/terrain contact, adds at most 2.5% per event at the 120 km/h cap and caps accumulated condition loss at 25%. It is intentionally forgiving and is not a structural crash simulation.
 - Trailer wheels are visual-only; independent raycast spring/damper forces act at four axle points, but wheel-ground contact geometry, load shift/tipping and multi-axle braking remain approximations.
-- On-foot mode and villager dialogue are a prototype interaction; the NPC is not yet a full navigation/quest character.
+- On-foot mode and villager dialogue are prototype interactions; farmer figures only perform idle animation and do not walk, work or react to traffic.
 - Accessory geometry is currently visual placeholder geometry, not a garage customization system.
 - Side roads are physically connected prototype branches, but are not yet connected to a navigable route graph; NPC dialogue does not yet calculate a real route or dynamically reroute the truck.
 - Contract distances are career data; there is no complete route/destination system yet to guarantee that each named city trip is geographically represented.

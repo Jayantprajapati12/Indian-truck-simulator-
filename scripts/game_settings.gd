@@ -1,0 +1,49 @@
+extends Node
+
+const SETTINGS_PATH := "user://indian_truck_settings.cfg"
+var graphics_quality := "HIGH"
+var target_fps := 60
+
+func _ready() -> void:
+	var config := ConfigFile.new()
+	if config.load(SETTINGS_PATH) == OK:
+		graphics_quality = str(config.get_value("graphics", "quality", graphics_quality)).to_upper()
+		target_fps = int(config.get_value("performance", "target_fps", target_fps))
+	if graphics_quality not in ["LOW", "MEDIUM", "HIGH"]:
+		graphics_quality = "HIGH"
+	if target_fps not in [30, 60]:
+		target_fps = 60
+	Engine.max_fps = target_fps
+
+func set_graphics_quality(value: String) -> void:
+	graphics_quality = value
+	_save()
+
+func set_target_fps(value: int) -> void:
+	target_fps = 60 if value >= 60 else 30
+	Engine.max_fps = target_fps
+	_save()
+
+func apply_graphics(environment: Environment, sun: DirectionalLight3D, viewport: Viewport) -> void:
+	match graphics_quality:
+		"LOW":
+			sun.shadow_enabled = false
+			environment.glow_enabled = false
+			sun.directional_shadow_max_distance = 35.0
+			viewport.msaa_3d = Viewport.MSAA_DISABLED
+		"MEDIUM":
+			sun.shadow_enabled = true
+			environment.glow_enabled = false
+			sun.directional_shadow_max_distance = 75.0
+			viewport.msaa_3d = Viewport.MSAA_2X
+		_:
+			sun.shadow_enabled = true
+			environment.glow_enabled = true
+			sun.directional_shadow_max_distance = 120.0
+			viewport.msaa_3d = Viewport.MSAA_4X
+
+func _save() -> void:
+	var config := ConfigFile.new()
+	config.set_value("graphics", "quality", graphics_quality)
+	config.set_value("performance", "target_fps", target_fps)
+	config.save(SETTINGS_PATH)

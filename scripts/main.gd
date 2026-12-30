@@ -642,6 +642,7 @@ func _build_garage_panel(layer: CanvasLayer) -> void:
 	_add_garage_button(driver_page, "ASSIGN FIRST HIRED DRIVER", _assign_first_driver)
 	_add_garage_button(driver_page, "RELEASE DRIVER", _release_driver)
 	_add_garage_button(driver_page, "DISPATCH DRIVER ON ANOTHER TRUCK", _dispatch_company_driver)
+	_add_garage_button(driver_page, "RENT DRIVER FOR ANOTHER TRUCK", _dispatch_rental_driver)
 	var driver_note := Label.new()
 	driver_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	driver_note.text = "Owned driver: ₹1,800 per completed trip. Rental fees: A ₹6,500 • B ₹5,200 • C ₹4,000 • D ₹3,000. Remote trips use real elapsed time, including while the game is closed.\n" + Career.get_driver_dispatch_text()
@@ -823,6 +824,16 @@ func _dispatch_company_driver() -> void:
 			_update_garage_info()
 			return
 	dialogue_label.text = "दूसरे ट्रक पर driver भेजने के लिए एक अतिरिक्त owned truck चाहिए।"
+
+func _dispatch_rental_driver() -> void:
+	for truck_id in Career.owned_trucks:
+		if str(truck_id) == Career.selected_truck:
+			continue
+		if Career.dispatch_rental_driver_to_truck(str(truck_id)):
+			dialogue_label.text = "Rental driver dispatched. Category rent will be deducted at trip completion."
+			_update_garage_info()
+			return
+	dialogue_label.text = "दूसरे ट्रक पर rental driver भेजने के लिए एक अतिरिक्त owned truck चाहिए।"
 
 func _panel_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()

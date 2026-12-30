@@ -50,6 +50,7 @@ func _ready() -> void:
 	truck.apply_truck_profile(Career.get_selected_truck_profile())
 	_restore_driving_state()
 	_build_vehicle_lights()
+	_apply_owned_accessories()
 	_build_weather_effects()
 	_spawn_trailer()
 	_build_world_streamer()
@@ -712,6 +713,27 @@ func _install_leds() -> void:
 	_update_garage_info()
 	_save_driving_state()
 
+func _apply_owned_accessories() -> void:
+	var accessory_nodes := {
+		"front_bullbar":"FrontBullBar",
+		"roof_accessory_bar":"RoofAccessoryBar",
+		"mirror_upgrade":"LeftMirror"
+	}
+	for accessory_id in accessory_nodes:
+		if accessory_id in Career.owned_accessories:
+			var node := truck.get_node_or_null(str(accessory_nodes[accessory_id]))
+			if node is Node3D:
+				(node as Node3D).visible = true
+	if "mirror_upgrade" in Career.owned_accessories:
+		var right_mirror := truck.get_node_or_null("RightMirror")
+		if right_mirror is Node3D:
+			(right_mirror as Node3D).visible = true
+	if "premium_tires" in Career.owned_accessories:
+		truck.tyre_quality_multiplier = 1.12
+	if "led_headlights" in Career.owned_accessories:
+		for lamp in headlight_nodes:
+			lamp.light_energy = 5.0
+
 func _install_bullbar() -> void:
 	if Career.install_accessory("front_bullbar", 8000):
 		var node := truck.get_node_or_null("FrontBullBar")
@@ -730,7 +752,8 @@ func _install_roof_bar() -> void:
 
 func _install_mirrors() -> void:
 	if Career.install_accessory("mirror_upgrade", 4000):
-		var node := truck.get_node_or_null("MirrorLeft")
+		for node_name in ["LeftMirror", "RightMirror"]:
+		var node := truck.get_node_or_null(node_name)
 		if node is Node3D:
 			(node as Node3D).visible = true
 	_update_garage_info()

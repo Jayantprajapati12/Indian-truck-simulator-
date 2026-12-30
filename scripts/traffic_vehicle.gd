@@ -15,6 +15,7 @@ var braking_for_traffic := false
 var _base_lane_x := 0.0
 var _avoidance_offset := 0.0
 var wheel_visuals: Array[MeshInstance3D] = []
+var brake_lamps: Array[MeshInstance3D] = []
 
 func _ready() -> void:
 	travel_direction = travel_direction.normalized()
@@ -22,6 +23,8 @@ func _ready() -> void:
 	_base_lane_x = lane_center_x
 	for child in find_children("TrafficWheel", "MeshInstance3D", true, false):
 		wheel_visuals.append(child as MeshInstance3D)
+	for child in find_children("TrafficBrakeLamp", "MeshInstance3D", true, false):
+		brake_lamps.append(child as MeshInstance3D)
 	add_to_group("traffic")
 
 func _physics_process(delta: float) -> void:
@@ -55,6 +58,11 @@ func _physics_process(delta: float) -> void:
 	var wheel_rotation := current_speed_mps / 0.34 * delta
 	for wheel in wheel_visuals:
 		wheel.rotate_object_local(Vector3.UP, wheel_rotation)
+	for lamp in brake_lamps:
+		var lamp_material := lamp.material_override as StandardMaterial3D
+		if lamp_material != null:
+			lamp_material.emission = Color(0.85, 0.025, 0.008) if braking_for_traffic else Color(0.12, 0.005, 0.002)
+			lamp_material.emission_energy_multiplier = 1.8 if braking_for_traffic else 0.25
 
 	# Return smoothly to the authored lane centre after avoiding a collision.
 	var target_x := _base_lane_x + _avoidance_offset

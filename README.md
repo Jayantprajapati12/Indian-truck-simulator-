@@ -15,16 +15,16 @@ An Android-focused Indian truck driving simulator prototype built with Godot 4.3
 - Company driver hire, category-priced rental drivers, driver assignment and timed remote dispatches on additional owned trucks.
 - Remote driver trip timers use real elapsed time and settle after the game is reopened.
 - 100 generated freight contracts, capacity filtering, cargo mass and active trip progress.
-- Day/night, rain/fog, animated windshield wipers, wet-road material response, speed-responsive tyre water spray, headlights and on-foot villager interaction.
-- Indian traffic mix prototypes: cars, buses, goods carriers, motorcycles and tractors, with forward obstacle braking, outer-shoulder avoidance, rotating wheels, illuminated brake lamps and timed red/amber/green signal response at village T-junctions.
+- Day/night with directional sunlight, blue moonlight and a visible moon disc, softened shadows, switchable streetlights and warm house lights; light drizzle, fog, cold mist, snowfall, light roadside snow cover, reflective rain puddles, wet/snow-tinted road materials, animated wipers and speed-responsive tyre spray.
+- Indian traffic mix prototypes: cars, buses, goods carriers, motorcycles and tractors, with forward obstacle braking, outer-shoulder avoidance, rotating wheels, night headlights, rear brake lamps and timed red/amber/green signal response at village T-junctions.
 - Streamed T-junction geometry and warnings, city weighbridges with cargo-capacity checks, toll plazas with ₹150 crossing fee, roadside diesel station props with paid refuelling, and dhaba meal service.
 - Player turn indicators automatically cancel after steering returns to centre following a turn; traffic vehicles flash indicators during shoulder avoidance.
-- Player truck and trailer now share distance-aware braking at red/amber signals; opposing village signal phases avoid simultaneous green; front/rear indicator lamps, brake lamps and reverse lamps respond to vehicle state; cabin digital instruments display live speed, RPM, gear and fuel.
+- Player truck and trailer now share distance-aware braking at red/amber signals; opposing village signal phases avoid simultaneous green; front/rear indicator lamps, brake lamps and reverse lamps respond to vehicle state; trailer brake lamps illuminate under braking; cabin digital instruments display live speed, RPM, gear and fuel.
 - Delivery unloading requires the truck to stop after the contract distance is reached; the driving HUD shows destination, completed route distance and remaining contract distance.
 - Trailer load-dependent cargo sway, raycast-based independent axle spring/damper forces, trailer braking response, visible cargo restraint straps and restoring force to limit load shift.
 - Collision damage is intentionally light and forgiving: only relative-speed impacts above 22 km/h add a small amount (maximum 2.5% per event at the 120 km/h cap, with accumulated condition loss capped at 25%); static road/terrain contacts are excluded. Damage persists in offline saves and can be repaired with full engine service at a city workshop.
 - City truck workshops have a forecourt and service point; the garage panel requires the truck to be stopped near a workshop.
-- Procedurally synthesized diesel engine loop, horn, air-brake and gear-change sound effects; these are placeholders pending recorded/engineered audio.
+- Procedurally synthesized diesel engine loop, air-brake and gear-change effects, plus three selectable original horn tones (single-tone, dual-tone and air-horn style); all remain synthesized placeholders pending recorded/engineered vehicle audio.
 - Toggleable cabin camera with procedural dashboard, steering wheel, instrument display, centre console and seats.
 
 ## Open in Godot
@@ -43,5 +43,5 @@ A manual-only Godot validation workflow is configured to import/parse the projec
 - Trailer spring forces, restrained cargo shift and braking are simulation approximations and need runtime tuning.
 - Synthesized engine/horn/brake/gear sounds are placeholders, not recorded vehicle audio.
 - Crane recovery now animates a cable and hook, but the lift is not a physically tensioned winch simulation.
-- NPC behavior, lighting and mobile touch layout need real-device testing.
+- Farmer and crop visuals, night lighting and weather effects are procedural prototypes; NPC behavior, lighting quality and mobile touch layout need real-device testing.
 - The game is an evolving prototype, not a bug-free finished release.

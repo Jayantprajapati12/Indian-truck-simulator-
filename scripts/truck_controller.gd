@@ -56,6 +56,7 @@ var engine_power_kw := 210.0
 var punctured_wheels: Array[String] = []
 var _rough_surface_distance_m := 0.0
 var collision_damage := 0.0
+var traffic_signal_brake_input := 0.0
 var _puncture_rng := RandomNumberGenerator.new()
 
 const TRUCK_PAINT_SHADER := preload("res://shaders/truck_paint.gdshader")
@@ -274,8 +275,9 @@ func _physics_process(delta: float) -> void:
 	_update_surface_response(delta)
 	var throttle := Input.get_action_strength("accelerate") if controls_enabled else 0.0
 	var brake_input := Input.get_action_strength("brake") if controls_enabled else 0.0
+	traffic_signal_brake_input = _get_traffic_signal_brake_input() if controls_enabled else 0.0
 	if controls_enabled:
-		brake_input = maxf(brake_input, _get_traffic_signal_brake_input())
+		brake_input = maxf(brake_input, traffic_signal_brake_input)
 	var steering_input := Input.get_axis("steer_left", "steer_right") if controls_enabled else 0.0
 	steering = move_toward(steering, steering_input * max_steering_angle, steering_response * delta)
 	_update_indicator_auto_cancel(delta)
@@ -392,7 +394,7 @@ func _get_traffic_signal_brake_input() -> float:
 		var state := str(signal_node.get("state"))
 		if state != "RED" and state != "AMBER":
 			continue
-		best_brake = maxf(best_brake, calculate_signal_brake_input(current_speed_kmh, distance, service_brake_power / maxf(mass, 1.0) * 1.8))
+		best_brake = maxf(best_brake, calculate_signal_brake_input(current_speed_kmh, distance, 5.5))
 	return best_brake
 
 static func calculate_signal_brake_input(speed_kmh: float, signal_distance_m: float, braking_mps2: float, stop_line_offset_m: float = 5.5) -> float:

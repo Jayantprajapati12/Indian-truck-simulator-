@@ -1,0 +1,41 @@
+extends Control
+class_name TruckMiniMap
+
+var player: Node3D
+var traffic_group := "traffic"
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	custom_minimum_size = Vector2(148.0, 148.0)
+	size = custom_minimum_size
+
+func _process(_delta: float) -> void:
+	queue_redraw()
+
+func _draw() -> void:
+	var bounds := Rect2(Vector2.ZERO, size)
+	draw_rect(bounds, Color(0.025, 0.045, 0.055, 0.86), true)
+	draw_rect(bounds, Color(0.58, 0.72, 0.76, 0.9), false, 2.0)
+	var centre := size * 0.5
+	draw_line(Vector2(centre.x - 19.0, 4.0), Vector2(centre.x - 19.0, size.y - 4.0), Color(0.32, 0.34, 0.34), 5.0)
+	draw_line(Vector2(centre.x + 19.0, 4.0), Vector2(centre.x + 19.0, size.y - 4.0), Color(0.32, 0.34, 0.34), 5.0)
+	for y in range(12, int(size.y), 24):
+		draw_line(Vector2(centre.x, float(y)), Vector2(centre.x, float(y + 10)), Color(0.88, 0.82, 0.58), 1.4)
+	if not is_instance_valid(player):
+		return
+	for node in get_tree().get_nodes_in_group(traffic_group):
+		if not is_instance_valid(node) or not (node is Node3D):
+			continue
+		var relative: Vector3 = (node as Node3D).global_position - player.global_position
+		if absf(relative.z) > 260.0 or absf(relative.x) > 32.0:
+			continue
+		var dot := centre + Vector2(relative.x * 1.1, relative.z * 0.34)
+		dot.x = clampf(dot.x, 8.0, size.x - 8.0)
+		dot.y = clampf(dot.y, 8.0, size.y - 8.0)
+		draw_circle(dot, 3.0, Color(1.0, 0.62, 0.16))
+	var heading := Vector2.UP.rotated(player.global_rotation.y)
+	var tip := centre + heading * 13.0
+	var left := centre + heading.rotated(2.45) * 8.0
+	var right := centre + heading.rotated(-2.45) * 8.0
+	draw_colored_polygon(PackedVector2Array([tip, left, right]), Color(0.25, 0.95, 0.72))
+	draw_string(ThemeDB.fallback_font, Vector2(7.0, size.y - 7.0), "N", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 11, Color(0.9, 0.95, 0.95))

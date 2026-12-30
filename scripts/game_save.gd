@@ -7,6 +7,11 @@ var owned_trucks: Array[String] = ["starter_truck"]
 var completed_trips := 0
 var total_distance_km := 0.0
 var fuel_litres := 280.0
+var resume_valid := false
+var resume_position := Vector3.ZERO
+var resume_rotation := Vector3.ZERO
+var resume_was_moving := false
+var engine_running := true
 
 func _ready() -> void:
 	load_game()
@@ -18,6 +23,11 @@ func save_game() -> bool:
 	config.set_value("career", "completed_trips", completed_trips)
 	config.set_value("career", "total_distance_km", total_distance_km)
 	config.set_value("vehicle", "fuel_litres", fuel_litres)
+	config.set_value("resume", "valid", resume_valid)
+	config.set_value("resume", "position", resume_position)
+	config.set_value("resume", "rotation", resume_rotation)
+	config.set_value("resume", "was_moving", resume_was_moving)
+	config.set_value("vehicle", "engine_running", engine_running)
 	return config.save(SAVE_PATH) == OK
 
 func load_game() -> bool:
@@ -29,4 +39,9 @@ func load_game() -> bool:
 	completed_trips = int(config.get_value("career", "completed_trips", completed_trips))
 	total_distance_km = float(config.get_value("career", "total_distance_km", total_distance_km))
 	fuel_litres = float(config.get_value("vehicle", "fuel_litres", fuel_litres))
+	resume_valid = bool(config.get_value("resume", "valid", false))
+	resume_position = config.get_value("resume", "position", resume_position)
+	resume_rotation = config.get_value("resume", "rotation", resume_rotation)
+	resume_was_moving = bool(config.get_value("resume", "was_moving", false))
+	engine_running = bool(config.get_value("vehicle", "engine_running", engine_running))
 	return true

@@ -91,6 +91,8 @@ func _restore_driving_state() -> void:
 	truck.tyre_wear = GameSave.tyre_wear
 	truck.tyre_quality_multiplier = GameSave.tyre_quality_multiplier
 	truck.oil_condition = GameSave.oil_condition
+	truck.transmission_condition = GameSave.transmission_condition
+	truck.suspension_condition = GameSave.suspension_condition
 	truck.odometer_km = GameSave.odometer_km
 	truck.current_gear = clampi(GameSave.saved_gear, 1, truck.gear_ratios.size())
 	truck.reverse_selected = GameSave.reverse_selected
@@ -134,6 +136,8 @@ func _save_driving_state() -> void:
 	GameSave.tyre_wear = truck.tyre_wear
 	GameSave.tyre_quality_multiplier = truck.tyre_quality_multiplier
 	GameSave.oil_condition = truck.oil_condition
+	GameSave.transmission_condition = truck.transmission_condition
+	GameSave.suspension_condition = truck.suspension_condition
 	GameSave.odometer_km = truck.odometer_km
 	GameSave.saved_gear = truck.current_gear
 	GameSave.reverse_selected = truck.reverse_selected
@@ -600,6 +604,8 @@ func _build_garage_panel(layer: CanvasLayer) -> void:
 	_add_garage_button(service_page, "BRAKE SERVICE • ₹7,500", _service_brakes)
 	_add_garage_button(service_page, "REPLACE TYRES • ₹18,000", _service_tires)
 	_add_garage_button(service_page, "FULL ENGINE SERVICE • ₹25,000", _service_engine)
+	_add_garage_button(service_page, "GEARBOX SERVICE • ₹12,000", _service_transmission)
+	_add_garage_button(service_page, "SUSPENSION SERVICE • ₹14,000", _service_suspension)
 
 	var accessory_page := VBoxContainer.new()
 	accessory_page.name = "Accessories"
@@ -695,6 +701,18 @@ func _service_engine() -> void:
 	if Career.pay_maintenance(25000):
 		truck.engine_wear = maxf(0.0, truck.engine_wear - 55.0)
 		truck.oil_condition = maxf(truck.oil_condition, 85.0)
+	_update_garage_info()
+	_save_driving_state()
+
+func _service_transmission() -> void:
+	if Career.pay_maintenance(12000):
+		truck.service_transmission()
+	_update_garage_info()
+	_save_driving_state()
+
+func _service_suspension() -> void:
+	if Career.pay_maintenance(14000):
+		truck.service_suspension()
 	_update_garage_info()
 	_save_driving_state()
 

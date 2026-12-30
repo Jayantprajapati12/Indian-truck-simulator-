@@ -30,6 +30,7 @@
 - [x] Three selectable synthesized horn styles: single-tone, dual-tone and air-horn style
 - [x] Diesel exhaust smoke particle prototype, load/throttle-responsive particle density and engine-off shutoff
 - [x] Procedural terrain PBR noise, bump-derived normal detail and roughness variation; truck paint micro-normal detail
+- [x] Procedural foliage and plaster/masonry PBR shaders applied to tree canopies and village buildings; extra rotating tyre tread blocks, mirror arms, fuel straps, step grips and wiper hardware on the player truck
 - [x] Off-road dust trail and persistent visual tyre-track marks on loose surfaces
 - [x] Speed-triggered water-splash particles on flooded-road and wet-mud surfaces; LOW/MEDIUM/HIGH quality caps for exhaust, dust, splash and tyre-track effects
 - [x] Compact live mini-map with player heading and nearby traffic markers; pause/resume menu and save-before-exit action, with lifecycle autosave on application pause or focus loss

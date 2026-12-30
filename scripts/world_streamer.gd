@@ -110,6 +110,34 @@ func _create_segment(index: int) -> Node3D:
 
 func _add_t_junction(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
 	var side := -1.0 if index % 2 == 0 else 1.0
+	_add_traffic_signal(root, Vector3(-5.2, 0.0, -2.0), Vector3(0.0, 0.0, -1.0))
+	_add_traffic_signal(root, Vector3(5.2, 0.0, -14.0), Vector3(0.0, 0.0, 1.0))
+
+func _add_traffic_signal(root: Node3D, position: Vector3, direction: Vector3) -> void:
+	var signal_node := Node3D.new()
+	signal_node.name = "VillageTrafficSignal"
+	signal_node.set_script(load("res://scripts/traffic_signal.gd"))
+	signal_node.set("controlled_direction", direction)
+	signal_node.position = position
+	root.add_child(signal_node)
+	_add_box(signal_node, "SignalPole", Vector3(0.0, 2.1, 0.0), Vector3(0.16, 4.2, 0.16), _material(Color(0.18, 0.19, 0.20)), true)
+	_add_box(signal_node, "SignalHousing", Vector3(0.0, 3.55, -0.12), Vector3(0.72, 1.72, 0.38), _material(Color(0.045, 0.05, 0.055)), true)
+	for i in range(3):
+		var lamp := MeshInstance3D.new()
+		lamp.name = ["RED", "AMBER", "GREEN"][i]
+		var sphere := SphereMesh.new()
+		sphere.radius = 0.19
+		sphere.height = 0.38
+		lamp.mesh = sphere
+		lamp.position = Vector3(0.0, 4.08 - float(i) * 0.53, -0.34)
+		var lamp_material := StandardMaterial3D.new()
+		lamp_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		lamp_material.albedo_color = [Color(0.9, 0.025, 0.01), Color(0.95, 0.45, 0.015), Color(0.02, 0.78, 0.12)][i]
+		lamp_material.emission_enabled = true
+		lamp_material.emission = lamp_material.albedo_color
+		lamp_material.emission_energy_multiplier = 0.12
+		lamp.material_override = lamp_material
+		signal_node.add_child(lamp)
 	var branch_center_x := side * 18.0
 	_add_box(root, "Village junction branch", Vector3(branch_center_x, -0.20, -8.0), Vector3(25.0, 0.30, 8.5), _material(Color(0.20, 0.21, 0.20)), true)
 	_add_box(root, "Junction merge apron", Vector3(side * 8.4, -0.12, -8.0), Vector3(7.5, 0.16, 10.0), _material(Color(0.25, 0.25, 0.23)), true)

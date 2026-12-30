@@ -201,6 +201,8 @@ func _add_road(root: Node3D, index: int) -> void:
 		road_material.albedo_color = Color(surface["color"]).lerp(Color(0.075, 0.10, 0.13), weather_wetness * 0.55)
 		road_materials.append(road_material)
 		road_material.set_meta("dry_color", surface["color"])
+		road_material.albedo_color = Color(surface["color"]).lerp(Color(0.075, 0.10, 0.13), weather_wetness * 0.55).lerp(Color(0.72, 0.78, 0.84), snow_cover * 0.72)
+		road_material.roughness = lerpf(lerpf(0.82, 0.18, weather_wetness), 0.92, snow_cover)
 		_add_box(root, "Continuous %s carriageway" % surface["name"], Vector3(0, -0.20, 0), Vector3(ROAD_WIDTH, 0.30, SEGMENT_LENGTH + 0.08), road_material, true)
 	_add_surface_sensor(root, surface)
 	_add_surface_detail(root, surface, index)
@@ -696,6 +698,8 @@ func _add_rough_road_with_potholes(root: Node3D, surface: Dictionary, index: int
 	road_material.albedo_color = Color(surface["color"]).lerp(Color(0.075, 0.10, 0.13), weather_wetness * 0.48)
 	road_materials.append(road_material)
 	road_material.set_meta("dry_color", surface["color"])
+	road_material.albedo_color = Color(surface["color"]).lerp(Color(0.075, 0.10, 0.13), weather_wetness * 0.48).lerp(Color(0.72, 0.78, 0.84), snow_cover * 0.72)
+	road_material.roughness = lerpf(lerpf(0.86, 0.22, weather_wetness), 0.92, snow_cover)
 	var pit_centres := [Vector2(-3.0, -31.0), Vector2(3.0, 12.0), Vector2(-1.0, 43.0)]
 	var tile_width := ROAD_WIDTH / 6.0
 	var tile_length := 4.0

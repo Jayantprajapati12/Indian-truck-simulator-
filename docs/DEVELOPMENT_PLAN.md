@@ -37,6 +37,7 @@
 - [x] Add a 1920×1080 logical viewport, 4× 3D MSAA, FXAA, anisotropic texture filtering and LOW / MEDIUM / HIGH / ULTRA graphics profiles; tune shadows, glow and particle counts by profile
 - [x]  Extend the procedural truck exterior with PBR paint, cabin glazing/interior, chassis rails, wheel guards, splash flaps, roof markers and rear towing details
 - [x] Build drivable long winding village loop roads, narrow residential alleys and short connector lanes with surface sensors; render village road layout on mini-map
+- [x] Reduce world-streaming CPU work by updating chunk windows only on segment changes; preload shared shader resources and distance-cull non-road scenery meshes while keeping road/collision geometry available
 - [x] Lightweight ambient farmer idle animation (head/arm/body sway; no pathfinding or work-task AI)
 - [x] Cinematic filmic tone mapping with restrained glow and color grading
 - [x] Left/right indicator lamp blink visuals tied to the truck indicator state

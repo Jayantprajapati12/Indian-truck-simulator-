@@ -63,6 +63,16 @@ func _initialize() -> void:
 	invalid_dispatch["gross"] = 100000001
 	assert(not manager.is_valid_dispatch_record(invalid_dispatch, true), "Unbounded dispatch payouts must be rejected")
 
+	manager.owned_trucks.append("ashok_8x4")
+	var duplicate_dispatch := valid_dispatch.duplicate(true)
+	var same_truck_dispatch := valid_dispatch.duplicate(true)
+	same_truck_dispatch["driver_name"] = "Other Driver"
+	var same_driver_dispatch := valid_dispatch.duplicate(true)
+	same_driver_dispatch["truck_id"] = "ashok_8x4"
+	manager.driver_dispatches = [duplicate_dispatch, same_truck_dispatch, same_driver_dispatch]
+	manager._sanitize_driver_dispatches()
+	assert(manager.driver_dispatches.size() == 1, "Saved dispatches must not assign one truck or driver more than once")
+
 	var available_text: String = manager.get_board_text()
 	assert(not available_text.contains("₹"), "Available job must not reveal payout")
 	assert(not available_text.to_lower().contains("fuel budget"), "Available job must not reveal fuel budget")

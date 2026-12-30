@@ -54,12 +54,15 @@ var _extra_axles: Array[VehicleWheel3D] = []
 var engine_power_kw := 210.0
 var punctured_wheels: Array[String] = []
 var _rough_surface_distance_m := 0.0
+var collision_damage := 0.0
 var _puncture_rng := RandomNumberGenerator.new()
 
 const TRUCK_PAINT_SHADER := preload("res://shaders/truck_paint.gdshader")
 
 func _ready() -> void:
 	add_to_group("player_truck")
+	contact_monitor = true
+	max_contacts_reported = 8
 	_puncture_rng.randomize()
 	mass = base_mass_kg + cargo_mass_kg
 	for wheel_path in ["FrontLeftWheel", "FrontRightWheel", "RearLeftWheel", "RearRightWheel"]:
@@ -417,6 +420,27 @@ func apply_distance_wear(distance_m: float) -> void:
 	transmission_condition = maxf(0.0, transmission_condition - distance_m * 0.000002)
 	suspension_condition = maxf(0.0, suspension_condition - distance_m * 0.000001)
 
+func apply_collision_damage(impact_speed_kmh: float) -> float:
+	var impact := clampf(impact_speed_kmh, 0.0, 120.0)
+	if impact < 12.0:
+		return 0.0
+	var severity := clampf((impact - 8.0) / 65.0, 0.0, 1.0)
+	var damage := severity * 22.0
+	collision_damage = clampf(collision_damage + damage, 0.0, 100.0)
+	engine_wear = minf(100.0, engine_wear + damage * 0.42)
+	transmission_condition = maxf(0.0, transmission_condition - damage * 0.28)
+	suspension_condition = maxf(0.0, suspension_condition - damage * 0.36)
+	tyre_wear = minf(100.0, tyre_wear + damage * 0.18)
+	if impact >= 72.0:
+		engine_running = false
+	return damage
+
+func repair_collision_damage() -> void:
+	collision_damage = 0.0
+	engine_wear = maxf(0.0, engine_wear - 35.0)
+	transmission_condition = minf(100.0, transmission_condition + 30.0)
+	suspension_condition = minf(100.0, suspension_condition + 35.0)
+
 func replace_tires() -> void:
 	tyre_wear = 0.0
 	if tyre_quality_multiplier < 1.0:
@@ -476,4 +500,4 @@ func get_puncture_report() -> String:
 	return "TYRE PUNCTURE: " + ", ".join(punctured_wheels)
 
 func get_maintenance_report() -> String:
-	return "Tyres %.0f%% worn | Oil %.0f%% used | Brakes %.0f%% worn | Engine %.0f%% worn | Gearbox %.0f%% | Suspension %.0f%% | %.0f km\n%s" % [tyre_wear, 100.0 - oil_condition, brake_wear, engine_wear, transmission_condition, suspension_condition, odometer_km, get_puncture_report()]
+	return "Tyres %.0f%% worn | Oil %.0f%% used | Brakes %.0f%% worn | Engine %.0f%% worn | Gearbox %.0f%% | Suspension %.0f%% | Crash %.0f%% | %.0f km\n%s" % [tyre_wear, 100.0 - oil_condition, brake_wear, engine_wear, transmission_condition, suspension_condition, collision_damage, odometer_km, get_puncture_report()]

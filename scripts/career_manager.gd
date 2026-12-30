@@ -168,6 +168,13 @@ func install_accessory(accessory_id: String, cost: int) -> bool:
 	save_career()
 	return true
 
+func select_truck(truck_id: String) -> bool:
+	if not truck_id in TRUCK_PROFILES or not truck_id in owned_trucks:
+		return false
+	selected_truck = truck_id
+	save_career()
+	return true
+
 func buy_truck(truck_id: String, price: int) -> bool:
 	if truck_id.strip_edges().is_empty() or price < 0 or truck_id in owned_trucks or balance < price:
 		return false

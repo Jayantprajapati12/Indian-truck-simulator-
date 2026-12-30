@@ -255,10 +255,13 @@ func select_truck(truck_id: String) -> bool:
 	return true
 
 func buy_truck(truck_id: String, price: int) -> bool:
-	if truck_id.strip_edges().is_empty() or price < 0 or truck_id in owned_trucks or balance < price:
+	if not TRUCK_PROFILES.has(truck_id) or truck_id in owned_trucks:
 		return false
-	balance -= price
-	total_expenses += price
+	var expected_price := int(TRUCK_PROFILES[truck_id].get("price", -1))
+	if expected_price < 0 or price != expected_price or balance < expected_price:
+		return false
+	balance -= expected_price
+	total_expenses += expected_price
 	owned_trucks.append(truck_id)
 	selected_truck = truck_id
 	save_career()

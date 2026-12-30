@@ -11,10 +11,10 @@
 - [x] Collidable recessed pothole sections and raised speed breakers
 - [x] Dirt, gravel and stone-like side-road foundations; junction navigation is not yet implemented
 - [x] Animated water shader and pond/canal/bridge foundations
-- [x] Basic two-way traffic with forward obstacle detection and braking response
+- [x] Basic two-way traffic with forward obstacle detection, braking response and timed signal compliance at village T-junctions
 - [x] Rain particle effect and fog mode; wet-weather tyre-grip reduction (prototype)
 - [x] Offline ConfigFile save foundation
-- [x] Cargo trailer with four wheel visuals/collision shapes, basic wheel rotation, braking response and pin-joint hitch foundation
+- [x] Cargo trailer with four wheel visuals, braking response, pin-joint hitch, visible cargo restraint straps and restoring force to limit cargo shift
 - [x] RPM, fuel, load, road surface, weather and career HUD indicators
 - [x] Offline contract board and career accounting foundation, including delivery progress, payouts, hired-driver roster and truck ownership data
 - [x] Basic on-foot exit/return mode with a local villager conversation prompt

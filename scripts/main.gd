@@ -23,11 +23,17 @@ var job_label: Label
 var job_button: Button
 var trailer: CargoTrailer
 var world_streamer: IndianWorldStreamer
+var rain_particles: CPUParticles3D
+var headlight_nodes: Array[SpotLight3D] = []
+var headlights_on := false
+var weather_state := "CLEAR"
 
 func _ready() -> void:
 	_setup_input()
 	_build_environment()
 	_spawn_truck()
+	_build_vehicle_lights()
+	_build_weather_effects()
 	_spawn_trailer()
 	_build_world_streamer()
 	_build_hud()
@@ -46,7 +52,9 @@ func _setup_input() -> void:
 	_add_key("steer_right", KEY_RIGHT)
 	_add_key("handbrake", KEY_SPACE)
 	_add_key("toggle_camera", KEY_C)
-	_add_key("toggle_lights", KEY_L)
+	_add_key("toggle_day_night", KEY_N)
+	_add_key("toggle_headlights", KEY_L)
+	_add_key("cycle_weather", KEY_R)
 
 func _add_key(action: String, key: Key) -> void:
 	if not InputMap.has_action(action):
@@ -160,6 +168,71 @@ func _spawn_truck() -> void:
 	camera.current = true
 	truck.add_child(camera)
 
+func _build_vehicle_lights() -> void:
+	for side in [-1.0, 1.0]:
+		var lamp := SpotLight3D.new()
+		lamp.name = "HeadlightLeft" if side < 0.0 else "HeadlightRight"
+		lamp.position = Vector3(side * 0.68, 1.48, -2.0)
+		lamp.rotation_degrees = Vector3(-4.0, 0.0, 0.0)
+		lamp.light_energy = 3.2
+		lamp.spot_range = 42.0
+		lamp.spot_angle = 30.0
+		lamp.shadow_enabled = false
+		lamp.visible = false
+		truck.add_child(lamp)
+		headlight_nodes.append(lamp)
+
+func _update_headlights() -> void:
+	for lamp in headlight_nodes:
+		lamp.visible = headlights_on or night_mode
+
+func _build_weather_effects() -> void:
+	rain_particles = CPUParticles3D.new()
+	rain_particles.name = "RainParticles"
+	rain_particles.amount = 180
+	rain_particles.lifetime = 1.25
+	rain_particles.emitting = false
+	rain_particles.local_coords = true
+	rain_particles.position = Vector3(0.0, 7.0, 0.0)
+	rain_particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	rain_particles.emission_box_extents = Vector3(12.0, 3.0, 28.0)
+	var rain_process := ParticleProcessMaterial.new()
+	rain_process.direction = Vector3(0.0, -1.0, 0.0)
+	rain_process.spread = 4.0
+	rain_process.gravity = Vector3(0.0, -22.0, 0.0)
+	rain_process.initial_velocity_min = 17.0
+	rain_process.initial_velocity_max = 23.0
+	rain_process.scale_min = 0.025
+	rain_process.scale_max = 0.04
+	rain_process.color = Color(0.72, 0.82, 0.9, 0.72)
+	rain_particles.process_material = rain_process
+	var rain_mesh := QuadMesh.new()
+	rain_mesh.size = Vector2(0.025, 0.32)
+	var rain_material := StandardMaterial3D.new()
+	rain_material.albedo_color = Color(0.72, 0.82, 0.9, 0.72)
+	rain_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	rain_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	rain_mesh.material = rain_material
+	rain_particles.draw_pass_1 = rain_mesh
+	truck.add_child(rain_particles)
+
+func _cycle_weather() -> void:
+	if weather_state == "CLEAR":
+		weather_state = "RAIN"
+	elif weather_state == "RAIN":
+		weather_state = "FOG"
+	else:
+		weather_state = "CLEAR"
+	_apply_weather()
+
+func _apply_weather() -> void:
+	var env := world_environment.environment
+	rain_particles.emitting = weather_state == "RAIN"
+	env.fog_enabled = weather_state != "CLEAR"
+	env.fog_light_color = Color(0.58, 0.66, 0.72)
+	env.fog_density = 0.004 if weather_state == "RAIN" else 0.012 if weather_state == "FOG" else 0.0
+	truck.set_weather_condition(1.0 if weather_state == "RAIN" else 0.25 if weather_state == "FOG" else 0.0)
+
 func _spawn_trailer() -> void:
 	trailer = TRAILER_SCENE.instantiate() as CargoTrailer
 	trailer.position = truck.position + Vector3(0, 0.8, 7.0)
@@ -249,6 +322,8 @@ func _build_mobile_controls() -> void:
 	_make_hold(root, "HANDBRAKE", Vector2(-190, -178), Vector2(82, 58), "handbrake", true)
 	_make_action_button(root, "LEFT IND", Vector2(22, -178), Vector2(82, 58), func(): truck.toggle_left_indicator())
 	_make_action_button(root, "RIGHT IND", Vector2(112, -178), Vector2(82, 58), func(): truck.toggle_right_indicator())
+	_make_action_button(root, "LIGHTS", Vector2(22, -250), Vector2(82, 52), _toggle_headlights)
+	_make_action_button(root, "WEATHER", Vector2(112, -250), Vector2(82, 52), _cycle_weather)
 	var horn := Button.new()
 	horn.text = "HORN"
 	horn.custom_minimum_size = Vector2(82, 58)
@@ -311,7 +386,7 @@ func _mat(color: Color) -> StandardMaterial3D:
 func _process(_delta: float) -> void:
 	if is_instance_valid(truck):
 		speed_label.text = "%03d km/h" % int(absf(truck.current_speed_kmh))
-		status_label.text = "GEAR: %d | %s | %s" % [truck.current_gear, "NIGHT" if night_mode else "DAY", truck.road_surface_name.to_upper()]
+		status_label.text = "GEAR: %d | %s | %s | %s" % [truck.current_gear, "NIGHT" if night_mode else "DAY", weather_state, truck.road_surface_name.to_upper()]
 		rpm_label.text = "ENGINE: %04d RPM" % int(truck.engine_rpm)
 		fuel_label.text = "FUEL: %03d L | LOAD: %.1f T" % [int(truck.fuel_litres), trailer.cargo_mass_kg / 1000.0]
 		var moved := truck.global_position.distance_to(last_position)
@@ -338,8 +413,12 @@ func _process(_delta: float) -> void:
 			GameSave.save_game()
 			Career.save_career()
 			distance_since_save = 0.0
-	if Input.is_action_just_pressed("toggle_lights"):
+	if Input.is_action_just_pressed("toggle_day_night"):
 		_toggle_day_night()
+	if Input.is_action_just_pressed("toggle_headlights"):
+		_toggle_headlights()
+	if Input.is_action_just_pressed("cycle_weather"):
+		_cycle_weather()
 	if Input.is_action_just_pressed("toggle_camera"):
 		cabin_camera = not cabin_camera
 		camera.position = Vector3(0, 2.1, -0.35) if cabin_camera else Vector3(0, 5.2, 10.5)
@@ -352,8 +431,13 @@ func _notification(what: int) -> void:
 		GameSave.save_game()
 		Career.save_career()
 
+func _toggle_headlights() -> void:
+	headlights_on = not headlights_on
+	_update_headlights()
+
 func _toggle_day_night() -> void:
 	night_mode = not night_mode
 	sun.light_energy = 0.18 if night_mode else 1.1
 	sun.rotation_degrees.x = -12 if night_mode else -42
 	world_environment.environment.ambient_light_energy = 0.22 if night_mode else 0.7
+	_update_headlights()

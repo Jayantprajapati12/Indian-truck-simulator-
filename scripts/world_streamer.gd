@@ -112,7 +112,7 @@ func _add_road(root: Node3D, index: int) -> void:
 	_add_surface_detail(root, surface, index)
 	if posmod(index, 9) == 4 or posmod(index, 13) == 7:
 		_add_speed_breaker(root, index)
-	_add_box(root, "Left shoulder", Vector3(-7.1, -0.30, 0), Vector3(2.2, 0.18, SEGMENT_LENGTH), _material(Color(0.34, 0.32, 0.25)))
+	_add_box(root, "Left shoulder", Vector3(-7.1, -0.30, 0), Vector3(2.2, 0.18, SEGMENT_LENGTH), _material(Color(0.34, 0.32, 0.25)), true)
 	_add_box(root, "Right shoulder", Vector3(7.1, -0.30, 0), Vector3(2.2, 0.18, SEGMENT_LENGTH), _material(Color(0.34, 0.32, 0.25)))
 	for side in [-1.0, 1.0]:
 		_add_box(root, "Road edge line", Vector3(side * 5.55, -0.035, 0), Vector3(0.13, 0.035, SEGMENT_LENGTH), _material(Color(0.92, 0.88, 0.72)))

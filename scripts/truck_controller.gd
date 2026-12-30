@@ -322,11 +322,7 @@ func _physics_process(delta: float) -> void:
 
 	# Shallow-water resistance: flooded sections slow the heavy truck progressively.
 	# This is a stable arcade approximation, not a full fluid/ buoyancy solver.
-	var water_drag_factor := 0.0
-	if road_surface_name == "Flooded road":
-		water_drag_factor = 0.72
-	elif road_surface_name == "Wet mud":
-		water_drag_factor = 0.28
+	var water_drag_factor := get_water_drag_factor(road_surface_name)
 	if water_drag_factor > 0.0:
 		var horizontal_velocity := Vector3(linear_velocity.x, 0.0, linear_velocity.z)
 		apply_central_force(-horizontal_velocity * mass * water_drag_factor)
@@ -449,6 +445,15 @@ func _update_indicator_auto_cancel(_delta: float) -> void:
 
 static func should_auto_cancel_indicator(turn_started: bool, steering_angle: float, speed_kmh: float) -> bool:
 	return turn_started and absf(steering_angle) <= 0.035 and absf(speed_kmh) >= 5.0
+
+static func get_water_drag_factor(surface_name: String) -> float:
+	match surface_name:
+		"Flooded road":
+			return 0.72
+		"Wet mud":
+			return 0.28
+		_:
+			return 0.0
 
 func set_road_surface(surface_name: String, friction: float, suspension_scale: float) -> void:
 	road_surface_name = surface_name

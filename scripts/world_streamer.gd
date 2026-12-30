@@ -300,7 +300,6 @@ func _add_toll_plaza(root: Node3D, position: Vector3) -> void:
 func _on_toll_gate_body_entered(body: Node3D, gate: Area3D) -> void:
 	if not body.is_in_group("player_truck") or bool(gate.get_meta("paid", false)):
 		return
-	gate.set_meta("paid", true)
 	toll_gate_reached.emit(gate)
 
 func _add_service_garage(root: Node3D, position: Vector3) -> void:

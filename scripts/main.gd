@@ -1683,6 +1683,31 @@ func _add_fleet_truck_button(parent: VBoxContainer, truck_id: String) -> void:
 func _select_or_buy(truck_id: String) -> void:
 	_buy_truck(truck_id)
 
+func _buy_truck(truck_id: String) -> void:
+	if not Career.active_trip.is_empty():
+		dialogue_label.text = "Active delivery पूरी होने के बाद ही ट्रक बदल सकते हैं।"
+		return
+	var profile: Dictionary = Career.TRUCK_PROFILES.get(truck_id, {})
+	if profile.is_empty():
+		dialogue_label.text = "यह ट्रक उपलब्ध नहीं है।"
+		return
+	var already_owned := truck_id in Career.owned_trucks
+	var success := false
+	if already_owned:
+		success = Career.select_truck(truck_id)
+	else:
+		var price := int(profile.get("price", -1))
+		success = Career.buy_truck(truck_id, price)
+	if not success:
+		dialogue_label.text = "ट्रक खरीद/चयन नहीं हुआ। पैसे या ownership जाँचें।"
+		_update_garage_info()
+		return
+	truck.apply_truck_profile(profile)
+	_apply_owned_accessories()
+	_update_garage_info()
+	_save_driving_state()
+	dialogue_label.text = "%s %s." % [str(profile.get("name", truck_id)), "चयनित" if already_owned else "खरीदा गया"]
+
 func _add_garage_button(parent: VBoxContainer, caption: String, callback: Callable) -> void:
 	var button := Button.new()
 	button.text = caption

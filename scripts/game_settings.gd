@@ -25,32 +25,50 @@ func set_target_fps(value: int) -> void:
 	_save()
 
 func apply_graphics(environment: Environment, sun: DirectionalLight3D, viewport: Viewport) -> void:
+	# Render scale is a real GPU workload control, unlike changing the UI viewport size.
+	# Keep the default HIGH preset slightly below native 3D resolution for mobile headroom.
 	match graphics_quality:
 		"LOW":
 			sun.shadow_enabled = false
 			environment.glow_enabled = false
+			environment.ambient_light_energy = 0.58
+			environment.fog_density = 0.00125
 			sun.directional_shadow_max_distance = 35.0
+			viewport.scaling_3d_scale = 0.72
 			viewport.msaa_3d = Viewport.MSAA_DISABLED
+			viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
 		"MEDIUM":
 			sun.shadow_enabled = true
+			sun.shadow_blur = 1.6
 			environment.glow_enabled = false
-			sun.directional_shadow_max_distance = 75.0
+			environment.ambient_light_energy = 0.64
+			environment.fog_density = 0.0015
+			sun.directional_shadow_max_distance = 65.0
+			viewport.scaling_3d_scale = 0.82
 			viewport.msaa_3d = Viewport.MSAA_2X
+			viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
 		"ULTRA":
 			sun.shadow_enabled = true
 			sun.shadow_blur = 1.0
-			sun.directional_shadow_max_distance = 180.0
+			sun.directional_shadow_max_distance = 150.0
 			environment.glow_enabled = true
 			environment.glow_intensity = 0.42
 			environment.glow_strength = 0.68
 			environment.ambient_light_energy = 0.82
+			environment.fog_density = 0.0018
+			viewport.scaling_3d_scale = 1.0
 			viewport.msaa_3d = Viewport.MSAA_4X
 			viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
 		_:
 			sun.shadow_enabled = true
 			sun.shadow_blur = 1.2
 			environment.glow_enabled = true
-			sun.directional_shadow_max_distance = 120.0
+			environment.glow_intensity = 0.32
+			environment.glow_strength = 0.55
+			environment.ambient_light_energy = 0.70
+			environment.fog_density = 0.0018
+			sun.directional_shadow_max_distance = 95.0
+			viewport.scaling_3d_scale = 0.90
 			viewport.msaa_3d = Viewport.MSAA_4X
 			viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
 

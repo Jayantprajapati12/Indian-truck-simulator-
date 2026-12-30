@@ -28,27 +28,30 @@
 - [x] Mixed 3D traffic prototypes with cars, buses and light goods vehicles
 - [x] Rollover detection with an on-screen crane recovery action, visible crane prototype and recovery fee
 
+- Procedural diesel engine, horn and air-brake sound effects (placeholder synthesis, not recorded vehicle audio)
+- Roadside diesel station props and paid refuelling interaction; dhaba meal purchase and driver energy
+
 ## Remaining major work
-1. Validate and tune vehicle/trailer physics on-device; add independent trailer axle suspension, brake distribution, load securing/shift simulation and stable articulation.
+1. Validate and tune vehicle/trailer physics on-device; improve trailer brake distribution, load securing/shift simulation and stable articulation.
 2. Replace placeholder truck, trailer, cars, buses and buildings with detailed original 3D models, interiors, mirrors, lights, materials and optimized LODs.
-3. Implement actual audio: diesel engine load/RPM layers, gear changes, air brakes, horns, indicators, tyre/road noise, rain and ambient traffic.
-4. Expand traffic AI: current obstacle braking is only a prototype; add lane discipline, turn signals, overtaking rules, junctions, traffic lights, buses, motorcycles, tractors and pedestrian-safe zones.
+3. Replace synthesized placeholder audio with recorded/engineered diesel RPM/load layers, gear changes, air brakes, horns, indicators, tyre/road noise, rain and ambient traffic.
+4. Expand traffic AI: add lane discipline, turn signals, safe overtaking, signal-aware junction right-of-way, buses/motorcycles/tractors behavior and pedestrian-safe zones.
 5. Build navigable road network and route guidance: real junctions, city streets, village links, toll plazas, fuel stations, weighbridges, depots, dhabas, NPC route choices and destination triggers.
-6. Add weather depth: current rain/fog and wet-grip are prototypes; add wet-road visuals, puddles, tyre spray, wipers, changing visibility, weather transitions and water interaction.
+6. Add weather depth: current rain/fog, wet-road visuals and wipers are prototypes; add puddle physics, tyre spray, changing visibility, weather transitions and water interaction.
 7. Add mountain/ghat roads, elevation, curves, bridges, tunnels, drainage, roadworks and roadside details.
-8. Complete career gameplay: garage UI, truck purchase/sale, accessory shop and functional customization, cargo selection/loading, driver assignment, parallel hired-driver trips, fuel/service stops, repair and operating expenses.
+8. Complete career gameplay: truck purchase/sale, accessory customization, cargo selection/loading, driver assignment, parallel hired-driver trips, service-centre location requirements, repair and operating expenses. Paid fuel-station refuelling is now present.
 9. Add save migration/versioning, settings, graphics quality options, control remapping and accessibility.
 10. Profile frame time, memory and chunk generation on the target Android phone; optimize before increasing world density.
 
 ## Known limitations
 - The new procedural truck detail, traffic vehicle bodies and recovery crane are low-poly prototype geometry, not authored high-detail vehicle assets; no photorealistic texture packs or unique truck GLB models have been added yet.
-- Crane recovery currently rights the truck after a rollover and charges a fixed ₹5,000 fee; cable tension, hook attachment, winch animation and physically simulated lifting are not implemented.
+- Crane recovery animates a cable and hook and rights the truck for ₹5,000, but the hook is not physically attached and cable tension/winch forces are not simulated.
 - Exhaust smoke and indicator lamp flashing are prototype visual effects; diesel audio, air-brake audio and a fully animated lighting/electrical system are still outstanding.
 - All current scenery and vehicle models are prototype placeholder geometry, not photorealistic assets.
-- Traffic obstacle braking is a simple ray-based prototype; it is not a complete Indian traffic simulation and has not been runtime-tested.
-- Rain and fog are visual prototypes. Wetness reduces the configured tyre friction value, but puddle physics, tyre spray, wipers and water interaction are not implemented.
+- Traffic obstacle braking is a simple ray-based prototype. Motorcycle/tractor bodies and T-junction geometry are present, but traffic signals, overtaking, lane changes and intersection right-of-way are not implemented.
+- Rain/fog, wet-road material response and animated wipers are prototypes. Puddle physics, tyre spray and water interaction are not implemented.
 - Potholes and speed breakers have collision geometry, but their impact and suspension response need in-game tuning.
-- Trailer wheel visuals and collision shapes exist and rotate with trailer speed; independent axle suspension, load shift/tipping simulation and a physically accurate multi-axle braking system do not.
+- Trailer wheels are visual-only; independent raycast spring/damper forces act at four axle points, but wheel-ground contact geometry, load shift/tipping and multi-axle braking remain approximations.
 - On-foot mode and villager dialogue are a prototype interaction; the NPC is not yet a full navigation/quest character.
 - Accessory geometry is currently visual placeholder geometry, not a garage customization system.
 - Side roads are physically connected prototype branches, but are not yet connected to a navigable route graph; NPC dialogue does not yet calculate a real route or dynamically reroute the truck.

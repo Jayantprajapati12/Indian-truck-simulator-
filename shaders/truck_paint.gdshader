@@ -9,6 +9,7 @@ uniform float flake_scale : hint_range(20.0, 500.0) = 180.0;
 uniform float flake_strength : hint_range(0.0, 0.25) = 0.035;
 uniform float dirt_amount : hint_range(0.0, 0.35) = 0.06;
 uniform float dirt_scale : hint_range(1.0, 40.0) = 13.0;
+uniform float clearcoat_roughness : hint_range(0.02, 1.0) = 0.18;
 
 float hash21(vec2 p) {
     p = fract(p * vec2(123.34, 456.21));
@@ -32,5 +33,5 @@ void fragment() {
     NORMAL_MAP_DEPTH = 0.22;
     SPECULAR = 0.62;
     CLEARCOAT = clearcoat;
-    CLEARCOAT_GLOSS = 0.82;
+    CLEARCOAT_GLOSS = 1.0 - clearcoat_roughness;
 }

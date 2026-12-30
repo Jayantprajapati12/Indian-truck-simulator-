@@ -14,6 +14,7 @@ var player: Node3D
 var chunks: Dictionary = {}
 var water_material: ShaderMaterial
 var weather_wetness := 0.0
+var snow_cover := 0.0
 var night_mode := false
 var road_materials: Array[StandardMaterial3D] = []
 var chunk_road_materials: Dictionary = {}
@@ -40,13 +41,22 @@ func set_night_mode(enabled: bool) -> void:
 
 func set_weather_wetness(value: float) -> void:
 	weather_wetness = clampf(value, 0.0, 1.0)
+	_update_road_weather_materials()
+
+func set_snow_cover(value: float) -> void:
+	snow_cover = clampf(value, 0.0, 1.0)
+	_update_road_weather_materials()
+
+func _update_road_weather_materials() -> void:
 	for i in range(road_materials.size() - 1, -1, -1):
 		var material := road_materials[i]
 		if not is_instance_valid(material):
 			road_materials.remove_at(i)
 			continue
-		material.roughness = lerpf(0.82, 0.18, weather_wetness)
-		material.albedo_color = Color(0.105, 0.115, 0.13).lerp(Color(0.075, 0.10, 0.13), weather_wetness * 0.55)
+		var dry_color: Color = material.get_meta("dry_color", material.albedo_color)
+		var wet_color := dry_color.lerp(Color(0.075, 0.10, 0.13), weather_wetness * 0.55)
+		material.albedo_color = wet_color.lerp(Color(0.72, 0.78, 0.84), snow_cover * 0.72)
+		material.roughness = lerpf(lerpf(0.82, 0.18, weather_wetness), 0.92, snow_cover)
 
 func follow(target: Node3D) -> void:
 	player = target
@@ -190,6 +200,7 @@ func _add_road(root: Node3D, index: int) -> void:
 		road_material.roughness = lerpf(0.82, 0.18, weather_wetness)
 		road_material.albedo_color = Color(surface["color"]).lerp(Color(0.075, 0.10, 0.13), weather_wetness * 0.55)
 		road_materials.append(road_material)
+		road_material.set_meta("dry_color", surface["color"])
 		_add_box(root, "Continuous %s carriageway" % surface["name"], Vector3(0, -0.20, 0), Vector3(ROAD_WIDTH, 0.30, SEGMENT_LENGTH + 0.08), road_material, true)
 	_add_surface_sensor(root, surface)
 	_add_surface_detail(root, surface, index)
@@ -684,6 +695,7 @@ func _add_rough_road_with_potholes(root: Node3D, surface: Dictionary, index: int
 	road_material.roughness = lerpf(0.86, 0.22, weather_wetness)
 	road_material.albedo_color = Color(surface["color"]).lerp(Color(0.075, 0.10, 0.13), weather_wetness * 0.48)
 	road_materials.append(road_material)
+	road_material.set_meta("dry_color", surface["color"])
 	var pit_centres := [Vector2(-3.0, -31.0), Vector2(3.0, 12.0), Vector2(-1.0, 43.0)]
 	var tile_width := ROAD_WIDTH / 6.0
 	var tile_length := 4.0

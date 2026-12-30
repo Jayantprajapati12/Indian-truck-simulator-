@@ -1465,6 +1465,7 @@ func _make_action_button_right(root: Control, caption: String, offset: Vector2, 
 	var button := Button.new()
 	button.text = caption
 	button.tooltip_text = _control_hint(caption)
+	_apply_control_icon(button, caption)
 	button.custom_minimum_size = button_size
 	button.size = button_size
 	button.add_theme_font_size_override("font_size", 10)
@@ -1549,6 +1550,7 @@ func _make_action_button(root: Control, caption: String, offset: Vector2, button
 	var button := Button.new()
 	button.text = caption
 	button.tooltip_text = _control_hint(caption)
+	_apply_control_icon(button, caption)
 	button.custom_minimum_size = button_size
 	button.size = button_size
 	button.add_theme_font_size_override("font_size", 11)

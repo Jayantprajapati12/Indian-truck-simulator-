@@ -60,17 +60,18 @@ func get_selected_capacity_kg() -> float:
 func get_board_text() -> String:
 	if not active_trip.is_empty():
 		var remaining := maxf(0.0, float(active_trip.distance_km) - float(active_trip.progress_km))
-		return "ACTIVE DELIVERY\n%s\n%s → %s\nCargo: %s (%.1f t)\nProgress: %.2f / %.0f km\nRemaining: %.2f km\nGross: ₹%d | Fuel budget: ₹%d" % [
+		var driver_line := "Self-driving" if not active_trip.has("driver_name") else "%s • %.1f h estimated • ₹%d driver cost" % [str(active_trip.get("driver_name", "Driver")), float(active_trip.get("driver_estimated_hours", 0.0)), int(active_trip.get("driver_rent", 0))]
+		return "ACTIVE DELIVERY\n%s\n%s → %s\nClass %s • Cargo: %s (%.1f t)\nProgress: %.2f / %.0f km\nRemaining: %.2f km\nGross: ₹%d | Fuel budget: ₹%d\nDriver: %s" % [
 			str(active_trip.job_id), str(active_trip.from), str(active_trip.to),
 			str(active_trip.cargo), float(active_trip.weight_kg) / 1000.0,
 			float(active_trip.progress_km), float(active_trip.distance_km), remaining,
-			int(active_trip.payout), int(active_trip.fuel_budget)
+			int(active_trip.payout), int(active_trip.fuel_budget), driver_line
 		]
 	var job := _make_next_job_preview()
 	if job.is_empty():
 		return "NO AVAILABLE DELIVERY FOR THIS TRUCK"
-	return "AVAILABLE DELIVERY\n%s\n%s\nCargo: %s (%.1f t)\nDistance: %.0f km\nGross payout: ₹%d\nEstimated fuel budget: ₹%d\nExpected balance after fuel: ₹%d" % [
-		str(job.job_id), str(job.route), str(job.cargo), float(job.weight_kg) / 1000.0,
+	return "AVAILABLE DELIVERY\n%s\n%s\nClass %s • ₹%d/km\nCargo: %s (%.1f t)\nDistance: %.0f km\nGross payout: ₹%d\nEstimated fuel budget: ₹%d\nExpected balance after fuel: ₹%d" % [
+		str(job.job_id), str(job.route), str(job.category), int(CATEGORY_RATE_PER_KM.get(str(job.category), 95.0)), str(job.cargo), float(job.weight_kg) / 1000.0,
 		float(job.distance_km), int(job.payout), int(job.fuel_budget),
 		int(job.payout) - int(job.fuel_budget)
 	]
@@ -104,6 +105,10 @@ func accept_next_job() -> bool:
 		active_trip["driver_name"] = str(rented_driver.get("name", "Driver"))
 		active_trip["driver_rent"] = int(rented_driver.get("rent", 0))
 		active_trip["driver_estimated_hours"] = maxf(1.0, float(active_trip.distance_km) / 55.0 + 1.5)
+		if bool(rented_driver.get("owned", false)):
+			for i in range(hired_drivers.size()):
+				if str(hired_drivers[i].get("name", "")) == str(rented_driver.get("name", "")):
+					hired_drivers[i]["status"] = "on trip"
 	var selected_index := int(str(active_trip.job_id).trim_prefix("MP-"))
 	next_job_number = posmod(selected_index, job_templates.size()) + 1
 	save_career()
@@ -134,6 +139,10 @@ func complete_trip() -> Dictionary:
 	balance += net
 	total_revenue += gross
 	total_expenses += fuel_cost + driver_cost
+	if active_trip.has("driver_name") and bool(rented_driver.get("owned", false)):
+		for i in range(hired_drivers.size()):
+			if str(hired_drivers[i].get("name", "")) == str(active_trip.get("driver_name", "")):
+				hired_drivers[i]["status"] = "available"
 	rented_driver.clear()
 	completed_trips += 1
 	last_result = {
@@ -171,7 +180,7 @@ func rent_driver(driver_name: String, category: String) -> bool:
 	return true
 
 func assign_owned_driver(index: int) -> bool:
-	if not active_trip.is_empty() or index < 0 or index >= hired_drivers.size() or not rented_driver.is_empty():
+	if not active_trip.is_empty() or index < 0 or index >= hired_drivers.size() or not rented_driver.is_empty() or str(hired_drivers[index].get("status", "available")) != "available":
 		return false
 	var driver: Dictionary = hired_drivers[index]
 	var category := str(get_selected_truck_profile().get("category", "D"))
@@ -233,7 +242,7 @@ func buy_truck(truck_id: String, price: int) -> bool:
 	return true
 
 func dispatch_driver_to_truck(driver_index: int, truck_id: String) -> bool:
-	if driver_index < 0 or driver_index >= hired_drivers.size():
+	if driver_index < 0 or driver_index >= hired_drivers.size() or str(hired_drivers[driver_index].get("status", "available")) != "available":
 		return false
 	if not owned_trucks.has(truck_id) or truck_id == selected_truck:
 		return false

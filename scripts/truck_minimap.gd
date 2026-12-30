@@ -23,6 +23,13 @@ func _draw() -> void:
 		draw_line(Vector2(centre.x, float(y)), Vector2(centre.x, float(y + 10)), Color(0.88, 0.82, 0.58), 1.4)
 	if not is_instance_valid(player):
 		return
+	var segment_index := int(floor(-player.global_position.z / 120.0))
+	if posmod(segment_index, 10) == 7:
+		var branch_side := -1.0 if segment_index % 2 == 0 else 1.0
+		var branch_start := centre + Vector2(branch_side * 19.0, -12.0)
+		var branch_end := centre + Vector2(branch_side * 55.0, -28.0)
+		draw_line(branch_start, branch_end, Color(0.42, 0.45, 0.42), 5.0)
+		draw_line(branch_start, branch_end, Color(0.86, 0.75, 0.49), 1.0)
 	for node in get_tree().get_nodes_in_group(traffic_group):
 		if not is_instance_valid(node) or not (node is Node3D):
 			continue

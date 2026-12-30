@@ -69,8 +69,10 @@ func _create_segment(index: int) -> Node3D:
 
 	if index % 7 == 3:
 		_add_side_road(root, 1.0, "gravel", rng)
+		_add_roadwork_scene(root, 1.0)
 	elif index % 9 == 5:
 		_add_side_road(root, -1.0, "dirt", rng)
+		_add_roadwork_scene(root, -1.0)
 	elif index % 11 == 6:
 		_add_side_road(root, 1.0, "stone", rng)
 
@@ -80,6 +82,15 @@ func _create_segment(index: int) -> Node3D:
 		_add_water_feature(root, rng, false)
 
 	return root
+
+func _add_roadwork_scene(root: Node3D, detour_side: float) -> void:
+	_add_sign(root, "आगे सड़क खुदी है / ROAD WORK", Vector3(-9.0, 2.5, -35.0))
+	var barrier_x := -2.8 if detour_side > 0.0 else 2.8
+	_add_box(root, "Roadwork barricade", Vector3(barrier_x, 0.72, -23.0), Vector3(5.2, 1.25, 0.35), _material(Color(0.82, 0.28, 0.10)), true)
+	for i in range(5):
+		var cone_x := barrier_x - 2.4 + float(i) * 1.2
+		_add_cylinder(root, "Roadwork cone", Vector3(cone_x, 0.42, -27.0), 0.22, 0.85, _material(Color(0.95, 0.32, 0.06)))
+	_add_box(root, "Excavated road patch", Vector3(0.0, -0.045, -36.0), Vector3(5.2, 0.04, 8.0), _material(Color(0.25, 0.20, 0.14)))
 
 func _zone_for(index: int) -> String:
 	var cycle := posmod(index, 18)

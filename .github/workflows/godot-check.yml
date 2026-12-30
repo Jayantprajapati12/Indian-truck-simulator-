@@ -20,6 +20,8 @@ jobs:
         run: godot --headless --path . --quit-after 3
       - name: Run career manager regression tests
         run: godot --headless --path . --script tests/career_manager_test.gd
+      - name: Run offline save regression tests
+        run: godot --headless --path . --script tests/game_save_test.gd
       - name: Run truck damage regression tests
         run: godot --headless --path . --script tests/truck_damage_test.gd
       - name: Run traffic signal regression tests

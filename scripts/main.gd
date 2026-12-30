@@ -58,6 +58,12 @@ func _ready() -> void:
 	_spawn_trailer()
 	_build_world_streamer()
 	_build_hud()
+	if not Career.active_trip.is_empty():
+		trailer.load_cargo(float(Career.active_trip.get("weight_kg", 0.0)))
+		truck.set_cargo_mass(trailer.mass)
+		job_label.text = Career.get_board_text()
+		job_button.text = "DELIVERY IN PROGRESS"
+		job_button.disabled = true
 	last_position = truck.global_position
 	_build_mobile_controls()
 	_spawn_traffic()

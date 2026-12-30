@@ -240,6 +240,13 @@ func _add_dhaba(root: Node3D, position: Vector3, rng: RandomNumberGenerator) -> 
 	_add_box(root, "Dhaba building", position + Vector3(0, 1.8, 0), Vector3(10.0, 3.6, 7.0), _material(Color(0.64, 0.43, 0.25)), true)
 	_add_box(root, "Dhaba roof", position + Vector3(0, 3.75, 0), Vector3(11.0, 0.35, 8.0), _material(Color(0.24, 0.16, 0.10)))
 	_add_sign(root, "ढाबा  |  TEA • FOOD", position + Vector3(0, 4.7, -3.8))
+	var service_area := Area3D.new()
+	service_area.name = "DhabaMealService"
+	service_area.position = position
+	service_area.add_to_group("dhaba_service")
+	service_area.collision_layer = 0
+	service_area.collision_mask = 0
+	root.add_child(service_area)
 
 func _add_tree(root: Node3D, position: Vector3, rng: RandomNumberGenerator) -> void:
 	var height := rng.randf_range(2.5, 4.0)

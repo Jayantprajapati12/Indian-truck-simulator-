@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/truck_controller.gd" id="1"]
 
@@ -6,10 +6,10 @@
 size = Vector3(2.1, 1.15, 4.8)
 
 [sub_resource type="BoxMesh" id="ChassisMesh"]
-size = Vector3(2.15, 0.65, 4.5]
+size = Vector3(2.15, 0.65, 4.5)
 
 [sub_resource type="BoxMesh" id="CabinMesh"]
-size = Vector3(2.0, 1.55, 1.75]
+size = Vector3(2.0, 1.55, 1.75)
 
 [sub_resource type="CylinderMesh" id="WheelMesh"]
 top_radius = 0.48
@@ -43,7 +43,6 @@ mesh = SubResource("CabinMesh")
 [node name="FrontLeftWheel" type="VehicleWheel3D" parent="."]
 position = Vector3(-1.02, 0.48, -1.55)
 use_as_steering = true
-use_as_traction = false
 wheel_radius = 0.48
 wheel_rest_length = 0.28
 suspension_travel = 0.22
@@ -60,7 +59,6 @@ mesh = SubResource("WheelMesh")
 [node name="FrontRightWheel" type="VehicleWheel3D" parent="."]
 position = Vector3(1.02, 0.48, -1.55)
 use_as_steering = true
-use_as_traction = false
 wheel_radius = 0.48
 wheel_rest_length = 0.28
 suspension_travel = 0.22
@@ -101,6 +99,7 @@ damping_compression = 0.7
 damping_relaxation = 0.85
 wheel_friction_slip = 3.2
 wheel_roll_influence = 0.04
+
 [node name="WheelVisual" type="MeshInstance3D" parent="RearRightWheel"]
 rotation = Vector3(0, 0, 1.5708)
 mesh = SubResource("WheelMesh")

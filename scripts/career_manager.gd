@@ -218,8 +218,18 @@ func assign_owned_driver(index: int) -> bool:
 func hire_default_driver() -> bool:
 	if hired_drivers.size() >= 5 or balance < 15000:
 		return false
-	var driver_number := hired_drivers.size() + 1
+	var driver_number := 1
 	var driver_name := "Company Driver %02d" % driver_number
+	while true:
+		var name_in_use := false
+		for driver in hired_drivers:
+			if str(driver.get("name", "")).to_lower() == driver_name.to_lower():
+				name_in_use = true
+				break
+		if not name_in_use:
+			break
+		driver_number += 1
+		driver_name = "Company Driver %02d" % driver_number
 	hired_drivers.append({"name":driver_name,"salary_per_trip":1800,"status":"available","owned":true})
 	balance -= 15000
 	total_expenses += 15000
@@ -227,7 +237,12 @@ func hire_default_driver() -> bool:
 	return true
 
 func dismiss_driver(index: int) -> bool:
-	if index < 0 or index >= hired_drivers.size() or str(hired_drivers[index].get("status", "available")) == "on trip":
+	if index < 0 or index >= hired_drivers.size():
+		return false
+	var driver_name := str(hired_drivers[index].get("name", ""))
+	if str(hired_drivers[index].get("status", "available")) == "on trip":
+		return false
+	if bool(rented_driver.get("owned", false)) and str(rented_driver.get("name", "")) == driver_name:
 		return false
 	hired_drivers.remove_at(index)
 	save_career()

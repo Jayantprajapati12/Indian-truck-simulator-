@@ -459,7 +459,7 @@ func _update_puncture_risk(delta: float, speed_mps: float) -> void:
 			var candidates: Array[String] = []
 			for wheel in _wheel_nodes:
 				var wheel_name := str(wheel.name)
-				if not wheel_name in punctured_wheels:
+				if not punctured_wheels.has(wheel_name):
 					candidates.append(wheel_name)
 			if not candidates.is_empty():
 				punctured_wheels.append(candidates[_puncture_rng.randi_range(0, candidates.size() - 1)])
@@ -476,4 +476,4 @@ func get_puncture_report() -> String:
 	return "TYRE PUNCTURE: " + ", ".join(punctured_wheels)
 
 func get_maintenance_report() -> String:
-	return "Tyres %.0f%% worn | Oil %.0f%% used | Brakes %.0f%% worn | Engine %.0f%% worn | Gearbox %.0f%% | Suspension %.0f%% | %.0f km\\n%s" % [tyre_wear, 100.0 - oil_condition, brake_wear, engine_wear, transmission_condition, suspension_condition, odometer_km, get_puncture_report()]
+	return "Tyres %.0f%% worn | Oil %.0f%% used | Brakes %.0f%% worn | Engine %.0f%% worn | Gearbox %.0f%% | Suspension %.0f%% | %.0f km\n%s" % [tyre_wear, 100.0 - oil_condition, brake_wear, engine_wear, transmission_condition, suspension_condition, odometer_km, get_puncture_report()]

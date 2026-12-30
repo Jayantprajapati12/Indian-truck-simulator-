@@ -393,7 +393,7 @@ func _update_world_lights() -> void:
 func _build_weather_effects() -> void:
 	rain_particles = GPUParticles3D.new()
 	rain_particles.name = "RainParticles"
-	rain_particles.amount = 180
+	rain_particles.amount = 105
 	rain_particles.lifetime = 1.25
 	rain_particles.emitting = false
 	rain_particles.local_coords = true
@@ -403,15 +403,15 @@ func _build_weather_effects() -> void:
 	rain_process.emission_box_extents = Vector3(12.0, 3.0, 28.0)
 	rain_process.direction = Vector3(0.0, -1.0, 0.0)
 	rain_process.spread = 4.0
-	rain_process.gravity = Vector3(0.0, -22.0, 0.0)
-	rain_process.initial_velocity_min = 17.0
-	rain_process.initial_velocity_max = 23.0
+	rain_process.gravity = Vector3(0.0, -12.0, 0.0)
+	rain_process.initial_velocity_min = 9.0
+	rain_process.initial_velocity_max = 14.0
 	rain_process.scale_min = 0.025
 	rain_process.scale_max = 0.04
 	rain_process.color = Color(0.72, 0.82, 0.9, 0.72)
 	rain_particles.process_material = rain_process
 	var rain_mesh := QuadMesh.new()
-	rain_mesh.size = Vector2(0.025, 0.32)
+	rain_mesh.size = Vector2(0.018, 0.22)
 	var rain_material := StandardMaterial3D.new()
 	rain_material.albedo_color = Color(0.72, 0.82, 0.9, 0.72)
 	rain_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -422,7 +422,7 @@ func _build_weather_effects() -> void:
 
 	snow_particles = GPUParticles3D.new()
 	snow_particles.name = "SnowfallParticles"
-	snow_particles.amount = 150
+	snow_particles.amount = 95
 	snow_particles.lifetime = 5.0
 	snow_particles.emitting = false
 	snow_particles.local_coords = true
@@ -1810,4 +1810,4 @@ func _apply_runtime_graphics_settings() -> void:
 	if is_instance_valid(world_environment) and is_instance_valid(sun):
 		GameSettings.apply_graphics(world_environment.environment, sun, get_viewport())
 	if is_instance_valid(rain_particles):
-		rain_particles.amount = 80 if GameSettings.graphics_quality == "LOW" else 130 if GameSettings.graphics_quality == "MEDIUM" else 180
+		rain_particles.amount = 55 if GameSettings.graphics_quality == "LOW" else 80 if GameSettings.graphics_quality == "MEDIUM" else 105

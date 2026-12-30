@@ -251,7 +251,8 @@ func _spawn_trailer() -> void:
 	hitch.global_position = truck.global_position + Vector3(0, 1.0, 2.5)
 	hitch.node_a = truck.get_path()
 	hitch.node_b = trailer.get_path()
-	trailer.load_cargo(4500.0)
+	var saved_load := float(Career.active_trip.get("weight_kg", 0.0)) if not Career.active_trip.is_empty() else 0.0
+	trailer.load_cargo(saved_load)
 	truck.set_cargo_mass(trailer.mass)
 
 func _spawn_traffic() -> void:
@@ -363,6 +364,8 @@ func _make_hold(root: Control, caption: String, offset: Vector2, button_size: Ve
 func _on_job_button_pressed() -> void:
 	if Career.active_trip.is_empty():
 		Career.accept_next_job()
+		trailer.load_cargo(float(Career.active_trip.get("weight_kg", 0.0)))
+		truck.set_cargo_mass(trailer.mass)
 		job_label.text = Career.get_board_text()
 		job_button.text = "DELIVERY IN PROGRESS"
 		job_button.disabled = true
@@ -430,6 +433,8 @@ func _process(delta: float) -> void:
 			if Career.can_complete_trip():
 				var delivery_result: Dictionary = Career.complete_trip()
 				if bool(delivery_result.get("ok", false)):
+					trailer.load_cargo(0.0)
+					truck.set_cargo_mass(trailer.mass)
 					status_label.text = "DELIVERED | NET ₹%d" % int(delivery_result.get("net", 0))
 		if distance_since_save >= 500.0:
 			GameSave.fuel_litres = truck.fuel_litres
@@ -514,7 +519,7 @@ func _update_on_foot(delta: float) -> void:
 func _spawn_local_guide() -> void:
 	local_guide = Node3D.new()
 	local_guide.name = "VillageRoadGuide"
-	guide_position = truck.global_position + truck.global_transform.basis.x * 7.0 + truck.global_transform.basis.z * 15.0
+	guide_position = truck.global_position + truck.global_transform.basis.x * 7.0 - truck.global_transform.basis.z * 15.0
 	local_guide.global_position = guide_position
 	var person := MeshInstance3D.new()
 	var mesh := CapsuleMesh.new()

@@ -79,7 +79,7 @@ func _physics_process(delta: float) -> void:
 		elif forward_speed > -max_reverse_speed_kmh / 3.6 and fuel_litres > 0.0:
 			engine_force = -(reverse_torque_nm * final_drive_ratio * drivetrain_efficiency / wheel_radius_m) * brake_input
 
-	if Input.is_action_pressed("handbrake"):
+	if controls_enabled and Input.is_action_pressed("handbrake"):
 		brake = maxf(brake, service_brake_power * 1.8)
 
 	if throttle > 0.75 and engine_rpm > upshift_rpm:

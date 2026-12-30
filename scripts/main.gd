@@ -1265,7 +1265,10 @@ func _mat(color: Color) -> StandardMaterial3D:
 func _on_truck_body_entered(body: Node) -> void:
 	if collision_cooldown > 0.0 or not is_instance_valid(truck):
 		return
-	if not body.is_in_group("traffic") and not (body is RigidBody3D) and not (body is StaticBody3D):
+	if body == trailer:
+		return
+	# Static road/terrain contacts must never count as crashes.
+	if not body.is_in_group("traffic") and not (body is RigidBody3D):
 		return
 	var truck_velocity: Vector3 = truck.linear_velocity
 	var obstacle_velocity := Vector3.ZERO

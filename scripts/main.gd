@@ -510,9 +510,10 @@ func _update_vehicle_effects(delta: float) -> void:
 		exhaust_particles.amount = 14 + int(throttle * 28.0 + load_ratio * 12.0)
 		exhaust_particles.emitting = truck.engine_running
 	var spray_active := weather_state == "RAIN" and absf(truck.current_speed_kmh) > 12.0
+	var spray_limit := 16 if GameSettings.graphics_quality == "LOW" else 28 if GameSettings.graphics_quality == "MEDIUM" else 40
 	for spray in tyre_spray_particles:
 		spray.emitting = spray_active
-		spray.amount = clampi(int(absf(truck.current_speed_kmh) * 0.45), 8, 40)
+		spray.amount = clampi(int(absf(truck.current_speed_kmh) * 0.45), 8, spray_limit)
 
 func _check_rollover(delta: float) -> void:
 	if recovery_in_progress or not is_instance_valid(truck):
@@ -1672,3 +1673,5 @@ func _on_fps_selected(index: int) -> void:
 func _apply_runtime_graphics_settings() -> void:
 	if is_instance_valid(world_environment) and is_instance_valid(sun):
 		GameSettings.apply_graphics(world_environment.environment, sun, get_viewport())
+	if is_instance_valid(rain_particles):
+		rain_particles.amount = 80 if GameSettings.graphics_quality == "LOW" else 130 if GameSettings.graphics_quality == "MEDIUM" else 180

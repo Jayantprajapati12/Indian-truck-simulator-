@@ -161,7 +161,7 @@ func hire_driver(driver_name: String) -> bool:
 	return true
 
 func rent_driver(driver_name: String, category: String) -> bool:
-	if not rented_driver.is_empty() or not CATEGORY_RATE_PER_KM.has(category):
+	if not active_trip.is_empty() or not rented_driver.is_empty() or not CATEGORY_RATE_PER_KM.has(category):
 		return false
 	var rent := int(DRIVER_TRIP_RENT.get(category, 3000))
 	if balance < rent:
@@ -171,7 +171,7 @@ func rent_driver(driver_name: String, category: String) -> bool:
 	return true
 
 func assign_owned_driver(index: int) -> bool:
-	if index < 0 or index >= hired_drivers.size() or not rented_driver.is_empty():
+	if not active_trip.is_empty() or index < 0 or index >= hired_drivers.size() or not rented_driver.is_empty():
 		return false
 	var driver: Dictionary = hired_drivers[index]
 	var category := str(get_selected_truck_profile().get("category", "D"))
@@ -192,7 +192,7 @@ func hire_default_driver() -> bool:
 	return true
 
 func dismiss_driver(index: int) -> bool:
-	if index < 0 or index >= hired_drivers.size():
+	if index < 0 or index >= hired_drivers.size() or str(hired_drivers[index].get("status", "available")) == "on trip":
 		return false
 	hired_drivers.remove_at(index)
 	save_career()

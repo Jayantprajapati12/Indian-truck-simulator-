@@ -55,15 +55,14 @@ func accept_next_job() -> bool:
 	return true
 
 func record_trip_distance(distance_km: float) -> void:
-	if active_trip.is_empty() or distance_km <= 0.0:
+	if distance_km <= 0.0:
 		return
-	var old_progress := float(active_trip.progress_km)
+	lifetime_distance_km += distance_km
+	if active_trip.is_empty():
+		return
+	var old_progress := float(active_trip.get("progress_km", 0.0))
 	var new_progress := minf(old_progress + distance_km, float(active_trip.distance_km))
-	var accepted_distance := new_progress - old_progress
 	active_trip["progress_km"] = new_progress
-	lifetime_distance_km += accepted_distance
-	if accepted_distance > 0.0:
-		save_career()
 
 func can_complete_trip() -> bool:
 	return not active_trip.is_empty() and float(active_trip.progress_km) + 0.001 >= float(active_trip.distance_km)

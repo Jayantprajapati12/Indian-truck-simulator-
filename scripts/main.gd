@@ -42,6 +42,7 @@ var rollover_elapsed := 0.0
 var recovery_button: Button
 var recovery_in_progress := false
 var headlight_nodes: Array[SpotLight3D] = []
+var headlight_lenses: Array[MeshInstance3D] = []
 var brake_lamp_materials: Array[StandardMaterial3D] = []
 var reverse_lamp_materials: Array[StandardMaterial3D] = []
 var wiper_pivots: Array[Node3D] = []
@@ -342,6 +343,21 @@ func _build_vehicle_lights() -> void:
 		lamp.visible = false
 		truck.add_child(lamp)
 		headlight_nodes.append(lamp)
+		var lens := MeshInstance3D.new()
+		lens.name = "FrontHeadlightLens"
+		var lens_mesh := BoxMesh.new()
+		lens_mesh.size = Vector3(0.32, 0.18, 0.055)
+		lens.mesh = lens_mesh
+		lens.position = Vector3(side * 0.68, 1.48, -2.06)
+		var lens_material := StandardMaterial3D.new()
+		lens_material.albedo_color = Color(0.82, 0.88, 0.92)
+		lens_material.emission_enabled = true
+		lens_material.emission = Color(0.82, 0.90, 1.0)
+		lens_material.emission_energy_multiplier = 0.75
+		lens.material_override = lens_material
+		lens.visible = false
+		truck.add_child(lens)
+		headlight_lenses.append(lens)
 
 	for side in [-1.0, 1.0]:
 		var brake_lamp := MeshInstance3D.new()
@@ -403,6 +419,8 @@ func _update_wipers(delta: float) -> void:
 func _update_headlights() -> void:
 	for lamp in headlight_nodes:
 		lamp.visible = headlights_on or night_mode
+	for lens in headlight_lenses:
+		lens.visible = headlights_on or night_mode
 	_update_world_lights()
 
 func _update_world_lights() -> void:

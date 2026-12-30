@@ -15,8 +15,8 @@ size = Vector3(2.3, 1.6, 6.8)
 top_radius = 0.48
 bottom_radius = 0.48
 height = 0.32
-radial_segments = 20
-rings = 1
+radial_segments = 48
+rings = 4
 
 [node name="CargoTrailer" type="RigidBody3D"]
 mass = 5200.0

@@ -116,12 +116,12 @@ func _make_rounded_box_mesh(box_size: Vector3, bevel_radius: float, subdivisions
 		Vector3.DOWN, Vector3.FORWARD, Vector3.BACK
 	]
 	var u_axes: Array[Vector3] = [
-		Vector3.BACK, Vector3.FORWARD, Vector3.RIGHT,
+		Vector3.FORWARD, Vector3.BACK, Vector3.RIGHT,
 		Vector3.RIGHT, Vector3.RIGHT, Vector3.LEFT
 	]
 	var v_axes: Array[Vector3] = [
-		Vector3.UP, Vector3.UP, Vector3.BACK,
-		Vector3.FORWARD, Vector3.UP, Vector3.UP
+		Vector3.UP, Vector3.UP, Vector3.FORWARD,
+		Vector3.BACK, Vector3.UP, Vector3.UP
 	]
 	var face_sizes: Array[Vector2] = [
 		Vector2(box_size.z, box_size.y), Vector2(box_size.z, box_size.y),
@@ -140,7 +140,8 @@ func _make_rounded_box_mesh(box_size: Vector3, bevel_radius: float, subdivisions
 		for y in range(subdivisions + 1):
 			for x in range(subdivisions + 1):
 				var uv := Vector2(float(x) / float(subdivisions), float(y) / float(subdivisions))
-				var raw := face_normal * half_size.dot(face_normal) + u_axis * ((uv.x - 0.5) * face_size.x) + v_axis * ((uv.y - 0.5) * face_size.y)
+				var face_extent := half_size.x * absf(face_normal.x) + half_size.y * absf(face_normal.y) + half_size.z * absf(face_normal.z)
+				var raw := face_normal * face_extent + u_axis * ((uv.x - 0.5) * face_size.x) + v_axis * ((uv.y - 0.5) * face_size.y)
 				var clamped := Vector3(
 					clampf(raw.x, -inner.x, inner.x),
 					clampf(raw.y, -inner.y, inner.y),

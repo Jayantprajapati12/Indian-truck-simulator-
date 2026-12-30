@@ -3,17 +3,23 @@ class_name TruckAudio
 
 var engine_player: AudioStreamPlayer
 var horn_player: AudioStreamPlayer
+var horn_players: Array[AudioStreamPlayer] = []
+var horn_mode := 0
 var brake_player: AudioStreamPlayer
 var gear_player: AudioStreamPlayer
 var _engine_running := true
 
 func _ready() -> void:
 	engine_player = _make_player("DieselEngine", _make_loop(110.0, 0.42, 3), -13.0)
-	horn_player = _make_player("TruckHorn", _make_tone(392.0, 0.8, 2), -5.0)
+	horn_player = _make_player("TruckHornSingleTone", _make_tone(392.0, 0.8, 2), -5.0)
+	var dual_horn := _make_player("TruckHornDualTone", _make_dual_horn(0.95), -5.0)
+	var air_horn := _make_player("TruckAirHorn", _make_air_horn(1.15), -4.0)
+	horn_players = [horn_player, dual_horn, air_horn]
 	brake_player = _make_player("AirBrake", _make_noise_burst(0.22), -10.0)
 	gear_player = _make_player("GearShift", _make_shift_sound(), -9.0)
 	add_child(engine_player)
-	add_child(horn_player)
+	for horn in horn_players:
+		add_child(horn)
 	add_child(brake_player)
 	add_child(gear_player)
 	engine_player.play()
@@ -25,8 +31,31 @@ func update_engine(rpm: float, throttle: float, running: bool) -> void:
 	engine_player.volume_db = lerpf(-23.0, -9.0, clampf(throttle, 0.0, 1.0)) if running else -80.0
 
 func play_horn() -> void:
-	if not horn_player.playing:
-		horn_player.play()
+	var selected := horn_players[horn_mode]
+	if not selected.playing:
+		selected.play()
+
+func cycle_horn() -> String:
+	horn_mode = (horn_mode + 1) % horn_players.size()
+	return ["Single-tone Indian horn", "Dual-tone truck horn", "Air-horn style"][horn_mode]
+
+func get_horn_mode_name() -> String:
+	return ["Single-tone", "Dual-tone", "Air-horn"][horn_mode]
+
+func _make_dual_horn(duration: float) -> AudioStreamWAV:
+	return _make_pcm(duration, func(t: float) -> float:
+		var envelope := minf(1.0, t * 24.0) * minf(1.0, (duration - t) * 4.0)
+		return (sin(TAU * 370.0 * t) * 0.22 + sin(TAU * 466.0 * t) * 0.20) * envelope
+	, false)
+
+func _make_air_horn(duration: float) -> AudioStreamWAV:
+	return _make_pcm(duration, func(t: float) -> float:
+		var envelope := minf(1.0, t * 18.0) * minf(1.0, (duration - t) * 3.0)
+		var fundamental := sin(TAU * 147.0 * t) * 0.30
+		var overtone := sin(TAU * 220.0 * t) * 0.16
+		var rasp := sin(TAU * 440.0 * t) * 0.045
+		return (fundamental + overtone + rasp) * envelope
+	, false)
 
 func play_air_brake() -> void:
 	brake_player.play()

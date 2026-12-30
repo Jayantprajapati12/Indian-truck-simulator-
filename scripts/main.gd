@@ -614,7 +614,7 @@ func _build_exhaust_effect() -> void:
 	truck.add_child(exhaust_particles)
 
 func _update_terrain_tracks() -> void:
-	if not truck.road_surface_name in ["Kachha dirt", "Wet mud", "Loose gravel", "Kachha gravel"]:
+	if truck.road_surface_name not in ["Kachha dirt", "Wet mud", "Loose gravel", "Kachha gravel"]:
 		terrain_track_last_position = truck.global_position
 		return
 	if truck.global_position.distance_to(terrain_track_last_position) < 1.35:

@@ -8,7 +8,7 @@
 - [x] Steering, service brake, reverse, handbrake and touch controls
 - [x] Continuous streamed world chunks with overlapping forward visibility and behind-player cleanup
 - [x] Asphalt highway, lane markings, shoulders and road-edge markings across streamed sections
-- [x] Procedural village, city and farmland roadside layouts with houses, shopfronts, signs, trees and dhaba placeholders
+- [x] Procedural village, city and farmland roadside layouts with houses, shopfronts, signs, trees, dhaba and parked-car placeholders
 - [x] Side-road branches with dirt, gravel and stone-like surfaces and visible aggregate/ruts
 - [x] Animated water surface shader and pond/canal/bridge-scene foundations
 - [x] Basic moving two-way traffic actors

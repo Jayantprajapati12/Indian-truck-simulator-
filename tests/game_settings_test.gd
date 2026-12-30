@@ -11,6 +11,13 @@ func _initialize() -> void:
 	assert(settings.graphics_quality == "ULTRA", "Unsupported quality values must be ignored")
 	settings.set_graphics_quality("LOW")
 	assert(settings.graphics_quality == "LOW", "Supported quality values must be accepted")
+	assert(settings.quality_int(10, 20, 30, 40) == 10, "LOW quality budget must be selected")
+	settings.set_graphics_quality("MEDIUM")
+	assert(settings.quality_int(10, 20, 30, 40) == 20, "MEDIUM quality budget must be selected")
+	settings.set_graphics_quality("HIGH")
+	assert(settings.quality_int(10, 20, 30, 40) == 30, "HIGH quality budget must be selected")
+	settings.set_graphics_quality("ULTRA")
+	assert(settings.quality_int(10, 20, 30, 40) == 40, "ULTRA quality budget must be selected")
 	settings.target_fps = 60
 	settings.set_target_fps(45)
 	assert(settings.target_fps == 60, "Unsupported frame-rate caps must be ignored")

@@ -242,10 +242,28 @@ func _build_environment() -> void:
 	env.glow_enabled = true
 	env.glow_intensity = 0.32
 	env.glow_strength = 0.55
+	# Mobile-safe distance fog; true volumetric fog is not supported by this renderer.
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.66, 0.75, 0.82)
+	env.fog_sun_scatter = 0.18
+	env.fog_density = 0.0018
+	env.fog_aerial_perspective = 0.42
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_BG
 	env.ambient_light_sky_contribution = 0.72
 	world_environment.environment = env
 	add_child(world_environment)
+
+	# One local cubemap reflection probe improves nearby vehicle and wet-road reflections.
+	# It is deliberately not described as planar reflection: Godot's mobile renderer
+	# does not provide a real-time planar reflection pass here.
+	var road_reflection := ReflectionProbe.new()
+	road_reflection.name = "LocalRoadReflectionProbe"
+	road_reflection.position = Vector3(0.0, 3.0, -10.0)
+	road_reflection.size = Vector3(34.0, 14.0, 48.0)
+	road_reflection.intensity = 0.72
+	road_reflection.max_distance = 65.0
+	road_reflection.update_mode = ReflectionProbe.UPDATE_ONCE
+	add_child(road_reflection)
 
 	sun = DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-42, -25, 0)
@@ -2109,6 +2127,8 @@ func _toggle_day_night() -> void:
 	world_environment.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	world_environment.environment.ambient_light_color = Color(0.20, 0.25, 0.39) if night_mode else Color(0.62, 0.68, 0.78)
 	world_environment.environment.ambient_light_energy = 0.42 if night_mode else 0.7
+	world_environment.environment.fog_light_color = Color(0.075, 0.095, 0.16) if night_mode else Color(0.66, 0.75, 0.82)
+	world_environment.environment.fog_density = 0.0022 if night_mode else 0.0018
 	world_environment.environment.background_color = Color(0.018, 0.028, 0.065) if night_mode else Color(0.62, 0.75, 0.88)
 	sky_material.sky_top_color = Color(0.008, 0.014, 0.045) if night_mode else Color(0.12, 0.32, 0.62)
 	sky_material.sky_horizon_color = Color(0.035, 0.055, 0.11) if night_mode else Color(0.62, 0.75, 0.88)

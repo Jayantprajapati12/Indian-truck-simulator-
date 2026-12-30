@@ -74,6 +74,7 @@ func _ready() -> void:
 			var wheel_name := str(wheel.name)
 			var puncture_factor := 0.24 if wheel_name in punctured_wheels else 1.0
 			wheel.wheel_friction_slip = road_friction_slip * puncture_factor
+	_apply_rounded_body_meshes()
 	_build_truck_detail_meshes()
 	_apply_procedural_pbr_paint()
 
@@ -105,6 +106,72 @@ func _apply_procedural_pbr_paint() -> void:
 			var panel := details.get_node_or_null(NodePath(panel_name)) as MeshInstance3D
 			if panel != null and panel_name == "FrontBumper":
 				panel.material_override = paint
+
+func _make_rounded_box_mesh(box_size: Vector3, bevel_radius: float, subdivisions: int = 8) -> ArrayMesh:
+	var half_size := box_size * 0.5
+	var radius := clampf(bevel_radius, 0.01, minf(half_size.x, minf(half_size.y, half_size.z)) * 0.45)
+	var inner := half_size - Vector3.ONE * radius
+	var normals: Array[Vector3] = [
+		Vector3.RIGHT, Vector3.LEFT, Vector3.UP,
+		Vector3.DOWN, Vector3.FORWARD, Vector3.BACK
+	]
+	var u_axes: Array[Vector3] = [
+		Vector3.BACK, Vector3.FORWARD, Vector3.RIGHT,
+		Vector3.RIGHT, Vector3.RIGHT, Vector3.LEFT
+	]
+	var v_axes: Array[Vector3] = [
+		Vector3.UP, Vector3.UP, Vector3.BACK,
+		Vector3.FORWARD, Vector3.UP, Vector3.UP
+	]
+	var face_sizes: Array[Vector2] = [
+		Vector2(box_size.z, box_size.y), Vector2(box_size.z, box_size.y),
+		Vector2(box_size.x, box_size.z), Vector2(box_size.x, box_size.z),
+		Vector2(box_size.x, box_size.y), Vector2(box_size.x, box_size.y)
+	]
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for face_index in range(normals.size()):
+		var face_normal := normals[face_index]
+		var u_axis := u_axes[face_index]
+		var v_axis := v_axes[face_index]
+		var face_size := face_sizes[face_index]
+		var grid: Array[Vector3] = []
+		var grid_normals: Array[Vector3] = []
+		for y in range(subdivisions + 1):
+			for x in range(subdivisions + 1):
+				var uv := Vector2(float(x) / float(subdivisions), float(y) / float(subdivisions))
+				var raw := face_normal * half_size.dot(face_normal) + u_axis * ((uv.x - 0.5) * face_size.x) + v_axis * ((uv.y - 0.5) * face_size.y)
+				var clamped := Vector3(
+					clampf(raw.x, -inner.x, inner.x),
+					clampf(raw.y, -inner.y, inner.y),
+					clampf(raw.z, -inner.z, inner.z)
+				)
+				var outward := raw - clamped
+				var normal := outward.normalized() if outward.length_squared() > 0.000001 else face_normal
+				grid.append(clamped + normal * radius)
+				grid_normals.append(normal)
+		for y in range(subdivisions):
+			for x in range(subdivisions):
+				var i0 := y * (subdivisions + 1) + x
+				var i1 := i0 + 1
+				var i2 := i0 + subdivisions + 2
+				var i3 := i0 + subdivisions + 1
+				for vertex_index in [i0, i1, i2, i0, i2, i3]:
+					var local_x := vertex_index % (subdivisions + 1)
+					var local_y := int(vertex_index / (subdivisions + 1))
+					surface.set_normal(grid_normals[vertex_index])
+					surface.set_uv(Vector2(float(local_x) / float(subdivisions), float(local_y) / float(subdivisions)))
+					surface.add_vertex(grid[vertex_index])
+	var rounded_mesh := surface.commit() as ArrayMesh
+	return rounded_mesh
+
+func _apply_rounded_body_meshes() -> void:
+	var cabin := get_node_or_null("Cabin") as MeshInstance3D
+	if cabin != null:
+		cabin.mesh = _make_rounded_box_mesh(Vector3(2.0, 1.55, 1.75), 0.12, 10)
+	var chassis := get_node_or_null("Chassis") as MeshInstance3D
+	if chassis != null:
+		chassis.mesh = _make_rounded_box_mesh(Vector3(2.15, 0.65, 4.5), 0.055, 6)
 
 func _build_truck_detail_meshes() -> void:
 	if get_node_or_null("VisualDetails") != null:

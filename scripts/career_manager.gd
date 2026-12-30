@@ -169,7 +169,7 @@ func install_accessory(accessory_id: String, cost: int) -> bool:
 	return true
 
 func select_truck(truck_id: String) -> bool:
-	if not truck_id in TRUCK_PROFILES or not truck_id in owned_trucks:
+	if not TRUCK_PROFILES.has(truck_id) or not owned_trucks.has(truck_id):
 		return false
 	selected_truck = truck_id
 	save_career()
@@ -211,6 +211,16 @@ func _load_career() -> bool:
 	hired_drivers = cfg.get_value("career", "hired_drivers", hired_drivers)
 	owned_trucks = cfg.get_value("career", "owned_trucks", owned_trucks)
 	selected_truck = str(cfg.get_value("career", "selected_truck", selected_truck))
+	var truck_migrations := {"mid_truck":"bharat_6x2", "heavy_truck":"ashok_8x4", "super_truck":"volvo_fh"}
+	for i in range(owned_trucks.size()):
+		if truck_migrations.has(owned_trucks[i]):
+			owned_trucks[i] = truck_migrations[owned_trucks[i]]
+	if truck_migrations.has(selected_truck):
+		selected_truck = truck_migrations[selected_truck]
+	if not TRUCK_PROFILES.has(selected_truck):
+		selected_truck = "starter_truck"
+	if not owned_trucks.has(selected_truck):
+		owned_trucks.append(selected_truck)
 	total_revenue = int(cfg.get_value("career", "total_revenue", total_revenue))
 	total_expenses = int(cfg.get_value("career", "total_expenses", total_expenses))
 	next_job_number = maxi(1, int(cfg.get_value("career", "next_job_number", next_job_number)))

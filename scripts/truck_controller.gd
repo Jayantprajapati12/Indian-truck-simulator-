@@ -65,11 +65,7 @@ var _puncture_rng := RandomNumberGenerator.new()
 const TRUCK_PAINT_SHADER := preload("res://shaders/truck_paint.gdshader")
 
 func _ready() -> void:
-	if gear_ratios.is_empty():
-		gear_ratios = [3.8, 2.45, 1.62, 1.18, 0.88, 0.68]
-	for index in range(gear_ratios.size()):
-		if not is_finite(gear_ratios[index]) or gear_ratios[index] <= 0.0:
-			gear_ratios[index] = 1.0
+	gear_ratios = sanitize_gear_ratios(gear_ratios)
 	current_gear = clamp_gear_index(current_gear, gear_ratios.size())
 	add_to_group("player_truck")
 	contact_monitor = true
@@ -555,6 +551,14 @@ static func clamp_gear_index(gear: int, gear_count: int) -> int:
 	if gear_count <= 0:
 		return 1
 	return clampi(gear, 1, gear_count)
+
+static func sanitize_gear_ratios(values: Array[float]) -> Array[float]:
+	if values.is_empty():
+		return [3.8, 2.45, 1.62, 1.18, 0.88, 0.68]
+	var sanitized: Array[float] = []
+	for ratio in values:
+		sanitized.append(ratio if is_finite(ratio) and ratio > 0.0 else 1.0)
+	return sanitized
 
 func _torque_at_rpm(rpm: float) -> float:
 	var normalized := clampf((rpm - idle_rpm) / maxf(redline_rpm - idle_rpm, 1.0), 0.0, 1.0)

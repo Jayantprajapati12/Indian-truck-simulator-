@@ -1164,7 +1164,7 @@ func _process(delta: float) -> void:
 		speed_label.text = "%03d km/h" % int(absf(truck.current_speed_kmh))
 		status_label.text = "%s | %s | %s | %s | %s | %s" % ["MANUAL G%d" % truck.current_gear if truck.manual_transmission else "AUTO", "REV" if truck.reverse_selected else "FWD", "NIGHT" if night_mode else "DAY", weather_state, truck.road_surface_name.to_upper(), "PUNCTURE" if not truck.punctured_wheels.is_empty() else "TYRES OK"]
 		rpm_label.text = "ENGINE: %04d RPM" % int(truck.engine_rpm)
-		fuel_label.text = "FUEL: %03d L | LOAD: %.1f T | DRIVER: %.0f%%" % [int(truck.fuel_litres), trailer.cargo_mass_kg / 1000.0, driver_energy]
+		fuel_label.text = "FUEL: %03d L | LOAD: %.1f T | AVG: %.1f km/L | ENERGY: %.0f%%" % [int(truck.fuel_litres), trailer.cargo_mass_kg / 1000.0, truck.get_estimated_average_km_per_litre(), driver_energy]
 		var moved := truck.global_position.distance_to(last_position)
 		if moved < 5.0 and moved > 0.001:
 			distance_since_save += moved
@@ -1270,7 +1270,7 @@ func _try_dhaba_meal() -> bool:
 	var nearest_dhaba: Node3D = null
 	var nearest_distance := 18.0
 	for service in get_tree().get_nodes_in_group("dhaba_service"):
-		if not is_instance_valid(service) or not service is Node3D:
+		if not is_instance_valid(service) or not (service is Node3D):
 			continue
 		var distance := truck.global_position.distance_to((service as Node3D).global_position)
 		if distance < nearest_distance:

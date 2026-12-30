@@ -31,6 +31,15 @@ func _initialize() -> void:
 	manager.active_trip.clear()
 	manager.rented_driver.clear()
 
+	manager.balance = 1000000
+	assert(not manager.buy_truck("unknown_truck", 0), "Unknown truck IDs must not be purchasable")
+	assert(not manager.buy_truck("bharat_6x2", 0), "A caller must not be able to bypass the listed truck price")
+	assert(not manager.buy_truck("bharat_6x2", 650001), "Incorrect purchase prices must be rejected")
+	assert(manager.buy_truck("bharat_6x2", 650000), "A valid owned-fleet purchase must succeed")
+	assert(manager.selected_truck == "bharat_6x2", "A purchased truck must become selected")
+	assert(manager.balance == 350000, "The exact listed truck price must be deducted")
+	assert(not manager.buy_truck("bharat_6x2", 650000), "Duplicate truck purchases must be rejected")
+
 	var available_text: String = manager.get_board_text()
 	assert(not available_text.contains("₹"), "Available job must not reveal payout")
 	assert(not available_text.to_lower().contains("fuel budget"), "Available job must not reveal fuel budget")

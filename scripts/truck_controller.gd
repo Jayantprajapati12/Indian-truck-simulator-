@@ -390,10 +390,13 @@ func _update_indicator_auto_cancel(_delta: float) -> void:
 		return
 	if absf(steering) >= 0.12:
 		_indicator_turn_started = true
-	elif _indicator_turn_started and absf(steering) <= 0.035 and absf(current_speed_kmh) >= 5.0:
+	elif should_auto_cancel_indicator(_indicator_turn_started, steering, current_speed_kmh):
 		indicator_left = false
 		indicator_right = false
 		_indicator_turn_started = false
+
+static func should_auto_cancel_indicator(turn_started: bool, steering_angle: float, speed_kmh: float) -> bool:
+	return turn_started and absf(steering_angle) <= 0.035 and absf(speed_kmh) >= 5.0
 
 func set_road_surface(surface_name: String, friction: float, suspension_scale: float) -> void:
 	road_surface_name = surface_name

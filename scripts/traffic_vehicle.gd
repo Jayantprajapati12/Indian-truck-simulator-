@@ -122,7 +122,7 @@ func _physics_process(delta: float) -> void:
 				# Follow slower traffic while moving toward the outer shoulder, never into the opposing lane.
 				desired_speed = minf(desired_speed, maxf(0.0, (gap - safe_following_gap_m) * 0.55))
 				if gap < detection_distance_m * 0.72 and _lane_change_cooldown <= 0.0:
-					var side_sign := -1.0 if _base_lane_x > 0.0 else 1.0
+					var side_sign := signf(_base_lane_x)
 					var side_origin := global_position + Vector3(side_sign * 1.1, 0.8, 0.0)
 					var side_query := PhysicsRayQueryParameters3D.create(side_origin, side_origin + forward * 12.0)
 					side_query.exclude = [get_rid()]
@@ -187,6 +187,9 @@ func _physics_process(delta: float) -> void:
 	elif _avoidance_offset != 0.0 and _lane_change_cooldown <= 0.0:
 		_avoidance_offset = move_toward(_avoidance_offset, 0.0, lane_return_rate * delta)
 
+
+static func should_recycle_traffic(relative_z: float) -> bool:
+	return relative_z > 155.0 or relative_z < -920.0
 
 static func calculate_signal_approach_speed(signal_distance_m: float, braking_mps2: float, stop_line_offset_m: float = 5.5) -> float:
 	var stopping_gap := signal_distance_m - stop_line_offset_m

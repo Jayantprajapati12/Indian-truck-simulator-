@@ -21,6 +21,8 @@ var distance_since_save := 0.0
 var career_label: Label
 var job_label: Label
 var job_button: Button
+var job_board_panel: PanelContainer
+var job_board_list: VBoxContainer
 var trailer: CargoTrailer
 var world_streamer: IndianWorldStreamer
 var rain_particles: GPUParticles3D
@@ -401,6 +403,7 @@ func _build_hud() -> void:
 	job_button.text = "ACCEPT DELIVERY"
 	job_button.pressed.connect(_on_job_button_pressed)
 	column.add_child(job_button)
+	_build_job_board_panel(layer)
 	var save_button := Button.new()
 	save_button.text = "SAVE / RESUME"
 	save_button.pressed.connect(_toggle_save_panel)
@@ -535,16 +538,76 @@ func _make_action_button_right(root: Control, caption: String, offset: Vector2, 
 	button.pressed.connect(callback)
 	root.add_child(button)
 
+func _build_job_board_panel(layer: CanvasLayer) -> void:
+	job_board_panel = PanelContainer.new()
+	job_board_panel.name = "DeliveryBoard"
+	job_board_panel.position = Vector2(250.0, 90.0)
+	job_board_panel.custom_minimum_size = Vector2(360.0, 440.0)
+	job_board_panel.add_theme_stylebox_override("panel", _panel_style())
+	job_board_panel.visible = false
+	layer.add_child(job_board_panel)
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 6)
+	job_board_panel.add_child(outer)
+	var heading := Label.new()
+	heading.text = "AVAILABLE DELIVERY CONTRACTS"
+	heading.add_theme_font_size_override("font_size", 16)
+	outer.add_child(heading)
+	var note := Label.new()
+	note.text = "Choose one of up to 8 loads within this truck's capacity. Earnings stay hidden until delivery."
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	outer.add_child(note)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	outer.add_child(scroll)
+	job_board_list = VBoxContainer.new()
+	job_board_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(job_board_list)
+	var close_button := Button.new()
+	close_button.text = "CLOSE"
+	close_button.pressed.connect(func(): job_board_panel.visible = false)
+	outer.add_child(close_button)
+
+func _show_job_board() -> void:
+	if not Career.active_trip.is_empty():
+		return
+	for child in job_board_list.get_children():
+		child.queue_free()
+	var offers := Career.get_available_jobs(8)
+	for job in offers:
+		var caption := "%s | %s | %s | %.0f km | %.1f t" % [
+			str(job.get("job_id", "")), str(job.get("route", "")), str(job.get("cargo", "")),
+			float(job.get("distance_km", 0.0)), float(job.get("weight_kg", 0.0)) / 1000.0
+		]
+		var offer_button := Button.new()
+		offer_button.text = caption
+		offer_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		offer_button.custom_minimum_size.y = 48.0
+		offer_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		offer_button.pressed.connect(_accept_selected_job.bind(str(job.get("job_id", ""))))
+		job_board_list.add_child(offer_button)
+	if offers.is_empty():
+		var empty_label := Label.new()
+		empty_label.text = "No contract fits this truck's cargo capacity."
+		job_board_list.add_child(empty_label)
+	job_board_panel.visible = true
+
+func _accept_selected_job(job_id: String) -> void:
+	if not Career.accept_job(job_id):
+		dialogue_label.text = "यह contract अब उपलब्ध नहीं है।"
+		_show_job_board()
+		return
+	job_board_panel.visible = false
+	trailer.load_cargo(float(Career.active_trip.get("weight_kg", 0.0)))
+	truck.set_cargo_mass(trailer.mass)
+	job_label.text = Career.get_board_text()
+	job_button.text = "DELIVERY IN PROGRESS"
+	job_button.disabled = true
+	_save_driving_state()
+
 func _on_job_button_pressed() -> void:
 	if Career.active_trip.is_empty():
-		if not Career.accept_next_job():
-			dialogue_label.text = "इस ट्रक के लिए अभी कोई उपलब्ध डिलीवरी नहीं है।"
-			return
-		trailer.load_cargo(float(Career.active_trip.get("weight_kg", 0.0)))
-		truck.set_cargo_mass(trailer.mass)
-		job_label.text = Career.get_board_text()
-		job_button.text = "DELIVERY IN PROGRESS"
-		job_button.disabled = true
+		_show_job_board()
 
 func _make_action_button(root: Control, caption: String, offset: Vector2, button_size: Vector2, callback: Callable) -> void:
 	var button := Button.new()

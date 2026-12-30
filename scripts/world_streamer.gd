@@ -376,6 +376,13 @@ func _add_city(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
 			var building := _add_box(root, "City building", Vector3(x, h * 0.5 - 0.35, z), Vector3(rng.randf_range(8.0, 12.0), h, rng.randf_range(10.0, 16.0)), _material(Color(0.48 + rng.randf() * 0.12, 0.43, 0.34 + rng.randf() * 0.12)))
 			building.rotation_degrees.y = rng.randf_range(-4.0, 4.0)
 			_add_box(root, "Shopfront", Vector3(x - side * 0.1, 1.0, z - 7.0), Vector3(5.0, 1.8, 0.18), _material(Color(0.20, 0.35, 0.46)))
+			# Repeated inset windows and floor bands add depth to the skyline silhouettes.
+			for floor_index in range(maxi(1, int(h / 3.2) - 1)):
+				var window_y := 2.6 + float(floor_index) * 3.0
+				for window_side in [-1.0, 1.0]:
+					_add_box(root, "City recessed window", Vector3(x + window_side * 2.15, window_y, z - 7.12), Vector3(1.15, 1.35, 0.10), _material(Color(0.08, 0.17, 0.22)))
+					_add_box(root, "City window sill", Vector3(x + window_side * 2.15, window_y - 0.72, z - 7.20), Vector3(1.35, 0.12, 0.16), _material(Color(0.64, 0.61, 0.53)))
+				_add_box(root, "City floor band", Vector3(x, window_y + 1.0, z - 7.10), Vector3(7.8, 0.10, 0.12), _material(Color(0.35, 0.34, 0.31)))
 		for i in range(3):
 			_add_tree(root, Vector3(side * rng.randf_range(13.0, 17.0), 0.0, rng.randf_range(-50.0, 50.0)), rng)
 	_add_box(root, "City footpath left", Vector3(-8.2, -0.13, 0), Vector3(2.0, 0.24, SEGMENT_LENGTH), _material(Color(0.52, 0.50, 0.45)))
@@ -511,7 +518,11 @@ func _add_house(root: Node3D, position: Vector3, rng: RandomNumberGenerator, var
 	var wall_color := Color(0.72, 0.58, 0.40) if variant % 2 == 0 else Color(0.76, 0.70, 0.56)
 	_add_box(root, "Village house walls", position + Vector3(0, height * 0.5, 0), Vector3(width, height, depth), _material(wall_color), true)
 	_add_box(root, "House flat roof", position + Vector3(0, height + 0.16, 0), Vector3(width + 0.4, 0.32, depth + 0.4), _material(Color(0.35, 0.25, 0.18)))
+	_add_box(root, "House roof parapet front", position + Vector3(0.0, height + 0.42, -depth * 0.5), Vector3(width + 0.35, 0.20, 0.18), _material(Color(0.58, 0.48, 0.34)))
+	_add_box(root, "House roof parapet rear", position + Vector3(0.0, height + 0.42, depth * 0.5), Vector3(width + 0.35, 0.20, 0.18), _material(Color(0.58, 0.48, 0.34)))
+	_add_box(root, "House front plinth", position + Vector3(0.0, 0.18, -depth * 0.5 - 0.08), Vector3(width, 0.30, 0.18), _material(Color(0.42, 0.37, 0.29)))
 	_add_box(root, "House door", position + Vector3(0, 1.0, -depth * 0.5 - 0.035), Vector3(0.95, 2.0, 0.08), _material(Color(0.22, 0.13, 0.08)))
+	_add_box(root, "House door lintel", position + Vector3(0.0, 2.08, -depth * 0.5 - 0.08), Vector3(1.18, 0.14, 0.14), _material(Color(0.34, 0.23, 0.14)))
 	for side in [-1.0, 1.0]:
 		var window := MeshInstance3D.new()
 		window.name = "Warm lit house window"
@@ -626,16 +637,30 @@ func _add_dhaba(root: Node3D, position: Vector3, rng: RandomNumberGenerator) -> 
 	root.add_child(service_area)
 
 func _add_tree(root: Node3D, position: Vector3, rng: RandomNumberGenerator) -> void:
-	var height := rng.randf_range(2.5, 4.0)
-	_add_cylinder(root, "Tree trunk", position + Vector3(0, height * 0.5, 0), 0.18, height, _material(Color(0.27, 0.16, 0.08)))
-	var crown := MeshInstance3D.new()
-	var mesh := SphereMesh.new()
-	mesh.radius = rng.randf_range(1.1, 1.8)
-	mesh.height = mesh.radius * 2.0
-	crown.mesh = mesh
-	crown.position = position + Vector3(0, height + mesh.radius * 0.55, 0)
-	crown.material_override = _material(Color(0.12, 0.30 + rng.randf() * 0.10, 0.12))
-	root.add_child(crown)
+	# Layered canopy and visible branch structure replace the single primitive crown.
+	var height := rng.randf_range(2.8, 4.4)
+	var trunk_material := _material(Color(0.25, 0.145, 0.075))
+	var leaf_base := Color(0.10, 0.27 + rng.randf() * 0.12, 0.095)
+	_add_cylinder(root, "Tree trunk", position + Vector3(0, height * 0.5, 0), 0.20, height, trunk_material)
+	for branch_index in range(3):
+		var angle := float(branch_index) * TAU / 3.0 + rng.randf_range(-0.25, 0.25)
+		var branch := _add_cylinder(root, "Tree branch", position + Vector3(cos(angle) * 0.62, height * 0.78, sin(angle) * 0.62), 0.075, 1.45, trunk_material)
+		branch.rotation.z = cos(angle) * 0.62
+		branch.rotation.x = sin(angle) * 0.62
+	for crown_index in range(5):
+		var angle := float(crown_index) * TAU / 5.0
+		var radius := rng.randf_range(0.85, 1.35)
+		var crown := MeshInstance3D.new()
+		crown.name = "Layered tree foliage"
+		var mesh := SphereMesh.new()
+		mesh.radius = rng.randf_range(0.82, 1.18)
+		mesh.height = mesh.radius * 2.0
+		mesh.radial_segments = 12
+		mesh.rings = 8
+		crown.mesh = mesh
+		crown.position = position + Vector3(cos(angle) * radius * 0.55, height + rng.randf_range(0.35, 1.15), sin(angle) * radius * 0.55)
+		crown.material_override = _material(leaf_base.lerp(Color(0.23, 0.38, 0.12), rng.randf_range(0.0, 0.55)))
+		root.add_child(crown)
 
 func _add_shrub(root: Node3D, position: Vector3, rng: RandomNumberGenerator) -> void:
 	var shrub := MeshInstance3D.new()

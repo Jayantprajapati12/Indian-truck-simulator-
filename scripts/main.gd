@@ -131,7 +131,7 @@ func _build_road() -> void:
 
 func _spawn_truck() -> void:
 	truck = TRUCK_SCENE.instantiate() as TruckController
-	truck.position = Vector3(0, 1.0, 4.0)
+	truck.position = Vector3(0, 0.1, 4.0)
 	add_child(truck)
 	camera = Camera3D.new()
 	camera.name = "ChaseCamera"
@@ -151,7 +151,7 @@ func _spawn_traffic() -> void:
 		traffic.travel_direction = direction
 		traffic.lane_center_x = lane_x
 		vehicle.name = "TrafficVehicle_%02d" % i
-		vehicle.position = Vector3(lane_x, 0.0, -45.0 - float(i) * 68.0)
+		vehicle.position = Vector3(lane_x, 0.65, -45.0 - float(i) * 68.0)
 		add_child(vehicle)
 		var body := MeshInstance3D.new()
 		var body_mesh := BoxMesh.new()

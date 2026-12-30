@@ -35,6 +35,8 @@ var moon_visual: MeshInstance3D
 var tyre_spray_particles: Array[GPUParticles3D] = []
 var exhaust_particles: GPUParticles3D
 var dust_particles: GPUParticles3D
+var terrain_track_marks: Array[MeshInstance3D] = []
+var terrain_track_last_position := Vector3.ZERO
 var indicator_lamps: Array[MeshInstance3D] = []
 var indicator_materials: Array[StandardMaterial3D] = []
 var indicator_elapsed := 0.0
@@ -100,6 +102,7 @@ func _ready() -> void:
 		job_button.text = "DELIVERY IN PROGRESS"
 		job_button.disabled = true
 	last_position = truck.global_position
+	terrain_track_last_position = truck.global_position
 	_build_mobile_controls()
 	_spawn_traffic()
 
@@ -609,6 +612,35 @@ func _build_exhaust_effect() -> void:
 	puff.material = smoke_material
 	exhaust_particles.draw_pass_1 = puff
 	truck.add_child(exhaust_particles)
+
+func _update_terrain_tracks() -> void:
+	if not truck.road_surface_name in ["Kachha dirt", "Wet mud", "Loose gravel", "Kachha gravel"]:
+		terrain_track_last_position = truck.global_position
+		return
+	if truck.global_position.distance_to(terrain_track_last_position) < 1.35:
+		return
+	terrain_track_last_position = truck.global_position
+	var side_y := -0.34 if absf(truck.global_position.x) > 7.0 else -0.015
+	var track_material := StandardMaterial3D.new()
+	track_material.albedo_color = Color(0.12, 0.085, 0.052, 0.82) if truck.road_surface_name != "Loose gravel" else Color(0.25, 0.22, 0.17, 0.78)
+	track_material.roughness = 1.0
+	track_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	for side in [-1.0, 1.0]:
+		var mark := MeshInstance3D.new()
+		mark.name = "DynamicTyreTrack"
+		var mesh := BoxMesh.new()
+		mesh.size = Vector3(0.28, 0.018, 1.65)
+		mark.mesh = mesh
+		mark.material_override = track_material
+		mark.global_position = truck.to_global(Vector3(side * 0.94, -0.46, 1.0))
+		mark.global_position.y = side_y
+		mark.global_rotation.y = truck.global_rotation.y
+		add_child(mark)
+		terrain_track_marks.append(mark)
+	while terrain_track_marks.size() > 96:
+		var oldest := terrain_track_marks.pop_front()
+		if is_instance_valid(oldest):
+			oldest.queue_free()
 
 func _build_dust_effects() -> void:
 	dust_particles = GPUParticles3D.new()
@@ -1574,6 +1606,7 @@ func _process(delta: float) -> void:
 		if Input.is_action_just_pressed("cycle_horn"):
 			_cycle_horn_type()
 		_update_vehicle_effects(delta)
+		_update_terrain_tracks()
 		_update_wipers(delta)
 		_check_rollover(delta)
 		speed_label.text = "%03d km/h" % int(absf(truck.current_speed_kmh))

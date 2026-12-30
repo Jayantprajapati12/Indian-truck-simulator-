@@ -14,6 +14,7 @@ var player: Node3D
 var chunks: Dictionary = {}
 var water_material: ShaderMaterial
 var weather_wetness := 0.0
+var night_mode := false
 var road_materials: Array[StandardMaterial3D] = []
 var chunk_road_materials: Dictionary = {}
 
@@ -30,6 +31,12 @@ const ROAD_SURFACES := [
 
 func _ready() -> void:
 	_make_water_material()
+
+func set_night_mode(enabled: bool) -> void:
+	night_mode = enabled
+	for light_node in get_tree().get_nodes_in_group("night_lights"):
+		if is_instance_valid(light_node):
+			light_node.visible = night_mode
 
 func set_weather_wetness(value: float) -> void:
 	weather_wetness = clampf(value, 0.0, 1.0)
@@ -425,6 +432,7 @@ func _add_house(root: Node3D, position: Vector3, rng: RandomNumberGenerator, var
 		interior_light.omni_range = 5.0
 		interior_light.shadow_enabled = false
 		interior_light.add_to_group("night_lights")
+		interior_light.visible = night_mode
 		root.add_child(interior_light)
 
 func _add_street_lights(root: Node3D, rng: RandomNumberGenerator, count: int) -> void:
@@ -442,6 +450,7 @@ func _add_street_lights(root: Node3D, rng: RandomNumberGenerator, count: int) ->
 		lamp.omni_range = 13.0
 		lamp.shadow_enabled = false
 		lamp.add_to_group("night_lights")
+		lamp.visible = night_mode
 		root.add_child(lamp)
 		var bulb := MeshInstance3D.new()
 		var bulb_mesh := SphereMesh.new()

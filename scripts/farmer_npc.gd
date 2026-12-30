@@ -21,3 +21,8 @@ func _process(delta: float) -> void:
 	if _head != null:
 		_head.rotation.y = sin(elapsed * 0.42 + animation_phase) * 0.18
 	rotation.y = sin(elapsed * 0.24 + animation_phase) * 0.08
+	# Slow alternating work-like arm movement; restrained so it reads as idle farming activity.
+	if _left_arm != null:
+		_left_arm.rotation.x = sin(elapsed * 0.72 + animation_phase) * 0.12
+	if _right_arm != null:
+		_right_arm.rotation.x = -sin(elapsed * 0.72 + animation_phase + 0.8) * 0.12

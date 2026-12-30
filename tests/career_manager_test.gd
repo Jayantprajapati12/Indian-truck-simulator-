@@ -63,6 +63,19 @@ func _initialize() -> void:
 	invalid_dispatch["gross"] = 100000001
 	assert(not manager.is_valid_dispatch_record(invalid_dispatch, true), "Unbounded dispatch payouts must be rejected")
 
+	invalid_dispatch = valid_dispatch.duplicate(true)
+	invalid_dispatch["distance_km"] = 5001.0
+	assert(not manager.is_valid_dispatch_record(invalid_dispatch, true), "Unreasonable dispatch distances must be rejected")
+	invalid_dispatch = valid_dispatch.duplicate(true)
+	invalid_dispatch["duration_hours"] = 169.0
+	assert(not manager.is_valid_dispatch_record(invalid_dispatch, true), "Unreasonable dispatch durations must be rejected")
+	invalid_dispatch = valid_dispatch.duplicate(true)
+	invalid_dispatch["finish_at"] = Time.get_unix_time_from_system() + 604801.0
+	assert(not manager.is_valid_dispatch_record(invalid_dispatch, true), "Dispatches scheduled more than seven days ahead must be rejected")
+	invalid_dispatch = valid_dispatch.duplicate(true)
+	invalid_dispatch["driver_cost"] = 100001
+	assert(not manager.is_valid_dispatch_record(invalid_dispatch, true), "Unbounded driver costs must be rejected")
+
 	manager.owned_trucks.append("ashok_8x4")
 	var duplicate_dispatch := valid_dispatch.duplicate(true)
 	var same_truck_dispatch := valid_dispatch.duplicate(true)

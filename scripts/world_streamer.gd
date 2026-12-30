@@ -501,6 +501,8 @@ func _add_street_lights(root: Node3D, rng: RandomNumberGenerator, count: int) ->
 		bulb_material.emission = Color(1.0, 0.70, 0.35)
 		bulb_material.emission_energy_multiplier = 1.5
 		bulb.material_override = bulb_material
+		bulb.add_to_group("night_lights")
+		bulb.visible = night_mode
 		root.add_child(bulb)
 
 func _add_snow_roadside_edges(root: Node3D) -> void:

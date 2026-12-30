@@ -519,6 +519,28 @@ func _add_rough_road_with_potholes(root: Node3D, surface: Dictionary, index: int
 			_add_box(root, "Broken pothole edge", Vector3(pit.x + side * 1.62, -0.12, pit.y), Vector3(0.12, 0.12, 4.2), _material(Color(0.20, 0.19, 0.17)))
 		for end in [-1.0, 1.0]:
 			_add_box(root, "Broken pothole edge", Vector3(pit.x, -0.12, pit.y + end * 2.12), Vector3(3.2, 0.12, 0.12), _material(Color(0.20, 0.19, 0.17)))
+		_add_pothole_sensor(root, pit, surface)
+
+func _add_pothole_sensor(root: Node3D, pit: Vector2, base_surface: Dictionary) -> void:
+	var area := Area3D.new()
+	area.name = "PotholeSurfaceSensor"
+	area.position = Vector3(pit.x, 0.55, pit.y)
+	area.collision_layer = 0
+	area.collision_mask = 1
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(3.2, 2.8, 4.3)
+	collision.shape = shape
+	area.add_child(collision)
+	area.body_entered.connect(func(body: Node3D) -> void:
+		if body is TruckController:
+			(body as TruckController).set_road_surface("Pothole", 0.72, 0.42)
+	)
+	area.body_exited.connect(func(body: Node3D) -> void:
+		if body is TruckController:
+			(body as TruckController).set_road_surface(str(base_surface["name"]), float(base_surface["friction"]), float(base_surface["suspension"]))
+	)
+	root.add_child(area)
 
 func _add_speed_breaker(root: Node3D, index: int) -> void:
 	var z := 18.0 if posmod(index, 2) == 0 else -22.0

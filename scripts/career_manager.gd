@@ -528,34 +528,30 @@ func _load_career() -> bool:
 	var cfg := ConfigFile.new()
 	if cfg.load(SAVE_PATH) != OK:
 		return false
-	balance = int(cfg.get_value("career", "balance", balance))
-	completed_trips = maxi(0, int(cfg.get_value("career", "completed_trips", completed_trips)))
-	lifetime_distance_km = maxf(0.0, float(cfg.get_value("career", "lifetime_distance_km", lifetime_distance_km)))
-	active_trip = cfg.get_value("career", "active_trip", active_trip)
-	hired_drivers = cfg.get_value("career", "hired_drivers", hired_drivers)
-	owned_trucks = cfg.get_value("career", "owned_trucks", owned_trucks)
-	selected_truck = str(cfg.get_value("career", "selected_truck", selected_truck))
+	balance = int(_safe_career_number(cfg.get_value("career", "balance", balance), float(balance), -2000000000.0, 2000000000.0))
+	completed_trips = int(_safe_career_number(cfg.get_value("career", "completed_trips", completed_trips), float(completed_trips), 0.0, 2000000000.0))
+	lifetime_distance_km = _safe_career_number(cfg.get_value("career", "lifetime_distance_km", lifetime_distance_km), lifetime_distance_km, 0.0, 1000000000.0)
+	var loaded_trucks: Variant = cfg.get_value("career", "owned_trucks", owned_trucks)
+	owned_trucks = loaded_trucks if loaded_trucks is Array else ["starter_truck"]
+	var loaded_selected: Variant = cfg.get_value("career", "selected_truck", selected_truck)
+	selected_truck = str(loaded_selected) if loaded_selected is String else "starter_truck"
 	var truck_migrations := {"mid_truck":"bharat_6x2", "heavy_truck":"ashok_8x4", "super_truck":"volvo_fh"}
 	for i in range(owned_trucks.size()):
-		if truck_migrations.has(owned_trucks[i]):
+		if owned_trucks[i] is String and truck_migrations.has(owned_trucks[i]):
 			owned_trucks[i] = truck_migrations[owned_trucks[i]]
 	if truck_migrations.has(selected_truck):
 		selected_truck = truck_migrations[selected_truck]
-	if not TRUCK_PROFILES.has(selected_truck):
-		selected_truck = "starter_truck"
-	if not owned_trucks.has(selected_truck):
-		owned_trucks.append(selected_truck)
-	total_revenue = int(cfg.get_value("career", "total_revenue", total_revenue))
-	total_expenses = int(cfg.get_value("career", "total_expenses", total_expenses))
-	next_job_number = maxi(1, int(cfg.get_value("career", "next_job_number", next_job_number)))
-	owned_accessories = cfg.get_value("career", "owned_accessories", owned_accessories)
-	rented_driver = cfg.get_value("career", "rented_driver", rented_driver)
-	driver_dispatches = cfg.get_value("career", "driver_dispatches", driver_dispatches)
-	_sanitize_driver_dispatches()
-	if not active_trip.is_empty():
-		if not active_trip.has("progress_km") or not active_trip.has("distance_km"):
-			active_trip.clear()
-		else:
-			active_trip["progress_km"] = clampf(float(active_trip.progress_km), 0.0, float(active_trip.distance_km))
+	total_revenue = int(_safe_career_number(cfg.get_value("career", "total_revenue", total_revenue), float(total_revenue), 0.0, 2000000000.0))
+	total_expenses = int(_safe_career_number(cfg.get_value("career", "total_expenses", total_expenses), float(total_expenses), 0.0, 2000000000.0))
+	next_job_number = int(_safe_career_number(cfg.get_value("career", "next_job_number", next_job_number), float(next_job_number), 1.0, float(maxi(1, job_templates.size()))))
+	var loaded_accessories: Variant = cfg.get_value("career", "owned_accessories", owned_accessories)
+	owned_accessories = loaded_accessories if loaded_accessories is Array else []
+	var loaded_rental: Variant = cfg.get_value("career", "rented_driver", rented_driver)
+	rented_driver = loaded_rental if loaded_rental is Dictionary else {}
+	var loaded_dispatches: Variant = cfg.get_value("career", "driver_dispatches", driver_dispatches)
+	driver_dispatches = loaded_dispatches if loaded_dispatches is Array else []
+	var loaded_active: Variant = cfg.get_value("career", "active_trip", active_trip)
+	active_trip = loaded_active if loaded_active is Dictionary else {}
+	_sanitize_career_state()
 	settle_driver_dispatches()
 	return true

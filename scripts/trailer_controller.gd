@@ -68,8 +68,15 @@ func _physics_process(delta: float) -> void:
 		0.0,
 		-local_acceleration.z * cargo_mass_kg * 0.08
 	)
+	# Restraint straps resist excessive load movement instead of allowing an
+	# unrestricted cargo offset to build up during braking and cornering.
+	var restraint_force := global_transform.basis * Vector3(
+		-_cargo_offset.x * cargo_mass_kg * 0.35,
+		0.0,
+		-_cargo_offset.z * cargo_mass_kg * 0.35
+	)
 	if cargo_mass_kg > 0.0:
-		apply_force(shifted_force, global_transform.basis * _cargo_offset)
+		apply_force(shifted_force + restraint_force, global_transform.basis * _cargo_offset)
 
 	# Resist excessive roll and yaw without locking the trailer articulation.
 	var local_angular := global_transform.basis.inverse() * angular_velocity

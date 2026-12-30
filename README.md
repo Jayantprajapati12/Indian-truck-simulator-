@@ -5,6 +5,8 @@ An Android-focused Indian truck driving simulator prototype built with Godot 4.3
 ## Current systems in code
 - Procedural environment detail pass: layered multi-clump tree canopies with visible branches, village-house roof parapets/door trim, multi-floor city windows and facade bands; farmer NPCs have restrained idle work-like arm motion.
 - Continuous streamed Indian roads and procedural village, city and farmland scenery, with crop rows, lightly animated farmer figures, streetlight poles and illuminated house windows.
+- Driving navigation HUD adds a local T-junction distance cue and warns when a side road is close; it deliberately does not claim turn-by-turn destination routing because the current road world is a repeating procedural layout rather than a surveyed GPS road graph.
+- FOG and COLD weather add low-cost near-field mist particles on top of distance fog. This is a mobile-friendly atmospheric approximation, not true volumetric fog.
 - Graphics: 1920×1080 logical design viewport, 4× 3D MSAA, FXAA, anisotropic texture filtering and LOW / MEDIUM / HIGH / ULTRA quality presets; ULTRA increases shadow distance, glow and particle detail. These settings are not a promise of native 1080p output on every phone.
 - Mobile GPU scaling is now controlled by the quality preset: LOW 72%, MEDIUM 82%, HIGH 90%, ULTRA 100% 3D render scale, with matching shadow distance, fog density, glow and MSAA adjustments. This reduces pixel shading load on weaker Android GPUs; actual frame rate and thermal behaviour still require device profiling.
 - Truck exterior detail pass includes PBR metallic paint, glazing, grille slats, lamps, mirror faces, cabin dashboard/seats/steering wheel, chassis rails, wheel guards, splash flaps, roof markers and rear tow plate.

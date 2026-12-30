@@ -3,7 +3,7 @@ class_name CargoTrailer
 
 @export var empty_mass_kg := 5200.0
 @export var cargo_mass_kg := 0.0
-@export var max_cargo_mass_kg := 25000.0
+@export var max_cargo_mass_kg := 35000.0
 @export var brake_strength := 2.4
 
 var wheel_visuals: Array[MeshInstance3D] = []

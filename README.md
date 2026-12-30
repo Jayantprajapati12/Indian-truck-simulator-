@@ -45,6 +45,8 @@ A manual-only Godot validation workflow is configured to import/parse the projec
 - Freight route distances and completion are career progression data; full road-network navigation and destination depots remain future work.
 - Timed red/amber/green signals now control basic traffic stopping at village T-junctions. Cross-traffic right-of-way, safe overtaking and fully planned multi-lane route changes remain incomplete. Traffic vehicles are recycled within a bounded corridor to maintain a continuous ambient stream.
 - Trailer spring forces, restrained cargo shift and braking are simulation approximations and need runtime tuning.
+- Flooded-road and wet-mud resistance is a stable shallow-water drag approximation with splash particles and accumulated visual mud; it is not a full fluid solver, buoyancy model, deformable mud simulation or per-wheel water displacement.
+- The mini-map is a local road/traffic overview with nearby junction branches, not a full GPS route graph; contract destinations still lack world-coordinate depot navigation.
 - Synthesized engine/horn/brake/gear sounds are placeholders, not recorded vehicle audio.
 - Crane recovery now animates a cable and hook, but the lift is not a physically tensioned winch simulation.
 - Farmer and crop visuals, night lighting and weather effects are procedural prototypes; farmer animation is idle-only, with no walking, work tasks or traffic-aware navigation. Lighting quality and mobile touch layout need real-device testing.

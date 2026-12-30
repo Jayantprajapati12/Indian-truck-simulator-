@@ -1491,7 +1491,7 @@ func _on_toll_gate_reached(_gate: Area3D) -> void:
 	if Career.pay_maintenance(TOLL_FEE):
 		dialogue_label.text = "टोल भुगतान: ₹%d" % TOLL_FEE
 	else:
-		dialogue_label.text = "टोल शुल्क ₹%d के लिए पर्याप्त पैसे नहीं हैं।"
+		dialogue_label.text = "टोल शुल्क ₹%d के लिए पर्याप्त पैसे नहीं हैं।" % TOLL_FEE
 	career_label.text = "CASH: ₹%d | TRIPS: %d" % [Career.balance, Career.completed_trips]
 
 func _try_refuel() -> bool:

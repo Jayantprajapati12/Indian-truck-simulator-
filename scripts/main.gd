@@ -1298,8 +1298,9 @@ func _build_mobile_controls() -> void:
 	_make_action_button(root, "◴", Vector2(140, -425), Vector2(110, 48), _toggle_cruise_control)
 	_build_virtual_steering(root)
 	var horn := Button.new()
-	horn.text = "♬"
+	horn.text = "≋"
 	horn.tooltip_text = "हॉर्न"
+	_apply_control_icon(horn, "≋")
 	horn.custom_minimum_size = Vector2(82, 58)
 	horn.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	horn.position = Vector2(-100, -178)

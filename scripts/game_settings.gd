@@ -29,6 +29,17 @@ func set_target_fps(value: int) -> void:
 	Engine.max_fps = target_fps
 	_save()
 
+func quality_int(low_value: int, medium_value: int, high_value: int, ultra_value: int) -> int:
+	match graphics_quality:
+		"LOW":
+			return low_value
+		"MEDIUM":
+			return medium_value
+		"ULTRA":
+			return ultra_value
+		_:
+			return high_value
+
 func apply_graphics(environment: Environment, sun: DirectionalLight3D, viewport: Viewport) -> void:
 	# Render scale is a real GPU workload control, unlike changing the UI viewport size.
 	# Keep the default HIGH preset slightly below native 3D resolution for mobile headroom.

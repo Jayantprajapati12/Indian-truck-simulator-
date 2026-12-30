@@ -60,3 +60,14 @@
 - Added 100 generated freight contracts across ten route pairs and ten cargo categories. Contract previews filter loads by the selected truck's rated capacity.
 - Added four engine/capacity profiles, purchase options, a garage service panel, oil/brake/tyre/engine wear, tyre replacement, premium tyre grip and LED headlight upgrades.
 - Limitations: purchased truck profiles currently change performance and rated cargo capacity but still use the same placeholder truck model; accessory inventory is limited; driver-specific maintenance, detailed engine component failures, tyre models and cargo dynamics remain unfinished. No APK export or runtime validation was performed.
+
+
+## Separate save, garage, freight classes and driver management
+- Added a dedicated Save / Resume panel separate from the Garage. Manual local save is available, while the five-second checkpoint and application-pause save remain active.
+- Garage is split into Service, Accessories, Fleet A-D and Drivers tabs.
+- Fleet classes and freight rates: A ₹190/km, B ₹155/km, C ₹125/km and D ₹95/km. Current grouping: A = Volvo FH16, Scania S770, MAN TGX; B = BharatBenz 4228T, Ashok Leyland 4825, Mercedes-Benz Actros; C = DAF XF, Iveco S-Way, Renault Trucks T, Volvo FM; D = Tata 4018, Eicher Pro. Contract gross payout is calculated from the selected truck class plus cargo weight.
+- Service options include engine oil, brakes, tyres, engine, gearbox and suspension. Tyre grip, braking force, engine output, gearbox efficiency, suspension response and estimated fuel average are affected by wear. Fuel consumption increases as engine, oil and tyre condition deteriorate.
+- Accessory shop currently includes premium tyres, LED headlights, front bull bar, roof accessory bar and mirror upgrade. Purchased accessory ownership is saved and restored.
+- Driver options include hiring a company driver (₹15,000 hiring fee, ₹1,800 per completed trip), reserving a category-priced rental driver for the player's next delivery (A ₹6,500, B ₹5,200, C ₹4,000, D ₹3,000), and assigning hired drivers to the next player delivery.
+- Remote dispatch can send an available hired driver on another owned truck. Each dispatch stores the truck, route, class, estimated duration and costs; completion is settled against real elapsed time and remains saved while the game is closed.
+- These are gameplay/economy prototypes. Remote driver dispatches use estimated travel-time calculations rather than a simulated second 3D vehicle on the road. Accessory geometry and vehicle profiles still need richer model assets and on-device visual testing.

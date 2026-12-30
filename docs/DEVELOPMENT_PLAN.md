@@ -1,48 +1,47 @@
 # Indian Truck Simulator — implementation roadmap
 
-## Implemented in repository (not yet runtime-verified)
-- [x] Godot 4 project scaffold and mobile GL Compatibility renderer
-- [x] VehicleBody3D truck with four suspension/traction wheel nodes
-- [x] Torque-curve engine model and automatic six-speed transmission logic
-- [x] Fuel use, cargo mass adjustment, basic engine/brake wear variables and refuelling API
-- [x] Steering, service brake, reverse, handbrake and touch controls
-- [x] Continuous streamed world chunks with overlapping forward visibility and behind-player cleanup
-- [x] Asphalt highway, lane markings, shoulders and road-edge markings across streamed sections
-- [x] Procedural village, city and farmland roadside layouts with houses, shopfronts, signs, trees, dhaba and parked-car placeholders
-- [x] Side-road branches with dirt, gravel and stone-like surfaces and visible aggregate/ruts
-- [x] Animated water surface shader and pond/canal/bridge-scene foundations
-- [x] Basic moving two-way traffic actors
-- [x] Chase/cabin camera toggle and day/night lighting toggle
-- [x] Offline ConfigFile career save foundation
-- [x] RigidBody3D cargo trailer with configurable cargo mass and pin-joint hitch foundation
-- [x] RPM, fuel, load and career distance HUD; indicator controls
+## Implemented in repository (code present; runtime not yet verified)
+- [x] Godot 4 Android-oriented project using the mobile GL Compatibility renderer
+- [x] VehicleBody3D truck foundation with four wheel nodes, steering, torque-curve engine and automatic six-speed transmission
+- [x] Fuel consumption, cargo/load mass adjustment, refuelling API and basic wear variables
+- [x] Touch controls, chase/cabin camera toggle, day/night toggle and separate headlight controls
+- [x] Continuous streamed road sections with forward generation and behind-player cleanup
+- [x] Procedural rural, village, city and farmland scenery, houses, shopfronts, signs, dhaba and parked vehicle placeholders
+- [x] Highway surface types: asphalt, patched asphalt, rough asphalt and loose gravel; surface-dependent friction and suspension settings
+- [x] Collidable recessed pothole sections and raised speed breakers
+- [x] Dirt, gravel and stone-like side-road foundations; junction navigation is not yet implemented
+- [x] Animated water shader and pond/canal/bridge foundations
+- [x] Basic two-way traffic with forward obstacle detection and braking response
+- [x] Rain particle effect and fog mode; wet-weather tyre-grip reduction
+- [x] Offline ConfigFile save foundation
+- [x] Cargo trailer with four wheel visuals/collision shapes, wheel rotation, braking response and pin-joint hitch foundation
+- [x] RPM, fuel, load, road surface, weather and career HUD indicators
+- [x] Offline contract board and career accounting foundation, including delivery progress, payouts, hired-driver roster and truck ownership data
 
-- [x] Offline career manager with persistent contract acceptance, distance progress, payout and fuel-budget accounting
-- [x] Contract board HUD showing the current offer or active delivery
-- [x] Hire/dismiss driver roster foundation
-- [x] Truck ownership and purchase economy foundation
+## Remaining major work
+1. Validate and tune vehicle/trailer physics on-device; add suspension travel tuning, trailer articulation stability, proper trailer axle/suspension and brake distribution.
+2. Replace placeholder truck, trailer, cars, buses and buildings with detailed original 3D models, interiors, mirrors, lights, materials and optimized LODs.
+3. Implement actual audio: diesel engine load/RPM layers, gear changes, air brakes, horns, indicators, tyre/road noise, rain and ambient traffic.
+4. Expand traffic AI: lane discipline, safe following distance, turn signals, overtaking rules, junctions, traffic lights, buses, motorcycles, tractors and pedestrian-safe zones.
+5. Build navigable road network and route guidance: real junctions, city streets, village links, toll plazas, fuel stations, weighbridges, depots, dhabas and destination triggers.
+6. Add weather depth: wet-road visuals, puddles, tyre spray, wipers, changing visibility, weather transitions and water interaction.
+7. Add mountain/ghat roads, elevation, curves, bridges, tunnels, drainage, roadworks and roadside details.
+8. Complete career gameplay: garage UI, truck purchase/sale, customization, cargo selection/loading, driver assignment, parallel hired-driver trips, fuel/service stops, repair and operating expenses.
+9. Add save migration/versioning, settings, graphics quality options, control remapping and accessibility.
+10. Profile frame time, memory and chunk generation on the target Android phone; optimize before increasing world density.
 
-## Next implementation blocks
-1. Validate truck/trailer articulation and tune stability; add actual trailer wheels and brake response.
-2. Add driver assignment and parallel hired-driver trips, route map and actual depot/fuel-stop gameplay.
-3. Upgrade traffic to lane-following with headway, braking, turn signals and collision avoidance.
-4. Expand the streamed world with authored Indian asset models, working village/city traffic, toll plazas, bridges over water, ghats, road surface decals, drainage, rain puddles and detailed roadside props.
-5. Add rain/wet grip, fog, complete day-night cycle and audio.
-6. Add detailed truck assets, interior, mirrors, lights, customization and LOD/texture optimization.
-7. Run Godot headless validation, then test on target Android phone; export APK only after successful validation.
+## Known limitations
+- All current scenery and vehicle models are prototype placeholder geometry, not photorealistic assets.
+- Traffic obstacle braking is a simple ray-based prototype; it is not a complete Indian traffic simulation and has not been runtime-tested.
+- Rain and fog are visual prototypes. Wetness reduces the configured tyre friction value, but puddle physics, tyre spray, wipers and water interaction are not implemented.
+- Potholes and speed breakers have collision geometry, but their impact and suspension response need in-game tuning.
+- Trailer wheel visuals and collision shapes exist, but independent axle suspension and a physically accurate multi-axle braking system do not.
+- Side roads are not yet connected to a navigable route graph.
+- Contract distances are career data; there is no complete route/destination system yet to guarantee that each named city trip is geographically represented.
+- The engine, tyre and drivetrain calculations are approximations, not calibrated real-truck telemetry.
 
-## Current streamed-world limitations
-- Streamed chunks currently use generated placeholder meshes/materials; they are not final photorealistic assets.
-- The water shader animates the surface, but no physical water interaction, splash, tyre spray, wet-road grip or rain simulation is implemented yet.
-- Village dirt/gravel/stone branches are visual and collision foundations; route navigation and branch junction logic are not implemented.
-- Chunk generation is distance-based and should be profiled on the target Android device before increasing scenery density.
-
-## Current contract-system limitation
-- Contract progress is connected to measured truck movement, but the present test highway is only 900 metres long. Long-distance contracts cannot be completed until streamed road sections and route-distance scaling are implemented. Do not treat the contract loop as fully playable yet.
-
-## Engineering notes
-- This is an incremental prototype, not a complete simulator.
-- Current visuals are placeholder geometry; detailed authored assets and audio are not yet included.
-- VehicleBody3D physics and engine model are approximations; tune against real reference measurements.
-- Supabase remains optional; driving and local career saves must work offline.
-- Never claim runtime validation or a finished APK until the game has been launched and tested.
+## Engineering rules
+- Keep the game playable offline; cloud services remain optional.
+- Keep mobile performance and storage use in scope for every asset/system.
+- Do not claim runtime validation, photorealism, complete simulation or a finished APK until those have actually been tested.
+- Do not trigger APK exports/builds as part of routine feature coding; validate only when explicitly needed.

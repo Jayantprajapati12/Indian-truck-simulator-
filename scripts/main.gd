@@ -89,6 +89,7 @@ func _restore_driving_state() -> void:
 	truck.engine_wear = GameSave.engine_wear
 	truck.brake_wear = GameSave.brake_wear
 	truck.tyre_wear = GameSave.tyre_wear
+	truck.tyre_quality_multiplier = GameSave.tyre_quality_multiplier
 	truck.oil_condition = GameSave.oil_condition
 	truck.odometer_km = GameSave.odometer_km
 	truck.linear_velocity = Vector3.ZERO
@@ -116,6 +117,7 @@ func _save_driving_state() -> void:
 	GameSave.engine_wear = truck.engine_wear
 	GameSave.brake_wear = truck.brake_wear
 	GameSave.tyre_wear = truck.tyre_wear
+	GameSave.tyre_quality_multiplier = truck.tyre_quality_multiplier
 	GameSave.oil_condition = truck.oil_condition
 	GameSave.odometer_km = truck.odometer_km
 	GameSave.resume_valid = true
@@ -233,7 +235,7 @@ func _build_vehicle_lights() -> void:
 		lamp.name = "HeadlightLeft" if side < 0.0 else "HeadlightRight"
 		lamp.position = Vector3(side * 0.68, 1.48, -2.0)
 		lamp.rotation_degrees = Vector3(-4.0, 0.0, 0.0)
-		lamp.light_energy = 3.2
+		lamp.light_energy = 5.0 if "led_headlights" in Career.owned_accessories else 3.2
 		lamp.spot_range = 42.0
 		lamp.spot_angle = 30.0
 		lamp.shadow_enabled = false
@@ -457,6 +459,7 @@ func _build_garage_panel(layer: CanvasLayer) -> void:
 	_add_garage_button(box, "CHANGE ENGINE OIL • ₹5,000", _service_oil)
 	_add_garage_button(box, "BRAKE SERVICE • ₹7,500", _service_brakes)
 	_add_garage_button(box, "REPLACE TYRES • ₹18,000", _service_tires)
+	_add_garage_button(box, "FIT PREMIUM TYRES • ₹32,000", _install_premium_tires)
 	_add_garage_button(box, "FIT LED HEADLIGHTS • ₹12,000", _install_leds)
 	_add_garage_button(box, "BUY MID TRUCK • ₹6,50,000", func(): _buy_truck("mid_truck"))
 	_add_garage_button(box, "BUY HEAVY TRUCK • ₹14,50,000", func(): _buy_truck("heavy_truck"))
@@ -491,6 +494,13 @@ func _service_brakes() -> void:
 func _service_tires() -> void:
 	if Career.pay_maintenance(18000):
 		truck.replace_tires()
+	_update_garage_info()
+	_save_driving_state()
+
+
+func _install_premium_tires() -> void:
+	if Career.install_accessory("premium_tires", 32000):
+		truck.fit_premium_tires()
 	_update_garage_info()
 	_save_driving_state()
 

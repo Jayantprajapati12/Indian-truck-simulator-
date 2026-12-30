@@ -470,7 +470,7 @@ func get_estimated_average_km_per_litre() -> float:
 
 func _update_puncture_risk(delta: float, speed_mps: float) -> void:
 	var risky_surface := road_surface_name.to_lower()
-	var is_risky := risky_surface.contains("gravel") or risky_surface.contains("stone") or risky_surface.contains("dirt") or risky_surface.contains("rough") or risky_surface.contains("mud")
+	var is_risky := risky_surface.contains("gravel") or risky_surface.contains("stone") or risky_surface.contains("dirt") or risky_surface.contains("rough") or risky_surface.contains("mud") or risky_surface.contains("pothole")
 	if not is_risky or speed_mps < 8.0 or punctured_wheels.size() >= _wheel_nodes.size():
 		_rough_surface_distance_m = maxf(0.0, _rough_surface_distance_m - delta * 2.0)
 		return

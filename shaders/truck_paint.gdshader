@@ -27,5 +27,5 @@ void fragment() {
     ROUGHNESS = clamp(roughness + grime * 0.35, 0.08, 1.0);
     SPECULAR = 0.62;
     CLEARCOAT = clearcoat;
-    CLEARCOAT_ROUGHNESS = 0.18;
+    CLEARCOAT_GLOSS = 0.82;
 }

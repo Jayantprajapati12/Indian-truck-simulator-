@@ -25,7 +25,14 @@ var _lane_change_cooldown := 0.0
 var _last_obstacle_side := 0.0
 
 func _ready() -> void:
-	travel_direction = travel_direction.normalized()
+	travel_direction = sanitize_travel_direction(travel_direction)
+	speed_kmh = sanitize_traffic_value(speed_kmh, 52.0, 0.0, 140.0)
+	acceleration_mps2 = sanitize_traffic_value(acceleration_mps2, 1.8, 0.1, 8.0)
+	braking_mps2 = sanitize_traffic_value(braking_mps2, 6.5, 0.1, 12.0)
+	detection_distance_m = sanitize_traffic_value(detection_distance_m, 30.0, 5.0, 100.0)
+	safe_following_gap_m = sanitize_traffic_value(safe_following_gap_m, 7.0, 2.0, 30.0)
+	lane_return_rate = sanitize_traffic_value(lane_return_rate, 1.4, 0.1, 5.0)
+	lane_center_x = sanitize_traffic_value(lane_center_x, 2.4, -12.0, 12.0)
 	current_speed_mps = speed_kmh / 3.6
 	_base_lane_x = lane_center_x
 	for child in find_children("TrafficWheel", "MeshInstance3D", true, false):
@@ -187,6 +194,16 @@ func _physics_process(delta: float) -> void:
 	elif _avoidance_offset != 0.0 and _lane_change_cooldown <= 0.0:
 		_avoidance_offset = move_toward(_avoidance_offset, 0.0, lane_return_rate * delta)
 
+
+static func sanitize_travel_direction(direction: Vector3) -> Vector3:
+	if not is_finite(direction.x) or not is_finite(direction.y) or not is_finite(direction.z) or direction.length_squared() < 0.0001:
+		return Vector3(0.0, 0.0, -1.0)
+	return direction.normalized()
+
+static func sanitize_traffic_value(value: float, fallback: float, minimum: float, maximum: float) -> float:
+	if not is_finite(value):
+		return fallback
+	return clampf(value, minimum, maximum)
 
 static func should_recycle_traffic(relative_z: float) -> bool:
 	return relative_z > 155.0 or relative_z < -920.0

@@ -97,6 +97,7 @@ func _create_segment(index: int) -> Node3D:
 	_add_box(root, "Terrain", Vector3(0, -0.62, 0), Vector3(WORLD_HALF_WIDTH * 2.0, 0.5, SEGMENT_LENGTH), _material(Color(0.30, 0.36, 0.19)))
 	_add_road(root, index)
 	_add_lane_markings(root)
+	_add_rain_puddles(root, rng)
 
 	var zone := _zone_for(index)
 	match zone:
@@ -173,6 +174,24 @@ func _add_traffic_signal(root: Node3D, position: Vector3, direction: Vector3, ph
 		_add_box(root, "Junction shoulder curb", Vector3(branch_center_x, 0.02, -8.0 + edge * 5.0), Vector3(25.0, 0.22, 0.35), _material(Color(0.55, 0.53, 0.45)), true)
 	if rng.randf() > 0.45:
 		_add_box(root, "Junction reflector board", Vector3(side * 5.3, 1.1, -13.5), Vector3(0.16, 0.75, 0.9), _material(Color(0.95, 0.56, 0.08)))
+
+func _add_rain_puddles(root: Node3D, rng: RandomNumberGenerator) -> void:
+	var puddle_material := StandardMaterial3D.new()
+	puddle_material.albedo_color = Color(0.28, 0.40, 0.48, 0.48)
+	puddle_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	puddle_material.metallic = 0.22
+	puddle_material.roughness = 0.16
+	for i in range(5):
+		var puddle := MeshInstance3D.new()
+		puddle.name = "RainRoadPuddle"
+		var puddle_mesh := PlaneMesh.new()
+		puddle_mesh.size = Vector2(rng.randf_range(0.55, 1.5), rng.randf_range(0.8, 2.2))
+		puddle.mesh = puddle_mesh
+		puddle.position = Vector3(rng.randf_range(-4.8, 4.8), -0.035, rng.randf_range(-52.0, 52.0))
+		puddle.material_override = puddle_material
+		puddle.add_to_group("rain_puddles")
+		puddle.visible = weather_wetness > 0.5
+		root.add_child(puddle)
 
 func _add_roadwork_scene(root: Node3D, detour_side: float) -> void:
 	_add_sign(root, "आगे सड़क खुदी है / ROAD WORK", Vector3(-9.0, 2.5, -35.0))

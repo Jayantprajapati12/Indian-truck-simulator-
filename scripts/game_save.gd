@@ -12,6 +12,11 @@ var resume_position := Vector3.ZERO
 var resume_rotation := Vector3.ZERO
 var resume_was_moving := false
 var engine_running := true
+var engine_wear := 0.0
+var brake_wear := 0.0
+var tyre_wear := 0.0
+var oil_condition := 100.0
+var odometer_km := 0.0
 
 func _ready() -> void:
 	load_game()
@@ -28,6 +33,11 @@ func save_game() -> bool:
 	config.set_value("resume", "rotation", resume_rotation)
 	config.set_value("resume", "was_moving", resume_was_moving)
 	config.set_value("vehicle", "engine_running", engine_running)
+	config.set_value("vehicle", "engine_wear", engine_wear)
+	config.set_value("vehicle", "brake_wear", brake_wear)
+	config.set_value("vehicle", "tyre_wear", tyre_wear)
+	config.set_value("vehicle", "oil_condition", oil_condition)
+	config.set_value("vehicle", "odometer_km", odometer_km)
 	return config.save(SAVE_PATH) == OK
 
 func load_game() -> bool:
@@ -44,4 +54,9 @@ func load_game() -> bool:
 	resume_rotation = config.get_value("resume", "rotation", resume_rotation)
 	resume_was_moving = bool(config.get_value("resume", "was_moving", false))
 	engine_running = bool(config.get_value("vehicle", "engine_running", engine_running))
+	engine_wear = float(config.get_value("vehicle", "engine_wear", engine_wear))
+	brake_wear = float(config.get_value("vehicle", "brake_wear", brake_wear))
+	tyre_wear = float(config.get_value("vehicle", "tyre_wear", tyre_wear))
+	oil_condition = float(config.get_value("vehicle", "oil_condition", oil_condition))
+	odometer_km = float(config.get_value("vehicle", "odometer_km", odometer_km))
 	return true

@@ -16,6 +16,9 @@ var _base_lane_x := 0.0
 var _avoidance_offset := 0.0
 var wheel_visuals: Array[MeshInstance3D] = []
 var brake_lamps: Array[MeshInstance3D] = []
+var indicator_materials: Array[StandardMaterial3D] = []
+var indicator_elapsed := 0.0
+var indicator_lit := false
 
 func _ready() -> void:
 	travel_direction = travel_direction.normalized()
@@ -26,6 +29,25 @@ func _ready() -> void:
 	for child in find_children("TrafficBrakeLamp", "MeshInstance3D", true, false):
 		brake_lamps.append(child as MeshInstance3D)
 	add_to_group("traffic")
+	_build_traffic_indicators()
+
+func _build_traffic_indicators() -> void:
+	for side in [-1.0, 1.0]:
+		for end_z in [-1.0, 1.0]:
+			var lamp := MeshInstance3D.new()
+			lamp.name = "TrafficIndicator_%s_%s" % ["Left" if side < 0.0 else "Right", "Front" if end_z < 0.0 else "Rear"]
+			var mesh := BoxMesh.new()
+			mesh.size = Vector3(0.20, 0.11, 0.055)
+			lamp.mesh = mesh
+			lamp.position = Vector3(side * 0.91, 0.78, end_z * 2.0)
+			var material := StandardMaterial3D.new()
+			material.albedo_color = Color(0.95, 0.25, 0.015)
+			material.emission_enabled = true
+			material.emission = Color(1.0, 0.22, 0.015)
+			material.emission_energy_multiplier = 0.0
+			lamp.material_override = material
+			add_child(lamp)
+			indicator_materials.append(material)
 
 func _physics_process(delta: float) -> void:
 	var desired_speed := maxf(0.0, speed_kmh / 3.6)
@@ -66,8 +88,10 @@ func _physics_process(delta: float) -> void:
 			continue
 		var signal_state := str(signal_node.get("state"))
 		if signal_state == "RED" or signal_state == "AMBER":
-			var stopping_gap := maxf(0.0, signal_distance - 5.5)
-			var signal_safe_speed := sqrt(2.0 * braking_mps2 * stopping_gap)
+			# Hold before the stop line. The braking envelope reaches zero speed
+			# at 5.5 m, avoiding the previous tendency to creep through a red light.
+			var stopping_gap := signal_distance - 5.5
+			var signal_safe_speed := 0.0 if stopping_gap <= 0.0 else sqrt(2.0 * braking_mps2 * stopping_gap)
 			desired_speed = minf(desired_speed, signal_safe_speed)
 			braking_for_traffic = true
 
@@ -83,6 +107,17 @@ func _physics_process(delta: float) -> void:
 		if lamp_material != null:
 			lamp_material.emission = Color(0.85, 0.025, 0.008) if braking_for_traffic else Color(0.12, 0.005, 0.002)
 			lamp_material.emission_energy_multiplier = 1.8 if braking_for_traffic else 0.25
+
+	# Flash the appropriate indicator while moving around a slower vehicle.
+	indicator_elapsed += delta
+	if indicator_elapsed >= 0.42:
+		indicator_elapsed = 0.0
+		indicator_lit = not indicator_lit
+	var indicating_left := _avoidance_offset < -0.12
+	var indicating_right := _avoidance_offset > 0.12
+	for index in range(indicator_materials.size()):
+		var active := indicating_left if index < 2 else indicating_right
+		indicator_materials[index].emission_energy_multiplier = 2.0 if active and indicator_lit else 0.0
 
 	# Return smoothly to the authored lane centre after avoiding a collision.
 	var target_x := _base_lane_x + _avoidance_offset

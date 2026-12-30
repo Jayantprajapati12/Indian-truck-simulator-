@@ -51,6 +51,26 @@ func _physics_process(delta: float) -> void:
 				if gap < detection_distance_m * 0.72:
 					_avoidance_offset = signf(_base_lane_x) * 1.15
 
+	# Obey the nearest signal that controls this vehicle's direction and lane.
+	for signal_node in get_tree().get_nodes_in_group("traffic_signals"):
+		if not is_instance_valid(signal_node) or not (signal_node is Node3D):
+			continue
+		var signal_direction: Vector3 = signal_node.get("controlled_direction")
+		if signal_direction.length_squared() < 0.5 or forward.dot(signal_direction.normalized()) < 0.85:
+			continue
+		var to_signal: Vector3 = signal_node.global_position - global_position
+		var signal_distance := to_signal.dot(forward)
+		if signal_distance <= 0.0 or signal_distance > detection_distance_m:
+			continue
+		if absf(to_signal.x) > 8.0:
+			continue
+		var signal_state := str(signal_node.get("state"))
+		if signal_state == "RED" or signal_state == "AMBER":
+			var stopping_gap := maxf(0.0, signal_distance - 5.5)
+			var signal_safe_speed := sqrt(2.0 * braking_mps2 * stopping_gap)
+			desired_speed = minf(desired_speed, signal_safe_speed)
+			braking_for_traffic = true
+
 	var rate := braking_mps2 if braking_for_traffic else acceleration_mps2
 	current_speed_mps = move_toward(current_speed_mps, desired_speed, rate * delta)
 	velocity = forward * current_speed_mps

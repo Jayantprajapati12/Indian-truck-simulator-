@@ -32,10 +32,10 @@
 - Roadside diesel station props and paid refuelling interaction; dhaba meal purchase and driver energy
 
 ## Remaining major work
-1. Validate and tune vehicle/trailer physics on-device; improve trailer brake distribution, load securing/shift simulation and stable articulation.
+1. Validate and tune vehicle/trailer physics on-device; improve trailer brake distribution and stable articulation. Cargo restraint straps and a restoring force now limit load shift, but their parameters still need on-device tuning.
 2. Replace placeholder truck, trailer, cars, buses and buildings with detailed original 3D models, interiors, mirrors, lights, materials and optimized LODs.
 3. Replace synthesized placeholder audio with recorded/engineered diesel RPM/load layers, gear changes, air brakes, horns, indicators, tyre/road noise, rain and ambient traffic.
-4. Expand traffic AI: add lane discipline, turn signals, safe overtaking, signal-aware junction right-of-way, buses/motorcycles/tractors behavior and pedestrian-safe zones.
+4. Expand traffic AI: add lane discipline, turn signals, safe overtaking, full intersection right-of-way, buses/motorcycles/tractors behavior and pedestrian-safe zones. Timed red/amber/green lights now make traffic slow and stop at village T-junction approaches.
 5. Build navigable road network and route guidance: real junctions, city streets, village links, toll plazas, fuel stations, weighbridges, depots, dhabas, NPC route choices and destination triggers.
 6. Add weather depth: current rain/fog, wet-road visuals and wipers are prototypes; add puddle physics, tyre spray, changing visibility, weather transitions and water interaction.
 7. Add mountain/ghat roads, elevation, curves, bridges, tunnels, drainage, roadworks and roadside details.
@@ -48,9 +48,10 @@
 - Crane recovery animates a cable and hook and rights the truck for ₹5,000, but the hook is not physically attached and cable tension/winch forces are not simulated.
 - Exhaust smoke and indicator lamp flashing are prototype visual effects; diesel audio, air-brake audio and a fully animated lighting/electrical system are still outstanding.
 - All current scenery and vehicle models are prototype placeholder geometry, not photorealistic assets.
-- Traffic obstacle braking is a simple ray-based prototype. Motorcycle/tractor bodies and T-junction geometry are present, but traffic signals, overtaking, lane changes and intersection right-of-way are not implemented.
+- Traffic obstacle braking and signal compliance are simple ray-based prototypes. Timed red/amber/green signals are present at village T-junctions, but cross-traffic right-of-way, overtaking and safe lane changes are not implemented.
 - Rain/fog, wet-road material response and animated wipers are prototypes. Puddle physics, tyre spray and water interaction are not implemented.
-- Potholes and speed breakers have collision geometry, but their impact and suspension response need in-game tuning.
+- Potholes have collision geometry and localized grip/suspension and puncture-risk sensors; impact and suspension response still need in-game tuning.
+- Collision damage uses relative impact speed, excludes static road/terrain contact and is intentionally mild (up to 2.5% per event at the 120 km/h cap). It is not a structural crash simulation.
 - Trailer wheels are visual-only; independent raycast spring/damper forces act at four axle points, but wheel-ground contact geometry, load shift/tipping and multi-axle braking remain approximations.
 - On-foot mode and villager dialogue are a prototype interaction; the NPC is not yet a full navigation/quest character.
 - Accessory geometry is currently visual placeholder geometry, not a garage customization system.

@@ -132,6 +132,16 @@ func _build_trailer_exterior_details() -> void:
 			_add_trailer_box("AxleBracket_%s_%d" % [str(side), axle_index], Vector3(side * 1.12, 0.43, wheel_anchors[axle_index].z), Vector3(0.18, 0.28, 0.36), frame_mat)
 	for cross_z in [-2.7, -0.9, 0.9, 2.7]:
 		_add_trailer_box("TrailerCrossMember_%s" % str(cross_z), Vector3(0.0, 0.48, cross_z), Vector3(2.28, 0.16, 0.14), frame_mat)
+	# Pressed vertical ribs and roof bows give the box body a stronger cargo-trailer silhouette.
+	for side in [-1.0, 1.0]:
+		for rib_index in range(19):
+			var rib_z := -3.48 + float(rib_index) * 0.385
+			_add_trailer_box("TrailerBodyRib_%s_%d" % [str(side), rib_index], Vector3(side * 1.205, 1.43, rib_z), Vector3(0.055, 1.55, 0.075), alloy_mat)
+		_add_trailer_box("TrailerSideTopCap_%s" % str(side), Vector3(side * 1.20, 2.22, 0.0), Vector3(0.09, 0.10, 7.45), frame_mat)
+		_add_trailer_box("TrailerSideBottomCap_%s" % str(side), Vector3(side * 1.20, 0.66, 0.0), Vector3(0.09, 0.10, 7.45), frame_mat)
+	for bow_index in range(7):
+		var bow_z := -3.0 + float(bow_index) * 1.0
+		_add_trailer_box("TrailerRoofBow_%d" % bow_index, Vector3(0.0, 2.27, bow_z), Vector3(2.28, 0.08, 0.10), alloy_mat)
 	# Rear door locking bars, hinges, bumper and reflective safety panels.
 	_add_trailer_box("RearBumper", Vector3(0.0, 0.48, 3.82), Vector3(2.42, 0.18, 0.16), alloy_mat)
 	for side in [-1.0, 1.0]:

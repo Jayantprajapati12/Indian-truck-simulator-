@@ -622,8 +622,6 @@ func _update_terrain_tracks() -> void:
 		terrain_track_last_position = truck.global_position
 		return
 	var track_spacing := 2.6 if GameSettings.graphics_quality == "LOW" else 1.8 if GameSettings.graphics_quality == "MEDIUM" else 1.35
-	if GameSettings.graphics_quality == "LOW" and terrain_track_marks.size() >= 24:
-		return
 	if truck.global_position.distance_to(terrain_track_last_position) < track_spacing:
 		return
 	terrain_track_last_position = truck.global_position
@@ -644,7 +642,8 @@ func _update_terrain_tracks() -> void:
 		mark.global_rotation.y = truck.global_rotation.y
 		add_child(mark)
 		terrain_track_marks.append(mark)
-	while terrain_track_marks.size() > 96:
+	var track_limit := 24 if GameSettings.graphics_quality == "LOW" else 56 if GameSettings.graphics_quality == "MEDIUM" else 96
+	while terrain_track_marks.size() > track_limit:
 		var oldest := terrain_track_marks.pop_front()
 		if is_instance_valid(oldest):
 			oldest.queue_free()

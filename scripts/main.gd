@@ -495,6 +495,9 @@ func _update_vehicle_effects(delta: float) -> void:
 	if indicator_elapsed >= 0.45:
 		indicator_elapsed = 0.0
 		indicator_lit = not indicator_lit
+	var steering_wheel := truck.get_node_or_null("CabinInterior/SteeringWheel") as MeshInstance3D
+	if steering_wheel != null:
+		steering_wheel.rotation.z = lerpf(steering_wheel.rotation.z, -truck.steering * 1.35, clampf(delta * 8.0, 0.0, 1.0))
 	var left_active := truck.indicator_left
 	var right_active := truck.indicator_right
 	for i in range(indicator_materials.size()):

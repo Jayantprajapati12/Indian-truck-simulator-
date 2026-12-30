@@ -11,6 +11,11 @@ var sun: DirectionalLight3D
 var night_mode := false
 var camera: Camera3D
 var cabin_camera := false
+var rpm_label: Label
+var fuel_label: Label
+var trip_label: Label
+var last_position := Vector3.ZERO
+var distance_since_save := 0.0
 
 func _ready() -> void:
 	_setup_input()
@@ -18,6 +23,7 @@ func _ready() -> void:
 	_build_road()
 	_spawn_truck()
 	_build_hud()
+	last_position = truck.global_position
 	_build_mobile_controls()
 	_spawn_traffic()
 
@@ -183,8 +189,14 @@ func _build_hud() -> void:
 	speed_label.add_theme_font_size_override("font_size", 23)
 	column.add_child(speed_label)
 	status_label = Label.new()
-	status_label.text = "GEAR: D  |  LIGHTS: OFF"
+	status_label.text = "GEAR: 1  |  DAY"
 	column.add_child(status_label)
+	rpm_label = Label.new()
+	column.add_child(rpm_label)
+	fuel_label = Label.new()
+	column.add_child(fuel_label)
+	trip_label = Label.new()
+	column.add_child(trip_label)
 
 func _build_mobile_controls() -> void:
 	var layer := CanvasLayer.new()
@@ -198,6 +210,8 @@ func _build_mobile_controls() -> void:
 	_make_hold(root, "BRAKE / R", Vector2(-190, -100), Vector2(82, 70), "brake", true)
 	_make_hold(root, "GAS", Vector2(-100, -100), Vector2(82, 70), "accelerate", true)
 	_make_hold(root, "HANDBRAKE", Vector2(-190, -178), Vector2(82, 58), "handbrake", true)
+	_make_action_button(root, "LEFT IND", Vector2(22, -178), Vector2(82, 58), func(): truck.toggle_left_indicator())
+	_make_action_button(root, "RIGHT IND", Vector2(112, -178), Vector2(82, 58), func(): truck.toggle_right_indicator())
 	var horn := Button.new()
 	horn.text = "HORN"
 	horn.custom_minimum_size = Vector2(82, 58)
@@ -218,6 +232,17 @@ func _make_hold(root: Control, caption: String, offset: Vector2, button_size: Ve
 	button.position = offset
 	button.button_down.connect(func(): Input.action_press(action))
 	button.button_up.connect(func(): Input.action_release(action))
+	root.add_child(button)
+
+func _make_action_button(root: Control, caption: String, offset: Vector2, button_size: Vector2, callback: Callable) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size = button_size
+	button.size = button_size
+	button.add_theme_font_size_override("font_size", 11)
+	button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	button.position = offset
+	button.pressed.connect(callback)
 	root.add_child(button)
 
 func _panel_style() -> StyleBoxFlat:
@@ -242,7 +267,19 @@ func _mat(color: Color) -> StandardMaterial3D:
 func _process(_delta: float) -> void:
 	if is_instance_valid(truck):
 		speed_label.text = "%03d km/h" % int(absf(truck.current_speed_kmh))
-		status_label.text = "REVERSE" if truck.current_speed_kmh < -0.5 else ("NIGHT" if night_mode else "DAY")
+		status_label.text = "GEAR: %d | %s" % [truck.current_gear, "NIGHT" if night_mode else "DAY"]
+		rpm_label.text = "ENGINE: %04d RPM" % int(truck.engine_rpm)
+		fuel_label.text = "FUEL: %03d L" % int(truck.fuel_litres)
+		var moved := truck.global_position.distance_to(last_position)
+		if moved < 5.0:
+			distance_since_save += moved
+			GameSave.total_distance_km += moved / 1000.0
+		last_position = truck.global_position
+		trip_label.text = "CAREER DISTANCE: %.2f km" % GameSave.total_distance_km
+		if distance_since_save >= 500.0:
+			GameSave.fuel_litres = truck.fuel_litres
+			GameSave.save_game()
+			distance_since_save = 0.0
 	if Input.is_action_just_pressed("toggle_lights"):
 		_toggle_day_night()
 	if Input.is_action_just_pressed("toggle_camera"):
@@ -252,6 +289,8 @@ func _process(_delta: float) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
+		if is_instance_valid(truck):
+			GameSave.fuel_litres = truck.fuel_litres
 		GameSave.save_game()
 
 func _toggle_day_night() -> void:

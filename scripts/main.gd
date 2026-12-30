@@ -36,6 +36,8 @@ var guide_position := Vector3.ZERO
 var autosave_elapsed := 0.0
 var garage_panel: PanelContainer
 var garage_info: Label
+var steering_pad: PanelContainer
+var steering_touch_id := -1
 const AUTOSAVE_INTERVAL := 5.0
 
 func _ready() -> void:
@@ -414,6 +416,7 @@ func _build_mobile_controls() -> void:
 	_make_action_button(root, "WEATHER", Vector2(112, -250), Vector2(82, 52), _cycle_weather)
 	_make_action_button(root, "WALK / DRIVE", Vector2(22, -310), Vector2(90, 50), _toggle_walk_mode)
 	_make_action_button(root, "TALK (E)", Vector2(120, -310), Vector2(58, 50), _talk_to_guide)
+	_build_virtual_steering(root)
 	var horn := Button.new()
 	horn.text = "HORN"
 	horn.custom_minimum_size = Vector2(82, 58)
@@ -443,6 +446,54 @@ func _toggle_direction() -> void:
 func _toggle_transmission_mode() -> void:
 	truck.toggle_transmission_mode()
 	dialogue_label.text = "MANUAL TRANSMISSION" if truck.manual_transmission else "AUTOMATIC TRANSMISSION"
+
+func _build_virtual_steering(root: Control) -> void:
+	steering_pad = PanelContainer.new()
+	steering_pad.position = Vector2(205, -170)
+	steering_pad.custom_minimum_size = Vector2(105, 105)
+	steering_pad.size = Vector2(105, 105)
+	steering_pad.add_theme_stylebox_override("panel", _panel_style())
+	steering_pad.mouse_filter = Control.MOUSE_FILTER_STOP
+	var wheel_label := Label.new()
+	wheel_label.text = "◉\nSTEERING"
+	wheel_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	wheel_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	wheel_label.add_theme_font_size_override("font_size", 14)
+	steering_pad.add_child(wheel_label)
+	steering_pad.gui_input.connect(_on_steering_pad_input)
+	root.add_child(steering_pad)
+
+func _on_steering_pad_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		var touch := event as InputEventScreenTouch
+		if touch.pressed:
+			steering_touch_id = touch.index
+			_set_virtual_steering(touch.position.x)
+		elif touch.index == steering_touch_id:
+			steering_touch_id = -1
+			_set_virtual_steering(0.0)
+	elif event is InputEventScreenDrag:
+		var drag := event as InputEventScreenDrag
+		if drag.index == steering_touch_id:
+			_set_virtual_steering(drag.position.x)
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_set_virtual_steering(event.position.x)
+		else:
+			_set_virtual_steering(0.0)
+	elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		_set_virtual_steering(event.position.x)
+
+func _set_virtual_steering(local_x: float) -> void:
+	if not is_instance_valid(steering_pad):
+		return
+	var axis := clampf((local_x - steering_pad.size.x * 0.5) / (steering_pad.size.x * 0.5), -1.0, 1.0)
+	Input.action_release("steer_left")
+	Input.action_release("steer_right")
+	if axis < -0.12:
+		Input.action_press("steer_left", absf(axis))
+	elif axis > 0.12:
+		Input.action_press("steer_right", axis)
 
 func _make_action_button_right(root: Control, caption: String, offset: Vector2, button_size: Vector2, callback: Callable) -> void:
 	var button := Button.new()

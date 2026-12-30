@@ -1,225 +1,252 @@
 extends Node3D
 
-# Indian Truck Simulator - first playable control prototype.
-# Placeholder geometry only; detailed assets and systems are future milestones.
+const TRUCK_SCENE := preload("res://scenes/truck.tscn")
+const ROAD_LENGTH := 900.0
 
-var truck: CharacterBody3D
+var truck: TruckController
+var speed_label: Label
+var status_label: Label
+var world_environment: WorldEnvironment
+var sun: DirectionalLight3D
+var night_mode := false
 var camera: Camera3D
-var speed := 0.0
-var steering := 0.0
-var hud: Label
-var horn_label: Label
-var horn_active := false
-
-const MAX_SPEED := 34.0
-const ACCELERATION := 12.0
-const BRAKING := 22.0
-const STEERING_RATE := 1.7
+var cabin_camera := false
 
 func _ready() -> void:
 	_setup_input()
-	_build_world()
-	_build_truck()
-	_build_camera()
+	_build_environment()
+	_build_road()
+	_spawn_truck()
 	_build_hud()
 	_build_mobile_controls()
+	_spawn_traffic()
 
 func _setup_input() -> void:
-	_add_key_action("accelerate", KEY_W)
-	_add_key_action("accelerate", KEY_UP)
-	_add_key_action("brake", KEY_S)
-	_add_key_action("brake", KEY_DOWN)
-	_add_key_action("steer_left", KEY_A)
-	_add_key_action("steer_left", KEY_LEFT)
-	_add_key_action("steer_right", KEY_D)
-	_add_key_action("steer_right", KEY_RIGHT)
+	_add_key("accelerate", KEY_W)
+	_add_key("accelerate", KEY_UP)
+	_add_key("brake", KEY_S)
+	_add_key("brake", KEY_DOWN)
+	_add_key("steer_left", KEY_A)
+	_add_key("steer_left", KEY_LEFT)
+	_add_key("steer_right", KEY_D)
+	_add_key("steer_right", KEY_RIGHT)
+	_add_key("handbrake", KEY_SPACE)
+	_add_key("toggle_camera", KEY_C)
+	_add_key("toggle_lights", KEY_L)
 
-func _add_key_action(action_name: String, key: Key) -> void:
-	if not InputMap.has_action(action_name):
-		InputMap.add_action(action_name)
+func _add_key(action: String, key: Key) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action)
 	var event := InputEventKey.new()
 	event.physical_keycode = key
-	InputMap.action_add_event(action_name, event)
+	InputMap.action_add_event(action, event)
 
-func _build_world() -> void:
-	var world_environment := WorldEnvironment.new()
-	var environment := Environment.new()
-	environment.background_mode = Environment.BG_SKY
-	environment.sky = Sky.new()
-	environment.sky.sky_material = ProceduralSkyMaterial.new()
-	world_environment.environment = environment
+func _build_environment() -> void:
+	world_environment = WorldEnvironment.new()
+	var env := Environment.new()
+	env.background_mode = Environment.BG_SKY
+	var sky := Sky.new()
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color(0.12, 0.32, 0.62)
+	sky_material.sky_horizon_color = Color(0.62, 0.75, 0.88)
+	sky.sky_material = sky_material
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.62, 0.68, 0.78)
+	env.ambient_light_energy = 0.7
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	world_environment.environment = env
 	add_child(world_environment)
 
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-48.0, -25.0, 0.0)
-	sun.light_energy = 1.0
+	sun = DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-42, -25, 0)
+	sun.light_energy = 1.1
+	sun.shadow_enabled = true
 	add_child(sun)
 
+func _build_road() -> void:
+	var road_body := StaticBody3D.new()
+	road_body.name = "HighwayCollision"
+	add_child(road_body)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(12.0, 0.35, ROAD_LENGTH)
+	collision.shape = shape
+	collision.position = Vector3(0, -0.22, -ROAD_LENGTH * 0.42)
+	road_body.add_child(collision)
+
 	var road := MeshInstance3D.new()
-	var road_mesh := BoxMesh.new()
-	road_mesh.size = Vector3(9.0, 0.18, 500.0)
-	road.mesh = road_mesh
-	road.position = Vector3(0.0, -0.12, -220.0)
-	road.material_override = _material(Color(0.12, 0.13, 0.14))
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(12.0, 0.25, ROAD_LENGTH)
+	road.mesh = mesh
+	road.position = collision.position
+	road.material_override = _mat(Color(0.105, 0.115, 0.13))
 	add_child(road)
 
 	for side in [-1.0, 1.0]:
-		var shoulder := MeshInstance3D.new()
-		var shoulder_mesh := BoxMesh.new()
-		shoulder_mesh.size = Vector3(18.0, 0.1, 500.0)
-		shoulder.mesh = shoulder_mesh
-		shoulder.position = Vector3(side * 13.5, -0.22, -220.0)
-		shoulder.material_override = _material(Color(0.25, 0.42, 0.20))
-		add_child(shoulder)
+		var verge := MeshInstance3D.new()
+		var verge_mesh := BoxMesh.new()
+		verge_mesh.size = Vector3(28.0, 0.18, ROAD_LENGTH)
+		verge.mesh = verge_mesh
+		verge.position = Vector3(side * 20.0, -0.34, -ROAD_LENGTH * 0.42)
+		verge.material_override = _mat(Color(0.19, 0.34, 0.16))
+		add_child(verge)
+		var edge := MeshInstance3D.new()
+		var edge_mesh := BoxMesh.new()
+		edge_mesh.size = Vector3(0.16, 0.03, ROAD_LENGTH)
+		edge.mesh = edge_mesh
+		edge.position = Vector3(side * 5.65, -0.075, -ROAD_LENGTH * 0.42)
+		edge.material_override = _mat(Color(0.88, 0.82, 0.62))
+		add_child(edge)
 
-	for z in range(0, -460, -12):
-		var marker := MeshInstance3D.new()
-		var marker_mesh := BoxMesh.new()
-		marker_mesh.size = Vector3(0.12, 0.025, 5.0)
-		marker.mesh = marker_mesh
-		marker.position = Vector3(0.0, -0.015, float(z))
-		marker.material_override = _material(Color(0.9, 0.9, 0.82))
-		add_child(marker)
+	for z in range(-10, -int(ROAD_LENGTH), -14):
+		var line := MeshInstance3D.new()
+		var line_mesh := BoxMesh.new()
+		line_mesh.size = Vector3(0.14, 0.035, 5.5)
+		line.mesh = line_mesh
+		line.position = Vector3(0, -0.075, float(z))
+		line.material_override = _mat(Color(0.92, 0.91, 0.82))
+		add_child(line)
 
-func _build_truck() -> void:
-	truck = CharacterBody3D.new()
-	truck.position = Vector3(0.0, 0.8, 5.0)
+	for i in range(34):
+		var z_pos := -18.0 - float(i) * 25.0
+		for side in [-1.0, 1.0]:
+			var trunk := MeshInstance3D.new()
+			var trunk_mesh := CylinderMesh.new()
+			trunk_mesh.top_radius = 0.22
+			trunk_mesh.bottom_radius = 0.3
+			trunk_mesh.height = 2.6
+			trunk.mesh = trunk_mesh
+			trunk.position = Vector3(side * (13.0 + float(i % 3) * 2.0), 1.0, z_pos)
+			trunk.material_override = _mat(Color(0.28, 0.17, 0.09))
+			add_child(trunk)
+			var crown := MeshInstance3D.new()
+			var crown_mesh := SphereMesh.new()
+			crown_mesh.radius = 1.8
+			crown_mesh.height = 3.6
+			crown.mesh = crown_mesh
+			crown.position = trunk.position + Vector3(0, 2.5, 0)
+			crown.material_override = _mat(Color(0.13, 0.29, 0.12))
+			add_child(crown)
+
+func _spawn_truck() -> void:
+	truck = TRUCK_SCENE.instantiate() as TruckController
+	truck.position = Vector3(0, 1.0, 4.0)
 	add_child(truck)
-
-	var chassis := MeshInstance3D.new()
-	var chassis_mesh := BoxMesh.new()
-	chassis_mesh.size = Vector3(2.2, 0.65, 4.2)
-	chassis.mesh = chassis_mesh
-	chassis.material_override = _material(Color(0.72, 0.16, 0.08))
-	truck.add_child(chassis)
-
-	var cabin := MeshInstance3D.new()
-	var cabin_mesh := BoxMesh.new()
-	cabin_mesh.size = Vector3(2.0, 1.45, 1.65)
-	cabin.mesh = cabin_mesh
-	cabin.position = Vector3(0.0, 0.95, -0.75)
-	cabin.material_override = _material(Color(0.82, 0.78, 0.62))
-	truck.add_child(cabin)
-
-	for x in [-1.12, 1.12]:
-		for z in [-1.35, 1.35]:
-			var wheel := MeshInstance3D.new()
-			var wheel_mesh := CylinderMesh.new()
-			wheel_mesh.top_radius = 0.48
-			wheel_mesh.bottom_radius = 0.48
-			wheel_mesh.height = 0.28
-			wheel.mesh = wheel_mesh
-			wheel.rotation_degrees.z = 90.0
-			wheel.position = Vector3(x, -0.28, z)
-			wheel.material_override = _material(Color(0.07, 0.07, 0.07))
-			truck.add_child(wheel)
-
-func _build_camera() -> void:
 	camera = Camera3D.new()
-	camera.position = Vector3(0.0, 5.5, 11.5)
-	camera.rotation_degrees = Vector3(-18.0, 0.0, 0.0)
+	camera.name = "ChaseCamera"
+	camera.position = Vector3(0, 5.2, 10.5)
+	camera.rotation_degrees = Vector3(-19, 0, 0)
 	camera.current = true
 	truck.add_child(camera)
+
+func _spawn_traffic() -> void:
+	for i in range(5):
+		var vehicle := RigidBody3D.new()
+		vehicle.name = "TrafficVehicle_%02d" % i
+		vehicle.mass = 1300.0
+		vehicle.freeze = true
+		vehicle.position = Vector3(-2.2 if i % 2 == 0 else 2.2, 0.65, -45.0 - float(i) * 55.0)
+		add_child(vehicle)
+		var body := MeshInstance3D.new()
+		var body_mesh := BoxMesh.new()
+		body_mesh.size = Vector3(1.8, 1.25, 3.6)
+		body.mesh = body_mesh
+		body.material_override = _mat(Color(0.18 + float(i) * 0.09, 0.28, 0.62 - float(i) * 0.07))
+		vehicle.add_child(body)
+		var hitbox := CollisionShape3D.new()
+		var hitbox_shape := BoxShape3D.new()
+		hitbox_shape.size = body_mesh.size
+		hitbox.shape = hitbox_shape
+		vehicle.add_child(hitbox)
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
-
-	hud = Label.new()
-	hud.position = Vector2(18, 14)
-	hud.add_theme_font_size_override("font_size", 20)
-	hud.add_theme_color_override("font_color", Color.WHITE)
-	hud.add_theme_color_override("font_shadow_color", Color.BLACK)
-	hud.add_theme_constant_override("shadow_offset_x", 2)
-	hud.add_theme_constant_override("shadow_offset_y", 2)
-	layer.add_child(hud)
-
-	horn_label = Label.new()
-	horn_label.text = "HORN"
-	horn_label.visible = false
-	horn_label.position = Vector2(18, 58)
-	horn_label.add_theme_font_size_override("font_size", 18)
-	horn_label.add_theme_color_override("font_color", Color.YELLOW)
-	layer.add_child(horn_label)
+	var panel := PanelContainer.new()
+	panel.position = Vector2(14, 12)
+	panel.add_theme_stylebox_override("panel", _panel_style())
+	layer.add_child(panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 3)
+	panel.add_child(column)
+	var title := Label.new()
+	title.text = "INDIAN TRUCK SIMULATOR"
+	title.add_theme_font_size_override("font_size", 15)
+	column.add_child(title)
+	speed_label = Label.new()
+	speed_label.add_theme_font_size_override("font_size", 23)
+	column.add_child(speed_label)
+	status_label = Label.new()
+	status_label.text = "GEAR: D  |  LIGHTS: OFF"
+	column.add_child(status_label)
 
 func _build_mobile_controls() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
-
 	var root := Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_PASS
 	layer.add_child(root)
+	_make_hold(root, "◀", Vector2(22, -100), Vector2(72, 70), "steer_left", false)
+	_make_hold(root, "▶", Vector2(104, -100), Vector2(72, 70), "steer_right", false)
+	_make_hold(root, "BRAKE / R", Vector2(-190, -100), Vector2(82, 70), "brake", true)
+	_make_hold(root, "GAS", Vector2(-100, -100), Vector2(82, 70), "accelerate", true)
+	_make_hold(root, "HANDBRAKE", Vector2(-190, -178), Vector2(82, 58), "handbrake", true)
+	var horn := Button.new()
+	horn.text = "HORN"
+	horn.custom_minimum_size = Vector2(82, 58)
+	horn.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	horn.position = Vector2(-100, -178)
+	horn.button_down.connect(func(): status_label.text = "HORN: ON")
+	horn.button_up.connect(func(): status_label.text = "DRIVING")
+	root.add_child(horn)
 
-	_make_hold_button(root, "◀", Vector2(24, -104), Vector2(76, 76), "steer_left", false)
-	_make_hold_button(root, "▶", Vector2(110, -104), Vector2(76, 76), "steer_right", false)
-	_make_hold_button(root, "BRAKE", Vector2(-194, -104), Vector2(82, 76), "brake", true)
-	_make_hold_button(root, "GAS", Vector2(-102, -104), Vector2(82, 76), "accelerate", true)
-	_make_horn_button(root)
-
-func _make_hold_button(root: Control, caption: String, offset: Vector2, button_size: Vector2, action: String, right_side: bool) -> void:
+func _make_hold(root: Control, caption: String, offset: Vector2, button_size: Vector2, action: String, right_side: bool) -> void:
 	var button := Button.new()
 	button.text = caption
 	button.custom_minimum_size = button_size
 	button.size = button_size
-	button.add_theme_font_size_override("font_size", 18)
-	button.modulate = Color(1.0, 1.0, 1.0, 0.88)
-	if right_side:
-		button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-		button.position = offset
-	else:
-		button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-		button.position = offset
-	button.button_down.connect(func() -> void: Input.action_press(action))
-	button.button_up.connect(func() -> void: Input.action_release(action))
+	button.add_theme_font_size_override("font_size", 14)
+	button.modulate = Color(1, 1, 1, 0.86)
+	button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT if right_side else Control.PRESET_BOTTOM_LEFT)
+	button.position = offset
+	button.button_down.connect(func(): Input.action_press(action))
+	button.button_up.connect(func(): Input.action_release(action))
 	root.add_child(button)
 
-func _make_horn_button(root: Control) -> void:
-	var button := Button.new()
-	button.text = "HORN"
-	button.custom_minimum_size = Vector2(86, 54)
-	button.size = button.custom_minimum_size
-	button.add_theme_font_size_override("font_size", 16)
-	button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	button.position = Vector2(-148, -190)
-	button.button_down.connect(_horn_on)
-	button.button_up.connect(_horn_off)
-	root.add_child(button)
+func _panel_style() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.025, 0.035, 0.05, 0.78)
+	style.corner_radius_top_left = 8
+	style.corner_radius_top_right = 8
+	style.corner_radius_bottom_left = 8
+	style.corner_radius_bottom_right = 8
+	style.content_margin_left = 10
+	style.content_margin_right = 10
+	style.content_margin_top = 7
+	style.content_margin_bottom = 7
+	return style
 
-func _horn_on() -> void:
-	horn_active = true
-	if is_instance_valid(horn_label):
-		horn_label.visible = true
+func _mat(color: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.78
+	return material
 
-func _horn_off() -> void:
-	horn_active = false
-	if is_instance_valid(horn_label):
-		horn_label.visible = false
+func _process(_delta: float) -> void:
+	if is_instance_valid(truck):
+		speed_label.text = "%03d km/h" % int(absf(truck.current_speed_kmh))
+		status_label.text = "REVERSE" if truck.current_speed_kmh < -0.5 else ("NIGHT" if night_mode else "DAY")
+	if Input.is_action_just_pressed("toggle_lights"):
+		_toggle_day_night()
+	if Input.is_action_just_pressed("toggle_camera"):
+		cabin_camera = not cabin_camera
+		camera.position = Vector3(0, 2.1, -0.35) if cabin_camera else Vector3(0, 5.2, 10.5)
+		camera.rotation_degrees = Vector3(-2, 0, 0) if cabin_camera else Vector3(-19, 0, 0)
 
-func _material(color: Color) -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	return mat
-
-func _physics_process(delta: float) -> void:
-	if not is_instance_valid(truck):
-		return
-
-	if Input.is_action_pressed("accelerate"):
-		speed = move_toward(speed, MAX_SPEED, ACCELERATION * delta)
-	elif Input.is_action_pressed("brake"):
-		speed = move_toward(speed, 0.0, BRAKING * delta)
-	else:
-		speed = move_toward(speed, 0.0, 2.0 * delta)
-
-	var steer_input := Input.get_axis("steer_left", "steer_right")
-	steering = move_toward(steering, steer_input, STEERING_RATE * delta)
-
-	truck.rotation.y -= steering * delta * clamp(speed / 12.0, 0.0, 1.0)
-	var forward := -truck.global_transform.basis.z
-	truck.velocity = forward * speed
-	truck.velocity.y = 0.0
-	truck.move_and_slide()
-
-	var horn_status := "  |  HORN" if horn_active else ""
-	hud.text = "INDIAN TRUCK SIMULATOR\nSpeed: %d km/h%s" % [int(speed * 3.6), horn_status]
+func _toggle_day_night() -> void:
+	night_mode = not night_mode
+	sun.light_energy = 0.18 if night_mode else 1.1
+	sun.rotation_degrees.x = -12 if night_mode else -42
+	world_environment.environment.ambient_light_energy = 0.22 if night_mode else 0.7

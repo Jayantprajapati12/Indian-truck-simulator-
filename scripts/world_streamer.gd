@@ -1,6 +1,8 @@
 extends Node3D
 class_name IndianWorldStreamer
 
+signal toll_gate_reached(gate: Area3D)
+
 const SEGMENT_LENGTH := 120.0
 const KEEP_BEHIND := 2
 const KEEP_AHEAD := 8
@@ -269,6 +271,37 @@ func _add_city(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
 	_add_parked_car(root, Vector3(-12.0, 0.0, -35.0), rng, Color(0.55, 0.18, 0.16))
 	_add_fuel_station(root, Vector3(16.0, 0.0, -12.0))
 	_add_service_garage(root, Vector3(-39.0, 0.0, 17.0))
+	if posmod(index, 4) == 0:
+		_add_toll_plaza(root, Vector3(0.0, 0.0, -31.0))
+
+func _add_toll_plaza(root: Node3D, position: Vector3) -> void:
+	# Open, two-lane toll canopy with side booths and a trigger over the carriageway.
+	_add_box(root, "Toll canopy", position + Vector3(0.0, 4.2, 0.0), Vector3(15.0, 0.38, 5.2), _material(Color(0.78, 0.72, 0.48)), true)
+	_add_box(root, "Toll fascia", position + Vector3(0.0, 4.75, -2.35), Vector3(14.6, 0.85, 0.24), _material(Color(0.08, 0.24, 0.17)))
+	_add_sign(root, "TOLL PLAZA • टोल", position + Vector3(0.0, 4.55, -2.52))
+	for side in [-1.0, 1.0]:
+		_add_box(root, "Toll support", position + Vector3(side * 6.8, 2.0, 0.0), Vector3(0.35, 4.0, 0.35), _material(Color(0.72, 0.70, 0.62)), true)
+		_add_box(root, "Toll booth", position + Vector3(side * 7.7, 1.35, 0.0), Vector3(1.7, 2.7, 3.0), _material(Color(0.68, 0.70, 0.64)), true)
+		_add_box(root, "Toll booth window", position + Vector3(side * 7.7, 1.65, -1.54), Vector3(1.15, 0.72, 0.06), _material(Color(0.08, 0.18, 0.22)))
+		_add_sign(root, "₹150", position + Vector3(side * 7.7, 3.1, -1.8))
+	var trigger := Area3D.new()
+	trigger.name = "TollGateTrigger"
+	trigger.position = position + Vector3(0.0, 1.1, 0.0)
+	trigger.collision_layer = 0
+	trigger.collision_mask = 1
+	var trigger_shape := CollisionShape3D.new()
+	var trigger_box := BoxShape3D.new()
+	trigger_box.size = Vector3(12.0, 2.2, 2.4)
+	trigger_shape.shape = trigger_box
+	trigger.add_child(trigger_shape)
+	trigger.body_entered.connect(_on_toll_gate_body_entered.bind(trigger))
+	root.add_child(trigger)
+
+func _on_toll_gate_body_entered(body: Node3D, gate: Area3D) -> void:
+	if not body.is_in_group("player_truck") or bool(gate.get_meta("paid", false)):
+		return
+	gate.set_meta("paid", true)
+	toll_gate_reached.emit(gate)
 
 func _add_service_garage(root: Node3D, position: Vector3) -> void:
 	_add_box(root, "Workshop building", position + Vector3(0.0, 2.2, 0.0), Vector3(13.0, 4.4, 10.0), _material(Color(0.58, 0.59, 0.56)), true)

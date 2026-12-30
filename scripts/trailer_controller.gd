@@ -46,7 +46,9 @@ func _physics_process(delta: float) -> void:
 	for wheel in wheel_visuals:
 		wheel.rotate_object_local(Vector3.UP, wheel_rotation)
 
-	_brake_input = Input.get_action_strength("brake")
+	_brake_input = maxf(_brake_input, Input.get_action_strength("brake"))
+	if Input.is_action_pressed("handbrake"):
+		_brake_input = maxf(_brake_input, 1.0)
 	if _brake_input > 0.0:
 		var horizontal_velocity := Vector3(linear_velocity.x, 0.0, linear_velocity.z)
 		apply_central_force(-horizontal_velocity * mass * brake_strength * _brake_input)
@@ -86,6 +88,9 @@ func _physics_process(delta: float) -> void:
 		-local_angular.z * roll_stability * mass
 	)
 	apply_torque(global_transform.basis * stability_torque)
+
+func set_brake_input(value: float) -> void:
+	_brake_input = clampf(value, 0.0, 1.0)
 
 func _update_independent_axle_suspension() -> void:
 	var space := get_world_3d().direct_space_state

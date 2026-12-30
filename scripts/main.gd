@@ -418,9 +418,8 @@ func _build_weather_effects() -> void:
 	rain_mesh.material = rain_material
 	rain_particles.draw_pass_1 = rain_mesh
 	truck.add_child(rain_particles)
-	_build_tyre_spray_effects()
-	truck.add_child(rain_particles)
-snow_particles = GPUParticles3D.new()
+
+	snow_particles = GPUParticles3D.new()
 	snow_particles.name = "SnowfallParticles"
 	snow_particles.amount = 150
 	snow_particles.lifetime = 5.0

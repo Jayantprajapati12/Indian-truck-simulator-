@@ -61,6 +61,119 @@ func _ready() -> void:
 		if wheel != null:
 			_wheel_nodes.append(wheel)
 			wheel.wheel_friction_slip = road_friction_slip
+	_build_truck_detail_meshes()
+
+# Procedural 3D detail pass. These are real MeshInstance3D objects, not 2D sprites.
+# Keep the geometry deliberately lightweight for Android; replace with authored
+# high-detail GLB assets as those become available.
+func _build_truck_detail_meshes() -> void:
+	if get_node_or_null("VisualDetails") != null:
+		return
+	var details := Node3D.new()
+	details.name = "VisualDetails"
+	add_child(details)
+
+	var glass := _visual_material(Color(0.055, 0.13, 0.17, 0.82), 0.16, 0.18, true)
+	var dark_metal := _visual_material(Color(0.075, 0.085, 0.09), 0.72, 0.72)
+	var chrome := _visual_material(Color(0.52, 0.57, 0.60), 0.24, 0.82)
+	var rubber := _visual_material(Color(0.035, 0.038, 0.04), 0.96, 0.0)
+	var lamp := _visual_material(Color(0.88, 0.91, 0.78), 0.18, 0.05)
+	lamp.emission_enabled = true
+	lamp.emission = Color(0.82, 0.86, 0.68)
+	lamp.emission_energy_multiplier = 0.55
+	var signal_mat := _visual_material(Color(1.0, 0.30, 0.035), 0.3, 0.05)
+	var red_mat := _visual_material(Color(0.72, 0.025, 0.018), 0.28, 0.05)
+
+	# Windscreen, side glazing and rear cab glass.
+	_add_visual_box(details, "FrontWindscreen", Vector3(0, 2.22, -1.965), Vector3(1.72, 0.76, 0.075), glass, Vector3(-0.16, 0, 0))
+	_add_visual_box(details, "LeftSideGlass", Vector3(-1.015, 2.20, -1.02), Vector3(0.065, 0.70, 1.20), glass)
+	_add_visual_box(details, "RightSideGlass", Vector3(1.015, 2.20, -1.02), Vector3(0.065, 0.70, 1.20), glass)
+	_add_visual_box(details, "RearCabGlass", Vector3(0, 2.20, -0.16), Vector3(1.55, 0.62, 0.06), glass)
+
+	# Front fascia, grille slats, bumper and lighting.
+	_add_visual_box(details, "FrontGrille", Vector3(0, 1.08, -1.965), Vector3(1.02, 0.48, 0.07), dark_metal)
+	for slat in range(5):
+		_add_visual_box(details, "GrilleSlat_%d" % slat, Vector3(0, 0.91 + slat * 0.085, -2.012), Vector3(0.94, 0.025, 0.025), chrome)
+	_add_visual_box(details, "FrontBumper", Vector3(0, 0.72, -2.12), Vector3(2.22, 0.22, 0.20), chrome)
+	for side in [-1.0, 1.0]:
+		_add_visual_box(details, "Headlamp_%s" % str(side), Vector3(side * 0.78, 1.22, -2.015), Vector3(0.36, 0.25, 0.075), lamp)
+		_add_visual_box(details, "Indicator_%s" % str(side), Vector3(side * 0.98, 0.99, -2.02), Vector3(0.16, 0.10, 0.06), signal_mat)
+		_add_visual_box(details, "CabStep_%s" % str(side), Vector3(side * 1.12, 0.54, -0.70), Vector3(0.22, 0.12, 0.76), dark_metal)
+		_add_visual_box(details, "FuelTank_%s" % str(side), Vector3(side * 0.91, 0.49, 0.42), Vector3(0.25, 0.48, 1.05), chrome)
+		_add_visual_box(details, "RearLamp_%s" % str(side), Vector3(side * 0.91, 0.82, 2.23), Vector3(0.15, 0.32, 0.08), red_mat)
+
+	# Door seams/handles and exhaust stack.
+	for side in [-1.0, 1.0]:
+		_add_visual_box(details, "DoorHandle_%s" % str(side), Vector3(side * 1.025, 1.73, -0.48), Vector3(0.035, 0.055, 0.20), chrome)
+		_add_visual_box(details, "ExhaustStack_%s" % str(side), Vector3(side * 0.88, 1.66, 0.72), Vector3(0.12, 1.45, 0.12), dark_metal)
+		_add_visual_box(details, "ExhaustTip_%s" % str(side), Vector3(side * 0.88, 2.40, 0.72), Vector3(0.16, 0.12, 0.16), chrome)
+
+	# Make the existing mirror placeholders visible and add reflective faces.
+	for mirror_name in ["LeftMirror", "RightMirror"]:
+		var mirror := get_node_or_null(mirror_name) as MeshInstance3D
+		if mirror != null:
+			mirror.visible = true
+			mirror.material_override = dark_metal
+	var left_mirror := get_node_or_null("LeftMirror") as MeshInstance3D
+	var right_mirror := get_node_or_null("RightMirror") as MeshInstance3D
+	if left_mirror != null:
+		_add_visual_box(details, "LeftMirrorGlass", Vector3(-1.25, 2.05, -1.65), Vector3(0.035, 0.28, 0.24), glass)
+	if right_mirror != null:
+		_add_visual_box(details, "RightMirrorGlass", Vector3(1.25, 2.05, -1.65), Vector3(0.035, 0.28, 0.24), glass)
+
+	# Metallic hubs follow each wheel's suspension and rotation.
+	for wheel_path in ["FrontLeftWheel", "FrontRightWheel", "RearLeftWheel", "RearRightWheel"]:
+		var wheel := get_node_or_null(NodePath(wheel_path)) as VehicleWheel3D
+		if wheel != null:
+			_add_wheel_hub(wheel, chrome, dark_metal)
+
+func _add_wheel_hub(wheel: VehicleWheel3D, hub_material: Material, inset_material: Material) -> void:
+	var hub := MeshInstance3D.new()
+	hub.name = "MetalWheelHub"
+	var hub_mesh := CylinderMesh.new()
+	hub_mesh.top_radius = 0.22
+	hub_mesh.bottom_radius = 0.22
+	hub_mesh.height = 0.055
+	hub_mesh.radial_segments = 16
+	hub.mesh = hub_mesh
+	hub.rotation.z = PI * 0.5
+	hub.position.x = -0.17 if wheel.position.x < 0.0 else 0.17
+	hub.material_override = hub_material
+	wheel.add_child(hub)
+	var inset := MeshInstance3D.new()
+	inset.name = "HubInset"
+	var inset_mesh := CylinderMesh.new()
+	inset_mesh.top_radius = 0.105
+	inset_mesh.bottom_radius = 0.105
+	inset_mesh.height = 0.065
+	inset_mesh.radial_segments = 12
+	inset.mesh = inset_mesh
+	inset.rotation.z = PI * 0.5
+	inset.position.x = -0.205 if wheel.position.x < 0.0 else 0.205
+	inset.material_override = inset_material
+	wheel.add_child(inset)
+
+func _add_visual_box(parent: Node3D, node_name: String, at: Vector3, dimensions: Vector3, material: Material, angle := Vector3.ZERO) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.name = node_name
+	var box := BoxMesh.new()
+	box.size = dimensions
+	instance.mesh = box
+	instance.position = at
+	instance.rotation = angle
+	instance.material_override = material
+	parent.add_child(instance)
+	return instance
+
+func _visual_material(color: Color, roughness_value: float, metallic_value: float, is_transparent := false) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = roughness_value
+	material.metallic = metallic_value
+	if is_transparent:
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return material
 
 func _physics_process(delta: float) -> void:
 	_update_surface_response(delta)

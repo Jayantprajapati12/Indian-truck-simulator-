@@ -171,6 +171,14 @@ func _build_truck_detail_meshes() -> void:
 	_add_visual_box(details, "WiperArmRight", Vector3(0.48, 1.88, -2.02), Vector3(0.035, 0.035, 0.92), dark_metal, Vector3(0.0, 0.0, 0.18))
 	_add_visual_box(details, "WiperBladeLeft", Vector3(-0.48, 1.91, -2.035), Vector3(0.045, 0.035, 0.84), rubber, Vector3(0.0, 0.0, -0.18))
 	_add_visual_box(details, "WiperBladeRight", Vector3(0.48, 1.91, -2.035), Vector3(0.045, 0.035, 0.84), rubber, Vector3(0.0, 0.0, 0.18))
+	# Indian heavy-truck cab accents: sun visor, roof marker bar, grille badge and door panel seams.
+	_add_visual_box(details, "CabSunVisor", Vector3(0.0, 2.59, -1.88), Vector3(1.92, 0.12, 0.34), dark_metal, Vector3(-0.08, 0.0, 0.0))
+	_add_visual_box(details, "CabRoofMarkerBar", Vector3(0.0, 2.57, -1.70), Vector3(1.48, 0.07, 0.08), chrome)
+	_add_visual_box(details, "GrilleCentreBadge", Vector3(0.0, 1.12, -2.055), Vector3(0.20, 0.20, 0.045), signal_mat)
+	for side in [-1.0, 1.0]:
+		_add_visual_box(details, "DoorLowerPanel_%s" % str(side), Vector3(side * 1.035, 1.04, -0.60), Vector3(0.045, 0.42, 1.12), dark_metal)
+		_add_visual_box(details, "CabWindowDivider_%s" % str(side), Vector3(side * 1.055, 2.20, -1.02), Vector3(0.045, 0.72, 0.055), chrome)
+		_add_visual_box(details, "CabCornerGrabHandle_%s" % str(side), Vector3(side * 1.075, 1.82, -1.63), Vector3(0.05, 0.32, 0.07), chrome)
 	_build_cabin_interior()
 
 	# Extra exterior details: wheel-arch guards, frame rails, roof markers and rear chassis.

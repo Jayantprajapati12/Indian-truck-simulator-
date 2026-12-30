@@ -108,6 +108,7 @@ func _setup_input() -> void:
 	_add_key("exit_vehicle", KEY_F)
 	_add_key("interact", KEY_E)
 	_add_key("refuel", KEY_G)
+	_add_key("engine_toggle", KEY_I)
 
 func _add_key(action: String, key: Key) -> void:
 	if not InputMap.has_action(action):
@@ -724,6 +725,7 @@ func _build_mobile_controls() -> void:
 	_make_action_button(root, "TALK (E)", Vector2(120, -310), Vector2(58, 50), _talk_to_guide)
 	_make_action_button(root, "DHABA MEAL", Vector2(22, -370), Vector2(110, 48), _try_dhaba_meal)
 	_make_action_button(root, "REFUEL (G)", Vector2(140, -370), Vector2(110, 48), _try_refuel)
+	_make_action_button(root, "ENGINE (I)", Vector2(22, -425), Vector2(110, 48), _toggle_engine)
 	_build_virtual_steering(root)
 	var horn := Button.new()
 	horn.text = "HORN"
@@ -749,6 +751,27 @@ func _make_hold(root: Control, caption: String, offset: Vector2, button_size: Ve
 	button.button_down.connect(func(): Input.action_press(action))
 	button.button_up.connect(func(): Input.action_release(action))
 	root.add_child(button)
+
+func _toggle_engine() -> void:
+	if not is_instance_valid(truck):
+		return
+	if truck.engine_running:
+		truck.engine_running = false
+		dialogue_label.text = "इंजन बंद किया गया।"
+		_save_driving_state()
+		return
+	if truck.fuel_litres <= 0.0:
+		dialogue_label.text = "डीजल खत्म है। पहले ईंधन भरवाएँ।"
+		return
+	if truck.collision_damage >= 85.0 or truck.engine_wear >= 98.0:
+		dialogue_label.text = "इंजन गंभीर रूप से क्षतिग्रस्त है। वर्कशॉप में सर्विस कराएँ।"
+		return
+	if absf(truck.current_speed_kmh) > 1.0:
+		dialogue_label.text = "इंजन स्टार्ट/बंद करने के लिए ट्रक रोकें।"
+		return
+	truck.engine_running = true
+	dialogue_label.text = "इंजन स्टार्ट हो गया।"
+	_save_driving_state()
 
 func _toggle_direction() -> void:
 	truck.toggle_direction()
@@ -1280,6 +1303,8 @@ func _process(delta: float) -> void:
 			_try_dhaba_meal()
 		if Input.is_action_just_pressed("refuel"):
 			_try_refuel()
+		if Input.is_action_just_pressed("engine_toggle"):
+			_toggle_engine()
 		_update_vehicle_effects(delta)
 		_update_wipers(delta)
 		_check_rollover(delta)

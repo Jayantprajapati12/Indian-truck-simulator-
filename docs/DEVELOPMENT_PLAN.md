@@ -12,6 +12,8 @@
 - [x] Dirt, gravel and stone-like side-road foundations; junction navigation is not yet implemented
 - [x] Animated water shader and pond/canal/bridge foundations
 - [x] Basic two-way traffic with forward obstacle detection, braking response and timed signal compliance at village T-junctions
+- [x] Bounded ambient traffic recycling to keep a finite moving traffic pool around the player
+- [x] Side-clearance ray check before outer-shoulder avoidance; common mirror and bumper detail on procedural traffic models
 - [x] Light drizzle, fog and cold mist, snowfall particles, light roadside snow cover, reflective rain puddles, wet/snow-tinted road materials, wet-weather grip response, animated wipers and speed-responsive tyre spray (prototype)
 - [x] Offline ConfigFile save foundation
 - [x] Cargo trailer with four wheel visuals, braking response, pin-joint hitch, visible cargo restraint straps and restoring force to limit cargo shift
@@ -59,7 +61,7 @@
 - Crane recovery animates a cable and hook and rights the truck for ₹5,000, but the hook is not physically attached and cable tension/winch forces are not simulated.
 - Exhaust smoke, indicator lamp flashing, snowfall, puddles and tyre spray are prototype visual effects; synthesized diesel, horn, air-brake and gear-change audio still needs recorded/engineered samples and lighting needs visual and performance tuning on a real Android device.
 - All current scenery and vehicle models are prototype placeholder geometry, not photorealistic assets.
-- Traffic obstacle braking and signal compliance are simple ray-based prototypes. Timed red/amber/green signals are present at village T-junctions, but cross-traffic right-of-way, overtaking and safe lane changes are not implemented.
+- Traffic obstacle braking, side-clearance checks and signal compliance are simple ray-based prototypes; bounded recycling maintains a finite ambient pool, not a fully simulated traffic network. Timed red/amber/green signals are present at village T-junctions, but cross-traffic right-of-way, overtaking and safe lane changes are not implemented.
 - Rain/fog/cold/snow, wet-road and snow-tinted materials, reflective puddles, animated wipers and speed-responsive tyre spray are prototypes. Puddle physics, deeper water interaction and changing road-water depth are not implemented.
 - Potholes have collision geometry and localized grip/suspension and puncture-risk sensors; impact and suspension response still need in-game tuning.
 - Collision damage uses relative impact speed, excludes static road/terrain contact, adds at most 2.5% per event at the 120 km/h cap and caps accumulated condition loss at 25%. It is intentionally forgiving and is not a structural crash simulation.

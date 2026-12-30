@@ -9,7 +9,7 @@ func _ready() -> void:
 	if config.load(SETTINGS_PATH) == OK:
 		graphics_quality = str(config.get_value("graphics", "quality", graphics_quality)).to_upper()
 		target_fps = int(config.get_value("performance", "target_fps", target_fps))
-	if graphics_quality not in ["LOW", "MEDIUM", "HIGH"]:
+	if graphics_quality not in ["LOW", "MEDIUM", "HIGH", "ULTRA"]:
 		graphics_quality = "HIGH"
 	if target_fps not in [30, 60]:
 		target_fps = 60
@@ -36,11 +36,23 @@ func apply_graphics(environment: Environment, sun: DirectionalLight3D, viewport:
 			environment.glow_enabled = false
 			sun.directional_shadow_max_distance = 75.0
 			viewport.msaa_3d = Viewport.MSAA_2X
+		"ULTRA":
+			sun.shadow_enabled = true
+			sun.shadow_blur = 1.0
+			sun.directional_shadow_max_distance = 180.0
+			environment.glow_enabled = true
+			environment.glow_intensity = 0.42
+			environment.glow_strength = 0.68
+			environment.ambient_light_energy = 0.82
+			viewport.msaa_3d = Viewport.MSAA_4X
+			viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
 		_:
 			sun.shadow_enabled = true
+			sun.shadow_blur = 1.2
 			environment.glow_enabled = true
 			sun.directional_shadow_max_distance = 120.0
 			viewport.msaa_3d = Viewport.MSAA_4X
+			viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
 
 func _save() -> void:
 	var config := ConfigFile.new()

@@ -21,6 +21,8 @@ var traffic_headlights: Array[SpotLight3D] = []
 var traffic_rear_lamps: Array[StandardMaterial3D] = []
 var indicator_elapsed := 0.0
 var indicator_lit := false
+var _lane_change_cooldown := 0.0
+var _last_obstacle_side := 0.0
 
 func _ready() -> void:
 	travel_direction = travel_direction.normalized()
@@ -99,6 +101,7 @@ func _build_traffic_lighting() -> void:
 
 func _physics_process(delta: float) -> void:
 	var desired_speed := maxf(0.0, speed_kmh / 3.6)
+	_lane_change_cooldown = maxf(0.0, _lane_change_cooldown - delta)
 	braking_for_traffic = false
 	var space := get_world_3d().direct_space_state
 	var origin := global_position + Vector3.UP * 0.65
@@ -118,8 +121,16 @@ func _physics_process(delta: float) -> void:
 			if obstacle.is_in_group("traffic"):
 				# Follow slower traffic while moving toward the outer shoulder, never into the opposing lane.
 				desired_speed = minf(desired_speed, maxf(0.0, (gap - safe_following_gap_m) * 0.55))
-				if gap < detection_distance_m * 0.72:
-					_avoidance_offset = signf(_base_lane_x) * 1.15
+				if gap < detection_distance_m * 0.72 and _lane_change_cooldown <= 0.0:
+					var side_sign := -1.0 if _base_lane_x > 0.0 else 1.0
+					var side_origin := global_position + Vector3(side_sign * 1.1, 0.8, 0.0)
+					var side_query := PhysicsRayQueryParameters3D.create(side_origin, side_origin + forward * 12.0)
+					side_query.exclude = [get_rid()]
+					side_query.collision_mask = 1
+					var side_hit := space.intersect_ray(side_query)
+					if side_hit.is_empty():
+						_avoidance_offset = side_sign * 0.72
+						_lane_change_cooldown = 2.8
 
 	# Obey the nearest signal that controls this vehicle's direction and lane.
 	for signal_node in get_tree().get_nodes_in_group("traffic_signals"):
@@ -171,7 +182,10 @@ func _physics_process(delta: float) -> void:
 	# Return smoothly to the authored lane centre after avoiding a collision.
 	var target_x := _base_lane_x + _avoidance_offset
 	global_position.x = move_toward(global_position.x, target_x, lane_return_rate * delta)
-	_avoidance_offset = move_toward(_avoidance_offset, 0.0, lane_return_rate * delta)
+	if not braking_for_traffic and _avoidance_offset != 0.0 and absf(global_position.x - target_x) < 0.12:
+		_avoidance_offset = move_toward(_avoidance_offset, 0.0, lane_return_rate * delta * 0.55)
+	elif _avoidance_offset != 0.0 and _lane_change_cooldown <= 0.0:
+		_avoidance_offset = move_toward(_avoidance_offset, 0.0, lane_return_rate * delta)
 
 
 static func calculate_signal_approach_speed(signal_distance_m: float, braking_mps2: float, stop_line_offset_m: float = 5.5) -> float:

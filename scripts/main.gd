@@ -581,7 +581,6 @@ func _show_job_board() -> void:
 		]
 		var offer_button := Button.new()
 		offer_button.text = caption
-		offer_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		offer_button.custom_minimum_size.y = 48.0
 		offer_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		offer_button.pressed.connect(_accept_selected_job.bind(str(job.get("job_id", ""))))

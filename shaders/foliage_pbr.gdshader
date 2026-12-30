@@ -4,6 +4,7 @@ render_mode diffuse_burley, specular_schlick_ggx;
 uniform vec4 leaf_color : source_color = vec4(0.12, 0.32, 0.10, 1.0);
 uniform float leaf_variation : hint_range(0.0, 0.5) = 0.22;
 uniform float roughness_value : hint_range(0.3, 1.0) = 0.88;
+uniform float clearcoat_amount : hint_range(0.0, 1.0) = 0.08;
 
 float hash_leaf(vec2 p) {
 	p = fract(p * vec2(127.1, 311.7));
@@ -21,4 +22,7 @@ void fragment() {
 	ROUGHNESS = clamp(roughness_value + (noise_b - 0.5) * 0.08, 0.3, 1.0);
 	METALLIC = 0.0;
 	SPECULAR = 0.28;
+	AO = 1.0 - smoothstep(0.12, 0.88, noise_a) * 0.10;
+	CLEARCOAT = clearcoat_amount;
+	CLEARCOAT_GLOSS = 0.24;
 }

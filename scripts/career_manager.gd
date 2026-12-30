@@ -14,7 +14,10 @@ const TRUCK_PROFILES := {
 	"daf_xf":{"name":"DAF XF 530","region":"Europe","category":"C","axles":3,"capacity_kg":30000.0,"torque_nm":2700.0,"power_kw":390.0,"price":3300000,"max_speed_kmh":195.0},
 	"iveco_sway":{"name":"Iveco S-Way","region":"Europe","category":"C","axles":3,"capacity_kg":28000.0,"torque_nm":2500.0,"power_kw":375.0,"price":3100000,"max_speed_kmh":190.0},
 	"renault_t":{"name":"Renault Trucks T","region":"Europe","category":"C","axles":3,"capacity_kg":27000.0,"torque_nm":2400.0,"power_kw":360.0,"price":2900000,"max_speed_kmh":180.0},
-	"volvo_fm":{"name":"Volvo FM 460","region":"Europe","category":"C","axles":3,"capacity_kg":26000.0,"torque_nm":2300.0,"power_kw":345.0,"price":2700000,"max_speed_kmh":170.0}
+	"volvo_fm":{"name":"Volvo FM 460","region":"Europe","category":"C","axles":3,"capacity_kg":26000.0,"torque_nm":2300.0,"power_kw":345.0,"price":2700000,"max_speed_kmh":170.0},
+	"kenworth_t680":{"name":"Kenworth T680","region":"North America","category":"A","axles":3,"capacity_kg":36000.0,"torque_nm":3500.0,"power_kw":510.0,"price":4400000,"max_speed_kmh":210.0},
+	"tata_signa_5530":{"name":"Tata Signa 5530.S","region":"India","category":"B","axles":4,"capacity_kg":30000.0,"torque_nm":2500.0,"power_kw":400.0,"price":1850000,"max_speed_kmh":155.0},
+	"eicher_pro_6035":{"name":"Eicher Pro 6035","region":"India","category":"D","axles":3,"capacity_kg":20000.0,"torque_nm":1800.0,"power_kw":260.0,"price":1320000,"max_speed_kmh":145.0}
 }
 const ROUTES := [["Bhopal","Indore",195.0],["Bhopal","Jabalpur",320.0],["Bhopal","Ujjain",145.0],["Indore","Nagpur",420.0],["Bhopal","Gwalior",430.0],["Indore","Pune",560.0],["Jabalpur","Raipur",360.0],["Ujjain","Jaipur",510.0],["Bhopal","Sagar",175.0],["Indore","Ahmedabad",390.0]]
 const CARGO_TYPES := [["Parcel boxes",1200.0],["Food supplies",2200.0],["Electrical goods",3500.0],["Furniture",4800.0],["Cement bags",6000.0],["Steel coils",8000.0],["Farm equipment",10000.0],["Packaged machinery",14000.0],["Construction materials",18000.0],["Industrial machinery",24000.0]]
@@ -61,12 +64,12 @@ func get_board_text() -> String:
 	if not active_trip.is_empty():
 		var remaining := maxf(0.0, float(active_trip.distance_km) - float(active_trip.progress_km))
 		var driver_line := "Self-driving" if not active_trip.has("driver_name") else "%s • %.1f h estimated • ₹%d driver cost" % [str(active_trip.get("driver_name", "Driver")), float(active_trip.get("driver_estimated_hours", 0.0)), int(active_trip.get("driver_rent", 0))]
-		return "ACTIVE DELIVERY\n%s\n%s → %s\nClass %s • Cargo: %s (%.1f t)\nProgress: %.2f / %.0f km\nRemaining: %.2f km\nGross: ₹%d | Fuel budget: ₹%d\nDriver: %s" % [
+		return "ACTIVE DELIVERY\n%s\n%s → %s\nClass %s • Cargo: %s (%.1f t)\nProgress: %.2f / %.0f km\nRemaining: %.2f km\nDriver: %s" % [
 			str(active_trip.job_id), str(active_trip.from), str(active_trip.to), str(active_trip.get("category", "D")),
 			str(active_trip.cargo), float(active_trip.weight_kg) / 1000.0,
-			float(active_trip.progress_km), float(active_trip.distance_km), remaining,
-			int(active_trip.payout), int(active_trip.fuel_budget), driver_line
+			float(active_trip.progress_km), float(active_trip.distance_km), remaining, driver_line
 		]
+
 	var job := _make_next_job_preview()
 	if job.is_empty():
 		return "NO AVAILABLE DELIVERY FOR THIS TRUCK"

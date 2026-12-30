@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/truck_controller.gd" id="1"]
 
@@ -103,3 +103,25 @@ wheel_roll_influence = 0.04
 [node name="WheelVisual" type="MeshInstance3D" parent="RearRightWheel"]
 rotation = Vector3(0, 0, 1.5708)
 mesh = SubResource("WheelMesh")
+
+[sub_resource type="BoxMesh" id="AccessoryBumper"]
+size = Vector3(2.3, 0.22, 0.18)
+
+[sub_resource type="BoxMesh" id="AccessoryMirror"]
+size = Vector3(0.12, 0.42, 0.16)
+
+[node name="FrontBullBar" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.88, -2.42)
+mesh = SubResource("AccessoryBumper")
+
+[node name="LeftMirror" type="MeshInstance3D" parent="."]
+position = Vector3(-1.18, 2.0, -1.65)
+mesh = SubResource("AccessoryMirror")
+
+[node name="RightMirror" type="MeshInstance3D" parent="."]
+position = Vector3(1.18, 2.0, -1.65)
+mesh = SubResource("AccessoryMirror")
+
+[node name="RoofAccessoryBar" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.65, -1.0)
+mesh = SubResource("AccessoryBumper")

@@ -3,18 +3,18 @@ extends Node
 const SAVE_PATH := "user://indian_truck_career.cfg"
 var job_templates: Array[Dictionary] = []
 const TRUCK_PROFILES := {
-	"starter_truck":{"name":"Tata 4018 Haulage","region":"India","axles":2,"capacity_kg":6000.0,"torque_nm":1250.0,"power_kw":210.0,"price":0,"max_speed_kmh":140.0},
-	"bharat_6x2":{"name":"BharatBenz 4228T","region":"India","axles":3,"capacity_kg":14000.0,"torque_nm":1800.0,"power_kw":280.0,"price":650000,"max_speed_kmh":150.0},
-	"ashok_8x4":{"name":"Ashok Leyland 4825","region":"India","axles":4,"capacity_kg":25000.0,"torque_nm":2400.0,"power_kw":360.0,"price":1450000,"max_speed_kmh":160.0},
-	"eicher_pro":{"name":"Eicher Pro 6048","region":"India","axles":3,"capacity_kg":18000.0,"torque_nm":2100.0,"power_kw":320.0,"price":1150000,"max_speed_kmh":155.0},
-	"volvo_fh":{"name":"Volvo FH16 750","region":"Europe","axles":3,"capacity_kg":35000.0,"torque_nm":3550.0,"power_kw":552.0,"price":4200000,"max_speed_kmh":220.0},
-	"scania_s":{"name":"Scania S770","region":"Europe","axles":3,"capacity_kg":34000.0,"torque_nm":3700.0,"power_kw":566.0,"price":4500000,"max_speed_kmh":215.0},
-	"man_tgx":{"name":"MAN TGX 18.640","region":"Europe","axles":3,"capacity_kg":30000.0,"torque_nm":3000.0,"power_kw":471.0,"price":3600000,"max_speed_kmh":205.0},
-	"mercedes_actros":{"name":"Mercedes-Benz Actros","region":"Europe","axles":3,"capacity_kg":32000.0,"torque_nm":3000.0,"power_kw":460.0,"price":3800000,"max_speed_kmh":200.0},
-	"daf_xf":{"name":"DAF XF 530","region":"Europe","axles":3,"capacity_kg":30000.0,"torque_nm":2700.0,"power_kw":390.0,"price":3300000,"max_speed_kmh":195.0},
-	"iveco_sway":{"name":"Iveco S-Way","region":"Europe","axles":3,"capacity_kg":28000.0,"torque_nm":2500.0,"power_kw":375.0,"price":3100000,"max_speed_kmh":190.0},
-	"renault_t":{"name":"Renault Trucks T","region":"Europe","axles":3,"capacity_kg":27000.0,"torque_nm":2400.0,"power_kw":360.0,"price":2900000,"max_speed_kmh":180.0},
-	"volvo_fm":{"name":"Volvo FM 460","region":"Europe","axles":3,"capacity_kg":26000.0,"torque_nm":2300.0,"power_kw":345.0,"price":2700000,"max_speed_kmh":170.0}
+	"starter_truck":{"name":"Tata 4018 Haulage","region":"India","category":"D","axles":2,"capacity_kg":6000.0,"torque_nm":1250.0,"power_kw":210.0,"price":0,"max_speed_kmh":140.0},
+	"bharat_6x2":{"name":"BharatBenz 4228T","region":"India","category":"B","axles":3,"capacity_kg":14000.0,"torque_nm":1800.0,"power_kw":280.0,"price":650000,"max_speed_kmh":150.0},
+	"ashok_8x4":{"name":"Ashok Leyland 4825","region":"India","category":"B","axles":4,"capacity_kg":25000.0,"torque_nm":2400.0,"power_kw":360.0,"price":1450000,"max_speed_kmh":160.0},
+	"eicher_pro":{"name":"Eicher Pro 6048","region":"India","category":"D","axles":3,"capacity_kg":18000.0,"torque_nm":2100.0,"power_kw":320.0,"price":1150000,"max_speed_kmh":155.0},
+	"volvo_fh":{"name":"Volvo FH16 750","region":"Europe","category":"A","axles":3,"capacity_kg":35000.0,"torque_nm":3550.0,"power_kw":552.0,"price":4200000,"max_speed_kmh":220.0},
+	"scania_s":{"name":"Scania S770","region":"Europe","category":"A","axles":3,"capacity_kg":34000.0,"torque_nm":3700.0,"power_kw":566.0,"price":4500000,"max_speed_kmh":215.0},
+	"man_tgx":{"name":"MAN TGX 18.640","region":"Europe","category":"A","axles":3,"capacity_kg":30000.0,"torque_nm":3000.0,"power_kw":471.0,"price":3600000,"max_speed_kmh":205.0},
+	"mercedes_actros":{"name":"Mercedes-Benz Actros","region":"Europe","category":"B","axles":3,"capacity_kg":32000.0,"torque_nm":3000.0,"power_kw":460.0,"price":3800000,"max_speed_kmh":200.0},
+	"daf_xf":{"name":"DAF XF 530","region":"Europe","category":"C","axles":3,"capacity_kg":30000.0,"torque_nm":2700.0,"power_kw":390.0,"price":3300000,"max_speed_kmh":195.0},
+	"iveco_sway":{"name":"Iveco S-Way","region":"Europe","category":"C","axles":3,"capacity_kg":28000.0,"torque_nm":2500.0,"power_kw":375.0,"price":3100000,"max_speed_kmh":190.0},
+	"renault_t":{"name":"Renault Trucks T","region":"Europe","category":"C","axles":3,"capacity_kg":27000.0,"torque_nm":2400.0,"power_kw":360.0,"price":2900000,"max_speed_kmh":180.0},
+	"volvo_fm":{"name":"Volvo FM 460","region":"Europe","category":"C","axles":3,"capacity_kg":26000.0,"torque_nm":2300.0,"power_kw":345.0,"price":2700000,"max_speed_kmh":170.0}
 }
 const ROUTES := [["Bhopal","Indore",195.0],["Bhopal","Jabalpur",320.0],["Bhopal","Ujjain",145.0],["Indore","Nagpur",420.0],["Bhopal","Gwalior",430.0],["Indore","Pune",560.0],["Jabalpur","Raipur",360.0],["Ujjain","Jaipur",510.0],["Bhopal","Sagar",175.0],["Indore","Ahmedabad",390.0]]
 const CARGO_TYPES := [["Parcel boxes",1200.0],["Food supplies",2200.0],["Electrical goods",3500.0],["Furniture",4800.0],["Cement bags",6000.0],["Steel coils",8000.0],["Farm equipment",10000.0],["Packaged machinery",14000.0],["Construction materials",18000.0],["Industrial machinery",24000.0]]
@@ -31,6 +31,9 @@ var total_expenses := 0
 var next_job_number := 1
 var last_result: Dictionary = {}
 var owned_accessories: Array[String] = []
+var rented_driver: Dictionary = {}
+const CATEGORY_RATE_PER_KM := {"A":190.0,"B":155.0,"C":125.0,"D":95.0}
+const DRIVER_TRIP_RENT := {"A":6500,"B":5200,"C":4000,"D":3000}
 
 func _ready() -> void:
 	_build_job_templates()
@@ -80,6 +83,11 @@ func _make_next_job_preview() -> Dictionary:
 		if float(template.weight_kg) <= get_selected_capacity_kg():
 			var job := template.duplicate(true)
 			job["job_id"] = "MP-%04d" % (index + 1)
+			var category := str(get_selected_truck_profile().get("category", "D"))
+			var rate := float(CATEGORY_RATE_PER_KM.get(category, 95.0))
+			job["category"] = category
+			job["payout"] = int(float(job.distance_km) * rate + float(job.weight_kg) * 0.8)
+			job["driver_rent"] = int(DRIVER_TRIP_RENT.get(category, 3000))
 			job["progress_km"] = 0.0
 			return job
 	return {}
@@ -116,10 +124,12 @@ func complete_trip() -> Dictionary:
 		return {"ok":false,"message":"Destination not reached"}
 	var gross := int(active_trip.payout)
 	var fuel_cost := int(active_trip.fuel_budget)
-	var net := gross - fuel_cost
+	var driver_cost := int(active_trip.get("driver_rent", 0)) if not rented_driver.is_empty() else 0
+	var net := gross - fuel_cost - driver_cost
 	balance += net
 	total_revenue += gross
-	total_expenses += fuel_cost
+	total_expenses += fuel_cost + driver_cost
+	rented_driver.clear()
 	completed_trips += 1
 	last_result = {
 		"ok":true,
@@ -127,6 +137,7 @@ func complete_trip() -> Dictionary:
 		"route":str(active_trip.route),
 		"gross":gross,
 		"fuel_cost":fuel_cost,
+		"driver_cost":driver_cost,
 		"net":net
 	}
 	active_trip.clear()
@@ -141,6 +152,26 @@ func hire_driver(driver_name: String) -> bool:
 		if str(driver.get("name", "")).to_lower() == clean_name.to_lower():
 			return false
 	hired_drivers.append({"name":clean_name,"salary_per_trip":1800,"status":"available"})
+	save_career()
+	return true
+
+func rent_driver(driver_name: String, category: String) -> bool:
+	if not rented_driver.is_empty() or not CATEGORY_RATE_PER_KM.has(category):
+		return false
+	var rent := int(DRIVER_TRIP_RENT.get(category, 3000))
+	if balance < rent:
+		return false
+	rented_driver = {"name":driver_name,"category":category,"rent":rent,"status":"reserved"}
+	save_career()
+	return true
+
+func assign_owned_driver(index: int) -> bool:
+	if index < 0 or index >= hired_drivers.size() or not rented_driver.is_empty():
+		return false
+	var driver: Dictionary = hired_drivers[index]
+	var category := str(get_selected_truck_profile().get("category", "D"))
+	var rent := int(DRIVER_TRIP_RENT.get(category, 3000))
+	rented_driver = {"name":str(driver.get("name","Driver")),"category":category,"rent":rent,"status":"assigned"}
 	save_career()
 	return true
 
@@ -198,6 +229,7 @@ func save_career() -> bool:
 	cfg.set_value("career", "total_expenses", total_expenses)
 	cfg.set_value("career", "next_job_number", next_job_number)
 	cfg.set_value("career", "owned_accessories", owned_accessories)
+	cfg.set_value("career", "rented_driver", rented_driver)
 	return cfg.save(SAVE_PATH) == OK
 
 func _load_career() -> bool:
@@ -225,6 +257,7 @@ func _load_career() -> bool:
 	total_expenses = int(cfg.get_value("career", "total_expenses", total_expenses))
 	next_job_number = maxi(1, int(cfg.get_value("career", "next_job_number", next_job_number)))
 	owned_accessories = cfg.get_value("career", "owned_accessories", owned_accessories)
+	rented_driver = cfg.get_value("career", "rented_driver", rented_driver)
 	if not active_trip.is_empty():
 		if not active_trip.has("progress_km") or not active_trip.has("distance_km"):
 			active_trip.clear()

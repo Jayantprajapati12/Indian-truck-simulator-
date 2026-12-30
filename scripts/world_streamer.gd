@@ -84,8 +84,25 @@ func _create_segment(index: int) -> Node3D:
 		_add_water_feature(root, rng, true)
 	elif index % 6 == 2:
 		_add_water_feature(root, rng, false)
+	if posmod(index, 10) == 7:
+		_add_t_junction(root, rng, index)
 
 	return root
+
+func _add_t_junction(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
+	var side := -1.0 if index % 2 == 0 else 1.0
+	var branch_center_x := side * 18.0
+	_add_box(root, "Village junction branch", Vector3(branch_center_x, -0.20, -8.0), Vector3(25.0, 0.30, 8.5), _material(Color(0.20, 0.21, 0.20)), true)
+	_add_box(root, "Junction merge apron", Vector3(side * 8.4, -0.12, -8.0), Vector3(7.5, 0.16, 10.0), _material(Color(0.25, 0.25, 0.23)), true)
+	_add_box(root, "Junction stop line", Vector3(side * 4.7, -0.025, -8.0), Vector3(0.16, 0.035, 7.5), _material(Color(0.94, 0.92, 0.82)))
+	for marker_index in range(5):
+		_add_box(root, "Branch centre marking", Vector3(branch_center_x + side * (float(marker_index) * 4.2 - 8.0), -0.025, -8.0), Vector3(2.0, 0.035, 0.13), _material(Color(0.92, 0.89, 0.76)))
+	_add_sign(root, "गाँव मार्ग / VILLAGE ROAD", Vector3(side * 5.8, 2.2, -17.0))
+	_add_sign(root, "धीरे चलें / SLOW", Vector3(-side * 5.8, 2.0, -17.0))
+	for edge in [-1.0, 1.0]:
+		_add_box(root, "Junction shoulder curb", Vector3(branch_center_x, 0.02, -8.0 + edge * 5.0), Vector3(25.0, 0.22, 0.35), _material(Color(0.55, 0.53, 0.45)), true)
+	if rng.randf() > 0.45:
+		_add_box(root, "Junction reflector board", Vector3(side * 5.3, 1.1, -13.5), Vector3(0.16, 0.75, 0.9), _material(Color(0.95, 0.56, 0.08)))
 
 func _add_roadwork_scene(root: Node3D, detour_side: float) -> void:
 	_add_sign(root, "आगे सड़क खुदी है / ROAD WORK", Vector3(-9.0, 2.5, -35.0))

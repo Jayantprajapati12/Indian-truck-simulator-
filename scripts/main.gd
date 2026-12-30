@@ -40,6 +40,7 @@ func _ready() -> void:
 	_setup_input()
 	_build_environment()
 	_spawn_truck()
+	truck.apply_truck_profile(Career.get_selected_truck_profile())
 	_restore_driving_state()
 	_build_vehicle_lights()
 	_build_weather_effects()
@@ -83,6 +84,11 @@ func _restore_driving_state() -> void:
 	truck.global_rotation = GameSave.resume_rotation
 	truck.fuel_litres = GameSave.fuel_litres
 	truck.engine_running = GameSave.engine_running and truck.fuel_litres > 0.0
+	truck.engine_wear = GameSave.engine_wear
+	truck.brake_wear = GameSave.brake_wear
+	truck.tyre_wear = GameSave.tyre_wear
+	truck.oil_condition = GameSave.oil_condition
+	truck.odometer_km = GameSave.odometer_km
 	truck.linear_velocity = Vector3.ZERO
 	truck.angular_velocity = Vector3.ZERO
 	truck.current_speed_kmh = 0.0
@@ -107,6 +113,11 @@ func _save_driving_state() -> void:
 	GameSave.resume_rotation = truck.global_rotation
 	GameSave.fuel_litres = truck.fuel_litres
 	GameSave.engine_running = truck.engine_running
+	GameSave.engine_wear = truck.engine_wear
+	GameSave.brake_wear = truck.brake_wear
+	GameSave.tyre_wear = truck.tyre_wear
+	GameSave.oil_condition = truck.oil_condition
+	GameSave.odometer_km = truck.odometer_km
 	GameSave.resume_valid = true
 	GameSave.save_game()
 	Career.save_career()
@@ -463,6 +474,7 @@ func _process(delta: float) -> void:
 		if moved < 5.0:
 			distance_since_save += moved
 			Career.record_trip_distance(moved / 1000.0)
+			truck.apply_distance_wear(moved)
 			GameSave.total_distance_km += moved / 1000.0
 		last_position = truck.global_position
 		trip_label.text = "CAREER DISTANCE: %.2f km" % Career.lifetime_distance_km

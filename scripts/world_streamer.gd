@@ -516,8 +516,16 @@ func _add_house(root: Node3D, position: Vector3, rng: RandomNumberGenerator, var
 	var depth := rng.randf_range(5.0, 8.0)
 	var height := rng.randf_range(3.0, 4.5)
 	var wall_color := Color(0.72, 0.58, 0.40) if variant % 2 == 0 else Color(0.76, 0.70, 0.56)
-	_add_box(root, "Village house walls", position + Vector3(0, height * 0.5, 0), Vector3(width, height, depth), _material(wall_color), true)
-	_add_box(root, "House flat roof", position + Vector3(0, height + 0.16, 0), Vector3(width + 0.4, 0.32, depth + 0.4), _material(Color(0.35, 0.25, 0.18)))
+	var wall_material := ShaderMaterial.new()
+	wall_material.shader = load("res://shaders/building_pbr.gdshader")
+	wall_material.set_shader_parameter("base_color", wall_color)
+	wall_material.set_shader_parameter("surface_roughness", 0.88)
+	_add_box(root, "Village house walls", position + Vector3(0, height * 0.5, 0), Vector3(width, height, depth), wall_material, true)
+	var roof_material := ShaderMaterial.new()
+	roof_material.shader = load("res://shaders/building_pbr.gdshader")
+	roof_material.set_shader_parameter("base_color", Color(0.35, 0.25, 0.18))
+	roof_material.set_shader_parameter("surface_roughness", 0.94)
+	_add_box(root, "House flat roof", position + Vector3(0, height + 0.16, 0), Vector3(width + 0.4, 0.32, depth + 0.4), roof_material)
 	_add_box(root, "House roof parapet front", position + Vector3(0.0, height + 0.42, -depth * 0.5), Vector3(width + 0.35, 0.20, 0.18), _material(Color(0.58, 0.48, 0.34)))
 	_add_box(root, "House roof parapet rear", position + Vector3(0.0, height + 0.42, depth * 0.5), Vector3(width + 0.35, 0.20, 0.18), _material(Color(0.58, 0.48, 0.34)))
 	_add_box(root, "House front plinth", position + Vector3(0.0, 0.18, -depth * 0.5 - 0.08), Vector3(width, 0.30, 0.18), _material(Color(0.42, 0.37, 0.29)))
@@ -659,7 +667,11 @@ func _add_tree(root: Node3D, position: Vector3, rng: RandomNumberGenerator) -> v
 		mesh.rings = 8
 		crown.mesh = mesh
 		crown.position = position + Vector3(cos(angle) * radius * 0.55, height + rng.randf_range(0.35, 1.15), sin(angle) * radius * 0.55)
-		crown.material_override = _material(leaf_base.lerp(Color(0.23, 0.38, 0.12), rng.randf_range(0.0, 0.55)))
+		var foliage_material := ShaderMaterial.new()
+		foliage_material.shader = load("res://shaders/foliage_pbr.gdshader")
+		foliage_material.set_shader_parameter("leaf_color", leaf_base.lerp(Color(0.23, 0.38, 0.12), rng.randf_range(0.0, 0.55)))
+		foliage_material.set_shader_parameter("leaf_variation", 0.22)
+		crown.material_override = foliage_material
 		root.add_child(crown)
 
 func _add_shrub(root: Node3D, position: Vector3, rng: RandomNumberGenerator) -> void:

@@ -505,8 +505,7 @@ func _apply_weather() -> void:
 	env.fog_enabled = is_fog
 	env.fog_light_color = Color(0.58, 0.66, 0.72) if is_rain else Color(0.68, 0.75, 0.84)
 	env.fog_density = 0.004 if is_rain else 0.010 if weather_state == "FOG" else 0.007 if weather_state == "COLD" else 0.0
-	if is_snow:
-		env.ambient_light_color = Color(0.67, 0.73, 0.82) if not night_mode else Color(0.22, 0.29, 0.43)
+	env.ambient_light_color = Color(0.67, 0.73, 0.82) if is_snow and not night_mode else Color(0.22, 0.29, 0.43) if night_mode else Color(0.62, 0.68, 0.78)
 	truck.set_weather_condition(1.0 if is_rain else 0.25 if is_fog else 0.35 if is_snow else 0.0)
 	if is_instance_valid(world_streamer):
 		world_streamer.set_weather_wetness(1.0 if is_rain else 0.35 if is_snow else 0.0)

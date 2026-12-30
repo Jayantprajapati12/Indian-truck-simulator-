@@ -24,6 +24,21 @@ func _draw() -> void:
 	if not is_instance_valid(player):
 		return
 	var segment_index := int(floor(-player.global_position.z / 120.0))
+	var village_cycle := posmod(segment_index, 18)
+	if village_cycle >= 4 and village_cycle <= 6:
+		for side in [-1.0, 1.0]:
+			var p0 := centre + Vector2(side * 19.0, 48.0)
+			var p1 := centre + Vector2(side * 28.0, 31.0)
+			var p2 := centre + Vector2(side * 42.0, 18.0)
+			var p3 := centre + Vector2(side * 45.0, -12.0)
+			var p4 := centre + Vector2(side * 34.0, -37.0)
+			var p5 := centre + Vector2(side * 18.0, -47.0)
+			var loop_points := PackedVector2Array([p0, p1, p2, p3, p4, p5])
+			for point_index in range(loop_points.size() - 1):
+				draw_line(loop_points[point_index], loop_points[point_index + 1], Color(0.42, 0.45, 0.42), 3.2)
+			draw_line(centre + Vector2(side * 28.0, 30.0), centre + Vector2(side * 18.0, 2.0), Color(0.48, 0.42, 0.32), 2.0)
+			draw_line(centre + Vector2(side * 42.0, 18.0), centre + Vector2(side * 22.0, -12.0), Color(0.48, 0.42, 0.32), 2.0)
+			draw_line(centre + Vector2(side * 45.0, -12.0), centre + Vector2(side * 18.0, -36.0), Color(0.48, 0.42, 0.32), 2.0)
 	if posmod(segment_index, 10) == 7:
 		var branch_side := -1.0 if segment_index % 2 == 0 else 1.0
 		var branch_start := centre + Vector2(branch_side * 19.0, -12.0)

@@ -39,6 +39,9 @@ var garage_panel: PanelContainer
 var garage_info: Label
 var save_panel: PanelContainer
 var save_info: Label
+var settings_panel: PanelContainer
+var settings_quality: OptionButton
+var settings_fps: OptionButton
 var steering_pad: PanelContainer
 var steering_touch_id := -1
 const AUTOSAVE_INTERVAL := 5.0
@@ -400,8 +403,13 @@ func _build_hud() -> void:
 	garage_button.text = "GARAGE"
 	garage_button.pressed.connect(_toggle_garage)
 	column.add_child(garage_button)
+	var settings_button := Button.new()
+	settings_button.text = "SETTINGS"
+	settings_button.pressed.connect(_toggle_settings_panel)
+	column.add_child(settings_button)
 	_build_save_panel(layer)
 	_build_garage_panel(layer)
+	_build_settings_panel(layer)
 	dialogue_label = Label.new()
 	dialogue_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dialogue_label.custom_minimum_size = Vector2(250, 50)
@@ -1026,3 +1034,58 @@ func _toggle_day_night() -> void:
 	sun.rotation_degrees.x = -12 if night_mode else -42
 	world_environment.environment.ambient_light_energy = 0.22 if night_mode else 0.7
 	_update_headlights()
+
+func _build_settings_panel(layer: CanvasLayer) -> void:
+	settings_panel = PanelContainer.new()
+	settings_panel.position = Vector2(14, 190)
+	settings_panel.custom_minimum_size = Vector2(300, 220)
+	settings_panel.add_theme_stylebox_override("panel", _panel_style())
+	settings_panel.visible = false
+	layer.add_child(settings_panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	settings_panel.add_child(box)
+	var heading := Label.new()
+	heading.text = "GRAPHICS & PERFORMANCE"
+	box.add_child(heading)
+	var quality_label := Label.new()
+	quality_label.text = "Graphics quality"
+	box.add_child(quality_label)
+	settings_quality = OptionButton.new()
+	settings_quality.add_item("LOW")
+	settings_quality.add_item("MEDIUM")
+	settings_quality.add_item("HIGH")
+	settings_quality.select(["LOW", "MEDIUM", "HIGH"].find(GameSettings.graphics_quality))
+	settings_quality.item_selected.connect(_on_graphics_quality_selected)
+	box.add_child(settings_quality)
+	var fps_label_control := Label.new()
+	fps_label_control.text = "Frame-rate target"
+	box.add_child(fps_label_control)
+	settings_fps = OptionButton.new()
+	settings_fps.add_item("30 FPS")
+	settings_fps.add_item("60 FPS")
+	settings_fps.select(1 if GameSettings.target_fps >= 60 else 0)
+	settings_fps.item_selected.connect(_on_fps_selected)
+	box.add_child(settings_fps)
+	var note := Label.new()
+	note.text = "Actual FPS depends on device load and scene complexity."
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(note)
+	_add_garage_button(box, "CLOSE", _toggle_settings_panel)
+	_apply_runtime_graphics_settings()
+
+func _toggle_settings_panel() -> void:
+	settings_panel.visible = not settings_panel.visible
+	save_panel.visible = false
+	garage_panel.visible = false
+
+func _on_graphics_quality_selected(index: int) -> void:
+	GameSettings.set_graphics_quality(["LOW", "MEDIUM", "HIGH"][clampi(index, 0, 2)])
+	_apply_runtime_graphics_settings()
+
+func _on_fps_selected(index: int) -> void:
+	GameSettings.set_target_fps(60 if index == 1 else 30)
+
+func _apply_runtime_graphics_settings() -> void:
+	if is_instance_valid(world_environment) and is_instance_valid(sun):
+		GameSettings.apply_graphics(world_environment.environment, sun, get_viewport())

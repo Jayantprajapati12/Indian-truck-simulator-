@@ -244,7 +244,7 @@ func _spawn_trailer() -> void:
 	hitch.node_a = truck.get_path()
 	hitch.node_b = trailer.get_path()
 	trailer.load_cargo(4500.0)
-	truck.set_cargo_mass(trailer.cargo_mass_kg)
+	truck.set_cargo_mass(trailer.mass)
 
 func _spawn_traffic() -> void:
 	for i in range(8):

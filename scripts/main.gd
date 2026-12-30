@@ -1742,6 +1742,8 @@ func _toggle_day_night() -> void:
 	world_environment.environment.background_color = Color(0.018, 0.028, 0.065) if night_mode else Color(0.62, 0.75, 0.88)
 	_update_headlights()
 	_update_world_lights()
+	if is_instance_valid(world_streamer):
+		world_streamer.set_night_mode(night_mode)
 
 func _build_settings_panel(layer: CanvasLayer) -> void:
 	settings_panel = PanelContainer.new()

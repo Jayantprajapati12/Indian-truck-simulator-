@@ -15,6 +15,12 @@ func _initialize() -> void:
 	assert(save._safe_vector3(Vector3(INF, 0.0, 0.0), Vector3.ZERO, 100.0) == Vector3.ZERO, "Non-finite positions must be rejected")
 	assert(save._safe_vector3(Vector3(500.0, 0.0, 0.0), Vector3.ZERO, 100.0).x == 100.0, "Extreme positions must be bounded")
 
+	assert(save._is_supported_save_version(1), "Legacy version 1 saves must remain readable")
+	assert(save._is_supported_save_version(save.SAVE_VERSION), "Current save version must be supported")
+	assert(not save._is_supported_save_version(save.SAVE_VERSION + 1), "Future save versions must be rejected")
+	assert(not save._is_supported_save_version(0), "Invalid save versions must be rejected")
+	assert(not save._is_supported_save_version("3"), "Non-integer save versions must be rejected")
+
 	var trucks: Array[String] = save._sanitize_owned_trucks(["starter_truck", "", "starter_truck", "heavy_truck", 12])
 	assert(trucks == ["starter_truck", "heavy_truck"], "Owned truck IDs must be cleaned and de-duplicated")
 	assert(save._sanitize_owned_trucks([]) == ["starter_truck"], "The starter truck must remain available")

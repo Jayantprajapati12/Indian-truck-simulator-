@@ -508,22 +508,23 @@ func _build_exhaust_effect() -> void:
 
 func _build_indicator_lamps() -> void:
 	for side in [-1.0, 1.0]:
-		var lamp := MeshInstance3D.new()
-		lamp.name = "LeftIndicatorLamp" if side < 0.0 else "RightIndicatorLamp"
-		var mesh := BoxMesh.new()
-		mesh.size = Vector3(0.19, 0.12, 0.055)
-		lamp.mesh = mesh
-		lamp.position = Vector3(side * 0.98, 0.99, -2.04)
-		var material := StandardMaterial3D.new()
-		material.albedo_color = Color(0.12,0.07,0.02)
-		material.roughness = 0.3
-		material.emission_enabled = true
-		material.emission = Color(1.0,0.28,0.025)
-		material.emission_energy_multiplier = 0.0
-		lamp.material_override = material
-		truck.add_child(lamp)
-		indicator_lamps.append(lamp)
-		indicator_materials.append(material)
+		for end_z in [-1.0, 1.0]:
+			var lamp := MeshInstance3D.new()
+			lamp.name = "Indicator_%s_%s" % ["Left" if side < 0.0 else "Right", "Front" if end_z < 0.0 else "Rear"]
+			var mesh := BoxMesh.new()
+			mesh.size = Vector3(0.19, 0.12, 0.055)
+			lamp.mesh = mesh
+			lamp.position = Vector3(side * 0.98, 0.99, end_z * 2.04)
+			var material := StandardMaterial3D.new()
+			material.albedo_color = Color(0.12, 0.07, 0.02)
+			material.roughness = 0.3
+			material.emission_enabled = true
+			material.emission = Color(1.0, 0.28, 0.025)
+			material.emission_energy_multiplier = 0.0
+			lamp.material_override = material
+			truck.add_child(lamp)
+			indicator_lamps.append(lamp)
+			indicator_materials.append(material)
 
 func _update_vehicle_effects(delta: float) -> void:
 	indicator_elapsed += delta
@@ -545,7 +546,7 @@ func _update_vehicle_effects(delta: float) -> void:
 	var left_active := truck.indicator_left
 	var right_active := truck.indicator_right
 	for i in range(indicator_materials.size()):
-		var active := left_active if i == 0 else right_active
+		var active := left_active if i < 2 else right_active
 		indicator_materials[i].emission_energy_multiplier = 2.2 if active and indicator_lit else 0.0
 	if is_instance_valid(exhaust_particles):
 		var load_ratio := clampf(truck.cargo_mass_kg / 40000.0, 0.0, 1.0)

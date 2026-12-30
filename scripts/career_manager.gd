@@ -99,6 +99,10 @@ func accept_next_job() -> bool:
 	if active_trip.is_empty():
 		return false
 	active_trip["status"] = "active"
+	if not rented_driver.is_empty():
+		active_trip["driver_name"] = str(rented_driver.get("name", "Driver"))
+		active_trip["driver_rent"] = int(rented_driver.get("rent", 0))
+		active_trip["driver_estimated_hours"] = maxf(1.0, float(active_trip.distance_km) / 55.0 + 1.5)
 	var selected_index := int(str(active_trip.job_id).trim_prefix("MP-"))
 	next_job_number = posmod(selected_index, job_templates.size()) + 1
 	save_career()
@@ -151,7 +155,7 @@ func hire_driver(driver_name: String) -> bool:
 	for driver in hired_drivers:
 		if str(driver.get("name", "")).to_lower() == clean_name.to_lower():
 			return false
-	hired_drivers.append({"name":clean_name,"salary_per_trip":1800,"status":"available"})
+	hired_drivers.append({"name":clean_name,"salary_per_trip":1800,"status":"available","owned":true})
 	save_career()
 	return true
 
@@ -161,7 +165,7 @@ func rent_driver(driver_name: String, category: String) -> bool:
 	var rent := int(DRIVER_TRIP_RENT.get(category, 3000))
 	if balance < rent:
 		return false
-	rented_driver = {"name":driver_name,"category":category,"rent":rent,"status":"reserved"}
+	rented_driver = {"name":driver_name,"category":category,"rent":rent,"status":"reserved","owned":false}
 	save_career()
 	return true
 
@@ -171,7 +175,18 @@ func assign_owned_driver(index: int) -> bool:
 	var driver: Dictionary = hired_drivers[index]
 	var category := str(get_selected_truck_profile().get("category", "D"))
 	var rent := int(DRIVER_TRIP_RENT.get(category, 3000))
-	rented_driver = {"name":str(driver.get("name","Driver")),"category":category,"rent":rent,"status":"assigned"}
+	rented_driver = {"name":str(driver.get("name","Driver")),"category":category,"rent":int(driver.get("salary_per_trip", 1800)),"status":"assigned","owned":true}
+	save_career()
+	return true
+
+func hire_default_driver() -> bool:
+	if hired_drivers.size() >= 5 or balance < 15000:
+		return false
+	var driver_number := hired_drivers.size() + 1
+	var driver_name := "Company Driver %02d" % driver_number
+	hired_drivers.append({"name":driver_name,"salary_per_trip":1800,"status":"available","owned":true})
+	balance -= 15000
+	total_expenses += 15000
 	save_career()
 	return true
 

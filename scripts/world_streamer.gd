@@ -239,6 +239,7 @@ func _add_city(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
 	_add_parked_car(root, Vector3(-12.0, 0.0, 38.0), rng, Color(0.12, 0.38, 0.62))
 	_add_parked_car(root, Vector3(13.0, 0.0, 8.0), rng, Color(0.62, 0.58, 0.18))
 	_add_parked_car(root, Vector3(-12.0, 0.0, -35.0), rng, Color(0.55, 0.18, 0.16))
+	_add_fuel_station(root, Vector3(28.0, 0.0, -12.0))
 
 func _add_farmland(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
 	for side in [-1.0, 1.0]:
@@ -260,6 +261,21 @@ func _add_rural_roadsides(root: Node3D, rng: RandomNumberGenerator, index: int) 
 	if index % 5 == 0:
 		_add_sign(root, "ढाबा 2 km  |  DHABA", Vector3(-9.0, 2.2, -45.0))
 		_add_dhaba(root, Vector3(-24.0, 0.0, 15.0), rng)
+
+func _add_fuel_station(root: Node3D, position: Vector3) -> void:
+	_add_box(root, "Fuel station shop", position + Vector3(0, 1.8, 0), Vector3(9.0, 3.6, 6.0), _material(Color(0.78, 0.76, 0.67)), true)
+	_add_box(root, "Fuel station canopy", position + Vector3(0, 4.0, 4.0), Vector3(13.0, 0.35, 8.0), _material(Color(0.78, 0.12, 0.08)))
+	_add_sign(root, "PETROL • DIESEL", position + Vector3(0, 4.6, 4.0))
+	for pump_index in range(2):
+		var pump_x := -2.2 + float(pump_index) * 4.4
+		_add_box(root, "Diesel dispenser", position + Vector3(pump_x, 1.0, 5.0), Vector3(0.75, 1.9, 0.7), _material(Color(0.12, 0.16, 0.18)), true)
+		_add_box(root, "Fuel dispenser display", position + Vector3(pump_x, 1.45, 4.62), Vector3(0.42, 0.32, 0.04), _material(Color(0.12, 0.65, 0.50)))
+		_add_cylinder(root, "Fuel hose reel", position + Vector3(pump_x + 0.42, 1.2, 5.0), 0.12, 0.10, _material(Color(0.035, 0.035, 0.035)))
+	var service := Node3D.new()
+	service.name = "FuelStationService"
+	service.position = position + Vector3(0.0, 0.0, 8.0)
+	service.add_to_group("fuel_station")
+	root.add_child(service)
 
 func _add_parked_car(root: Node3D, position: Vector3, rng: RandomNumberGenerator, paint: Color) -> void:
 	_add_box(root, "Parked Indian car body", position + Vector3(0, 0.68, 0), Vector3(1.95, 0.72, 4.1), _material(paint))

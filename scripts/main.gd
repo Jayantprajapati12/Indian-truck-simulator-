@@ -152,10 +152,9 @@ func _add_key(action: String, key: Key) -> void:
 	event.physical_keycode = key
 	InputMap.action_add_event(action, event)
 
+func _restore_driving_state() -> void:
 	weather_state = GameSave.saved_weather_state
 	mud_accumulation = GameSave.mud_accumulation
-
-func _restore_driving_state() -> void:
 	truck.fuel_litres = GameSave.fuel_litres
 	truck.engine_running = GameSave.engine_running and truck.fuel_litres > 0.0
 	truck.engine_wear = GameSave.engine_wear

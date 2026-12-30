@@ -753,9 +753,9 @@ func _install_roof_bar() -> void:
 func _install_mirrors() -> void:
 	if Career.install_accessory("mirror_upgrade", 4000):
 		for node_name in ["LeftMirror", "RightMirror"]:
-		var node := truck.get_node_or_null(node_name)
-		if node is Node3D:
-			(node as Node3D).visible = true
+			var node := truck.get_node_or_null(node_name)
+			if node is Node3D:
+				(node as Node3D).visible = true
 	_update_garage_info()
 	_save_driving_state()
 

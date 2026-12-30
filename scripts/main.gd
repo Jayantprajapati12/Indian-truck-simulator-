@@ -34,6 +34,7 @@ var local_guide: Node3D
 var dialogue_label: Label
 var guide_position := Vector3.ZERO
 var autosave_elapsed := 0.0
+var driver_update_elapsed := 0.0
 var garage_panel: PanelContainer
 var garage_info: Label
 var save_panel: PanelContainer
@@ -633,9 +634,10 @@ func _build_garage_panel(layer: CanvasLayer) -> void:
 	_add_garage_button(driver_page, "RENT DRIVER FOR NEXT TRIP", _rent_category_driver)
 	_add_garage_button(driver_page, "ASSIGN FIRST HIRED DRIVER", _assign_first_driver)
 	_add_garage_button(driver_page, "RELEASE DRIVER", _release_driver)
+	_add_garage_button(driver_page, "DISPATCH DRIVER ON ANOTHER TRUCK", _dispatch_company_driver)
 	var driver_note := Label.new()
 	driver_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	driver_note.text = "Owned driver: ₹1,800 per completed trip. Rental driver: category-based fee. Estimated trip hours are saved with the delivery."
+	driver_note.text = "Owned driver: ₹1,800 per completed trip. Rental driver: category-based fee. Remote driver jobs continue on real elapsed time, even while the game is closed.\n" + Career.get_driver_dispatch_text()
 	driver_page.add_child(driver_note)
 
 	_add_garage_button(outer, "CLOSE GARAGE", _toggle_garage)
@@ -668,7 +670,7 @@ func _toggle_garage() -> void:
 
 func _update_garage_info() -> void:
 	if is_instance_valid(garage_info):
-		garage_info.text = "CASH ₹%d\n%s\nClass %s • Freight ₹%d/km\nCapacity %.1f t • Engine %.0f kW" % [Career.balance, truck.get_maintenance_report(), str(Career.get_selected_truck_profile().get("category", "D")), int(Career.CATEGORY_RATE_PER_KM.get(str(Career.get_selected_truck_profile().get("category", "D")), 0)), Career.get_selected_capacity_kg() / 1000.0, truck.engine_power_kw]
+		garage_info.text = "CASH ₹%d\n%s\nClass %s • Freight ₹%d/km\nCapacity %.1f t • Engine %.0f kW\n%s" % [Career.balance, truck.get_maintenance_report(), str(Career.get_selected_truck_profile().get("category", "D")), int(Career.CATEGORY_RATE_PER_KM.get(str(Career.get_selected_truck_profile().get("category", "D")), 0)), Career.get_selected_capacity_kg() / 1000.0, truck.engine_power_kw, Career.get_driver_dispatch_text()]
 
 func _service_oil() -> void:
 	if Career.pay_maintenance(5000):
@@ -757,6 +759,27 @@ func _release_driver() -> void:
 	Career.save_career()
 	_update_garage_info()
 
+func _dispatch_company_driver() -> void:
+	if Career.hired_drivers.is_empty():
+		dialogue_label.text = "पहले Company Driver hire करें।"
+		return
+	var driver_index := -1
+	for i in range(Career.hired_drivers.size()):
+		if str(Career.hired_drivers[i].get("status", "available")) == "available":
+			driver_index = i
+			break
+	if driver_index < 0:
+		dialogue_label.text = "कोई driver अभी available नहीं है।"
+		return
+	for truck_id in Career.owned_trucks:
+		if str(truck_id) == Career.selected_truck:
+			continue
+		if Career.dispatch_driver_to_truck(driver_index, str(truck_id)):
+			dialogue_label.text = "Driver dispatched. Delivery time and earnings are being tracked."
+			_update_garage_info()
+			return
+	dialogue_label.text = "दूसरे ट्रक पर driver भेजने के लिए एक अतिरिक्त owned truck चाहिए।"
+
 func _panel_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.025, 0.035, 0.05, 0.78)
@@ -778,6 +801,10 @@ func _mat(color: Color) -> StandardMaterial3D:
 
 func _process(delta: float) -> void:
 	autosave_elapsed += delta
+	driver_update_elapsed += delta
+	if driver_update_elapsed >= 1.0:
+		Career.settle_driver_dispatches()
+		driver_update_elapsed = 0.0
 	if autosave_elapsed >= AUTOSAVE_INTERVAL:
 		_save_driving_state()
 		autosave_elapsed = 0.0
@@ -794,7 +821,7 @@ func _process(delta: float) -> void:
 		speed_label.text = "%03d km/h" % int(absf(truck.current_speed_kmh))
 		status_label.text = "%s | %s | %s | %s | %s" % ["MANUAL G%d" % truck.current_gear if truck.manual_transmission else "AUTO", "REV" if truck.reverse_selected else "FWD", "NIGHT" if night_mode else "DAY", weather_state, truck.road_surface_name.to_upper()]
 		rpm_label.text = "ENGINE: %04d RPM" % int(truck.engine_rpm)
-		fuel_label.text = "FUEL: %03d L | LOAD: %.1f T" % [int(truck.fuel_litres), trailer.cargo_mass_kg / 1000.0]
+		fuel_label.text = "FUEL: %03d L | LOAD: %.1f T | AVG: %.2f km/L" % [int(truck.fuel_litres), trailer.cargo_mass_kg / 1000.0, truck.get_estimated_average_km_per_litre()]
 		var moved := truck.global_position.distance_to(last_position)
 		if moved < 5.0 and moved > 0.001:
 			distance_since_save += moved

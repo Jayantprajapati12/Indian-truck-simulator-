@@ -13,6 +13,9 @@ class_name TruckController
 @export var wheel_radius_m := 0.48
 @export var max_forward_speed_kmh := 105.0
 @export var max_reverse_speed_kmh := 16.0
+@export_group("Road handling")
+@export var road_friction_slip := 2.8
+@export var surface_response := 4.0
 @export_group("Brakes and steering")
 @export var service_brake_power := 210.0
 @export var reverse_torque_nm := 650.0
@@ -33,12 +36,22 @@ var brake_wear := 0.0
 var indicator_left := false
 var indicator_right := false
 var engine_running := true
+var road_surface_name := "Asphalt"
+var target_friction_slip := 2.8
+var target_suspension_scale := 1.0
+var _wheel_nodes: Array[VehicleWheel3D] = []
 
 func _ready() -> void:
 	add_to_group("player_truck")
 	mass = base_mass_kg + cargo_mass_kg
+	for wheel_path in ["FrontLeftWheel", "FrontRightWheel", "RearLeftWheel", "RearRightWheel"]:
+		var wheel := get_node_or_null(NodePath(wheel_path)) as VehicleWheel3D
+		if wheel != null:
+			_wheel_nodes.append(wheel)
+			wheel.wheel_friction_slip = road_friction_slip
 
 func _physics_process(delta: float) -> void:
+	_update_surface_response(delta)
 	var throttle := Input.get_action_strength("accelerate")
 	var brake_input := Input.get_action_strength("brake")
 	var steering_input := Input.get_axis("steer_left", "steer_right")
@@ -114,3 +127,17 @@ func toggle_right_indicator() -> void:
 	indicator_right = not indicator_right
 	if indicator_right:
 		indicator_left = false
+
+func set_road_surface(surface_name: String, friction: float, suspension_scale: float) -> void:
+	road_surface_name = surface_name
+	target_friction_slip = clampf(friction, 0.8, 3.5)
+	target_suspension_scale = clampf(suspension_scale, 0.65, 1.15)
+
+func _update_surface_response(delta: float) -> void:
+	var blend := clampf(surface_response * delta, 0.0, 1.0)
+	road_friction_slip = lerpf(road_friction_slip, target_friction_slip, blend)
+	for i in range(_wheel_nodes.size()):
+		var wheel := _wheel_nodes[i]
+		wheel.wheel_friction_slip = road_friction_slip
+		var base_stiffness := 28.0 if i < 2 else 32.0
+		wheel.suspension_stiffness = base_stiffness * target_suspension_scale

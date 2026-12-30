@@ -124,6 +124,8 @@ func _create_segment(index: int) -> Node3D:
 		_add_water_feature(root, rng, false)
 	if posmod(index, 10) == 7:
 		_add_t_junction(root, rng, index)
+	if snow_cover > 0.0:
+		_add_snow_roadside_edges(root)
 	chunk_road_materials[index] = road_materials.slice(material_start)
 
 	return root
@@ -370,7 +372,7 @@ func _add_farmland(root: Node3D, rng: RandomNumberGenerator, index: int) -> void
 			var x := side * (15.0 + float(row) * 4.0)
 			var crop_color := Color(0.24 + rng.randf() * 0.12, 0.34 + rng.randf() * 0.12, 0.12)
 			_add_box(root, "Farm crop strip", Vector3(x, -0.29, 0), Vector3(1.8, 0.10, SEGMENT_LENGTH), _material(crop_color))
-			for crop_index in range(12):
+			for crop_index in range(7):
 				var crop_z := -52.0 + float(crop_index) * 9.0 + rng.randf_range(-2.0, 2.0)
 				_add_crop_patch(root, Vector3(x, -0.20, crop_z), rng, crop_color)
 		_add_house(root, Vector3(side * 39.0, 0, rng.randf_range(-40.0, 40.0)), rng, 2)
@@ -480,8 +482,14 @@ func _add_street_lights(root: Node3D, rng: RandomNumberGenerator, count: int) ->
 		bulb.material_override = bulb_material
 		root.add_child(bulb)
 
+func _add_snow_roadside_edges(root: Node3D) -> void:
+	var snow_material := _material(Color(0.72, 0.78, 0.84))
+	snow_material.roughness = 0.94
+	for side in [-1.0, 1.0]:
+		_add_box(root, "Light snow roadside bank", Vector3(side * 8.3, -0.20, 0.0), Vector3(1.5, 0.12, SEGMENT_LENGTH), snow_material)
+
 func _add_crop_patch(root: Node3D, position: Vector3, rng: RandomNumberGenerator, crop_color: Color) -> void:
-	for plant in range(5):
+	for plant in range(2):
 		var offset := Vector3(rng.randf_range(-0.65, 0.65), 0.0, rng.randf_range(-1.2, 1.2))
 		var stem := _add_cylinder(root, "Crop stem", position + offset + Vector3(0.0, 0.28, 0.0), 0.035, 0.55, _material(crop_color.lightened(0.12)))
 		stem.rotation_degrees.z = rng.randf_range(-12.0, 12.0)

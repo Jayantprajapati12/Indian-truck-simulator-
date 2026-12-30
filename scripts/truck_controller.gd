@@ -36,6 +36,8 @@ var brake_wear := 0.0
 var tyre_wear := 0.0
 var tyre_quality_multiplier := 1.0
 var oil_condition := 100.0
+var transmission_condition := 100.0
+var suspension_condition := 100.0
 var odometer_km := 0.0
 var indicator_left := false
 var indicator_right := false
@@ -88,7 +90,8 @@ func _physics_process(delta: float) -> void:
 			if not reverse_selected:
 				torque = minf(torque, engine_power_kw * 1000.0 / angular_speed)
 			var ratio := gear_ratios[current_gear - 1] if not reverse_selected else 1.0
-			var wheel_force := torque * ratio * final_drive_ratio * drivetrain_efficiency / wheel_radius_m
+			var transmission_factor := 0.65 + transmission_condition * 0.0035
+			var wheel_force := torque * ratio * final_drive_ratio * drivetrain_efficiency * transmission_factor / wheel_radius_m
 			engine_force = wheel_force * throttle * desired_sign
 
 	if controls_enabled and Input.is_action_pressed("handbrake"):
@@ -181,7 +184,7 @@ func _update_surface_response(delta: float) -> void:
 		var wheel := _wheel_nodes[i]
 		wheel.wheel_friction_slip = road_friction_slip
 		var base_stiffness := 28.0 if i < 2 else 32.0
-		wheel.suspension_stiffness = base_stiffness * target_suspension_scale
+		wheel.suspension_stiffness = base_stiffness * target_suspension_scale * (0.65 + suspension_condition * 0.0035)
 
 func apply_truck_profile(profile: Dictionary) -> void:
 	peak_torque_nm = float(profile.get("torque_nm", peak_torque_nm))
@@ -252,6 +255,8 @@ func apply_distance_wear(distance_m: float) -> void:
 	tyre_wear = minf(100.0, tyre_wear + distance_m * 0.000012)
 	oil_condition = maxf(0.0, oil_condition - distance_m * 0.00001)
 	engine_wear = minf(100.0, engine_wear + distance_m * 0.0000015)
+	transmission_condition = maxf(0.0, transmission_condition - distance_m * 0.000002)
+	suspension_condition = maxf(0.0, suspension_condition - distance_m * 0.000001)
 
 func replace_tires() -> void:
 	tyre_wear = 0.0
@@ -269,10 +274,16 @@ func change_engine_oil() -> void:
 func service_brakes() -> void:
 	brake_wear = 0.0
 
+func service_transmission() -> void:
+	transmission_condition = 100.0
+
+func service_suspension() -> void:
+	suspension_condition = 100.0
+
 func get_estimated_average_km_per_litre() -> float:
 	var maintenance_penalty := 1.0 + engine_wear * 0.006 + (100.0 - oil_condition) * 0.004 + tyre_wear * 0.004
 	var load_penalty := 1.0 + cargo_mass_kg / maxf(base_mass_kg, 1.0) * 0.22
 	return 3.6 / maxf(maintenance_penalty * load_penalty, 0.1)
 
 func get_maintenance_report() -> String:
-	return "Tyres %.0f%% worn | Oil %.0f%% used | Brakes %.0f%% worn | Engine %.0f%% worn | %.0f km" % [tyre_wear, 100.0 - oil_condition, brake_wear, engine_wear, odometer_km]
+	return "Tyres %.0f%% worn | Oil %.0f%% used | Brakes %.0f%% worn | Engine %.0f%% worn | Gearbox %.0f%% | Suspension %.0f%% | %.0f km" % [tyre_wear, 100.0 - oil_condition, brake_wear, engine_wear, transmission_condition, suspension_condition, odometer_km]

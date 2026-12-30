@@ -52,17 +52,23 @@ var weather_friction_multiplier := 1.0
 var _wheel_nodes: Array[VehicleWheel3D] = []
 var _extra_axles: Array[VehicleWheel3D] = []
 var engine_power_kw := 210.0
+var punctured_wheels: Array[String] = []
+var _rough_surface_distance_m := 0.0
+var _puncture_rng := RandomNumberGenerator.new()
 
 const TRUCK_PAINT_SHADER := preload("res://shaders/truck_paint.gdshader")
 
 func _ready() -> void:
 	add_to_group("player_truck")
+	_puncture_rng.randomize()
 	mass = base_mass_kg + cargo_mass_kg
 	for wheel_path in ["FrontLeftWheel", "FrontRightWheel", "RearLeftWheel", "RearRightWheel"]:
 		var wheel := get_node_or_null(NodePath(wheel_path)) as VehicleWheel3D
 		if wheel != null:
 			_wheel_nodes.append(wheel)
-			wheel.wheel_friction_slip = road_friction_slip
+			var wheel_name := str(wheel.name)
+		var puncture_factor := 0.24 if wheel_name in punctured_wheels else 1.0
+		wheel.wheel_friction_slip = road_friction_slip * puncture_factor
 	_build_truck_detail_meshes()
 	_apply_procedural_pbr_paint()
 
@@ -220,6 +226,7 @@ func _physics_process(delta: float) -> void:
 	engine_force = 0.0
 	brake = 0.0
 
+	_update_puncture_risk(delta, absf(signed_speed))
 	if brake_input > 0.0:
 		brake = service_brake_power * (1.0 - brake_wear * 0.004) * brake_input
 		if absf(current_speed_kmh) > 5.0:
@@ -243,6 +250,8 @@ func _physics_process(delta: float) -> void:
 		if absf(current_speed_kmh) > 5.0:
 			brake_wear = minf(100.0, brake_wear + delta * 0.003)
 
+	if not punctured_wheels.is_empty():
+		engine_force *= maxf(0.42, 1.0 - float(punctured_wheels.size()) * 0.16)
 	if throttle > 0.75 and engine_rpm > upshift_rpm:
 		engine_wear = minf(100.0, engine_wear + delta * 0.0008)
 	if throttle > 0.0 and fuel_litres > 0.0:
@@ -435,5 +444,36 @@ func get_estimated_average_km_per_litre() -> float:
 	var load_penalty := 1.0 + cargo_mass_kg / maxf(base_mass_kg, 1.0) * 0.22
 	return 3.6 / maxf(maintenance_penalty * load_penalty, 0.1)
 
+func _update_puncture_risk(delta: float, speed_mps: float) -> void:
+	var risky_surface := road_surface_name.to_lower()
+	var is_risky := risky_surface.contains("gravel") or risky_surface.contains("stone") or risky_surface.contains("dirt") or risky_surface.contains("rough") or risky_surface.contains("mud")
+	if not is_risky or speed_mps < 8.0 or punctured_wheels.size() >= _wheel_nodes.size():
+		_rough_surface_distance_m = maxf(0.0, _rough_surface_distance_m - delta * 2.0)
+		return
+	_rough_surface_distance_m += speed_mps * delta
+	var wear_factor := 1.0 + tyre_wear / 45.0
+	var threshold := 1800.0 / wear_factor
+	if _rough_surface_distance_m >= threshold:
+		_rough_surface_distance_m = 0.0
+		if _puncture_rng.randf() < 0.28:
+			var candidates: Array[String] = []
+			for wheel in _wheel_nodes:
+				var wheel_name := str(wheel.name)
+				if not wheel_name in punctured_wheels:
+					candidates.append(wheel_name)
+			if not candidates.is_empty():
+				punctured_wheels.append(candidates[_puncture_rng.randi_range(0, candidates.size() - 1)])
+
+func repair_punctures() -> int:
+	var repaired := punctured_wheels.size()
+	punctured_wheels.clear()
+	_rough_surface_distance_m = 0.0
+	return repaired
+
+func get_puncture_report() -> String:
+	if punctured_wheels.is_empty():
+		return "Tyre punctures: NONE"
+	return "TYRE PUNCTURE: " + ", ".join(punctured_wheels)
+
 func get_maintenance_report() -> String:
-	return "Tyres %.0f%% worn | Oil %.0f%% used | Brakes %.0f%% worn | Engine %.0f%% worn | Gearbox %.0f%% | Suspension %.0f%% | %.0f km" % [tyre_wear, 100.0 - oil_condition, brake_wear, engine_wear, transmission_condition, suspension_condition, odometer_km]
+	return "Tyres %.0f%% worn | Oil %.0f%% used | Brakes %.0f%% worn | Engine %.0f%% worn | Gearbox %.0f%% | Suspension %.0f%% | %.0f km\\n%s" % [tyre_wear, 100.0 - oil_condition, brake_wear, engine_wear, transmission_condition, suspension_condition, odometer_km, get_puncture_report()]

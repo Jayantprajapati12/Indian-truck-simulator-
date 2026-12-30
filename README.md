@@ -15,7 +15,11 @@ An Android-focused Indian truck driving simulator prototype built with Godot 4.3
 - Company driver hire, category-priced rental drivers, driver assignment and timed remote dispatches on additional owned trucks.
 - Remote driver trip timers use real elapsed time and settle after the game is reopened.
 - 100 generated freight contracts, capacity filtering, cargo mass and active trip progress.
-- Day/night, rain/fog prototypes, headlights, basic traffic, trailer and on-foot villager interaction.
+- Day/night, rain/fog, animated windshield wipers, wet-road material response, headlights and on-foot villager interaction.
+- Indian traffic mix prototypes: cars, buses, goods carriers, motorcycles and tractors, with forward obstacle braking.
+- Streamed T-junction geometry and warnings, roadside diesel station props with paid refuelling, and dhaba meal service.
+- Trailer load-dependent cargo sway, raycast-based independent axle spring/damper forces, trailer braking response and pin-joint hitch foundation.
+- Procedurally synthesized diesel engine loop, horn tone and air-brake sound effects; these are placeholders pending recorded/engineered audio.
 
 ## Open in Godot
 1. Open the repository folder in Godot 4.3 or later.
@@ -29,5 +33,9 @@ The latest code validation workflow imports/parses the project and starts the ma
 - The fifteen profiles still use a shared placeholder base truck mesh with profile-based body length, axle layout and paint; they are not fifteen fully modeled brand-specific vehicles.
 - Remote driver dispatch uses a saved travel-time/economy calculation, not a second live 3D truck simulation.
 - Freight route distances and completion are career progression data; full road-network navigation and destination depots remain future work.
-- Traffic, trailer physics, cargo shift, NPC behavior, lighting and mobile touch layout need real-device testing.
+- Traffic intersection right-of-way, overtaking and signals remain incomplete; junctions are currently visual/physical road geometry without signal-aware traffic AI.
+- Trailer spring forces, load shift, cargo securing and braking are simulation approximations and need runtime tuning.
+- Synthesized engine/horn/brake sounds are placeholders, not recorded vehicle audio.
+- Crane recovery now animates a cable and hook, but the lift is not a physically tensioned winch simulation.
+- NPC behavior, lighting and mobile touch layout need real-device testing.
 - The game is an evolving prototype, not a bug-free finished release.

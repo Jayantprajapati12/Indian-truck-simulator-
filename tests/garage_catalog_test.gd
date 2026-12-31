@@ -31,7 +31,7 @@ func _initialize() -> void:
 		assert(int(career_horn_prices[ str(horn.id) ]) == int(horn.price), "Career and Garage horn prices must match")
 
 	var profiles: Dictionary = career_script.TRUCK_PROFILES
-	assert(profiles.size() == 20, "Fleet must include 25 detailed truck profiles")
+	assert(profiles.size() == 20, "Fleet must include twenty detailed truck profiles")
 	var india_count := 0
 	var europe_count := 0
 	var default_horns := {}

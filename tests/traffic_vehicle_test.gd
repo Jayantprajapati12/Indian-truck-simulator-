@@ -12,6 +12,12 @@ func _initialize() -> void:
 	assert(is_equal_approx(traffic_script.calculate_signal_approach_speed(25.0, INF), 0.0), "Invalid signal braking strength must not produce an infinite speed")
 	assert(is_equal_approx(traffic_script.calculate_signal_approach_speed(25.0, 6.0, NAN), sqrt(2.0 * 6.0 * 19.5)), "Invalid stop-line offset must use a safe default")
 
+	assert(is_equal_approx(traffic_script.calculate_desired_speed_mps(72.0, 1.0, 1.0), 20.0), "Clear and dry traffic target speed must convert km/h to m/s")
+	assert(is_equal_approx(traffic_script.calculate_desired_speed_mps(72.0, 0.8, 0.9), 14.4), "Fog and wet-road factors must reduce the target speed multiplicatively")
+	assert(is_equal_approx(traffic_script.calculate_desired_speed_mps(NAN, 1.0, 1.0), 52.0 / 3.6), "Invalid runtime base speed must use a finite default")
+	assert(is_equal_approx(traffic_script.calculate_desired_speed_mps(72.0, NAN, INF), 20.0), "Invalid runtime weather factors must fall back to clear and dry")
+	assert(is_equal_approx(traffic_script.calculate_desired_speed_mps(200.0, 0.1, 0.1), 140.0 / 3.6 * 0.25), "Traffic speed and weather reductions must remain within safe bounds")
+
 	assert(is_equal_approx(traffic_script.sanitize_physics_delta(0.016), 0.016), "Normal physics frame delta must be preserved")
 	assert(is_equal_approx(traffic_script.sanitize_physics_delta(0.5), 0.1), "Long frame stalls must be capped to prevent oversized traffic movement")
 	assert(is_equal_approx(traffic_script.sanitize_physics_delta(-0.1), 0.0), "Negative frame delta must be rejected")

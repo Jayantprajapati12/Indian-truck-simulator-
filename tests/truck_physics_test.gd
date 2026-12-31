@@ -46,6 +46,11 @@ func _initialize() -> void:
 	var detailed_truck = truck_scene.instantiate()
 	root.add_child(detailed_truck)
 	await process_frame
+	var cab_details := detailed_truck.get_node("VisualDetails") as Node3D
+	assert(cab_details.get_node_or_null("WindscreenCentreDivider") != null, "Cab must include a framed split windscreen")
+	assert(cab_details.get_node_or_null("HeadlampHousing_-1.0") != null, "Front fascia must include a separate headlamp housing")
+	assert(cab_details.get_node_or_null("DoorFrontSeam_-1.0") != null, "Cab doors must include visible panel seams")
+	assert(cab_details.get_node_or_null("BumperEndCap_1.0") != null, "Front bumper must include corner end caps")
 	detailed_truck.apply_truck_profile({"name":"BharatBenz 5528TT","region":"India","axles":4,"torque_nm":1100.0,"power_kw":208.0,"max_speed_kmh":120.0})
 	var suspension_nodes := detailed_truck.find_children("SuspensionDamper_*", "MeshInstance3D", true, false)
 	assert(suspension_nodes.size() >= 8, "Four-axle truck must show dampers for every axle side")

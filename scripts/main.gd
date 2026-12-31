@@ -1281,12 +1281,12 @@ func _build_mobile_controls() -> void:
 
 	# Keep only essential driving inputs visible at all times.
 	_build_virtual_steering(root)
-	steering_pad.position = Vector2(22.0, -170.0)
-	steering_pad.custom_minimum_size = Vector2(124.0, 124.0)
-	steering_pad.size = Vector2(124.0, 124.0)
+	steering_pad.position = Vector2(24.0, -190.0)
+	steering_pad.custom_minimum_size = Vector2(154.0, 154.0)
+	steering_pad.size = Vector2(154.0, 154.0)
 
-	_make_hold(root, "▲", Vector2(-104.0, -112.0), Vector2(88.0, 88.0), "accelerate", true)
-	_make_hold(root, "■", Vector2(-202.0, -112.0), Vector2(88.0, 88.0), "brake", true)
+	_make_hold(root, "▲", Vector2(-108.0, -116.0), Vector2(100.0, 100.0), "accelerate", true)
+	_make_hold(root, "■", Vector2(-218.0, -116.0), Vector2(100.0, 100.0), "brake", true)
 	_make_hold(root, "Ⓟ", Vector2(-202.0, -178.0), Vector2(82.0, 54.0), "handbrake", true)
 
 	var horn := Button.new()
@@ -1433,11 +1433,11 @@ func _build_virtual_steering(root: Control) -> void:
 	steering_pad.add_theme_stylebox_override("panel", _panel_style())
 	steering_pad.mouse_filter = Control.MOUSE_FILTER_STOP
 	var wheel_label := Label.new()
-	wheel_label.text = "◉\nSTEERING"
+	wheel_label.text = "◉"
 	wheel_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	wheel_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	wheel_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	wheel_label.add_theme_font_size_override("font_size", 14)
+	wheel_label.add_theme_font_size_override("font_size", 66)
 	steering_pad.add_child(wheel_label)
 	steering_pad.gui_input.connect(_on_steering_pad_input)
 	root.add_child(steering_pad)

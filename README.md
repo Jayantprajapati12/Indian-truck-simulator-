@@ -57,7 +57,7 @@ An Android-focused Indian truck driving simulator prototype built with Godot 4.3
 
 A manual-only Godot validation workflow is configured to import and parse the project, start the main scene headlessly, and run regression tests for career management, offline save type/range validation and save-version compatibility, graphics settings, truck damage, transmission gear bounds, traffic signal timing and lamp initialization, traffic vehicle spawn parameters, trailer brake/cargo input validation, world-streamed T-junction generation, turn indicators, hazard lights, player signal braking, opposing traffic phase, weather and horn behavior, delivery unloading, and shallow-water resistance.
 
-The workflow has not yet been run after the latest changes, so the current branch is not runtime-validated. This is not the same as testing on an Android phone. The Android export preset and APK release pipeline have not yet been configured; no APK is claimed as built.
+The GitHub Actions Android validation run for commit `50b6bf6` completed successfully on 2026-12-31: Godot import/parse, headless main-scene startup, all 16 regression tests, Android export configuration, debug APK export and artifact upload passed. The generated debug APK is published as the `IndianTruckSimulator-Android-debug` workflow artifact (14-day retention). CI success does not replace installation, graphics, controls, performance or lifecycle testing on a physical Android phone; those checks remain outstanding.
 
 ## Known limitations
 - The fifteen profiles still use a shared placeholder base truck mesh with profile-based body length, axle layout and paint; they are not fifteen fully modeled brand-specific vehicles.

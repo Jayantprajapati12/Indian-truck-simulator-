@@ -441,6 +441,27 @@ func buy_truck(truck_id: String, price: int) -> bool:
 	save_career()
 	return true
 
+func sell_truck(truck_id: String) -> int:
+	# Prevent selling the active vehicle or a truck currently assigned to a remote driver.
+	if not TRUCK_PROFILES.has(truck_id) or not owned_trucks.has(truck_id):
+		return 0
+	if truck_id == selected_truck or owned_trucks.size() <= 1:
+		return 0
+	for dispatch in driver_dispatches:
+		if str(dispatch.get("truck_id", "")) == truck_id:
+			return 0
+	var profile: Dictionary = TRUCK_PROFILES[truck_id]
+	var listed_price := int(profile.get("price", 0))
+	if listed_price <= 0:
+		return 0
+	var resale_value := maxi(0, int(round(float(listed_price) * 0.55)))
+	owned_trucks.erase(truck_id)
+	truck_horn_loadouts.erase(truck_id)
+	balance = mini(2000000000, balance + resale_value)
+	total_revenue = mini(2000000000, total_revenue + resale_value)
+	save_career()
+	return resale_value
+
 func dispatch_driver_to_truck(driver_index: int, truck_id: String) -> bool:
 	if driver_index < 0 or driver_index >= hired_drivers.size() or str(hired_drivers[driver_index].get("status", "available")) != "available":
 		return false

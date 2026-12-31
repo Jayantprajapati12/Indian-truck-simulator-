@@ -925,7 +925,9 @@ func _physics_process(delta: float) -> void:
 	var water_drag_factor := get_water_drag_factor(road_surface_name)
 	if water_drag_factor > 0.0:
 		var horizontal_velocity := Vector3(linear_velocity.x, 0.0, linear_velocity.z)
-		apply_central_force(-horizontal_velocity * mass * water_drag_factor)
+		var water_resistance := calculate_water_resistance_acceleration(horizontal_velocity.length(), water_drag_factor)
+		if horizontal_velocity.length_squared() > 0.0001:
+			apply_central_force(-horizontal_velocity.normalized() * mass * water_resistance)
 
 	if controls_enabled and Input.is_action_pressed("handbrake"):
 		brake = maxf(brake, service_brake_power * 1.8)
@@ -1139,17 +1141,25 @@ static func should_auto_cancel_indicator(turn_started: bool, steering_angle: flo
 	return turn_started and absf(steering_angle) <= 0.035 and absf(speed_kmh) >= 5.0
 
 static func get_water_drag_factor(surface_name: String) -> float:
+	# Relative immersion/severity values, not measured water depths in metres.
 	match surface_name:
 		"Flooded road":
-			return 0.72
+			return 0.82
 		"River ford water":
-			return 0.62
+			return 1.0
 		"Wet mud":
-			return 0.28
+			return 0.32
 		"Puddle water":
-			return 0.44
+			return 0.16
 		_:
 			return 0.0
+
+static func calculate_water_resistance_acceleration(speed_mps: float, immersion_factor: float) -> float:
+	var safe_speed := maxf(speed_mps, 0.0) if is_finite(speed_mps) else 0.0
+	var safe_immersion := clampf(immersion_factor, 0.0, 1.0) if is_finite(immersion_factor) else 0.0
+	# Low-speed rolling resistance plus a speed-sensitive drag term; bounded to
+	# avoid abrupt arcade braking when a wheel briefly crosses a shallow puddle.
+	return clampf(safe_immersion * (0.12 + safe_speed * 0.035), 0.0, 0.9)
 
 static func calculate_wheel_spring_rate_n_per_mm(vehicle_mass_kg: float, axle_load_fraction: float, wheels_on_axle: int, target_static_compression_m: float) -> float:
 	var safe_mass := maxf(vehicle_mass_kg, 0.0) if is_finite(vehicle_mass_kg) else 0.0

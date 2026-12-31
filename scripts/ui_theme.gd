@@ -6,6 +6,7 @@ const FONT_BUTTON := 18
 const FONT_BODY := 16
 const FONT_CAPTION := 14
 const FONT_MICRO := 12
+const FONT_WORLD_MARKER := 28
 static func create_theme() -> Theme:
 	var ui := Theme.new()
 	ui.set_type_variation("DisplayLabel", "Label")

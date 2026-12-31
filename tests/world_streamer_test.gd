@@ -12,6 +12,12 @@ func _initialize() -> void:
 	assert(graph_edges.any(func(edge: Dictionary) -> bool: return str(edge.get("from", "")) == "main_1" and str(edge.get("choice", "")) in ["LEFT", "RIGHT"]), "Generated crossroads must expose a side branch edge")
 	assert(graph_edges.any(func(edge: Dictionary) -> bool: return str(edge.get("choice", "")) == "REJOIN"), "Prototype side branches must rejoin the streamed corridor graph")
 
+	assert(is_equal_approx(world_script.sanitize_weather_amount(0.5), 0.5), "Finite weather values must remain clamped inputs")
+	assert(is_equal_approx(world_script.sanitize_weather_amount(-1.0), 0.0), "Negative weather values must clamp to dry/clear")
+	assert(is_equal_approx(world_script.sanitize_weather_amount(2.0), 1.0), "Weather values above one must clamp to full intensity")
+	assert(is_equal_approx(world_script.sanitize_weather_amount(NAN, 0.25), 0.25), "NaN weather input must use a finite fallback")
+	assert(is_equal_approx(world_script.sanitize_weather_amount(INF), 0.0), "Infinite weather input must safely fall back to zero")
+
 	var world = world_script.new()
 	root.add_child(world)
 	await process_frame

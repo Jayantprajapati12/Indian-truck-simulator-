@@ -610,13 +610,13 @@ func _add_tyre_sidewall_details(wheel: VehicleWheel3D, rubber_material: Material
 		var rim_mesh := TorusMesh.new()
 		rim_mesh.inner_radius = 0.285
 		rim_mesh.outer_radius = 0.305
-		trim_mesh.rings = 8
-		trim_mesh.ring_segments = 32
+		rim_mesh.rings = 8
+		rim_mesh.ring_segments = 32
 		rim_lip.mesh = rim_mesh
 		rim_lip.rotation.y = PI * 0.5
 		rim_lip.position.x = side * 0.166
-		trim_lip.material_override = rim_material
-		wheel.add_child(trim_lip)
+		rim_lip.material_override = rim_material
+		wheel.add_child(rim_lip)
 		for vent_index in range(8):
 			var angle := float(vent_index) * TAU / 8.0
 			var vent := MeshInstance3D.new()

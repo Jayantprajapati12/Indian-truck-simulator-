@@ -87,7 +87,7 @@ func _physics_process(delta: float) -> void:
 
 	# Cargo inertia shifts under acceleration and cornering. The resulting
 	# off-centre force creates a small, mass-dependent trailer sway response.
-	var world_acceleration := (linear_velocity - _previous_velocity) / delta
+	var world_acceleration := calculate_cargo_inertial_acceleration(_previous_velocity, linear_velocity, delta)
 	_previous_velocity = linear_velocity
 	var local_acceleration := global_transform.basis.inverse() * world_acceleration
 	var load_ratio := clampf(cargo_mass_kg / maxf(max_cargo_mass_kg, 1.0), 0.0, 1.0)
@@ -414,6 +414,16 @@ func _build_steel_coil_cargo() -> void:
 		core.radial_segments = 24
 		_add_detailed_cargo(core, inner_material, Vector3(0.0, 1.53, -2.35 + float(index) * 2.35), Vector3(PI * 0.5, 0.0, 0.0))
 
+
+static func calculate_cargo_inertial_acceleration(previous_velocity: Vector3, current_velocity: Vector3, delta: float, maximum_acceleration_mps2: float = 12.0) -> Vector3:
+	if not is_finite(previous_velocity.x) or not is_finite(previous_velocity.y) or not is_finite(previous_velocity.z):
+		return Vector3.ZERO
+	if not is_finite(current_velocity.x) or not is_finite(current_velocity.y) or not is_finite(current_velocity.z):
+		return Vector3.ZERO
+	if not is_finite(delta) or delta <= 0.0:
+		return Vector3.ZERO
+	var safe_limit := clampf(maximum_acceleration_mps2, 0.0, 30.0) if is_finite(maximum_acceleration_mps2) else 12.0
+	return ((current_velocity - previous_velocity) / delta).limit_length(safe_limit)
 
 static func calculate_loaded_center_of_mass_y(empty_mass: float, payload_mass: float, empty_center_y: float = 0.78, payload_center_y: float = 1.65) -> float:
 	var safe_empty := maxf(empty_mass, 0.0) if is_finite(empty_mass) else 0.0

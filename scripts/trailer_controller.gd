@@ -415,6 +415,18 @@ func _build_steel_coil_cargo() -> void:
 		_add_detailed_cargo(core, inner_material, Vector3(0.0, 1.53, -2.35 + float(index) * 2.35), Vector3(PI * 0.5, 0.0, 0.0))
 
 
+static func is_hitch_alignment_valid(truck_anchor_world: Vector3, trailer_anchor_world: Vector3, maximum_gap_m: float = 1.0) -> bool:
+	if not truck_anchor_world.is_finite() or not trailer_anchor_world.is_finite():
+		return false
+	if not is_finite(maximum_gap_m) or maximum_gap_m <= 0.0:
+		return false
+	return truck_anchor_world.distance_to(trailer_anchor_world) <= clampf(maximum_gap_m, 0.1, 3.0)
+
+static func calculate_hitch_pivot(truck_anchor_world: Vector3, trailer_anchor_world: Vector3) -> Vector3:
+	if not truck_anchor_world.is_finite() or not trailer_anchor_world.is_finite():
+		return Vector3.ZERO
+	return (truck_anchor_world + trailer_anchor_world) * 0.5
+
 static func calculate_cargo_inertial_acceleration(previous_velocity: Vector3, current_velocity: Vector3, delta: float, maximum_acceleration_mps2: float = 12.0) -> Vector3:
 	if not is_finite(previous_velocity.x) or not is_finite(previous_velocity.y) or not is_finite(previous_velocity.z):
 		return Vector3.ZERO

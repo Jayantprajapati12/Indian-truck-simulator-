@@ -46,3 +46,9 @@ This audit consolidates requirements recoverable from project conversations and 
 ## Latest source-only improvements
 - Added bounded breadth-first route search (`find_route_path`) over the abstract junction graph using an adjacency index, with missing-node and malformed-graph guards. Four-way crossroads now expose both left and right branch nodes and rejoin edges. It is not connected to destination selection, real road geometry or GPS.
 - Added rear-approach clearance checks to all three AI shoulder-yield paths (player obstruction, slower traffic and horn request), plus helper-level regression assertions. Assertions have not been executed.
+
+
+### Horizontal traffic heading on graded roads
+- `scripts/traffic_vehicle.gd`: `sanitize_travel_direction` now projects input onto the X-Z road plane before normalization. Road grade is handled by the road surface/collision system, not by the traffic lane heading; this keeps the lateral axis unit-length and prevents AI vehicles from receiving unintended vertical travel velocity.
+- `tests/traffic_vehicle_test.gd`: added assertions for a direction containing vertical grade and for a vertical-only invalid heading fallback.
+- Validation status: assertions were added but not executed; no build or CI was run.

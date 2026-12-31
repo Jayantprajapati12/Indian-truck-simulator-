@@ -428,10 +428,10 @@ func _activate_truck_horn_loadout(truck_id: String) -> void:
 	active_horn_slot = clampi(active, 0, 4)
 	if slots[active_horn_slot].is_empty():
 		active_horn_slot = 0
-	for index in range(5):
-		if not slots[index].is_empty():
-			active_horn_slot = index
-			break
+		for index in range(5):
+			if not slots[index].is_empty():
+				active_horn_slot = index
+				break
 	equipped_horn_ids = slots
 	selected_horn_id = equipped_horn_ids[active_horn_slot]
 	if selected_horn_id.is_empty():

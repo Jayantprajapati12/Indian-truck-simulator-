@@ -216,10 +216,8 @@ func _make_tapered_cab_mesh() -> ArrayMesh:
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for index in indices:
 		surface.add_vertex(vertices[index])
-	var mesh := surface.commit() as ArrayMesh
-	if mesh != null:
-		mesh.regenerate_normals()
-	return mesh
+	surface.generate_normals()
+	return surface.commit() as ArrayMesh
 
 func _apply_rounded_body_meshes() -> void:
 	var cabin := get_node_or_null("Cabin") as MeshInstance3D

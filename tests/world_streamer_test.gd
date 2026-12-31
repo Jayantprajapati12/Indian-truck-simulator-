@@ -18,6 +18,13 @@ func _initialize() -> void:
 	assert(segment.get_node_or_null("Village junction branch") != null, "T-junction branch road must be created")
 	assert(segment.get_node_or_null("Junction merge apron") != null, "T-junction merge apron must be created")
 	assert(segment.get_node_or_null("Junction stop line") != null, "T-junction stop line must be created")
+
+	var road_segment := Node3D.new()
+	road_segment.name = "ShoulderCollisionTestSegment"
+	world.add_child(road_segment)
+	world._add_road(road_segment, 0)
+	assert(road_segment.get_node_or_null("Left shoulderCollision") != null, "Left shoulder must have collision")
+	assert(road_segment.get_node_or_null("Right shoulderCollision") != null, "Right shoulder must have collision")
 	assert(get_nodes_in_group("traffic_signals").size() >= 2, "T-junction must create both traffic signals")
 	for signal_node in segment.get_children():
 		if signal_node.is_in_group("traffic_signals"):

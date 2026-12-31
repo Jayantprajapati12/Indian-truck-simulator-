@@ -309,11 +309,13 @@ func _update_independent_axle_suspension() -> void:
 		# Keep the signed chassis-longitudinal acceleration: forward braking
 		# loads the front axle, while reverse braking loads the rear axle.
 		var longitudinal_deceleration := local_acceleration.z if local_velocity.length_squared() > 0.04 else 0.0
-		var axle_fraction := calculate_dynamic_axle_load_fraction(
+		var lateral_acceleration := local_acceleration.x if local_velocity.length_squared() > 0.04 else 0.0
+		var is_left_wheel := anchor.x < 0.0
+		var sprung_mass_per_wheel := mass * calculate_dynamic_wheel_load_fraction(
 			center_of_mass.z, wheel_anchors[0].z, wheel_anchors[2].z,
-			longitudinal_deceleration, center_of_mass.y, is_front_axle
+			longitudinal_deceleration, lateral_acceleration, center_of_mass.y,
+			absf(wheel_anchors[1].x - wheel_anchors[0].x), is_front_axle, is_left_wheel
 		)
-		var sprung_mass_per_wheel := mass * axle_fraction / 2.0
 		var support_force := calculate_axle_suspension_force(
 			sprung_mass_per_wheel,
 			suspension_stiffness,
@@ -518,6 +520,16 @@ static func calculate_dynamic_axle_load_fraction(center_z: float, front_axle_z: 
 	var transfer_fraction := safe_deceleration * safe_height / (wheelbase * 9.81)
 	var dynamic_front_fraction := clampf(static_front_fraction + transfer_fraction, 0.1, 0.9)
 	return dynamic_front_fraction if front_axle else 1.0 - dynamic_front_fraction
+
+static func calculate_dynamic_wheel_load_fraction(center_z: float, front_axle_z: float, rear_axle_z: float, longitudinal_deceleration_mps2: float, lateral_acceleration_mps2: float, center_of_mass_height_m: float, track_width_m: float, front_axle: bool, left_wheel: bool) -> float:
+	var axle_fraction := calculate_dynamic_axle_load_fraction(center_z, front_axle_z, rear_axle_z, longitudinal_deceleration_mps2, center_of_mass_height_m, front_axle)
+	var safe_track := track_width_m if is_finite(track_width_m) and track_width_m > 0.1 else 2.24
+	var safe_lateral := clampf(lateral_acceleration_mps2, -9.81, 9.81) if is_finite(lateral_acceleration_mps2) else 0.0
+	var safe_height := clampf(center_of_mass_height_m, 0.1, 4.0) if is_finite(center_of_mass_height_m) else 0.78
+	# Positive rightward chassis acceleration shifts normal load to the left wheels.
+	var left_fraction := clampf(0.5 + safe_lateral * safe_height / (safe_track * 9.81), 0.1, 0.9)
+	var side_fraction := left_fraction if left_wheel else 1.0 - left_fraction
+	return axle_fraction * side_fraction
 
 func _update_cargo_visual() -> void:
 	if not is_instance_valid(cargo_visual_root):

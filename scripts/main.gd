@@ -66,6 +66,8 @@ var headlight_lenses: Array[MeshInstance3D] = []
 var brake_lamp_materials: Array[StandardMaterial3D] = []
 var reverse_lamp_materials: Array[StandardMaterial3D] = []
 var rear_marker_materials: Array[StandardMaterial3D] = []
+var rear_brake_glows: Array[OmniLight3D] = []
+var rear_reverse_glows: Array[OmniLight3D] = []
 var wiper_pivots: Array[Node3D] = []
 var wiper_elapsed := 0.0
 var collision_cooldown := 0.0
@@ -436,6 +438,14 @@ func _build_vehicle_lights() -> void:
 		lamp.visible = false
 		truck.add_child(lamp)
 		headlight_nodes.append(lamp)
+		var headlight_housing := MeshInstance3D.new()
+		headlight_housing.name = "HeadlightHousing_%s" % str(side)
+		var housing_mesh := BoxMesh.new()
+		housing_mesh.size = Vector3(0.38, 0.23, 0.10)
+		headlight_housing.mesh = housing_mesh
+		headlight_housing.position = Vector3(side * 0.68, 1.48, -2.015)
+		headlight_housing.material_override = _mat(Color(0.025, 0.03, 0.035), 0.48)
+		truck.add_child(headlight_housing)
 		var lens := MeshInstance3D.new()
 		lens.name = "FrontHeadlightLens"
 		var lens_mesh := BoxMesh.new()
@@ -482,6 +492,25 @@ func _build_vehicle_lights() -> void:
 		reverse_lamp.material_override = reverse_material
 		truck.add_child(reverse_lamp)
 		reverse_lamp_materials.append(reverse_material)
+
+		var brake_glow := OmniLight3D.new()
+		brake_glow.name = "RearBrakeGlow_%s" % str(side)
+		brake_glow.position = Vector3(side * 0.78, 1.08, 2.30)
+		brake_glow.light_color = Color(1.0, 0.035, 0.012)
+		brake_glow.light_energy = 0.0
+		brake_glow.omni_range = 3.5
+		brake_glow.shadow_enabled = false
+		truck.add_child(brake_glow)
+		rear_brake_glows.append(brake_glow)
+		var reverse_glow := OmniLight3D.new()
+		reverse_glow.name = "RearReverseGlow_%s" % str(side)
+		reverse_glow.position = Vector3(side * 0.48, 0.88, 2.29)
+		reverse_glow.light_color = Color(0.78, 0.88, 1.0)
+		reverse_glow.light_energy = 0.0
+		reverse_glow.omni_range = 2.8
+		reverse_glow.shadow_enabled = false
+		truck.add_child(reverse_glow)
+		rear_reverse_glows.append(reverse_glow)
 
 	# Lamp housings and side markers add layered front/rear lighting details.
 	for side in [-1.0, 1.0]:
@@ -1132,6 +1161,12 @@ func _update_vehicle_effects(delta: float) -> void:
 		material.emission_energy_multiplier = 2.2 if brake_active else 0.18
 	for material in reverse_lamp_materials:
 		material.emission_energy_multiplier = 1.8 if truck.reverse_selected and truck.engine_running else 0.0
+	for glow in rear_brake_glows:
+		glow.light_energy = 0.75 if brake_active else 0.0
+	for glow in rear_reverse_glows:
+		glow.light_energy = 0.45 if truck.reverse_selected and truck.engine_running else 0.0
+	for material in rear_marker_materials:
+		material.emission_energy_multiplier = 0.45 if night_mode else 0.18
 	var left_active := truck.indicator_left or truck.hazards_enabled
 	var right_active := truck.indicator_right or truck.hazards_enabled
 	for i in range(indicator_materials.size()):

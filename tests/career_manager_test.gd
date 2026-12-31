@@ -11,6 +11,15 @@ func _initialize() -> void:
 	assert(not manager.is_supported_career_save_version(0), "Invalid career save version must be rejected")
 	manager._build_job_templates()
 
+	var ledger_limit_case := manager.calculate_ledger_result(1999999990, 1999999990, 1999999990, 500, 100)
+	assert(ledger_limit_case.balance == 2000000000, "Ledger balance must saturate instead of overflowing")
+	assert(ledger_limit_case.total_revenue == 2000000000, "Ledger revenue must saturate instead of overflowing")
+	assert(ledger_limit_case.total_expenses == 2000000000, "Ledger expenses must saturate instead of overflowing")
+	var negative_net_case := manager.calculate_ledger_result(1000, 500, 200, 100, 450)
+	assert(negative_net_case.balance == 650 and negative_net_case.net == -350, "Operating losses must be reflected consistently in balance")
+	var negative_balance_case := manager.calculate_ledger_result(100, 0, 0, 0, 250)
+	assert(negative_balance_case.balance == -150, "Ledger must preserve a legitimate negative operating balance")
+
 	var profiles: Dictionary = manager.TRUCK_PROFILES
 	assert(profiles.size() == 20, "Expected 12 Indian and 8 European truck profiles")
 	var counts := {"A": 0, "B": 0, "C": 0, "D": 0}

@@ -119,6 +119,41 @@ static func get_junction_kind(profile_index: int) -> String:
 		return "T_JUNCTION"
 	return "NONE"
 
+static func get_junction_branch_side(profile_index: int) -> String:
+	return "LEFT" if posmod(profile_index, 2) == 0 else "RIGHT"
+
+static func get_junction_route_options(profile_index: int) -> Array[String]:
+	var kind := get_junction_kind(profile_index)
+	if kind == "CROSSROAD":
+		return ["STRAIGHT", "LEFT", "RIGHT"]
+	if kind == "T_JUNCTION":
+		return ["STRAIGHT", get_junction_branch_side(profile_index)]
+	return ["STRAIGHT"]
+
+static func build_route_graph(first_segment: int, last_segment: int, route_offset: int) -> Dictionary:
+	var start_index := mini(first_segment, last_segment)
+	var end_index := maxi(first_segment, last_segment)
+	var nodes: Dictionary = {}
+	var edges: Array[Dictionary] = []
+	for segment_index in range(start_index, end_index + 1):
+		var profile_index := get_route_profile_index(segment_index, route_offset)
+		var main_id := "main_%d" % segment_index
+		nodes[main_id] = {"segment":segment_index, "kind":"MAIN", "junction":get_junction_kind(profile_index)}
+		if segment_index < end_index:
+			edges.append({"from":main_id, "to":"main_%d" % (segment_index + 1), "choice":"STRAIGHT"})
+		var kind := get_junction_kind(profile_index)
+		if kind == "NONE":
+			continue
+		var side := get_junction_branch_side(profile_index)
+		var branch_id := "branch_%d_%s" % [segment_index, side.to_lower()]
+		nodes[branch_id] = {"segment":segment_index, "kind":"BRANCH", "side":side}
+		edges.append({"from":main_id, "to":branch_id, "choice":side})
+		# The generated side-road prototype rejoins the streamed corridor after
+		# one segment. This is a route-planning representation, not GPS geometry.
+		if segment_index + 1 <= end_index:
+			edges.append({"from":branch_id, "to":"main_%d" % (segment_index + 1), "choice":"REJOIN"})
+	return {"nodes":nodes, "edges":edges}
+
 func _process(_delta: float) -> void:
 	if is_instance_valid(player):
 		_update_chunks(false)

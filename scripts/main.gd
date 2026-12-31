@@ -1479,7 +1479,7 @@ func _spawn_traffic() -> void:
 		var traffic := vehicle as TrafficVehicle
 		traffic.speed_kmh = 28.0 + float(i % 6) * 7.0
 		traffic.travel_direction = direction
-		traffic.lane_center_x = lane_x
+		traffic.lane_center_x = TrafficVehicle.get_lane_coordinate(Vector3(lane_x, 0.0, 0.0), direction)
 		vehicle.name = "TrafficVehicle_%02d" % i
 		vehicle.position = Vector3(lane_x, 0.0, -45.0 - float(i) * 68.0)
 		vehicle.rotation.y = PI if direction.z > 0.0 else 0.0

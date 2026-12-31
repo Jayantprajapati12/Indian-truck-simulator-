@@ -1259,6 +1259,16 @@ func _spawn_traffic() -> void:
 		var is_goods := not is_motorcycle and not is_tractor and i % 4 == 3
 		var body_size := Vector3(0.82, 1.25, 2.0) if is_motorcycle else Vector3(2.05, 2.55, 7.0) if is_bus else Vector3(2.0, 1.85, 4.8) if is_tractor else Vector3(1.85, 1.45, 4.25) if is_goods else Vector3(1.82, 1.25, 3.65)
 		var body_y := 1.28 if is_bus else 0.78 if not is_motorcycle else 0.95
+		# Give each AI vehicle a real physics body. Without this shape the traffic
+		# raycasts cannot see other AI vehicles and the player cannot receive
+		# reliable collision contacts from the traffic pool.
+		var traffic_collision := CollisionShape3D.new()
+		traffic_collision.name = "TrafficCollision"
+		var traffic_box := BoxShape3D.new()
+		traffic_box.size = body_size * Vector3(0.94, 0.90, 0.94)
+		traffic_collision.shape = traffic_box
+		traffic_collision.position = Vector3(0.0, body_y, 0.0)
+		vehicle.add_child(traffic_collision)
 		var paint := _mat([Color(0.72,0.18,0.08),Color(0.12,0.34,0.72),Color(0.78,0.68,0.18),Color(0.16,0.42,0.28)][i % 4])
 		_add_traffic_box(vehicle, "Body", Vector3(0, body_y, 0), body_size, paint)
 		if is_bus:

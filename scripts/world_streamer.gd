@@ -280,7 +280,7 @@ func _add_road(root: Node3D, index: int) -> void:
 	var surface: Dictionary = _surface_for(index)
 	var road_width := get_road_width_for(index)
 	if str(surface["name"]) == "Rough asphalt":
-		_add_rough_road_with_potholes(root, surface, index)
+		_add_rough_road_with_potholes(root, surface, index, road_width)
 	else:
 		var road_material := _road_surface_material(surface["color"])
 		road_materials.append(road_material)
@@ -902,7 +902,7 @@ func _add_surface_detail(root: Node3D, surface: Dictionary, index: int) -> void:
 	elif surface_name == "Rough asphalt":
 		for i in range(7):
 			var z := -50.0 + float(i) * 16.0
-			_add_box(root, "Rough road repair strip", Vector3(0.0, -0.041, z), Vector3(ROAD_WIDTH - 0.4, 0.018, 1.1), _material(Color(0.18, 0.17, 0.15)))
+			_add_box(root, "Rough road repair strip", Vector3(0.0, -0.041, z), Vector3(road_width - 0.4, 0.018, 1.1), _material(Color(0.18, 0.17, 0.15)))
 	elif surface_name == "Loose gravel" or surface_name == "Stone road":
 		var rng := RandomNumberGenerator.new()
 		rng.seed = index * 7919 + 17
@@ -922,11 +922,11 @@ func _add_surface_detail(root: Node3D, surface: Dictionary, index: int) -> void:
 		var flood := _add_box(root, "Shallow flood water", Vector3(0.0, -0.035, 0.0), Vector3(ROAD_WIDTH - 0.2, 0.025, SEGMENT_LENGTH - 2.0), _material(Color(0.10, 0.27, 0.32, 0.58)))
 		flood.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 
-func _add_rough_road_with_potholes(root: Node3D, surface: Dictionary, index: int) -> void:
+func _add_rough_road_with_potholes(root: Node3D, surface: Dictionary, index: int, road_width: float) -> void:
 	var road_material := _road_surface_material(surface["color"])
 	road_materials.append(road_material)
-	var pit_centres := [Vector2(-3.0, -31.0), Vector2(3.0, 12.0), Vector2(-1.0, 43.0)]
-	var tile_width := ROAD_WIDTH / 6.0
+	var pit_centres := [Vector2(-road_width * 0.25, -31.0), Vector2(road_width * 0.25, 12.0), Vector2(-road_width * 0.08, 43.0)]
+	var tile_width := road_width / 6.0
 	var tile_length := 4.0
 	for column in range(6):
 		for row in range(30):
@@ -934,7 +934,7 @@ func _add_rough_road_with_potholes(root: Node3D, surface: Dictionary, index: int
 			var z := -SEGMENT_LENGTH * 0.5 + tile_length * (float(row) + 0.5)
 			var inside_pothole := false
 			for pit in pit_centres:
-				if absf(x - pit.x) < 1.65 and absf(z - pit.y) < 2.15:
+				if absf(x - pit.x) < minf(1.65, road_width * 0.18) and absf(z - pit.y) < 2.15:
 					inside_pothole = true
 					break
 			if inside_pothole:

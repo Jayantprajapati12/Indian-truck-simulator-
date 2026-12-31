@@ -149,7 +149,7 @@ func _physics_process(delta: float) -> void:
 	braking_for_traffic = false
 	var space := get_world_3d().direct_space_state
 	var origin := global_position + Vector3.UP * 0.65
-	var forward := travel_direction.normalized()
+	var forward := sanitize_travel_direction(travel_direction)
 	var query := PhysicsRayQueryParameters3D.create(origin, origin + forward * detection_distance_m)
 	query.exclude = [get_rid()]
 	query.collision_mask = 1

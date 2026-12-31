@@ -32,7 +32,6 @@ void fragment() {
 	AO = 1.0 - cavity;
 	SPECULAR = 0.28;
 	CLEARCOAT = clearcoat_amount;
-	CLEARCOAT_GLOSS = 0.32;
 	vec2 normal_detail = vec2(dFdx(plaster), dFdy(plaster)) * 2.2;
 	NORMAL_MAP = vec3(0.5 - normal_detail.x * 0.5, 0.5 - normal_detail.y * 0.5, 1.0);
 	NORMAL_MAP_DEPTH = 0.32;

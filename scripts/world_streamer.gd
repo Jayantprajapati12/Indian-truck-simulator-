@@ -420,6 +420,11 @@ func _add_traffic_signal(root: Node3D, position: Vector3, direction: Vector3, ph
 		signal_node.add_child(lamp)
 	root.add_child(signal_node)
 
+static func get_water_sensor_height(depth_m: float, safety_margin: float = 0.08) -> float:
+	var safe_depth := clampf(depth_m, 0.0, 0.65) if is_finite(depth_m) else 0.0
+	var safe_margin := clampf(safety_margin, 0.0, 0.20) if is_finite(safety_margin) else 0.08
+	return clampf(safe_depth + safe_margin, 0.12, 0.75)
+
 func _add_rain_puddles(root: Node3D, rng: RandomNumberGenerator) -> void:
 	var puddle_material := StandardMaterial3D.new()
 	puddle_material.albedo_color = Color(0.28, 0.40, 0.48, 0.48)
@@ -439,14 +444,15 @@ func _add_rain_puddles(root: Node3D, rng: RandomNumberGenerator) -> void:
 		root.add_child(puddle)
 		var sensor := Area3D.new()
 		sensor.name = "PuddleSurfaceSensor"
-		sensor.position = Vector3(0.0, 0.48, 0.0)
+		var sensor_height := get_water_sensor_height(0.08)
+		sensor.position = Vector3(0.0, sensor_height * 0.5, 0.0)
 		sensor.collision_layer = 0
 		sensor.collision_mask = 1
 		sensor.monitoring = weather_wetness > 0.5
 		sensor.monitorable = weather_wetness > 0.5
 		var sensor_shape_node := CollisionShape3D.new()
 		var sensor_shape := BoxShape3D.new()
-		sensor_shape.size = Vector3(puddle_mesh.size.x, 1.0, puddle_mesh.size.y)
+		sensor_shape.size = Vector3(puddle_mesh.size.x, sensor_height, puddle_mesh.size.y)
 		sensor_shape_node.shape = sensor_shape
 		sensor.add_child(sensor_shape_node)
 		var contact_id := sensor.get_instance_id()
@@ -634,12 +640,13 @@ func _add_river_ford(root: Node3D, index: int) -> void:
 	_add_box(root, "River ford approach ramp south", Vector3(0.0, -0.25, 24.0), Vector3(width, 0.35, 14.0), _material(Color(0.36, 0.32, 0.25)), true)
 	var sensor := Area3D.new()
 	sensor.name = "RiverFordWaterSurfaceSensor"
-	sensor.position = Vector3(0.0, 0.55, 0.0)
+	var sensor_height := get_water_sensor_height(0.28)
+	sensor.position = Vector3(0.0, sensor_height * 0.5, 0.0)
 	sensor.collision_layer = 0
 	sensor.collision_mask = 1
 	var shape_node := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
-	shape.size = Vector3(width + 1.0, 2.0, 38.0)
+	shape.size = Vector3(width + 1.0, sensor_height, 38.0)
 	shape_node.shape = shape
 	sensor.add_child(shape_node)
 	var contact_id := sensor.get_instance_id()

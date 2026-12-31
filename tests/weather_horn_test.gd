@@ -40,6 +40,13 @@ func _initialize() -> void:
 	assert(audio_script.get_horn_mode_name_for_index(1) == "Punjabi Dual Tone", "Second horn style label")
 	assert(audio_script.get_horn_mode_name_for_index(2) == "Desi Air Blast", "Third horn style label")
 	assert(audio_script.get_horn_mode_name_for_index(3) == "Temple Bell Style", "Second Indian horn label")
+	assert(is_equal_approx(audio_script.sanitize_audio_frequency(NAN), 220.0), "Invalid horn frequencies must use a safe fallback")
+	assert(is_equal_approx(audio_script.sanitize_audio_frequency(5000.0), 1800.0), "Horn frequency must be clamped to a safe upper bound")
+	assert(is_equal_approx(audio_script.sanitize_audio_duration(INF), 0.18), "Invalid generated audio duration must use a safe fallback")
+	assert(is_equal_approx(audio_script.sanitize_audio_duration(30.0), 10.0), "Generated audio duration must be bounded to control memory use")
+	assert(audio_script.audio_sample_to_int16(NAN) == 0, "Invalid PCM samples must become silence")
+	assert(audio_script.audio_sample_to_int16(-2.0) == -32767, "PCM samples must clamp below the signed 16-bit range")
+	assert(audio_script.audio_sample_to_int16(2.0) == 32767, "PCM samples must clamp above the signed 16-bit range")
 	var horn_catalog: Array = audio_script.get_horn_catalog()
 	assert(horn_catalog.size() == 25, "Horn catalogue must contain five free and twenty premium horns")
 	var free_count := 0

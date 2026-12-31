@@ -57,6 +57,12 @@ func _initialize() -> void:
 	world._add_road(road_segment, 0)
 	assert(road_segment.get_node_or_null("Left shoulderCollision") != null, "Left shoulder must have collision")
 	assert(road_segment.get_node_or_null("Right shoulderCollision") != null, "Right shoulder must have collision")
+	var graded_road := road_segment.get_node("Continuous Asphalt carriageway") as MeshInstance3D
+	var graded_collision := road_segment.get_node("Continuous Asphalt carriagewayCollision") as StaticBody3D
+	var graded_sensor := road_segment.get_node("RoadSurfaceSensor") as Area3D
+	assert(is_equal_approx(graded_road.rotation.x, deg_to_rad(7.0)), "Steep road visual must use its grade angle")
+	assert(is_equal_approx(graded_collision.rotation.x, graded_road.rotation.x), "Road collision must follow the visible slope")
+	assert(is_equal_approx(graded_sensor.rotation.x, graded_road.rotation.x), "Road grip sensor must follow the slope")
 
 	var narrow_breaker_segment := Node3D.new()
 	world.add_child(narrow_breaker_segment)

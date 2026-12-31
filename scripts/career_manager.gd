@@ -113,7 +113,7 @@ func _activate_job(job: Dictionary) -> bool:
 		active_trip["driver_name"] = str(rented_driver.get("name", "Driver"))
 		active_trip["driver_rent"] = int(rented_driver.get("rent", 0))
 		active_trip["driver_estimated_hours"] = maxf(1.0, float(active_trip.distance_km) / 55.0 + 1.5)
-		if bool(rented_driver.get("owned", false)):
+		if typeof(rented_driver.get("owned", false)) == TYPE_BOOL and rented_driver.get("owned", false):
 			for i in range(hired_drivers.size()):
 				if str(hired_drivers[i].get("name", "")) == str(rented_driver.get("name", "")):
 					hired_drivers[i]["status"] = "on trip"
@@ -162,7 +162,7 @@ func complete_trip() -> Dictionary:
 	balance += net
 	total_revenue += gross
 	total_expenses += fuel_cost + driver_cost
-	if active_trip.has("driver_name") and bool(rented_driver.get("owned", false)):
+	if active_trip.has("driver_name") and typeof(rented_driver.get("owned", false)) == TYPE_BOOL and rented_driver.get("owned", false):
 		for i in range(hired_drivers.size()):
 			if str(hired_drivers[i].get("name", "")) == str(active_trip.get("driver_name", "")):
 				hired_drivers[i]["status"] = "available"
@@ -242,7 +242,7 @@ func dismiss_driver(index: int) -> bool:
 	var driver_name := str(hired_drivers[index].get("name", ""))
 	if str(hired_drivers[index].get("status", "available")) == "on trip":
 		return false
-	if bool(rented_driver.get("owned", false)) and str(rented_driver.get("name", "")) == driver_name:
+	if typeof(rented_driver.get("owned", false)) == TYPE_BOOL and rented_driver.get("owned", false) and str(rented_driver.get("name", "")) == driver_name:
 		return false
 	hired_drivers.remove_at(index)
 	save_career()

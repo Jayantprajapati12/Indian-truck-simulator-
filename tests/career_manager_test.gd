@@ -106,7 +106,7 @@ func _initialize() -> void:
 	manager.completed_trips = -10
 	manager.total_revenue = 9999999999
 	manager.lifetime_distance_km = INF
-	manager.owned_trucks = ["starter_truck", "unknown_truck", "starter_truck"]
+	manager.owned_trucks = ["starter_truck", "unknown_truck", "starter_truck"] as Array[String]
 	manager.hired_drivers = [
 		{"name":"Driver One", "salary_per_trip":1800, "status":"available"},
 		{"name":"driver one", "salary_per_trip":1800, "status":"available"},

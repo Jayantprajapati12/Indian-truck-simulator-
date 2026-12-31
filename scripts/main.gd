@@ -2702,10 +2702,11 @@ func _panel_style() -> StyleBoxFlat:
 	style.content_margin_bottom = 7
 	return style
 
-func _mat(color: Color) -> StandardMaterial3D:
+func _mat(color: Color, roughness: float = 0.78, metallic: float = 0.0) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
-	material.roughness = 0.78
+	material.roughness = clampf(roughness, 0.0, 1.0)
+	material.metallic = clampf(metallic, 0.0, 1.0)
 	return material
 
 func _on_truck_body_entered(body: Node) -> void:

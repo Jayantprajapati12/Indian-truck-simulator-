@@ -1180,6 +1180,14 @@ func _recover_truck_with_crane() -> void:
 		crane.queue_free()
 	recovery_in_progress = false
 
+func _notify_traffic_horn() -> void:
+	if not is_instance_valid(truck):
+		return
+	for item in get_tree().get_nodes_in_group("traffic"):
+		var vehicle := item as TrafficVehicle
+		if vehicle != null and is_instance_valid(vehicle):
+			vehicle.request_yield_to_player_horn(truck.global_position)
+
 func _update_traffic_stream() -> void:
 	if not is_instance_valid(truck):
 		return
@@ -1504,6 +1512,7 @@ func _build_mobile_controls() -> void:
 		if is_instance_valid(status_label):
 			status_label.text = "HORN: " + truck_audio.get_horn_mode_name()
 		truck_audio.play_horn()
+		_notify_traffic_horn()
 	)
 	horn.button_up.connect(func():
 		truck_audio.stop_horn()

@@ -13,6 +13,8 @@ func _initialize() -> void:
 	assert(is_equal_approx(traffic_script.calculate_signal_approach_speed(25.0, 6.0, NAN), sqrt(2.0 * 6.0 * 19.5)), "Invalid stop-line offset must use a safe default")
 
 	assert(traffic_script.sanitize_travel_direction(Vector3.ZERO) == Vector3(0.0, 0.0, -1.0), "Zero direction must use a safe forward default")
+	assert(traffic_script.sanitize_travel_direction(Vector3(3.0, 4.0, 0.0)).is_equal_approx(Vector3(1.0, 0.0, 0.0)), "Road grade must not tilt the traffic lane heading out of the horizontal plane")
+	assert(traffic_script.sanitize_travel_direction(Vector3(0.0, 5.0, 0.0)) == Vector3(0.0, 0.0, -1.0), "A vertical-only direction must use the safe horizontal default")
 	assert(traffic_script.get_lateral_axis(Vector3(0.0, 0.0, -1.0)).is_equal_approx(Vector3(1.0, 0.0, 0.0)), "Negative-Z traffic must use world X as its lateral axis")
 	assert(traffic_script.get_lateral_axis(Vector3(1.0, 0.0, 0.0)).is_equal_approx(Vector3(0.0, 0.0, 1.0)), "Positive-X traffic must use world Z as its lateral axis")
 	assert(is_equal_approx(atan2(-Vector3(1.0, 0.0, 0.0).x, -Vector3(1.0, 0.0, 0.0).z), -PI * 0.5), "Positive-X traffic headlight facing must rotate toward its travel direction")

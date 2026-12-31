@@ -80,6 +80,8 @@ jobs:
             tests/diesel_torque_load_test.gd \
             tests/abs_braking_test.gd \
             tests/road_shader_test.gd \
+            tests/mountain_backdrop_test.gd \
+            tests/main_menu_test.gd \
             tests/camera_mode_test.gd \
             tests/traffic_signal_test.gd \
             tests/traffic_vehicle_test.gd \

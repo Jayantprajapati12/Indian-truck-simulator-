@@ -112,3 +112,9 @@ This audit consolidates requirements recoverable from project conversations and 
 - `scripts/traffic_vehicle.gd`: AI shoulder-yield paths now use a finite-safe lane-sign helper. A centered or near-centered lane offset does not guess a shoulder side or start a lane-change cooldown; positive/negative lane offsets retain their existing outer-shoulder direction.
 - `tests/traffic_vehicle_test.gd`: added assertions for positive, negative, centered, near-centered and non-finite lane offsets. Assertions have not been executed.
 - Validation status: source, regression assertions and audit updated; no tests, build, CI or device validation were run.
+
+
+### Trailer suspension ray compression correction
+- `scripts/trailer_controller.gd`: corrected the suspension contact calculation to use the ray's actual `ray_data.start` point; the prior reference used an undeclared `ray_start` identifier. Added a finite-safe, bounded compression helper and routed all four axle contacts through it.
+- `tests/trailer_controller_test.gd`: added regression assertions for compressed contact, full-rest contact, invalid suspension settings and invalid ray coordinates. Assertions have not been executed.
+- Validation status: source, regression assertions and audit updated; no tests, build, CI or device validation were run.

@@ -10,6 +10,8 @@ func _initialize() -> void:
 	assert(is_equal_approx(truck_script.calculate_aerodynamic_drag_force(0.0, 5.8), 0.0), "Aerodynamic drag must be zero while stationary")
 	assert(absf(truck_script.calculate_rolling_resistance_force(10000.0, 0.012) - 1177.2) < 0.1, "Rolling resistance must scale with gross vehicle mass")
 	assert(is_equal_approx(truck_script.calculate_rolling_resistance_force(10000.0, -1.0), 0.0), "Negative rolling resistance coefficients must be rejected")
+	assert(truck_script.calculate_surface_traction_slip(0.82, 1.0, 25.0) < truck_script.calculate_surface_traction_slip(0.82, 0.0, 25.0), "Hard throttle on loose dirt must reduce available tyre grip and allow controlled wheel slip")
+	assert(is_equal_approx(truck_script.calculate_surface_traction_slip(2.8, 1.0, 25.0), 2.8), "Dry asphalt must retain its baseline grip under throttle")
 	var truck = truck_script.new()
 	var indian_cab: ArrayMesh = truck._make_tapered_cab_mesh({"region":"India"})
 	var european_cab: ArrayMesh = truck._make_tapered_cab_mesh({"region":"Europe"})

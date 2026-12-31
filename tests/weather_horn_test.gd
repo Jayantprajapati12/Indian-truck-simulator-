@@ -15,6 +15,16 @@ func _initialize() -> void:
 	assert(audio_script.get_horn_mode_name_for_index(0) == "Single-tone", "First horn style label")
 	assert(audio_script.get_horn_mode_name_for_index(1) == "Dual-tone", "Second horn style label")
 	assert(audio_script.get_horn_mode_name_for_index(2) == "Air-horn", "Third horn style label")
-	assert(audio_script.get_horn_mode_name_for_index(3) == "Single-tone", "Horn selection wraps safely")
+	assert(audio_script.get_horn_mode_name_for_index(3) == "Punjabi Dual Tone", "Second Indian horn label")
+	var horn_catalog: Array = audio_script.get_horn_catalog()
+	assert(horn_catalog.size() == 25, "Horn catalogue must contain five free and twenty premium horns")
+	var free_count := 0
+	var paid_count := 0
+	for horn in horn_catalog:
+		if int(horn.get("price", -1)) == 0:
+			free_count += 1
+		else:
+			paid_count += 1
+	assert(free_count == 5 and paid_count == 20, "Horn catalogue must split into five free and twenty paid horns")
 	print("WEATHER_HORN_TESTS_PASSED: five weather states and three horn modes")
 	quit(0)

@@ -78,6 +78,7 @@ jobs:
             tests/truck_physics_test.gd \
             tests/loaded_suspension_test.gd \
             tests/diesel_torque_load_test.gd \
+            tests/abs_braking_test.gd \
             tests/road_shader_test.gd \
             tests/camera_mode_test.gd \
             tests/traffic_signal_test.gd \

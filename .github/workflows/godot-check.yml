@@ -24,6 +24,8 @@ jobs:
         run: godot --headless --path . --script tests/game_save_test.gd
       - name: Run game settings regression tests
         run: godot --headless --path . --script tests/game_settings_test.gd
+      - name: Run mobile performance monitor regression tests
+        run: godot --headless --path . --script tests/performance_monitor_test.gd
       - name: Run truck damage regression tests
         run: godot --headless --path . --script tests/truck_damage_test.gd
       - name: Run transmission regression tests

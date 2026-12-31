@@ -217,7 +217,7 @@ func _build_menu_ui() -> void:
 	_add_menu_button(menu_box, "SETTINGS", "GRAPHICS & PERFORMANCE", _open_settings)
 	status_label = Label.new()
 	status_label.text = "OFFLINE CAREER  •  ₹%d" % Career.balance
-	status_label.add_theme_font_size_override("font_size", UI_THEME.FONT_BODY)
+	status_label.add_theme_type_variation("BodyLabel")
 	status_label.add_theme_color_override("font_color", Color(0.9, 0.85, 0.68))
 	menu_box.add_child(status_label)
 
@@ -348,7 +348,7 @@ func _open_garage() -> void:
 	list.add_child(condition)
 	var service_title := Label.new()
 	service_title.text = "GARAGE SERVICE"
-	service_title.add_theme_font_size_override("font_size", UI_THEME.FONT_BUTTON)
+	service_title.add_theme_type_variation("SectionLabel")
 	list.add_child(service_title)
 	_add_service_button(list, "CHANGE ENGINE OIL • ₹5,000", "oil", 5000)
 	_add_service_button(list, "BRAKE SERVICE • ₹7,500", "brakes", 7500)
@@ -361,7 +361,7 @@ func _open_garage() -> void:
 func _add_garage_horn_section(parent: VBoxContainer) -> void:
 	var heading := Label.new()
 	heading.text = "HORN GARAGE • LOADOUT & COLLECTION"
-	heading.add_theme_font_size_override("font_size", UI_THEME.FONT_BUTTON)
+	heading.add_theme_type_variation("SectionLabel")
 	parent.add_child(heading)
 
 	var loadout_title := Label.new()
@@ -470,7 +470,7 @@ func _purchase_or_fit_horn(horn_id: String, price: int) -> void:
 func _add_garage_accessory_section(parent: VBoxContainer) -> void:
 	var heading := Label.new()
 	heading.text = "TRUCK ACCESSORIES & LIGHTING"
-	heading.add_theme_font_size_override("font_size", UI_THEME.FONT_BUTTON)
+	heading.add_theme_type_variation("SectionLabel")
 	parent.add_child(heading)
 	for item in ACCESSORY_CATALOG:
 		var accessory_id := str(item.id)
@@ -563,7 +563,7 @@ func _open_shop() -> void:
 	list.add_child(balance)
 	var heading := Label.new()
 	heading.text = "TRUCK DEALERSHIP"
-	heading.add_theme_font_size_override("font_size", UI_THEME.FONT_BUTTON)
+	heading.add_theme_type_variation("SectionLabel")
 	list.add_child(heading)
 	for truck_id in Career.TRUCK_PROFILES.keys():
 		if truck_id in Career.owned_trucks:
@@ -576,7 +576,7 @@ func _open_shop() -> void:
 		list.add_child(button)
 	var accessories_heading := Label.new()
 	accessories_heading.text = "ACCESSORIES"
-	accessories_heading.add_theme_font_size_override("font_size", UI_THEME.FONT_BUTTON)
+	accessories_heading.add_theme_type_variation("SectionLabel")
 	list.add_child(accessories_heading)
 	var accessories := [
 		["premium_tires", "Premium tyres", 32000],
@@ -670,7 +670,7 @@ func _open_settings() -> void:
 	list.add_child(ui_scale_value)
 	var controls_title := Label.new()
 	controls_title.text = "CONTROL REMAPPING"
-	controls_title.add_theme_font_size_override("font_size", UI_THEME.FONT_BUTTON)
+	controls_title.add_theme_type_variation("SectionLabel")
 	list.add_child(controls_title)
 	var actions := OptionButton.new()
 	var action_names: Array[String] = []

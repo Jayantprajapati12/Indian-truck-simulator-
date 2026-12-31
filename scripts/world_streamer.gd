@@ -120,6 +120,7 @@ func _create_segment(index: int) -> Node3D:
 	terrain_shader.set_shader_parameter("bump_strength", 0.32)
 	terrain_mesh.material_override = terrain_shader
 	_add_road(root, index)
+	_add_mountain_backdrop(root, index)
 	_add_lane_markings(root)
 	_add_rain_puddles(root, rng)
 
@@ -153,6 +154,45 @@ func _create_segment(index: int) -> Node3D:
 	chunk_road_materials[index] = road_materials.slice(material_start)
 
 	return root
+
+func _add_mountain_backdrop(root: Node3D, segment_index: int) -> void:
+	for side_index in range(2):
+		var side := -1.0 if side_index == 0 else 1.0
+		for ridge in range(2):
+			var surface := SurfaceTool.new()
+			surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+			var base_x := side * (66.0 + float(ridge) * 23.0)
+			for point_index in range(16):
+				var global_point := segment_index * 16 + point_index
+				var z0 := 60.0 - float(point_index) * 7.5
+				var z1 := z0 - 7.5
+				var height0 := 15.0 + float(abs(hash("mountain-%d-%d-%d" % [side_index, ridge, global_point])) % 2400) / 100.0
+				var height1 := 15.0 + float(abs(hash("mountain-%d-%d-%d" % [side_index, ridge, global_point + 1])) % 2400) / 100.0
+				if ridge == 0:
+					height0 *= 0.78
+					height1 *= 0.78
+				var bottom0 := Vector3(base_x, -0.58, z0)
+				var top0 := Vector3(base_x, height0, z0)
+				var bottom1 := Vector3(base_x, -0.58, z1)
+				var top1 := Vector3(base_x, height1, z1)
+				surface.add_vertex(bottom0)
+				surface.add_vertex(top0)
+				surface.add_vertex(top1)
+				surface.add_vertex(bottom0)
+				surface.add_vertex(top1)
+				surface.add_vertex(bottom1)
+			surface.generate_normals()
+			var mountain_mesh := surface.commit()
+			var mountain := MeshInstance3D.new()
+			mountain.name = "DistantMountainRange_%d_%d" % [side_index, ridge]
+			mountain.mesh = mountain_mesh
+			var material := StandardMaterial3D.new()
+			material.albedo_color = Color(0.19, 0.25, 0.25) if ridge == 0 else Color(0.28, 0.32, 0.31)
+			material.roughness = 1.0
+			material.cull_mode = BaseMaterial3D.CULL_DISABLED
+			mountain.material_override = material
+			mountain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			root.add_child(mountain)
 
 func _add_t_junction(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
 	var side := -1.0 if index % 2 == 0 else 1.0

@@ -997,7 +997,7 @@ func _update_surface_response(delta: float) -> void:
 	front_wheel_count = maxi(front_wheel_count, 1)
 	rear_wheel_count = maxi(rear_wheel_count, 1)
 	for wheel in _wheel_nodes:
-		wheel.wheel_friction_slip = road_friction_slip
+		wheel.wheel_friction_slip = wheel_grip
 		var axle_load_fraction := 0.38 if wheel.position.z < 0.0 else 0.62
 		var axle_wheel_count := front_wheel_count if wheel.position.z < 0.0 else rear_wheel_count
 		var spring_rate := calculate_wheel_spring_rate_n_per_mm(mass, axle_load_fraction, axle_wheel_count, 0.14)

@@ -1,28 +1,62 @@
 extends Node
 class_name TruckAudio
 
+const HORN_CATALOG := [
+	{"id":"indian_classic","name":"Indian Classic Truck","price":0,"frequencies":[392.0,494.0,587.0]},
+	{"id":"punjabi_dual","name":"Punjabi Dual Tone","price":0,"frequencies":[370.0,466.0]},
+	{"id":"desi_air","name":"Desi Air Blast","price":0,"frequencies":[147.0,220.0,294.0]},
+	{"id":"temple_bell","name":"Temple Bell Style","price":0,"frequencies":[523.0,659.0,784.0]},
+	{"id":"highway_melody","name":"Highway Melody","price":0,"frequencies":[440.0,554.0,659.0,880.0]},
+	{"id":"rajasthani","name":"Rajasthani Echo","price":2500,"frequencies":[330.0,440.0,554.0]},
+	{"id":"haryana","name":"Haryana Road King","price":3000,"frequencies":[349.0,440.0,523.0]},
+	{"id":"madhya_pradesh","name":"Malwa Express","price":3500,"frequencies":[392.0,523.0,698.0]},
+	{"id":"maharashtra","name":"Deccan Horn","price":4000,"frequencies":[294.0,392.0,494.0]},
+	{"id":"gujarat","name":"Gujarat Cargo","price":4500,"frequencies":[370.0,494.0,622.0]},
+	{"id":"south_india","name":"South India Air","price":5000,"frequencies":[196.0,247.0,294.0]},
+	{"id":"bengal","name":"Bengal Melody","price":5500,"frequencies":[440.0,523.0,659.0]},
+	{"id":"assam","name":"Assam Valley","price":6000,"frequencies":[262.0,330.0,392.0]},
+	{"id":"himachal","name":"Himalayan Echo","price":6500,"frequencies":[349.0,523.0,698.0]},
+	{"id":"uttarakhand","name":"Mountain Air","price":7000,"frequencies":[220.0,330.0,440.0]},
+	{"id":"express","name":"Express Double Blast","price":7500,"frequencies":[311.0,415.0,622.0]},
+	{"id":"heavy_duty","name":"Heavy Duty Bass","price":8500,"frequencies":[110.0,165.0,220.0]},
+	{"id":"royal","name":"Royal Convoy","price":9500,"frequencies":[392.0,587.0,784.0]},
+	{"id":"festival","name":"Festival Melody","price":10500,"frequencies":[494.0,622.0,740.0]},
+	{"id":"long_route","name":"Long Route Horn","price":11500,"frequencies":[196.0,294.0,392.0]},
+	{"id":"turbo","name":"Turbo Air Horn","price":13000,"frequencies":[123.0,185.0,247.0]},
+	{"id":"premium_dual","name":"Premium Dual Air","price":15000,"frequencies":[165.0,220.0,330.0]},
+	{"id":"signature","name":"Signature Indian","price":18000,"frequencies":[349.0,466.0,698.0,932.0]},
+	{"id":"legend","name":"Highway Legend","price":22000,"frequencies":[262.0,392.0,587.0,784.0]},
+	{"id":"maharaja","name":"Maharaja Convoy","price":28000,"frequencies":[147.0,196.0,294.0,392.0]}
+]
+
 var engine_player: AudioStreamPlayer
 var horn_player: AudioStreamPlayer
 var horn_players: Array[AudioStreamPlayer] = []
+var horn_ids: Array[String] = []
 var horn_mode := 0
 var brake_player: AudioStreamPlayer
 var gear_player: AudioStreamPlayer
 var _engine_running := true
 
+static func get_horn_catalog() -> Array[Dictionary]:
+	return HORN_CATALOG.duplicate(true)
+
 func _ready() -> void:
 	engine_player = _make_player("DieselEngine", _make_loop(110.0, 0.42, 3), -13.0)
-	horn_player = _make_player("TruckHornSingleTone", _make_tone(392.0, 0.8, 2), -5.0)
-	var dual_horn := _make_player("TruckHornDualTone", _make_dual_horn(0.95), -5.0)
-	var air_horn := _make_player("TruckAirHorn", _make_air_horn(1.15), -4.0)
-	horn_players = [horn_player, dual_horn, air_horn]
+	for item in HORN_CATALOG:
+		var horn_id := str(item.id)
+		var frequencies: Array = item.frequencies
+		var horn := _make_player("Horn_" + horn_id, _make_indian_horn(frequencies), -5.0)
+		horn_players.append(horn)
+		horn_ids.append(horn_id)
+		add_child(horn)
 	brake_player = _make_player("AirBrake", _make_noise_burst(0.22), -10.0)
 	gear_player = _make_player("GearShift", _make_shift_sound(), -9.0)
 	add_child(engine_player)
-	for horn in horn_players:
-		add_child(horn)
 	add_child(brake_player)
 	add_child(gear_player)
 	engine_player.play()
+	set_horn_by_id(Career.selected_horn_id)
 
 func update_engine(rpm: float, throttle: float, running: bool) -> void:
 	_engine_running = running
@@ -30,35 +64,57 @@ func update_engine(rpm: float, throttle: float, running: bool) -> void:
 	engine_player.pitch_scale = clampf(0.62 + rpm / 4200.0, 0.62, 1.85)
 	engine_player.volume_db = lerpf(-23.0, -9.0, clampf(throttle, 0.0, 1.0)) if running else -80.0
 
+func set_horn_by_id(horn_id: String) -> bool:
+	var index := horn_ids.find(horn_id)
+	if index < 0:
+		return false
+	var free_ids := ["indian_classic", "punjabi_dual", "desi_air", "temple_bell", "highway_melody"]
+	if not free_ids.has(horn_id) and not Career.owned_accessories.has("horn_" + horn_id):
+		return false
+	horn_mode = index
+	Career.select_horn(horn_id)
+	return true
+
 func play_horn() -> void:
+	if horn_mode < 0 or horn_mode >= horn_players.size():
+		return
 	var selected := horn_players[horn_mode]
 	if not selected.playing:
 		selected.play()
 
 func cycle_horn() -> String:
-	horn_mode = (horn_mode + 1) % horn_players.size()
+	var free_ids := ["indian_classic", "punjabi_dual", "desi_air", "temple_bell", "highway_melody"]
+	var available: Array[String] = []
+	for horn_id in horn_ids:
+		if free_ids.has(horn_id) or Career.owned_accessories.has("horn_" + horn_id):
+			available.append(horn_id)
+	if available.is_empty():
+		return get_horn_mode_name()
+	var current_id := horn_ids[horn_mode]
+	var next_index := posmod(available.find(current_id) + 1, available.size())
+	set_horn_by_id(available[next_index])
 	return get_horn_mode_name()
 
 func get_horn_mode_name() -> String:
-	return get_horn_mode_name_for_index(horn_mode)
+	return str(HORN_CATALOG[horn_mode].name)
 
 static func get_horn_mode_name_for_index(index: int) -> String:
-	var names := ["Single-tone", "Dual-tone", "Air-horn"]
-	return names[posmod(index, names.size())]
+	return str(HORN_CATALOG[posmod(index, HORN_CATALOG.size())].name)
 
-func _make_dual_horn(duration: float) -> AudioStreamWAV:
+func _make_indian_horn(frequencies: Array) -> AudioStreamWAV:
+	var duration := 1.15
 	return _make_pcm(duration, func(t: float) -> float:
-		var envelope := minf(1.0, t * 24.0) * minf(1.0, (duration - t) * 4.0)
-		return (sin(TAU * 370.0 * t) * 0.22 + sin(TAU * 466.0 * t) * 0.20) * envelope
-	, false)
-
-func _make_air_horn(duration: float) -> AudioStreamWAV:
-	return _make_pcm(duration, func(t: float) -> float:
-		var envelope := minf(1.0, t * 18.0) * minf(1.0, (duration - t) * 3.0)
-		var fundamental := sin(TAU * 147.0 * t) * 0.30
-		var overtone := sin(TAU * 220.0 * t) * 0.16
-		var rasp := sin(TAU * 440.0 * t) * 0.045
-		return (fundamental + overtone + rasp) * envelope
+		var note_count := maxi(1, frequencies.size())
+		var note_span := duration / float(note_count)
+		var note_index := mini(note_count - 1, int(t / note_span))
+		var local_t := fposmod(t, note_span)
+		var frequency := float(frequencies[note_index])
+		var pulse := 0.72 + 0.28 * sin(TAU * 5.0 * t)
+		var envelope := minf(1.0, local_t * 24.0) * minf(1.0, (note_span - local_t) * 9.0)
+		var fundamental := sin(TAU * frequency * t) * 0.24
+		var second := sin(TAU * frequency * 2.0 * t) * 0.09
+		var third := sin(TAU * frequency * 3.0 * t) * 0.035
+		return (fundamental + second + third) * envelope * pulse
 	, false)
 
 func play_air_brake() -> void:
@@ -90,15 +146,6 @@ func _make_loop(frequency: float, duration: float, harmonics: int) -> AudioStrea
 		return sample * 0.20
 	, true)
 
-func _make_tone(frequency: float, duration: float, harmonics: int) -> AudioStreamWAV:
-	return _make_pcm(duration, func(t: float) -> float:
-		var envelope := minf(1.0, t * 30.0) * minf(1.0, (duration - t) * 5.0)
-		var sample := sin(TAU * frequency * t)
-		for h in range(2, harmonics + 1):
-			sample += sin(TAU * frequency * float(h) * t) * 0.28
-		return sample * 0.28 * envelope
-	, false)
-
 func _make_noise_burst(duration: float) -> AudioStreamWAV:
 	return _make_pcm(duration, func(t: float) -> float:
 		var envelope := pow(maxf(0.0, 1.0 - t / duration), 1.8)
@@ -119,8 +166,5 @@ func _make_pcm(duration: float, sampler: Callable, looping: bool) -> AudioStream
 	stream.mix_rate = SAMPLE_RATE
 	stream.stereo = false
 	stream.data = bytes
-	if looping:
-		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		stream.loop_begin = 0
-		stream.loop_end = sample_count
+	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD if looping else AudioStreamWAV.LOOP_DISABLED
 	return stream

@@ -149,6 +149,26 @@ func _physics_process(delta: float) -> void:
 			var safe_speed := sqrt(2.0 * braking_mps2 * stopping_gap)
 			desired_speed = minf(desired_speed, safe_speed)
 			braking_for_traffic = true
+			elif obstacle.is_in_group("player_truck"):
+				# Protect the player truck: brake early and only move to the outer shoulder
+				# after checking both the side gap and the forward shoulder corridor.
+				var player_safe_gap := maxf(12.0, dynamic_gap + 4.0)
+				var player_stopping_gap := maxf(0.0, gap - player_safe_gap)
+				desired_speed = minf(desired_speed, sqrt(2.0 * braking_mps2 * player_stopping_gap))
+				if gap < detection_distance_m * 0.78 and _lane_change_cooldown <= 0.0 and absf(_avoidance_offset) < 0.12:
+					var shoulder_sign := signf(_base_lane_x)
+					var side_origin := global_position + Vector3(shoulder_sign * 1.35, 0.8, 0.0)
+					var lateral_query := PhysicsRayQueryParameters3D.create(origin, side_origin)
+					lateral_query.exclude = [get_rid()]
+					lateral_query.collision_mask = 1
+					var lateral_hit := space.intersect_ray(lateral_query)
+					var forward_query := PhysicsRayQueryParameters3D.create(side_origin, side_origin + forward * 18.0)
+					forward_query.exclude = [get_rid()]
+					forward_query.collision_mask = 1
+					var forward_hit := space.intersect_ray(forward_query)
+					if lateral_hit.is_empty() and forward_hit.is_empty():
+						_avoidance_offset = shoulder_sign * 0.82
+						_lane_change_cooldown = 4.0
 			if obstacle.is_in_group("traffic"):
 				# Follow slower traffic while moving toward the outer shoulder, never into the opposing lane.
 				desired_speed = minf(desired_speed, maxf(0.0, (gap - dynamic_gap) * 0.55))

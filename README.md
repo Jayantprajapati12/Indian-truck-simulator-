@@ -81,3 +81,10 @@ No new Godot validation, regression-test execution, Android export, APK build or
 - The sky is procedural rather than a captured HDRI; true volumetric light shafts, screen-space ambient occlusion and camera motion blur are not enabled in the mobile renderer profile. Terrain tracks are visual marks, not deforming collision geometry.
 - Important graphics limitation: current trucks and scenery are still procedural low-poly/blockout geometry with shader-based surface detail. No authored high-resolution PBR texture set, photogrammetry, HDRI capture, or brand-specific high-detail GLB vehicle/environment asset pack is included yet. The ULTRA preset improves rendering quality but cannot turn placeholder geometry into photorealistic assets.
 - The game is an evolving prototype, not a bug-free finished release.
+
+
+### Traffic collision protection and deformable-surface prototype
+- Traffic now detects the player truck as a protected obstacle, brakes with a larger safety gap and only attempts an outer-shoulder move after checking the side and forward corridor.
+- Mud accumulated on the truck persists as tyre contamination and progressively reduces available tyre grip until rain/clean-road exposure removes it.
+- Wheel passes on dirt and mud now leave shallow cross-section rut meshes, creating a visible deformable-ground approximation. The rut marks are visual only and do not deform collision terrain.
+- Full fluid simulation, wheel-by-wheel mud displacement, runtime terrain collision deformation, authored high-detail GLB assets and image-based PBR texture maps remain outstanding; current effects are not a full fluid/deformable-terrain solver.

@@ -12,6 +12,7 @@
 - [x] Dirt, gravel and stone-like side-road foundations; junction navigation is not yet implemented
 - [x] Animated water shader and pond/canal/bridge foundations
 - [x] Basic two-way traffic with forward obstacle detection, braking response and timed signal compliance at village T-junctions
+- [x] AI traffic vehicles have physical collision shapes for obstacle-ray detection, traffic-to-traffic contact and player collision reporting; runtime braking and collision behaviour still require validation
 - [x] Bounded ambient traffic recycling to keep a finite moving traffic pool around the player
 - [x] Side-clearance ray check before outer-shoulder avoidance; common mirror and bumper detail on procedural traffic models
 - [x] Light drizzle, fog and cold mist, snowfall particles, light roadside snow cover, reflective rain puddles, wet/snow-tinted road materials, wet-weather grip response, animated wipers and speed-responsive tyre spray (prototype)

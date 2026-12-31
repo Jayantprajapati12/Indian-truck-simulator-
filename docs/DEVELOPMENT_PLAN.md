@@ -10,7 +10,7 @@
 - [x] Procedural rural, village, city and farmland scenery, houses with warm window/interior lights, streetlights, crop rows, lightly animated farmer figures, shopfronts, signs, dhaba and parked vehicle placeholders
 - [x] Highway surface types: asphalt, patched asphalt, rough asphalt and loose gravel; surface-dependent friction and suspension settings
 - [x] Collidable recessed pothole sections and raised speed breakers
-- [x] Dirt, gravel and stone-like side-road foundations; junction navigation is not yet implemented
+- [x] Dirt, gravel and stone-like side-road foundations; junction route options and a bounded planning graph exist, but destination-aware GPS routing is not implemented
 - [x] Animated water shader and pond/canal/bridge foundations
 - [x] Basic two-way traffic with forward obstacle detection, braking response and timed signal compliance at village T-junctions; AI now brakes against the nearest lane-aligned signal only
 - [x] AI traffic vehicles have physical collision shapes for obstacle-ray detection, traffic-to-traffic contact and player collision reporting; runtime braking and collision behaviour still require validation
@@ -68,7 +68,7 @@
 - [x] Traffic obstacle-braking helper now clamps distance, braking strength and following-gap inputs and safely handles non-finite values; full route-aware lane changes and intersection right-of-way remain open.
 - [x] Streamed junctions now expose deterministic straight/left/right route choices and a bounded main-corridor/branch/rejoin graph for planning; this is a graph foundation only, not yet connected to GPS routing or NPC navigation.
 - [x] Driving HUD now reads the streamed junction option helper and displays the available straight/left/right choices at the next generated junction; it remains local junction guidance, not destination-aware GPS.
-- [x] Fog and wet-road conditions now reduce AI traffic target speed through separate bounded factors (dense fog floor 0.62, fully wet road floor 0.82); this is a conservative gameplay response, not sensor-based visibility or measured tyre-water physics. through a bounded visibility factor (clear 1.0 to dense-fog 0.62); this is a conservative gameplay response, not a sensor-based visibility or collision-avoidance model.
+- [x] Fog and wet-road conditions reduce AI traffic target speed through separate bounded factors (dense fog floor 0.62, fully wet road floor 0.82); this is a conservative gameplay response, not sensor-based visibility or measured tyre-water physics.
 - [x] Wet-weather traction now sanitizes non-finite wetness input and exposes a bounded friction multiplier helper with dry/half/full-wet regression assertions; this remains a gameplay grip approximation, not measured tyre-water physics.
 - [x] Career save files now carry an explicit schema version; legacy unversioned saves are treated as version 1 and normalized through existing ID migrations, while unknown future versions are protected from overwrite.
 - [x] Career save schema validation is centralized and has regression assertions for legacy, current, future and invalid version values.
@@ -154,4 +154,4 @@
 
 - Trailer brake distribution follow-up: the main controller now passes tractor mass into the coupled trailer brake controller. Trailer brake demand receives a bounded gross trailer-to-tractor mass bias (0.88–1.18), so heavier combinations get proportionally more trailer braking while the existing friction cap remains active. This is a gameplay distribution approximation, not a measured pneumatic brake-pressure model or wheel-by-wheel ABS system; regression assertions were added but not run.
 
-- [x] Menu and in-game UI share one theme resource and a controlled typography scale (display, section, button, body, caption and micro text); common control font colors and interaction states are centralized. Existing emphasis sizes use shared tokens instead of unrelated numeric values. No third-party font file has been added, so the game uses Godot's bundled default font consistently.
+- [x] Menu and in-game UI share one theme resource and semantic display/section/body/caption/micro label variations; button sizes and world-space marker size use shared tokens. No third-party font file has been added, so the game uses Godot's bundled default font consistently.

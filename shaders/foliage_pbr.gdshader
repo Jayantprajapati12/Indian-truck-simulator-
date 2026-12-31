@@ -24,5 +24,4 @@ void fragment() {
 	SPECULAR = 0.28;
 	AO = 1.0 - smoothstep(0.12, 0.88, noise_a) * 0.10;
 	CLEARCOAT = clearcoat_amount;
-	CLEARCOAT_GLOSS = 0.24;
 }

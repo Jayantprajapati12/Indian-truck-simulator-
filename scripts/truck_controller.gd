@@ -54,6 +54,7 @@ var controls_enabled := true
 var reverse_selected := false
 var manual_transmission := false
 var road_surface_name := "Asphalt"
+var mud_contamination := 0.0
 var target_friction_slip := 2.8
 var target_suspension_scale := 1.0
 var weather_friction_multiplier := 1.0
@@ -963,6 +964,9 @@ func _refresh_surface_contact() -> void:
 	else:
 		set_road_surface(str(selected.get("name", "Asphalt")), float(selected.get("friction", 2.8)), float(selected.get("suspension", 1.0)))
 
+func set_mud_contamination(amount: float) -> void:
+	mud_contamination = clampf(amount, 0.0, 1.0) if is_finite(amount) else 0.0
+
 func set_weather_condition(wetness: float) -> void:
 	weather_friction_multiplier = clampf(1.0 - wetness * 0.22, 0.72, 1.0)
 
@@ -983,7 +987,8 @@ static func calculate_surface_traction_slip(surface_grip: float, throttle: float
 
 func _update_surface_response(delta: float) -> void:
 	var blend := clampf(surface_response * delta, 0.0, 1.0)
-	var effective_friction := target_friction_slip * weather_friction_multiplier * tyre_quality_multiplier * (1.0 - tyre_wear * 0.003)
+	var mud_grip_factor := lerpf(1.0, 0.76, clampf(mud_contamination, 0.0, 1.0))
+	var effective_friction := target_friction_slip * weather_friction_multiplier * tyre_quality_multiplier * (1.0 - tyre_wear * 0.003) * mud_grip_factor
 	road_friction_slip = lerpf(road_friction_slip, effective_friction, blend)
 	var throttle_demand := Input.get_action_strength("accelerate") if controls_enabled else 0.0
 	var wheel_grip := calculate_surface_traction_slip(road_friction_slip, throttle_demand, current_speed_kmh)

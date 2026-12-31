@@ -1,6 +1,8 @@
 extends Node
 
 const SAVE_PATH := "user://indian_truck_career.cfg"
+const CAREER_SAVE_VERSION := 2
+var _unsupported_save_version := false
 const MIN_TRIP_DURATION_SECONDS := 900.0
 const MAX_TRIP_DURATION_SECONDS := 7200.0
 var job_templates: Array[Dictionary] = []
@@ -643,9 +645,12 @@ func get_driver_dispatch_text() -> String:
 	return "\n".join(lines)
 
 func save_career() -> bool:
+	if _unsupported_save_version:
+		return false
 	_store_selected_truck_horn_loadout()
 	_sanitize_career_state()
 	var cfg := ConfigFile.new()
+	cfg.set_value("career", "save_version", CAREER_SAVE_VERSION)
 	cfg.set_value("career", "balance", balance)
 	cfg.set_value("career", "completed_trips", completed_trips)
 	cfg.set_value("career", "lifetime_distance_km", lifetime_distance_km)
@@ -783,6 +788,12 @@ func _load_career() -> bool:
 	var cfg := ConfigFile.new()
 	if cfg.load(SAVE_PATH) != OK:
 		return false
+	var loaded_version := int(cfg.get_value("career", "save_version", 1))
+	if loaded_version > CAREER_SAVE_VERSION or loaded_version < 0:
+		_unsupported_save_version = true
+		return false
+	# Version 1 saves predate the explicit schema marker; their legacy truck IDs
+	# are migrated below. Version 2 writes the normalized schema on next save.
 	balance = int(_safe_career_number(cfg.get_value("career", "balance", balance), float(balance), -2000000000.0, 2000000000.0))
 	completed_trips = int(_safe_career_number(cfg.get_value("career", "completed_trips", completed_trips), float(completed_trips), 0.0, 2000000000.0))
 	lifetime_distance_km = _safe_career_number(cfg.get_value("career", "lifetime_distance_km", lifetime_distance_km), lifetime_distance_km, 0.0, 1000000000.0)

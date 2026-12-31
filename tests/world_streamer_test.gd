@@ -6,6 +6,8 @@ func _initialize() -> void:
 	var cross_options: Array = world_script.get_junction_route_options(1)
 	assert(cross_options.has("STRAIGHT") and cross_options.has("LEFT") and cross_options.has("RIGHT"), "Crossroads must expose straight and both side choices")
 	var graph: Dictionary = world_script.build_route_graph(0, 18, 0)
+	assert(graph.nodes.has("branch_1_left") and graph.nodes.has("branch_1_right"), "Four-way crossroads must expose both left and right branch nodes")
+	assert(graph.nodes.has("branch_7_"+world_script.get_junction_branch_side(7).to_lower()), "T-junction must expose its deterministic single side branch")
 	var route_path: Array = world_script.find_route_path(graph, "main_0", "main_3")
 	assert(route_path == ["main_0", "main_1", "main_2", "main_3"], "Route search must return the shortest forward corridor path")
 	assert(world_script.find_route_path(graph, "main_0", "missing_destination").is_empty(), "Unknown destinations must return no route")

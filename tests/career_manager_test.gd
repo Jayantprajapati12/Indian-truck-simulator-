@@ -15,9 +15,12 @@ func _initialize() -> void:
 		counts[category] += 1
 	assert(counts["A"] == 5 and counts["B"] == 8 and counts["C"] == 3 and counts["D"] == 4, "Truck categories must match the 20-profile fleet")
 	assert(manager.job_templates.size() >= 100, "Expected at least 100 cargo-route templates")
-	assert(manager.MIN_TRIP_DURATION_SECONDS == 1320.0, "Every delivery must require at least 22 minutes")
-	assert(not manager.is_trip_duration_met(1319.9), "A delivery must not finish before 22 minutes")
-	assert(manager.is_trip_duration_met(1320.0), "A delivery may finish once 22 minutes have elapsed")
+	assert(manager.MIN_TRIP_DURATION_SECONDS == 900.0, "Every delivery must require at least 15 minutes")
+	assert(not manager.is_trip_duration_met(899.9), "A delivery must not finish before 15 minutes")
+	assert(manager.is_trip_duration_met(900.0), "A short delivery may finish once 15 minutes have elapsed")
+	var short_duration := manager.calculate_trip_duration_seconds(34.0, 6500)
+	var long_duration := manager.calculate_trip_duration_seconds(70.0, 18000)
+	assert(short_duration >= 900.0 and long_duration > short_duration, "Longer, higher-paying deliveries must require more active driving time")
 	for template in manager.job_templates:
 		assert(float(template.get("distance_km", 0.0)) >= 32.0, "Each generated gameplay route must have a meaningful minimum distance")
 	var chhindwara_routes := 0
@@ -38,11 +41,11 @@ func _initialize() -> void:
 	assert(not manager.accept_job("MP-9999"), "Unknown or unavailable contract must not be accepted")
 	assert(manager.accept_job(str(offers[3].get("job_id", ""))), "A selected visible offer must be accepted")
 	assert(str(manager.active_trip.get("job_id", "")) == str(offers[3].get("job_id", "")), "The selected offer, not the first offer, must become active")
-	assert(float(manager.active_trip.get("minimum_duration_seconds", 0.0)) == 1320.0, "Accepted trip must store its 22-minute minimum")
+	assert(float(manager.active_trip.get("minimum_duration_seconds", 0.0)) == float(offers[3].get("trip_duration_seconds", 0.0)), "Accepted trip must store its distance and payout-based duration")
 	assert(int(manager.active_trip.get("road_profile_seed", -1)) >= 0, "Accepted trip must store a route-specific road profile seed")
 	manager.record_trip_time(600.0)
 	assert(is_equal_approx(float(manager.active_trip.get("elapsed_seconds", 0.0)), 600.0), "Active trip time must be tracked")
-	assert(not manager.can_complete_trip(), "A trip must not complete before its minimum elapsed time")
+	assert(not manager.can_complete_trip(), "A trip must not complete before its required elapsed time")
 	manager.active_trip.clear()
 	manager.rented_driver.clear()
 

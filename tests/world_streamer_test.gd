@@ -18,6 +18,11 @@ func _initialize() -> void:
 	assert(is_equal_approx(world_script.sanitize_weather_amount(NAN, 0.25), 0.25), "NaN weather input must use a finite fallback")
 	assert(is_equal_approx(world_script.sanitize_weather_amount(INF), 0.0), "Infinite weather input must safely fall back to zero")
 
+	assert(world_script.get_next_junction_guidance(0.0, 0, 200.0).begins_with("ROAD: CROSSROAD IN 180 m"), "Junction guidance must identify a crossroad within the route distance")
+	assert(world_script.get_next_junction_guidance(0.0, 0, 100.0) == "ROAD: NO JUNCTION BEFORE DESTINATION", "Junctions beyond the destination must not be announced")
+	assert(world_script.get_next_junction_guidance(NAN, 0) == "ROAD: route position unavailable", "Invalid route position must not generate misleading guidance")
+	assert(world_script.get_next_junction_guidance(0.0, 0, INF) == "ROAD: route position unavailable", "Invalid route range must be rejected")
+
 	var world = world_script.new()
 	root.add_child(world)
 	await process_frame

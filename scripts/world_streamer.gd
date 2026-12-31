@@ -311,13 +311,14 @@ func _add_lane_markings(root: Node3D, index: int) -> void:
 	var road_width := get_road_width_for(index)
 	if road_width < 10.0:
 		return
-	for z in range(-54, 60, 14):
-		if road_width >= 14.0:
-			_add_box(root, "Double centre divider", Vector3(-0.12, -0.035, float(z)), Vector3(0.10, 0.035, 5.5), _material(Color(0.94, 0.76, 0.30)))
-			_add_box(root, "Double centre divider", Vector3(0.12, -0.035, float(z)), Vector3(0.10, 0.035, 5.5), _material(Color(0.94, 0.76, 0.30)))
+	if road_width >= 14.0:
+		_add_box(root, "Double centre divider", Vector3(-0.12, -0.035, 0.0), Vector3(0.10, 0.035, SEGMENT_LENGTH), _material(Color(0.94, 0.76, 0.30)))
+		_add_box(root, "Double centre divider", Vector3(0.12, -0.035, 0.0), Vector3(0.10, 0.035, SEGMENT_LENGTH), _material(Color(0.94, 0.76, 0.30)))
+		for z in range(-54, 60, 14):
 			for lane_x in [-3.8, 3.8]:
 				_add_box(root, "Broken lane divider", Vector3(lane_x, -0.035, float(z)), Vector3(0.12, 0.035, 5.0), _material(Color(0.90, 0.89, 0.80)))
-		else:
+	else:
+		for z in range(-54, 60, 14):
 			_add_box(root, "Broken centre line", Vector3(0, -0.035, float(z)), Vector3(0.14, 0.035, 5.5), _material(Color(0.92, 0.90, 0.78)))
 
 func _add_side_road(root: Node3D, side: float, kind: String, rng: RandomNumberGenerator) -> void:

@@ -5,6 +5,11 @@ func _initialize() -> void:
 	assert(truck_script != null, "Truck controller script must load")
 	var truck = truck_script.new()
 
+	var invalid_hit: float = truck.apply_collision_damage(NAN)
+	assert(is_zero_approx(invalid_hit), "Non-finite impact speed must be ignored")
+	assert(is_zero_approx(truck.collision_damage), "Invalid impact telemetry must not alter saved damage")
+	var infinite_hit: float = truck.apply_collision_damage(INF)
+	assert(is_zero_approx(infinite_hit), "Infinite impact speed must be ignored")
 	var tiny_bump: float = truck.apply_collision_damage(18.0)
 	assert(is_zero_approx(tiny_bump), "Impacts below the threshold must cause no damage")
 	assert(is_zero_approx(truck.collision_damage), "Small bumps must not accumulate damage")

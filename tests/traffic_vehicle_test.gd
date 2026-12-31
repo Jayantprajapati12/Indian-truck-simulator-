@@ -14,6 +14,7 @@ func _initialize() -> void:
 
 	assert(traffic_script.sanitize_travel_direction(Vector3.ZERO) == Vector3(0.0, 0.0, -1.0), "Zero direction must use a safe forward default")
 	assert(traffic_script.sanitize_travel_direction(Vector3(3.0, 4.0, 0.0)).is_equal_approx(Vector3(1.0, 0.0, 0.0)), "Road grade must not tilt the traffic lane heading out of the horizontal plane")
+	assert(traffic_script.get_lateral_axis(Vector3(3.0, 4.0, 0.0)).is_equal_approx(Vector3(0.0, 0.0, 1.0)), "Graded-road lane correction must retain a unit horizontal lateral axis")
 	assert(traffic_script.sanitize_travel_direction(Vector3(0.0, 5.0, 0.0)) == Vector3(0.0, 0.0, -1.0), "A vertical-only direction must use the safe horizontal default")
 	assert(traffic_script.get_lateral_axis(Vector3(0.0, 0.0, -1.0)).is_equal_approx(Vector3(1.0, 0.0, 0.0)), "Negative-Z traffic must use world X as its lateral axis")
 	assert(traffic_script.get_lateral_axis(Vector3(1.0, 0.0, 0.0)).is_equal_approx(Vector3(0.0, 0.0, 1.0)), "Positive-X traffic must use world Z as its lateral axis")

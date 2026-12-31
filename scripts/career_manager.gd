@@ -784,12 +784,15 @@ func _safe_career_number(value: Variant, fallback: float, minimum: float, maximu
 		return fallback
 	return clampf(number, minimum, maximum)
 
+static func is_supported_career_save_version(version: int) -> bool:
+	return version >= 1 and version <= CAREER_SAVE_VERSION
+
 func _load_career() -> bool:
 	var cfg := ConfigFile.new()
 	if cfg.load(SAVE_PATH) != OK:
 		return false
 	var loaded_version := int(cfg.get_value("career", "save_version", 1))
-	if loaded_version > CAREER_SAVE_VERSION or loaded_version < 0:
+	if not is_supported_career_save_version(loaded_version):
 		_unsupported_save_version = true
 		return false
 	# Version 1 saves predate the explicit schema marker; their legacy truck IDs

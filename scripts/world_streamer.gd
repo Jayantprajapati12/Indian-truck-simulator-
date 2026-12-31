@@ -586,7 +586,6 @@ func _apply_segment_grade(root: Node3D, index: int, road_width: float) -> void:
 	var grade := get_segment_grade_degrees(index)
 	if grade == Vector2.ZERO:
 		return
-	var road_rotation := Vector3(deg_to_rad(grade.x), 0.0, deg_to_rad(grade.y))
 	for child in root.get_children():
 		if not (child is Node3D):
 			continue

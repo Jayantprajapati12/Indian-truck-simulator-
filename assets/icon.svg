@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#111a24"/><stop offset="1" stop-color="#030609"/></linearGradient><linearGradient id="cab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f04a36"/><stop offset="1" stop-color="#8e1718"/></linearGradient></defs>
+<rect width="512" height="512" rx="96" fill="url(#bg)"/>
+<path d="M54 322h404v38H54z" fill="#56616b"/>
+<path d="M78 191h218v132H78z" fill="#b9c2c9" stroke="#e8edf0" stroke-width="8"/>
+<path d="M296 224h94l52 61v38H296z" fill="url(#cab)" stroke="#ffb29b" stroke-width="8"/>
+<path d="M316 239h62l38 43H316z" fill="#8ac3d8" stroke="#d8f4ff" stroke-width="6"/>
+<path d="M91 205h190v20H91z" fill="#dce2e6"/>
+<path d="M92 247h176v10H92zM92 274h176v10H92z" fill="#7e8b94"/>
+<path d="M72 313h375v19H72z" fill="#d0d7dc"/>
+<circle cx="154" cy="354" r="43" fill="#090c10" stroke="#8b969d" stroke-width="10"/><circle cx="154" cy="354" r="16" fill="#c3cbd0"/>
+<circle cx="354" cy="354" r="43" fill="#090c10" stroke="#8b969d" stroke-width="10"/><circle cx="354" cy="354" r="16" fill="#c3cbd0"/>
+<path d="M420 295h24v18h-24z" fill="#ffdf83"/><path d="M60 303h28v15H60z" fill="#f5c46c"/>
+<path d="M104 167h166" stroke="#dce2e6" stroke-width="12" stroke-linecap="round"/>
+<text x="256" y="448" text-anchor="middle" fill="#f3f6f8" font-family="Arial,sans-serif" font-size="42" font-weight="700" letter-spacing="5">ITS</text>
+</svg>

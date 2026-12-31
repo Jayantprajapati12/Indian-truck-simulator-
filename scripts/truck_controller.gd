@@ -1517,6 +1517,9 @@ func apply_distance_wear(distance_m: float) -> void:
 	suspension_condition = maxf(0.0, suspension_condition - distance_m * 0.000001)
 
 func apply_collision_damage(impact_speed_kmh: float) -> float:
+	# Reject non-finite collision telemetry before it can poison saved vehicle state.
+	if not is_finite(impact_speed_kmh):
+		return 0.0
 	# Light, forgiving arcade-style damage: ordinary bumps barely affect condition.
 	var impact := clampf(impact_speed_kmh, 0.0, 120.0)
 	if impact < 22.0:

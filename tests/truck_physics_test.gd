@@ -51,6 +51,13 @@ func _initialize() -> void:
 	assert(cab_details.get_node_or_null("HeadlampHousing_-1.0") != null, "Front fascia must include a separate headlamp housing")
 	assert(cab_details.get_node_or_null("DoorFrontSeam_-1.0") != null, "Cab doors must include visible panel seams")
 	assert(cab_details.get_node_or_null("BumperEndCap_1.0") != null, "Front bumper must include corner end caps")
+	var cabin_interior := detailed_truck.get_node("CabinInterior") as Node3D
+	assert(cabin_interior.get_node_or_null("GearLeverKnob") != null, "Cabin must include a visible gear lever knob")
+	assert(cabin_interior.get_node_or_null("ParkingBrakeLever") != null, "Cabin must include a parking brake lever")
+	assert(cabin_interior.get_node_or_null("DriverPedal_0") != null and cabin_interior.get_node_or_null("DriverPedal_2") != null, "Cabin must include driver pedal controls")
+	assert(cabin_interior.get_node_or_null("DashboardAirVent_0") != null, "Dashboard must include air vents")
+	assert(cabin_interior.get_node_or_null("SeatHeadrest_-1.0") != null and cabin_interior.get_node_or_null("SeatBelt_1.0") != null, "Cabin seats must include headrests and seat belts")
+	assert(cabin_interior.get_node_or_null("InstrumentGaugeNeedle_0") != null, "Instrument cluster must include gauge needles")
 	detailed_truck.apply_truck_profile({"name":"BharatBenz 5528TT","region":"India","axles":4,"torque_nm":1100.0,"power_kw":208.0,"max_speed_kmh":120.0})
 	var suspension_nodes := detailed_truck.find_children("SuspensionDamper_*", "MeshInstance3D", true, false)
 	assert(suspension_nodes.size() >= 8, "Four-axle truck must show dampers for every axle side")

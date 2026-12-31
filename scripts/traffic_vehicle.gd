@@ -50,7 +50,8 @@ func _ready() -> void:
 func request_yield_to_player_horn(player_position: Vector3) -> void:
 	var to_player := player_position - global_position
 	var behind_distance := -to_player.dot(travel_direction)
-	var lateral_distance := absf(to_player.x)
+	var lateral_axis := get_lateral_axis(travel_direction)
+	var lateral_distance := absf(to_player.dot(lateral_axis))
 	if behind_distance >= 0.0 and behind_distance <= 38.0 and lateral_distance <= 5.5:
 		_horn_yield_requested = true
 		_horn_yield_timer = 3.5
@@ -63,7 +64,9 @@ func reset_traffic_lane(new_lane_x: float) -> void:
 	_lane_change_cooldown = 0.0
 	_horn_yield_requested = false
 	_horn_yield_timer = 0.0
-	global_position.x = safe_lane
+	var lateral_axis := get_lateral_axis(travel_direction)
+	var current_lane := global_position.dot(lateral_axis)
+	global_position += lateral_axis * (safe_lane - current_lane)
 
 func _build_traffic_indicators() -> void:
 	for side in [-1.0, 1.0]:
@@ -154,7 +157,7 @@ func _physics_process(delta: float) -> void:
 				braking_for_traffic = true
 				if gap < detection_distance_m * 0.78 and _lane_change_cooldown <= 0.0 and absf(_avoidance_offset) < 0.12:
 					var shoulder_sign := signf(_base_lane_x)
-					var side_origin := global_position + Vector3(shoulder_sign * 1.35, 0.8, 0.0)
+					var side_origin := global_position + get_lateral_axis(forward) * shoulder_sign * 1.35 + Vector3.UP * 0.8
 					var lateral_query := PhysicsRayQueryParameters3D.create(origin, side_origin)
 					lateral_query.exclude = [get_rid()]
 					lateral_query.collision_mask = 1
@@ -178,7 +181,7 @@ func _physics_process(delta: float) -> void:
 				braking_for_traffic = true
 				if gap < detection_distance_m * 0.72 and _lane_change_cooldown <= 0.0 and absf(_avoidance_offset) < 0.12:
 					var side_sign := signf(_base_lane_x)
-					var side_origin := global_position + Vector3(side_sign * 1.1, 0.8, 0.0)
+					var side_origin := global_position + get_lateral_axis(forward) * side_sign * 1.1 + Vector3.UP * 0.8
 					var lateral_query := PhysicsRayQueryParameters3D.create(origin, side_origin)
 					lateral_query.exclude = [get_rid()]
 					lateral_query.collision_mask = 1
@@ -203,7 +206,7 @@ func _physics_process(delta: float) -> void:
 	# The vehicle never jumps lanes: both the side strip and forward shoulder must be clear.
 	if _horn_yield_requested and _lane_change_cooldown <= 0.0 and absf(_avoidance_offset) < 0.12:
 		var shoulder_sign := signf(_base_lane_x)
-		var side_origin := global_position + Vector3(shoulder_sign * 1.25, 0.8, 0.0)
+		var side_origin := global_position + get_lateral_axis(forward) * shoulder_sign * 1.25 + Vector3.UP * 0.8
 		var lateral_query := PhysicsRayQueryParameters3D.create(origin, side_origin)
 		lateral_query.exclude = [get_rid()]
 		lateral_query.collision_mask = 1
@@ -253,9 +256,11 @@ func _physics_process(delta: float) -> void:
 	current_speed_mps = move_toward(current_speed_mps, desired_speed, rate * delta)
 	# Apply lateral lane correction through CharacterBody velocity so collision
 	# resolution remains active; never teleport the traffic body sideways.
-	var target_x := _base_lane_x + _avoidance_offset
+	var target_lane := _base_lane_x + _avoidance_offset
+	var lateral_axis := get_lateral_axis(forward)
+	var current_lane := global_position.dot(lateral_axis)
 	velocity = forward * current_speed_mps
-	velocity.x = calculate_lateral_velocity(global_position.x, target_x, lane_return_rate)
+	velocity += lateral_axis * calculate_lateral_velocity(current_lane, target_lane, lane_return_rate)
 	move_and_slide()
 	var wheel_rotation := current_speed_mps / 0.34 * delta
 	for wheel in wheel_visuals:
@@ -280,11 +285,15 @@ func _physics_process(delta: float) -> void:
 		indicator_materials[index].emission_energy_multiplier = 2.0 if active and indicator_lit else 0.0
 
 	# Ease the temporary offset back only after the obstacle is cleared.
-	if not braking_for_traffic and _avoidance_offset != 0.0 and absf(global_position.x - target_x) < 0.18:
+	if not braking_for_traffic and _avoidance_offset != 0.0 and absf(global_position.dot(lateral_axis) - target_lane) < 0.18:
 		_avoidance_offset = move_toward(_avoidance_offset, 0.0, lane_return_rate * delta * 0.55)
 	elif _avoidance_offset != 0.0 and _lane_change_cooldown <= 0.0:
 		_avoidance_offset = move_toward(_avoidance_offset, 0.0, lane_return_rate * delta)
 
+
+static func get_lateral_axis(direction: Vector3) -> Vector3:
+	var forward := sanitize_travel_direction(direction)
+	return Vector3(-forward.z, 0.0, forward.x)
 
 static func can_use_shoulder(lateral_clear: bool, forward_clear: bool, rear_clear: bool) -> bool:
 	return lateral_clear and forward_clear and rear_clear

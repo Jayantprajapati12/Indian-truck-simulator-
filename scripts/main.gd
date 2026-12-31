@@ -639,6 +639,8 @@ func _build_tyre_spray_effects() -> void:
 
 func _cycle_weather() -> void:
 	weather_state = get_next_weather_state(weather_state)
+	weather_auto_elapsed = 0.0
+	weather_auto_interval = traffic_rng.randf_range(240.0, 480.0)
 	_apply_weather()
 
 static func get_next_weather_state(current_state: String) -> String:

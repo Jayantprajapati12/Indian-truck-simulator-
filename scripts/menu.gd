@@ -175,6 +175,7 @@ func _build_menu_ui() -> void:
 	overlay = Control.new()
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.mouse_filter = Control.MOUSE_FILTER_PASS
+	overlay.scale = Vector2.ONE * GameSettings.ui_scale
 	layer.add_child(overlay)
 
 	var shade := ColorRect.new()

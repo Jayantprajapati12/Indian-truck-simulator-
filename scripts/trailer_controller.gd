@@ -32,6 +32,7 @@ var _previous_velocity := Vector3.ZERO
 var _cargo_offset := Vector3.ZERO
 var _brake_input := 0.0
 var _tractor_mass_kg := 7200.0
+var _tractor_body: RigidBody3D
 
 func _ready() -> void:
 	empty_mass_kg = sanitize_trailer_value(empty_mass_kg, 5200.0, 100.0, 100000.0)
@@ -116,12 +117,17 @@ func _physics_process(delta: float) -> void:
 
 	# Resist excessive roll and yaw without locking the trailer articulation.
 	var local_angular := global_transform.basis.inverse() * angular_velocity
+	var tractor_angular_velocity := _tractor_body.angular_velocity if is_instance_valid(_tractor_body) else Vector3.ZERO
+	var relative_yaw_rate := calculate_articulation_yaw_rate(angular_velocity, tractor_angular_velocity, global_transform.basis.y)
 	var stability_torque := Vector3(
 		-local_angular.x * yaw_damping * mass,
-		-local_angular.y * yaw_damping * mass * 0.55,
+		-relative_yaw_rate * yaw_damping * mass * 0.55,
 		-local_angular.z * roll_stability * mass
 	)
 	apply_torque(global_transform.basis * stability_torque)
+
+func set_tractor_body(body: RigidBody3D) -> void:
+	_tractor_body = body
 
 func set_brake_input(value: float, tractor_mass_kg: float = 7200.0) -> void:
 	_brake_input = sanitize_trailer_value(value, 0.0, 0.0, 1.0)
@@ -421,6 +427,13 @@ static func is_hitch_alignment_valid(truck_anchor_world: Vector3, trailer_anchor
 	if not is_finite(maximum_gap_m) or maximum_gap_m <= 0.0:
 		return false
 	return truck_anchor_world.distance_to(trailer_anchor_world) <= clampf(maximum_gap_m, 0.1, 3.0)
+
+static func calculate_articulation_yaw_rate(trailer_angular_velocity: Vector3, tractor_angular_velocity: Vector3, trailer_up: Vector3) -> float:
+	if not trailer_angular_velocity.is_finite() or not tractor_angular_velocity.is_finite() or not trailer_up.is_finite():
+		return 0.0
+	if trailer_up.length_squared() < 0.0001:
+		return 0.0
+	return (trailer_angular_velocity - tractor_angular_velocity).dot(trailer_up.normalized())
 
 static func calculate_hitch_pivot(truck_anchor_world: Vector3, trailer_anchor_world: Vector3) -> Vector3:
 	if not truck_anchor_world.is_finite() or not trailer_anchor_world.is_finite():

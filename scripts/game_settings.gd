@@ -6,32 +6,41 @@ var target_fps := 60
 var master_volume := 0.8
 var ui_scale := 1.0
 var saved_control_actions: Dictionary = {}
+var last_save_succeeded := true
+
+const VALID_QUALITY_PRESETS := ["LOW", "MEDIUM", "HIGH", "ULTRA"]
+const VALID_FPS_TARGETS := [30, 60]
+const MAX_RESTORED_BINDINGS_PER_ACTION := 8
 
 func _ready() -> void:
 	var config := ConfigFile.new()
 	if config.load(SETTINGS_PATH) == OK:
-		graphics_quality = str(config.get_value("graphics", "quality", graphics_quality)).strip_edges().to_upper()
-		target_fps = int(config.get_value("performance", "target_fps", target_fps))
-		master_volume = float(config.get_value("audio", "master_volume", master_volume))
-		ui_scale = float(config.get_value("accessibility", "ui_scale", ui_scale))
+		graphics_quality = _sanitize_quality(config.get_value("graphics", "quality", graphics_quality))
+		target_fps = _sanitize_fps(config.get_value("performance", "target_fps", target_fps))
+		master_volume = _sanitize_float(config.get_value("audio", "master_volume", master_volume), 0.8, 0.0, 1.0)
+		ui_scale = _sanitize_float(config.get_value("accessibility", "ui_scale", ui_scale), 1.0, 0.85, 1.35)
 		for action_name in config.get_section_keys("controls"):
 			if not InputMap.has_action(action_name):
-				InputMap.add_action(action_name)
-			saved_control_actions[action_name] = true
-			var event_data = config.get_value("controls", action_name, [])
-			if event_data is Array:
+				continue
+			var event_data: Variant = config.get_value("controls", action_name, [])
+			if not event_data is Array:
+				continue
+			var restored_count := 0
+			var valid_events: Array[InputEvent] = []
+			for item in event_data:
+				if restored_count >= MAX_RESTORED_BINDINGS_PER_ACTION:
+					break
+				if not item is Dictionary or item.is_empty():
+					continue
+				var restored_event := InputEvent.from_dict(item)
+				if _is_supported_binding_event(restored_event):
+					valid_events.append(restored_event)
+					restored_count += 1
+			if not valid_events.is_empty():
 				InputMap.action_erase_events(action_name)
-				for item in event_data:
-					if item is Dictionary and not item.is_empty():
-						var restored_event := InputEvent.from_dict(item)
-						if restored_event != null:
-							InputMap.action_add_event(action_name, restored_event)
-	if graphics_quality not in ["LOW", "MEDIUM", "HIGH", "ULTRA"]:
-		graphics_quality = "HIGH"
-	if target_fps not in [30, 60]:
-		target_fps = 60
-	master_volume = clampf(master_volume, 0.0, 1.0)
-	ui_scale = clampf(ui_scale, 0.85, 1.35)
+				for restored_event in valid_events:
+					InputMap.action_add_event(action_name, restored_event)
+				saved_control_actions[action_name] = true
 	_apply_master_volume()
 	Engine.max_fps = target_fps
 
@@ -62,13 +71,47 @@ func set_ui_scale(value: float) -> void:
 	ui_scale = clampf(value, 0.85, 1.35)
 	_save()
 
+func reset_all_settings() -> void:
+	graphics_quality = "HIGH"
+	target_fps = 60
+	master_volume = 0.8
+	ui_scale = 1.0
+	InputMap.load_from_project_settings()
+	saved_control_actions.clear()
+	_apply_master_volume()
+	Engine.max_fps = target_fps
+	_save()
+
+func _sanitize_quality(value: Variant) -> String:
+	if not value is String:
+		return "HIGH"
+	var normalized := value.strip_edges().to_upper()
+	return normalized if normalized in VALID_QUALITY_PRESETS else "HIGH"
+
+func _sanitize_fps(value: Variant) -> int:
+	if typeof(value) != TYPE_INT:
+		return 60
+	var candidate := int(value)
+	return candidate if candidate in VALID_FPS_TARGETS else 60
+
+func _sanitize_float(value: Variant, fallback: float, minimum: float, maximum: float) -> float:
+	if typeof(value) != TYPE_INT and typeof(value) != TYPE_FLOAT:
+		return fallback
+	var candidate := float(value)
+	if not is_finite(candidate):
+		return fallback
+	return clampf(candidate, minimum, maximum)
+
+func _is_supported_binding_event(event: InputEvent) -> bool:
+	return event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion or event is InputEventMouseButton
+
 func apply_ui_scale(root: Control) -> void:
 	if is_instance_valid(root):
 		root.scale = Vector2.ONE * ui_scale
 
 func set_input_binding(action_name: String, event: InputEvent) -> bool:
 	var action := action_name.strip_edges()
-	if action.is_empty() or not InputMap.has_action(action) or event == null:
+	if action.is_empty() or not InputMap.has_action(action) or not _is_supported_binding_event(event):
 		return false
 	InputMap.action_erase_events(action)
 	InputMap.action_add_event(action, event)
@@ -161,4 +204,4 @@ func _save() -> void:
 		for event in events:
 			event_data.append(event.to_dict())
 		config.set_value("controls", action_name, event_data)
-	config.save(SETTINGS_PATH)
+	last_save_succeeded = config.save(SETTINGS_PATH) == OK

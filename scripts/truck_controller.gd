@@ -163,7 +163,7 @@ func _make_rounded_box_mesh(box_size: Vector3, bevel_radius: float, subdivisions
 				var i2 := i0 + subdivisions + 2
 				var i3 := i0 + subdivisions + 1
 				for vertex_index in [i0, i1, i2, i0, i2, i3]:
-					var local_x := vertex_index % (subdivisions + 1)
+					var local_x: int = vertex_index % (subdivisions + 1)
 					var local_y := int(vertex_index / (subdivisions + 1))
 					surface.set_normal(grid_normals[vertex_index])
 					surface.set_uv(Vector2(float(local_x) / float(subdivisions), float(local_y) / float(subdivisions)))
@@ -320,7 +320,7 @@ func _build_cabin_interior() -> void:
 	steering_column.material_override = trim_material
 	interior.add_child(steering_column)
 	for seat_side in [-1.0, 1.0]:
-		var seat_x := seat_side * 0.52
+		var seat_x: float = seat_side * 0.52
 		_add_visual_box(interior, "SeatBase_%s" % str(seat_side), Vector3(seat_x, 0.96, -0.02), Vector3(0.58, 0.18, 0.72), seat_material)
 		_add_visual_box(interior, "SeatBack_%s" % str(seat_side), Vector3(seat_x, 1.34, 0.28), Vector3(0.58, 0.72, 0.18), seat_material, Vector3(-0.12, 0.0, 0.0))
 	var gear_lever := MeshInstance3D.new()

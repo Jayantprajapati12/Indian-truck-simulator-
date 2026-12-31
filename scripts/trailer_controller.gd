@@ -428,6 +428,16 @@ static func is_hitch_alignment_valid(truck_anchor_world: Vector3, trailer_anchor
 		return false
 	return truck_anchor_world.distance_to(trailer_anchor_world) <= clampf(maximum_gap_m, 0.1, 3.0)
 
+static func is_hitch_orientation_valid(truck_forward: Vector3, trailer_forward: Vector3, maximum_angle_degrees: float = 20.0) -> bool:
+	if not truck_forward.is_finite() or not trailer_forward.is_finite():
+		return false
+	if not is_finite(maximum_angle_degrees) or maximum_angle_degrees < 0.0:
+		return false
+	if truck_forward.length_squared() < 0.0001 or trailer_forward.length_squared() < 0.0001:
+		return false
+	var minimum_dot := cos(deg_to_rad(clampf(maximum_angle_degrees, 0.0, 90.0)))
+	return truck_forward.normalized().dot(trailer_forward.normalized()) >= minimum_dot
+
 static func calculate_articulation_yaw_rate(trailer_angular_velocity: Vector3, tractor_angular_velocity: Vector3, trailer_up: Vector3) -> float:
 	if not trailer_angular_velocity.is_finite() or not tractor_angular_velocity.is_finite() or not trailer_up.is_finite():
 		return 0.0

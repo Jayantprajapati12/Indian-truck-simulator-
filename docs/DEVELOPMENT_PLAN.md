@@ -67,6 +67,7 @@
 - [x] Traffic obstacle-braking helper now clamps distance, braking strength and following-gap inputs and safely handles non-finite values; full route-aware lane changes and intersection right-of-way remain open.
 - [x] Streamed junctions now expose deterministic straight/left/right route choices and a bounded main-corridor/branch/rejoin graph for planning; this is a graph foundation only, not yet connected to GPS routing or NPC navigation.
 - [x] Driving HUD now reads the streamed junction option helper and displays the available straight/left/right choices at the next generated junction; it remains local junction guidance, not destination-aware GPS.
+- [x] Dense fog now reduces AI traffic target speed through a bounded visibility factor (clear 1.0 to dense-fog 0.62); this is a conservative gameplay response, not a sensor-based visibility or collision-avoidance model.
 - [x] Wet-weather traction now sanitizes non-finite wetness input and exposes a bounded friction multiplier helper with dry/half/full-wet regression assertions; this remains a gameplay grip approximation, not measured tyre-water physics.
 - [x] Career save files now carry an explicit schema version; legacy unversioned saves are treated as version 1 and normalized through existing ID migrations, while unknown future versions are protected from overwrite.
 - [x] Career save schema validation is centralized and has regression assertions for legacy, current, future and invalid version values.

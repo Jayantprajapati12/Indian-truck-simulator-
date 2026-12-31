@@ -12,9 +12,9 @@ func _initialize() -> void:
 	assert(main_script.get_next_weather_state("SNOW") == "CLEAR", "Snow cycles back to clear weather")
 	assert(is_equal_approx(main_script.weather_transition_step(0.0, 1.0, 1.0, 42.0), 1.0 / 42.0), "Weather must transition gradually instead of snapping instantly")
 	assert(is_equal_approx(main_script.weather_transition_step(0.5, 0.0, 21.0, 42.0), 0.0), "Weather transition must reach its target over the configured duration")
-	assert(audio_script.get_horn_mode_name_for_index(0) == "Single-tone", "First horn style label")
-	assert(audio_script.get_horn_mode_name_for_index(1) == "Dual-tone", "Second horn style label")
-	assert(audio_script.get_horn_mode_name_for_index(2) == "Air-horn", "Third horn style label")
+	assert(audio_script.get_horn_mode_name_for_index(0) == "Indian Classic Truck", "First horn style label")
+	assert(audio_script.get_horn_mode_name_for_index(1) == "Punjabi Dual Tone", "Second horn style label")
+	assert(audio_script.get_horn_mode_name_for_index(2) == "Desi Air Blast", "Third horn style label")
 	assert(audio_script.get_horn_mode_name_for_index(3) == "Temple Bell Style", "Second Indian horn label")
 	var horn_catalog: Array = audio_script.get_horn_catalog()
 	assert(horn_catalog.size() == 25, "Horn catalogue must contain five free and twenty premium horns")
@@ -26,5 +26,5 @@ func _initialize() -> void:
 		else:
 			paid_count += 1
 	assert(free_count == 5 and paid_count == 20, "Horn catalogue must split into five free and twenty paid horns")
-	print("WEATHER_HORN_TESTS_PASSED: five weather states and three horn modes")
+	print("WEATHER_HORN_TESTS_PASSED: five weather states and twenty-five Indian horn styles")
 	quit(0)

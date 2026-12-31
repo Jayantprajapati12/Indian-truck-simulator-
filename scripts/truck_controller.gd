@@ -227,6 +227,36 @@ func _apply_rounded_body_meshes() -> void:
 	if chassis != null:
 		chassis.mesh = _make_rounded_box_mesh(Vector3(2.15, 0.65, 4.5), 0.055, 6)
 
+func _add_fender_arch(parent: Node3D, arch_name: String, side: float, wheel_z: float, material: Material) -> void:
+	var vertices := PackedVector3Array()
+	var indices := PackedInt32Array()
+	const SEGMENTS := 20
+	var centre_y := 0.48
+	var inner_radius := 0.55
+	var outer_radius := 0.70
+	for segment in range(SEGMENTS + 1):
+		var angle := PI * float(segment) / float(SEGMENTS)
+		for radius in [inner_radius, outer_radius]:
+			var y := centre_y + sin(angle) * radius
+			var z := wheel_z + cos(angle) * radius
+			vertices.append(Vector3(side * 1.075, y, z))
+	for segment in range(SEGMENTS):
+		var a := segment * 2
+		var b := a + 1
+		var c := a + 3
+		var d := a + 2
+		indices.append_array(PackedInt32Array([a, b, c, a, c, d]))
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for index in indices:
+		surface.add_vertex(vertices[index])
+	surface.generate_normals()
+	var arch := MeshInstance3D.new()
+	arch.name = arch_name
+	arch.mesh = surface.commit()
+	arch.material_override = material
+	parent.add_child(arch)
+
 func _build_truck_detail_meshes() -> void:
 	if get_node_or_null("VisualDetails") != null:
 		return
@@ -319,6 +349,8 @@ func _build_truck_detail_meshes() -> void:
 		if wheel != null:
 			_add_wheel_hub(wheel, chrome, dark_metal)
 			_add_tyre_tread_blocks(wheel, rubber)
+			var side := -1.0 if wheel.position.x < 0.0 else 1.0
+			_add_fender_arch(details, "WheelArch_%s" % wheel.name, side, wheel.position.z, dark_metal)
 
 func _build_cabin_interior() -> void:
 	if get_node_or_null("CabinInterior") != null:

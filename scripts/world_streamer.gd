@@ -116,7 +116,9 @@ static func get_segment_index_from_world_position(world_position: Vector3) -> in
 	return int(floor(-world_position.z / SEGMENT_LENGTH))
 
 static func get_segment_progress_m(world_position: Vector3) -> float:
-	if not is_finite(world_position.z):
+	# Keep progress consistent with segment-index validation: a partially
+	# invalid Vector3 must never produce progress from its remaining Z value.
+	if not is_finite(world_position.x) or not is_finite(world_position.y) or not is_finite(world_position.z):
 		return 0.0
 	var segment_index := get_segment_index_from_world_position(world_position)
 	return clampf(-world_position.z - float(segment_index) * SEGMENT_LENGTH, 0.0, SEGMENT_LENGTH)

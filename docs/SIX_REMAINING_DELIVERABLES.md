@@ -3,7 +3,8 @@
 This list preserves the six concrete deliverables the user identified on 2026-12-30. It is separate from the broader ten-workstream engineering register. A source change does not mark a deliverable complete unless its acceptance conditions are met.
 
 ## 1. Fifteen distinct high-detail truck models — IN PROGRESS / ASSET-BLOCKED
-- Current branch has a procedural truck profile system and variable axle layouts, but this is not fifteen integrated, authored high-detail truck models.
+- The catalogue contains more than fifteen gameplay profiles, but the current player truck still uses procedural meshes; verified distinct authored truck model assets integrated: 0 of 15.
+- Added docs/TRUCK_MODEL_ASSET_INTEGRATION_PLAN.md with fifteen catalogue-to-model targets, per-asset metadata requirements and import/runtime acceptance gates.
 - Remaining: obtain fifteen distinct model assets with verified redistribution rights; import, optimize, and integrate them; verify wheel pivots, scale, collision proxies, materials and mobile LODs.
 - Do not count profile labels, paint colours or axle variants as fifteen production models.
 

@@ -1,6 +1,6 @@
 # Indian Truck Simulator — Master Remaining Work Register
 
-This is the single stable register. There are **6 major workstreams still waiting**. Workstreams 8, 9 and 10 have moved into active execution and are no longer counted as waiting. Small fixes, regression assertions and commits belong inside these workstreams; they do not increase the count. A workstream is complete only when its acceptance criteria are met and the required validation is recorded.
+This is the single stable register. There are **6 major workstreams still waiting**. Workstreams 7, 8, 9 and 10 have moved into active execution and are no longer counted as waiting. Small fixes, regression assertions and commits belong inside these workstreams; they do not increase the count. A workstream is complete only when its acceptance criteria are met and the required validation is recorded.
 
 ## Status key
 - **Source work possible now:** can be implemented and reviewed in repository source without running tests/builds.
@@ -80,25 +80,14 @@ This is the single stable register. There are **6 major workstreams still waitin
 
 **Acceptance:** weather state, road surface response, vehicle effects and HUD remain consistent across transitions; water remains explicitly an approximation unless a real fluid model is implemented.
 
-### 7. World, roads and regional content — IN PROGRESS
-**Current state:** procedural rural/village/city/farm/ghat/ford/roadwork prototypes exist. Geometry is not a complete geographically accurate Madhya Pradesh map. Road-grade alignment has been improved so the main road, its collision, shoulders, road-edge lines, lane markings, surface details and speed breakers receive the same grade transform; source-level regression assertions were added. This is not yet a continuous curved-road or geographically accurate map solution.
-
-**Remaining tasks**
-- Expand continuous curved mountain/ghat roads, bridges, tunnels, drainage, retaining walls and roadside protection.
-- Improve city streets, village layouts, junction geometry, road shoulders, markings and road signs.
-- Add varied regional landmarks, vegetation, buildings and traffic context.
-- Improve road mesh/collision continuity across grade, bank and curve transitions.
-- Add roadworks, service areas, weighbridges and rest stops where missing or incomplete.
-
-**Acceptance:** roads and props connect without obvious geometry/collision discontinuities and support the route/navigation system.
-
-
 ## Active work — removed from the remaining count
 
 ### 7. World, roads and regional content — IN PROGRESS
 **Current source change:** align the visible road deck, road collision, shoulders, lane markings and surface details to the same segment grade transform. The helper rotates both node basis and local position, preventing road-edge details from remaining flat while the carriageway is sloped.
 
-**Remaining tasks:** continuous curved road geometry, cross-segment grade/bank continuity, bridge/tunnel/retaining-wall expansion, junction/shoulder/sign refinements and regional prop variety. No runtime validation has been performed.
+**Remaining tasks:** continuous curved road geometry, cross-segment grade/bank continuity, bridge/tunnel/retaining-wall expansion, junction/shoulder/sign refinements and regional prop variety.
+
+**Acceptance:** roads and props connect without obvious geometry/collision discontinuities and support the route/navigation system. Runtime validation has not been performed.
 
 
 ### 8. Career, economy, garage and service gameplay — IN PROGRESS

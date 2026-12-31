@@ -76,6 +76,19 @@ func _initialize() -> void:
 	assert(is_equal_approx(recycled_vehicle._avoidance_offset, 0.0), "Recycled vehicle must clear old avoidance offset")
 	assert(is_equal_approx(recycled_vehicle._lane_change_cooldown, 0.0), "Recycled vehicle must clear old lane-change cooldown")
 	recycled_vehicle.free()
+	var ready_vehicle = traffic_script.new()
+	var ready_wheel := MeshInstance3D.new()
+	ready_wheel.name = "TrafficWheel"
+	ready_vehicle.add_child(ready_wheel)
+	var ready_brake := MeshInstance3D.new()
+	ready_brake.name = "TrafficBrakeLamp"
+	ready_vehicle.add_child(ready_brake)
+	root.add_child(ready_vehicle)
+	await process_frame
+	assert(ready_vehicle.wheel_visuals.size() == 1, "Traffic must register wheel visuals when the completed vehicle enters the scene tree")
+	assert(ready_vehicle.brake_lamps.size() == 1, "Traffic must register brake lamps when the completed vehicle enters the scene tree")
+	ready_vehicle.queue_free()
+	await process_frame
 	var horn_vehicle = traffic_script.new()
 	horn_vehicle.global_position = Vector3.ZERO
 	horn_vehicle.travel_direction = Vector3(0.0, 0.0, -1.0)

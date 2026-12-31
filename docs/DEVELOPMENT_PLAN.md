@@ -45,8 +45,10 @@
 - [x] Player and trailer red/amber signal braking; opposing signal phase safety; live cabin speed/RPM/gear/fuel readout; front/rear turn lamps, brake lamps and reverse lamps
 - [x] Stop-to-unload delivery completion with regression test; live destination/progress/remaining-distance HUD
 - [x] Per-delivery procedural road profile seed with varied surface/width/settlement/roadwork/junction patterns and route-seeded roadside randomness (not a surveyed GPS route graph)
-- [x] Delivery active-play timer with a 22-minute minimum completion gate and live navigation HUD clock
+- [x] Delivery active-play timer with a 15-minute minimum; per-contract target duration scales with route gameplay distance and payout (up to 120 minutes), with offer-board estimate and live navigation HUD clock
 - [x] Per-trip seeded starting weather and automatic weather rotation every approximately 3–5 active minutes with gradual transitions
+- [x] Distinct procedural road-width classes for single-lane village roads, narrow kachha/gravel lanes, two-lane highways, four-lane arterials and six-lane expressways, with width-matched lane markings
+- [x] Procedural four-way crossroads alongside T-junctions, village alleys, rough and unpaved shortcuts, and larger village homes (visual prototypes; not surveyed real-world road geometry)
 - [x] Mixed 3D traffic prototypes with cars, buses and light goods vehicles
 - [x] Rollover detection with an on-screen crane recovery action, visible crane prototype and recovery fee
 

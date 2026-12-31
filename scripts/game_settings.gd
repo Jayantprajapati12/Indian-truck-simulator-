@@ -72,11 +72,13 @@ func set_input_binding(action_name: String, event: InputEvent) -> bool:
 		return false
 	InputMap.action_erase_events(action)
 	InputMap.action_add_event(action, event)
+	saved_control_actions[action] = true
 	_save()
 	return true
 
 func reset_all_input_bindings() -> void:
 	InputMap.load_from_project_settings()
+	saved_control_actions.clear()
 	_save()
 
 func has_saved_input_binding(action_name: String) -> bool:

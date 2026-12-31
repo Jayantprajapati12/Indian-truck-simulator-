@@ -216,7 +216,29 @@ func _make_tapered_cab_mesh(profile: Dictionary = {}) -> ArrayMesh:
 			{"z": 0.62, "width": 0.98, "bottom": -0.76, "top": 0.775},
 			{"z": 0.875, "width": 0.90, "bottom": -0.76, "top": 0.68}
 		]
-	const SEGMENTS := 24
+	# Each catalogue entry receives a repeatable cab proportion signature.
+	# These are procedural visual variants, not substitutes for authored OEM models.
+	var model_names := [
+		"Tata 4018 Haulage", "BharatBenz 4228T", "Ashok Leyland 4825",
+		"Eicher Pro 6048", "Volvo FH16 750", "Scania S770", "MAN TGX 18.640",
+		"Mercedes-Benz Actros", "DAF XF 530", "Iveco S-Way", "Tata Signa 5530.S",
+		"Eicher Pro 6035", "Tata Prima 5530.S", "Tata LPT 1918", "Ashok Leyland 3520"
+	]
+	var style_index := model_names.find(str(profile.get("name", "")))
+	if style_index < 0:
+		style_index = 0
+	var style_phase := float(style_index) / 14.0
+	var width_delta := (float((style_index * 7) % 9) - 4.0) * 0.012
+	var roof_delta := (float((style_index * 5) % 7) - 3.0) * 0.018
+	for ring_index in range(rings.size()):
+		var ring: Dictionary = rings[ring_index]
+		ring["width"] = clampf(float(ring["width"]) + width_delta, 0.70, 1.02)
+		if ring_index > 1:
+			ring["top"] = float(ring["top"]) + roof_delta
+		if ring_index == 0 or ring_index == rings.size() - 1:
+			ring["width"] = clampf(float(ring["width"]) - style_phase * 0.035, 0.68, 1.02)
+		rings[ring_index] = ring
+	const SEGMENTS := 32
 	const EXPONENT := 3.2
 	var vertices := PackedVector3Array()
 	var indices := PackedInt32Array()

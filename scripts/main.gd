@@ -859,6 +859,9 @@ func _update_weather_transition(delta: float) -> void:
 	current_weather_ambient = current_weather_ambient.lerp(target_weather_ambient, clampf(delta / 35.0, 0.0, 1.0))
 	var env := world_environment.environment
 	env.fog_density = current_weather_fog
+	for traffic_node in get_tree().get_nodes_in_group("traffic"):
+		if is_instance_valid(traffic_node) and traffic_node.has_method("set_weather_fog_density"):
+			traffic_node.set_weather_fog_density(current_weather_fog)
 	env.ambient_light_color = current_weather_ambient
 	rain_particles.amount_ratio = current_weather_wetness
 	snow_particles.amount_ratio = current_weather_snow

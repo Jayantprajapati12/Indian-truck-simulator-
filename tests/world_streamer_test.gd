@@ -66,7 +66,7 @@ func _initialize() -> void:
 	assert(is_equal_approx(breaker_mesh.size.x, 6.2), "Speed breaker mesh must match the narrow road width")
 	var breaker_body := narrow_breaker_segment.get_node("Raised speed breakerCollision") as StaticBody3D
 	var breaker_shape := breaker_body.get_child(0) as CollisionShape3D
-	assert(is_equal_approx((breaker_shape.shape as BoxShape3D ).size.x, 6.2), "Speed breaker collision must match the narrow road width")
+	assert(is_equal_approx((breaker_shape.shape as BoxShape3D).size.x, 6.2), "Speed breaker collision must match the narrow road width")
 	assert(world_script.get_route_profile_index(0, 0) != world_script.get_route_profile_index(0, 7), "Different deliveries must map the same streamed segment to different road profiles")
 	assert(world_script.get_route_profile_index(18, 7) == 25, "Route profile offset must be deterministic and wrap-safe")
 	assert(is_equal_approx(world_script.get_road_width_for(0), 12.0), "Rural highway must be standard two-lane width")

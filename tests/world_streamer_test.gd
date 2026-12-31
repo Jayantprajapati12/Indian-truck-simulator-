@@ -138,7 +138,7 @@ func _initialize() -> void:
 	assert(is_equal_approx(graded_left_shoulder_collision.rotation.x, graded_road.rotation.x), "Road shoulder collision must follow the road grade")
 	assert(world_script.is_grade_aligned_road_node("Broken centre line"), "Lane markings must be included in road-grade alignment")
 	assert(not world_script.is_grade_aligned_road_node("Village house walls"), "Buildings must not be tilted with the road deck")
-	var transformed_marking := world_script.apply_grade_transform(Vector3(0.0, 0.0, -50.0), Basis.IDENTITY, Vector2(7.0, 0.0))
+	var transformed_marking: Transform3D = world_script.apply_grade_transform(Vector3(0.0, 0.0, -50.0), Basis.IDENTITY, Vector2(7.0, 0.0))
 	assert(transformed_marking.origin.y > 0.0, "Road details away from the segment centre must follow the longitudinal grade")
 
 	var narrow_breaker_segment := Node3D.new()

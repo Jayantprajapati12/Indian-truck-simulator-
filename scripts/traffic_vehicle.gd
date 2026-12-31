@@ -140,6 +140,12 @@ func _build_traffic_lighting() -> void:
 		add_child(rear)
 		traffic_rear_lamps.append(material)
 
+static func calculate_desired_speed_mps(base_speed_kmh: float, visibility_factor: float, wet_road_factor: float) -> float:
+	var safe_speed := sanitize_traffic_value(base_speed_kmh, 52.0, 0.0, 140.0)
+	var safe_visibility := sanitize_traffic_value(visibility_factor, 1.0, 0.50, 1.0)
+	var safe_wet_road := sanitize_traffic_value(wet_road_factor, 1.0, 0.50, 1.0)
+	return safe_speed / 3.6 * clampf(safe_visibility * safe_wet_road, 0.25, 1.0)
+
 static func sanitize_physics_delta(delta: float) -> float:
 	if not is_finite(delta) or delta <= 0.0:
 		return 0.0
@@ -149,7 +155,7 @@ func _physics_process(delta: float) -> void:
 	var step_delta := sanitize_physics_delta(delta)
 	if step_delta <= 0.0:
 		return
-	var desired_speed := maxf(0.0, speed_kmh / 3.6) * clampf(weather_speed_factor * wet_road_speed_factor, 0.50, 1.0)
+	var desired_speed := calculate_desired_speed_mps(speed_kmh, weather_speed_factor, wet_road_speed_factor)
 	_horn_yield_timer = maxf(0.0, _horn_yield_timer - step_delta)
 	if _horn_yield_timer <= 0.0:
 		_horn_yield_requested = false

@@ -119,6 +119,7 @@ func _create_segment(index: int) -> Node3D:
 	terrain_shader.set_shader_parameter("noise_scale", 2.8)
 	terrain_shader.set_shader_parameter("bump_strength", 0.32)
 	terrain_mesh.material_override = terrain_shader
+	_add_terrain_surface_sensor(root)
 	_add_road(root, index)
 	_add_mountain_backdrop(root, index)
 	_add_lane_markings(root, index)
@@ -874,6 +875,23 @@ func _surface_for(index: int) -> Dictionary:
 	if cycle == 2 or cycle == 14:
 		return ROAD_SURFACES[1]
 	return ROAD_SURFACES[0]
+
+
+func _add_terrain_surface_sensor(root: Node3D) -> void:
+	var area := Area3D.new()
+	area.name = "TerrainSurfaceSensor"
+	area.position = Vector3(0.0, 0.55, 0.0)
+	area.collision_layer = 0
+	area.collision_mask = 1
+	var shape_node := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(WORLD_HALF_WIDTH * 2.0, 4.0, SEGMENT_LENGTH + 0.5)
+	shape_node.shape = shape
+	area.add_child(shape_node)
+	var contact_id := area.get_instance_id()
+	area.body_entered.connect(_on_surface_body_entered.bind("Grass shoulder", 1.05, 0.78, contact_id))
+	area.body_exited.connect(_on_surface_body_exited.bind(contact_id))
+	root.add_child(area)
 
 func _add_surface_sensor(root: Node3D, surface: Dictionary, road_width: float = ROAD_WIDTH) -> void:
 	var area := Area3D.new()

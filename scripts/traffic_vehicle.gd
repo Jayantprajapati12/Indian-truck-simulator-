@@ -71,6 +71,7 @@ func reset_traffic_lane(new_lane_x: float) -> void:
 func _build_traffic_indicators() -> void:
 	var forward := sanitize_travel_direction(travel_direction)
 	var lateral := get_lateral_axis(forward)
+	var facing_y := atan2(-forward.x, -forward.z)
 	for side in [-1.0, 1.0]:
 		for end_sign in [-1.0, 1.0]:
 			var lamp := MeshInstance3D.new()
@@ -78,6 +79,7 @@ func _build_traffic_indicators() -> void:
 			var mesh := BoxMesh.new()
 			mesh.size = Vector3(0.20, 0.11, 0.055)
 			lamp.mesh = mesh
+			lamp.rotation.y = facing_y
 			lamp.position = lateral * side * 0.91 + Vector3.UP * 0.78 + forward * end_sign * 2.0
 			var material := StandardMaterial3D.new()
 			material.albedo_color = Color(0.95, 0.25, 0.015)
@@ -111,6 +113,7 @@ func _build_traffic_lighting() -> void:
 		var front_mesh := BoxMesh.new()
 		front_mesh.size = Vector3(0.28, 0.16, 0.05)
 		front_lens.mesh = front_mesh
+		front_lens.rotation.y = facing_y
 		front_lens.position = front.position + forward * 0.08
 		var front_material := StandardMaterial3D.new()
 		front_material.albedo_color = Color(0.82, 0.88, 0.92)
@@ -126,6 +129,7 @@ func _build_traffic_lighting() -> void:
 		var mesh := BoxMesh.new()
 		mesh.size = Vector3(0.22, 0.13, 0.05)
 		rear.mesh = mesh
+		rear.rotation.y = facing_y
 		rear.position = lateral * side * 0.62 + Vector3.UP * 0.78 - forward * 1.9
 		var material := StandardMaterial3D.new()
 		material.albedo_color = Color(0.18, 0.015, 0.01)

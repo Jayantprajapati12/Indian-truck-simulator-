@@ -1,3 +1,5 @@
+Traffic signal selection now measures lateral distance relative to each vehicle's travel direction instead of assuming every road runs along the global Z axis; regression assertions cover both travel axes and signals ahead/behind.
+
 # Indian Truck Simulator — historical requirements audit
 
 This audit consolidates requirements recoverable from project conversations and repository source. It does not claim every past chat message was available line-by-line.

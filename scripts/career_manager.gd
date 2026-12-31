@@ -35,6 +35,8 @@ var next_job_number := 1
 var last_result: Dictionary = {}
 var owned_accessories: Array[String] = []
 var selected_horn_id := "indian_classic"
+var equipped_horn_ids: Array[String] = ["indian_classic", "punjabi_dual", "desi_air", "temple_bell", "highway_melody"]
+var active_horn_slot := 0
 var rented_driver: Dictionary = {}
 var driver_dispatches: Array[Dictionary] = []
 const CATEGORY_RATE_PER_KM := {"A":190.0,"B":155.0,"C":125.0,"D":95.0}
@@ -275,14 +277,56 @@ func install_accessory(accessory_id: String, cost: int) -> bool:
 	save_career()
 	return true
 
-func select_horn(horn_id: String) -> bool:
+func is_horn_owned(horn_id: String) -> bool:
 	if not HORN_PRICES.has(horn_id):
 		return false
-	if int(HORN_PRICES[horn_id]) > 0 and not owned_accessories.has("horn_" + horn_id):
+	return int(HORN_PRICES[horn_id]) == 0 or owned_accessories.has("horn_" + horn_id)
+
+func get_owned_horn_ids() -> Array[String]:
+	var result: Array[String] = []
+	for horn_id in HORN_PRICES:
+		if is_horn_owned(str(horn_id)):
+			result.append(str(horn_id))
+	return result
+
+func equip_horn_to_slot(slot_index: int, horn_id: String) -> bool:
+	if slot_index < 0 or slot_index >= 5 or not is_horn_owned(horn_id):
 		return false
+	for index in range(equipped_horn_ids.size()):
+		if index != slot_index and equipped_horn_ids[index] == horn_id:
+			return false
+	while equipped_horn_ids.size() < 5:
+		equipped_horn_ids.append("")
+	equipped_horn_ids[slot_index] = horn_id
+	active_horn_slot = slot_index
 	selected_horn_id = horn_id
 	save_career()
 	return true
+
+func set_active_horn_slot(slot_index: int) -> bool:
+	if slot_index < 0 or slot_index >= 5 or slot_index >= equipped_horn_ids.size():
+		return false
+	var horn_id := equipped_horn_ids[slot_index]
+	if horn_id.is_empty() or not is_horn_owned(horn_id):
+		return false
+	active_horn_slot = slot_index
+	selected_horn_id = horn_id
+	save_career()
+	return true
+
+func select_horn(horn_id: String) -> bool:
+	if not is_horn_owned(horn_id):
+		return false
+	for slot_index in range(equipped_horn_ids.size()):
+		if equipped_horn_ids[slot_index] == horn_id:
+			return set_active_horn_slot(slot_index)
+	return equip_horn_to_slot(_first_empty_horn_slot(), horn_id)
+
+func _first_empty_horn_slot() -> int:
+	for index in range(mini(5, equipped_horn_ids.size())):
+		if equipped_horn_ids[index].is_empty():
+			return index
+	return active_horn_slot
 
 func buy_horn(horn_id: String, cost: int) -> bool:
 	if not HORN_PRICES.has(horn_id) or cost != int(HORN_PRICES[horn_id]) or cost <= 0:
@@ -504,6 +548,8 @@ func save_career() -> bool:
 	cfg.set_value("career", "next_job_number", next_job_number)
 	cfg.set_value("career", "owned_accessories", owned_accessories)
 	cfg.set_value("career", "selected_horn_id", selected_horn_id)
+	cfg.set_value("career", "equipped_horn_ids", equipped_horn_ids)
+	cfg.set_value("career", "active_horn_slot", active_horn_slot)
 	cfg.set_value("career", "rented_driver", rented_driver)
 	cfg.set_value("career", "driver_dispatches", driver_dispatches)
 	return cfg.save(SAVE_PATH) == OK
@@ -560,8 +606,29 @@ func _sanitize_career_state() -> void:
 			if item is String and not item.strip_edges().is_empty() and item.length() <= 64 and not clean_accessories.has(item):
 				clean_accessories.append(item)
 	owned_accessories = clean_accessories
-	if not HORN_PRICES.has(selected_horn_id) or (int(HORN_PRICES[selected_horn_id]) > 0 and not owned_accessories.has("horn_" + selected_horn_id)):
+	var clean_horn_slots: Array[String] = []
+	for horn_id in equipped_horn_ids:
+		var valid_id := str(horn_id)
+		if clean_horn_slots.size() >= 5:
+			break
+		if valid_id.is_empty() or not is_horn_owned(valid_id) or clean_horn_slots.has(valid_id):
+			clean_horn_slots.append("")
+		else:
+			clean_horn_slots.append(valid_id)
+	while clean_horn_slots.size() < 5:
+		clean_horn_slots.append("")
+	equipped_horn_ids = clean_horn_slots
+	active_horn_slot = clampi(active_horn_slot, 0, 4)
+	if equipped_horn_ids[active_horn_slot].is_empty():
+		active_horn_slot = 0
+		for index in range(5):
+			if not equipped_horn_ids[index].is_empty():
+				active_horn_slot = index
+				break
+	selected_horn_id = equipped_horn_ids[active_horn_slot]
+	if selected_horn_id.is_empty():
 		selected_horn_id = "indian_classic"
+		equipped_horn_ids[0] = selected_horn_id
 	if not active_trip is Dictionary:
 		active_trip = {}
 	elif not active_trip.is_empty():
@@ -623,6 +690,12 @@ func _load_career() -> bool:
 	total_expenses = int(_safe_career_number(cfg.get_value("career", "total_expenses", total_expenses), float(total_expenses), 0.0, 2000000000.0))
 	next_job_number = int(_safe_career_number(cfg.get_value("career", "next_job_number", next_job_number), float(next_job_number), 1.0, float(maxi(1, job_templates.size()))))
 	selected_horn_id = str(cfg.get_value("career", "selected_horn_id", selected_horn_id))
+	var loaded_horn_slots: Variant = cfg.get_value("career", "equipped_horn_ids", equipped_horn_ids)
+	equipped_horn_ids.clear()
+	if loaded_horn_slots is Array:
+		for horn_id in loaded_horn_slots:
+			equipped_horn_ids.append(str(horn_id))
+	active_horn_slot = int(cfg.get_value("career", "active_horn_slot", active_horn_slot))
 	var loaded_accessories: Variant = cfg.get_value("career", "owned_accessories", owned_accessories)
 	owned_accessories.clear()
 	if loaded_accessories is Array:

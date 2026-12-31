@@ -267,7 +267,7 @@ func _add_rain_puddles(root: Node3D, rng: RandomNumberGenerator) -> void:
 		root.add_child(puddle)
 		var sensor := Area3D.new()
 		sensor.name = "PuddleSurfaceSensor"
-		sensor.position = puddle.position + Vector3(0.0, 0.48, 0.0)
+		sensor.position = Vector3(0.0, 0.48, 0.0)
 		sensor.collision_layer = 0
 		sensor.collision_mask = 1
 		sensor.monitoring = weather_wetness > 0.5

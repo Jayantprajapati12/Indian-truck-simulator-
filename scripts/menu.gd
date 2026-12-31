@@ -379,7 +379,7 @@ func _add_garage_accessory_section(parent: VBoxContainer) -> void:
 		button.text = "%s  •  ₹%d%s" % [str(item[1]), int(item[2]), " • INSTALLED" if owned else ""]
 		button.disabled = owned
 		button.custom_minimum_size.y = 56.0
-		button.pressed.connect(_purchase_accessory.bind(accessory_id, int(item[2])))
+		button.pressed.connect(_purchase_accessory.bind(accessory_id, int(item[2]), true))
 		parent.add_child(button)
 
 func _add_service_button(parent: VBoxContainer, caption: String, service_id: String, cost: int) -> void:
@@ -472,12 +472,15 @@ func _purchase_truck(truck_id: String) -> void:
 		status_label.text = "Purchased %s." % str(profile.get("name", truck_id))
 		_open_shop()
 
-func _purchase_accessory(accessory_id: String, price: int) -> void:
+func _purchase_accessory(accessory_id: String, price: int, return_to_garage: bool = false) -> void:
 	if Career.install_accessory(accessory_id, price):
 		status_label.text = "Accessory purchased: %s." % accessory_id
 	else:
 		status_label.text = "Purchase failed: check cash or ownership."
-	_open_shop()
+	if return_to_garage:
+		_open_garage()
+	else:
+		_open_shop()
 
 func _open_settings() -> void:
 	var list := _clear_content("SETTINGS")

@@ -1052,6 +1052,18 @@ func _add_rough_road_with_potholes(root: Node3D, surface: Dictionary, index: int
 			_add_box(root, "Broken pothole edge", Vector3(pit.x + side * 1.62, -0.24, pit.y), Vector3(0.12, 0.24, 4.2), _material(Color(0.20, 0.19, 0.17)))
 		for end in [-1.0, 1.0]:
 			_add_box(root, "Broken pothole edge", Vector3(pit.x, -0.24, pit.y + end * 2.12), Vector3(3.2, 0.24, 0.12), _material(Color(0.20, 0.19, 0.17)))
+		# Broken asphalt fragments and branching hairline cracks make the
+		# pothole rim irregular instead of a clean rectangular cut-out.
+		var debris_offsets := [
+			Vector3(-1.82, -0.035, -1.75), Vector3(1.90, -0.025, -1.20),
+			Vector3(-1.35, -0.025, 2.25), Vector3(1.62, -0.035, 2.05)
+		]
+		for debris_index in range(debris_offsets.size()):
+			var debris := _add_box(root, "Broken asphalt fragment", Vector3(pit.x, 0.0, pit.y) + debris_offsets[debris_index], Vector3(0.42, 0.045, 0.34), _material(Color(0.10, 0.105, 0.11)))
+			debris.rotation.y = float(debris_index) * 0.62
+		for crack_index in range(4):
+			var crack := _add_box(root, "Pothole radial crack", Vector3(pit.x + (float(crack_index) - 1.5) * 0.32, -0.025, pit.y - 2.55), Vector3(0.045, 0.012, 0.82), _material(Color(0.045, 0.05, 0.055)))
+			crack.rotation.y = -0.34 + float(crack_index) * 0.19
 		_add_pothole_sensor(root, pit)
 
 

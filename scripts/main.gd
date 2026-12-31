@@ -1330,15 +1330,39 @@ func _check_rollover(delta: float) -> void:
 static func can_start_crane_recovery(balance: int, fee: int, trailer_is_attached: bool, rollover_ready: bool, already_recovering: bool) -> bool:
 	return fee >= 0 and balance >= fee and not trailer_is_attached and rollover_ready and not already_recovering
 
-static func calculate_crane_recovery_pose(position: Vector3, yaw: float, lift_height: float = 0.65) -> Dictionary:
-	if not position.is_finite() or not is_finite(yaw):
+static func is_safe_recovery_surface(ground_normal: Vector3, has_static_ground: bool) -> bool:
+	return has_static_ground and ground_normal.is_finite() and ground_normal.length_squared() > 0.0001 and ground_normal.normalized().dot(Vector3.UP) >= 0.65
+
+static func calculate_crane_recovery_pose(position: Vector3, yaw: float, lift_height: float = 0.65, ground_normal: Vector3 = Vector3.UP) -> Dictionary:
+	if not position.is_finite() or not is_finite(yaw) or not is_safe_recovery_surface(ground_normal, true):
 		return {"position": Vector3.ZERO, "rotation": Vector3.ZERO, "valid": false}
 	var safe_lift := clampf(lift_height, 0.25, 2.0) if is_finite(lift_height) else 0.65
 	return {
-		"position": position + Vector3.UP * safe_lift,
+		"position": position + ground_normal.normalized() * safe_lift,
 		"rotation": Vector3(0.0, yaw, 0.0),
 		"valid": true
 	}
+
+func _find_safe_recovery_pose(origin: Vector3, yaw: float) -> Dictionary:
+	if not origin.is_finite() or not is_instance_valid(truck) or not is_inside_tree():
+		return {"position": Vector3.ZERO, "rotation": Vector3.ZERO, "valid": false}
+	var query := PhysicsRayQueryParameters3D.create(origin + Vector3.UP * 12.0, origin - Vector3.UP * 24.0)
+	var excluded: Array[RID] = [truck.get_rid()]
+	if is_instance_valid(trailer):
+		excluded.append(trailer.get_rid())
+	query.exclude = excluded
+	query.collide_with_areas = false
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return {"position": Vector3.ZERO, "rotation": Vector3.ZERO, "valid": false}
+	var ground := hit.get("collider") as Node
+	var ground_normal: Vector3 = hit.get("normal", Vector3.ZERO)
+	if not is_instance_valid(ground) or not ground is StaticBody3D:
+		return {"position": Vector3.ZERO, "rotation": Vector3.ZERO, "valid": false}
+	if not is_safe_recovery_surface(ground_normal, true):
+		return {"position": Vector3.ZERO, "rotation": Vector3.ZERO, "valid": false}
+	var ground_position: Vector3 = hit.get("position", Vector3.ZERO)
+	return calculate_crane_recovery_pose(ground_position, yaw, 1.15, ground_normal)
 
 func _recover_truck_with_crane() -> void:
 	const RECOVERY_FEE := 5000
@@ -1347,6 +1371,11 @@ func _recover_truck_with_crane() -> void:
 			dialogue_label.text = "क्रेन रिकवरी से पहले ट्रेलर को सुरक्षित रूप से अलग करें।"
 		elif Career.balance < RECOVERY_FEE:
 			dialogue_label.text = "क्रेन रिकवरी के लिए ₹5,000 चाहिए। पहले कमाई करें या सर्विस शुल्क जुटाएँ।"
+		return
+	var original_position := truck.global_position
+	var recovery_pose := _find_safe_recovery_pose(original_position, truck.global_rotation.y)
+	if not bool(recovery_pose.get("valid", false)):
+		dialogue_label.text = "इस जगह क्रेन रिकवरी सुरक्षित नहीं है। ट्रक को समतल स्थिर जमीन पर लाएँ।"
 		return
 	recovery_in_progress = true
 	truck.controls_enabled = false
@@ -1388,8 +1417,6 @@ func _recover_truck_with_crane() -> void:
 	hook.rotation_degrees.x = 90.0
 	hook.material_override = _mat(Color(0.18,0.18,0.18))
 	crane.add_child(hook)
-	var original_position := truck.global_position
-	var recovery_pose := calculate_crane_recovery_pose(original_position, truck.global_rotation.y, 0.65)
 	if not bool(recovery_pose.get("valid", false)):
 		truck.freeze = false
 		truck.controls_enabled = true

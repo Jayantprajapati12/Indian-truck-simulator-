@@ -15,6 +15,8 @@ const FOLIAGE_SHADER := preload("res://shaders/foliage_pbr.gdshader")
 const ROAD_SHADER := preload("res://shaders/road_pbr.gdshader")
 const SCENERY_DETAIL_RANGE := 260.0
 var _last_streamed_index := -2147483648
+var _route_profile_offset := 0
+var _route_profile_seed := 0
 
 var player: Node3D
 var chunks: Dictionary = {}
@@ -85,6 +87,24 @@ func follow(target: Node3D) -> void:
 	player = target
 	_update_chunks(true)
 
+func set_route_profile(seed_value: int) -> void:
+	_route_profile_seed = seed_value
+	_route_profile_offset = posmod(abs(seed_value), 18)
+	for chunk in chunks.values():
+		if is_instance_valid(chunk):
+			chunk.queue_free()
+	chunks.clear()
+	for material in chunk_road_materials.values():
+		for road_material in material:
+			road_materials.erase(road_material)
+	chunk_road_materials.clear()
+	_last_streamed_index = -2147483648
+	if is_instance_valid(player):
+		_update_chunks(true)
+
+static func get_route_profile_index(segment_index: int, route_offset: int) -> int:
+	return segment_index + posmod(route_offset, 18)
+
 func _process(_delta: float) -> void:
 	if is_instance_valid(player):
 		_update_chunks(false)
@@ -117,8 +137,9 @@ func _create_segment(index: int) -> Node3D:
 	root.position.z = -float(index) * SEGMENT_LENGTH - SEGMENT_LENGTH * 0.5
 	add_child(root)
 
+	var profile_index := get_route_profile_index(index, _route_profile_offset)
 	var rng := RandomNumberGenerator.new()
-	rng.seed = abs(hash("indian-world-%d" % index)) + 1
+	rng.seed = abs(hash("indian-world-%d-%d" % [index, _route_profile_seed])) + 1
 
 	var terrain_mesh := _add_box(root, "Terrain", Vector3(0, -0.62, 0), Vector3(WORLD_HALF_WIDTH * 2.0, 0.5, SEGMENT_LENGTH), _material(Color(0.30, 0.36, 0.19)), true)
 	var terrain_shader := ShaderMaterial.new()
@@ -128,37 +149,37 @@ func _create_segment(index: int) -> Node3D:
 	terrain_shader.set_shader_parameter("bump_strength", 0.32)
 	terrain_mesh.material_override = terrain_shader
 	_add_terrain_surface_sensor(root)
-	_add_road(root, index)
-	_add_mountain_backdrop(root, index)
-	_add_lane_markings(root, index)
-	_add_mp_region_sign(root, index)
+	_add_road(root, profile_index)
+	_add_mountain_backdrop(root, profile_index)
+	_add_lane_markings(root, profile_index)
+	_add_mp_region_sign(root, profile_index)
 	_add_rain_puddles(root, rng)
 
-	var zone := _zone_for(index)
+	var zone := _zone_for(profile_index)
 	match zone:
 		"village":
-			_add_village(root, rng, index)
+			_add_village(root, rng, profile_index)
 		"city":
-			_add_city(root, rng, index)
+			_add_city(root, rng, profile_index)
 		"farmland":
-			_add_farmland(root, rng, index)
+			_add_farmland(root, rng, profile_index)
 		_:
-			_add_rural_roadsides(root, rng, index)
+			_add_rural_roadsides(root, rng, profile_index)
 
-	if index % 7 == 3:
+	if profile_index % 7 == 3:
 		_add_side_road(root, 1.0, "gravel", rng)
 		_add_roadwork_scene(root, 1.0)
-	elif index % 9 == 5:
+	elif profile_index % 9 == 5:
 		_add_side_road(root, -1.0, "dirt", rng)
 		_add_roadwork_scene(root, -1.0)
-	elif index % 11 == 6:
+	elif profile_index % 11 == 6:
 		_add_side_road(root, 1.0, "stone", rng)
 
-	if index % 13 == 8:
+	if profile_index % 13 == 8:
 		_add_water_feature(root, rng, true)
-	elif index % 6 == 2:
+	elif profile_index % 6 == 2:
 		_add_water_feature(root, rng, false)
-	if posmod(index, 10) == 7:
+	if posmod(profile_index, 10) == 7:
 		_add_t_junction(root, rng, index)
 	_add_snow_roadside_edges(root)
 	chunk_road_materials[index] = road_materials.slice(material_start)

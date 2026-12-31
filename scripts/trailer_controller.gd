@@ -24,6 +24,8 @@ var wheel_anchors: Array[Vector3] = [
 	Vector3(1.12, 0.52, 2.0)
 ]
 var cargo_visual: MeshInstance3D
+var cargo_visual_root: Node3D
+var cargo_type := "General cargo"
 var _previous_velocity := Vector3.ZERO
 var _cargo_offset := Vector3.ZERO
 var _brake_input := 0.0
@@ -46,6 +48,9 @@ func _ready() -> void:
 	center_of_mass = Vector3(0.0, calculate_loaded_center_of_mass_y(empty_mass_kg, cargo_mass_kg), 0.0)
 	_previous_velocity = linear_velocity
 	cargo_visual = get_node_or_null("CargoVisual") as MeshInstance3D
+	cargo_visual_root = Node3D.new()
+	cargo_visual_root.name = "DetailedCargoLoad"
+	add_child(cargo_visual_root)
 	_build_cargo_straps()
 	_build_trailer_lamps()
 	_build_trailer_exterior_details()
@@ -271,14 +276,87 @@ func _build_cargo_straps() -> void:
 		add_child(strap)
 		cargo_straps.append(strap)
 
-func load_cargo(weight_kg: float) -> void:
+func load_cargo(weight_kg: float, load_type: String = "General cargo") -> void:
 	cargo_mass_kg = sanitize_trailer_value(weight_kg, 0.0, 0.0, max_cargo_mass_kg)
+	cargo_type = load_type.strip_edges() if not load_type.strip_edges().is_empty() else "General cargo"
 	mass = empty_mass_kg + cargo_mass_kg
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 	center_of_mass = Vector3(0.0, calculate_loaded_center_of_mass_y(empty_mass_kg, cargo_mass_kg), 0.0)
 	_cargo_offset = Vector3.ZERO
 	sleeping = false
 	_update_cargo_visual()
+
+func _add_detailed_cargo(mesh: Mesh, material: Material, at: Vector3, rotation_value: Vector3 = Vector3.ZERO, scale_value: Vector3 = Vector3.ONE) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.mesh = mesh
+	instance.material_override = material
+	instance.position = at
+	instance.rotation = rotation_value
+	instance.scale = scale_value
+	cargo_visual_root.add_child(instance)
+	return instance
+
+func _build_box_cargo(load_ratio: float) -> void:
+	var crate_material := _trailer_material(Color(0.48, 0.31, 0.16), 0.88, 0.0)
+	var frame_material := _trailer_material(Color(0.12, 0.13, 0.14), 0.72, 0.28)
+	var count := clampi(int(ceil(cargo_mass_kg / 2800.0)), 1, 12)
+	var layer_count := 2 if load_ratio > 0.42 else 1
+	var per_layer := int(ceil(float(count) / float(layer_count)))
+	for index in range(count):
+		var layer := index / per_layer
+		var slot := index % per_layer
+		var columns := mini(3, per_layer)
+		var rows := int(ceil(float(per_layer) / float(columns)))
+		var column := slot % columns
+		var row := int(slot / columns)
+		var x := (float(column) - float(columns - 1) * 0.5) * 0.76
+		var z := (float(row) - float(rows - 1) * 0.5) * 1.48
+		var crate := BoxMesh.new()
+		crate.size = Vector3(0.70, 0.62, 1.34)
+		var y := 1.27 + float(layer) * 0.66
+		_add_detailed_cargo(crate, crate_material, Vector3(x, y, z))
+		for band_side in [-1.0, 1.0]:
+			var band := BoxMesh.new()
+			band.size = Vector3(0.045, 0.64, 1.38)
+			_add_detailed_cargo(band, frame_material, Vector3(x + band_side * 0.30, y, z))
+		var top_band := BoxMesh.new()
+		top_band.size = Vector3(0.72, 0.045, 1.36)
+		_add_detailed_cargo(top_band, frame_material, Vector3(x, y + 0.31, z))
+
+func _build_bag_cargo(load_ratio: float) -> void:
+	var bag_material := _trailer_material(Color(0.68, 0.61, 0.43), 0.96, 0.0)
+	var tie_material := _trailer_material(Color(0.26, 0.20, 0.13), 0.88, 0.0)
+	var count := clampi(int(ceil(cargo_mass_kg / 1800.0)), 2, 18)
+	for index in range(count):
+		var layer := index / 9
+		var slot := index % 9
+		var x := (float(slot % 3) - 1.0) * 0.72
+		var z := (float(int(slot / 3)) - 1.0) * 1.12
+		var bag := SphereMesh.new()
+		bag.radius = 0.43
+		bag.height = 0.62
+		_add_detailed_cargo(bag, bag_material, Vector3(x, 1.25 + float(layer) * 0.64, z), Vector3.ZERO, Vector3(1.0, 0.78, 1.45))
+		var tie := BoxMesh.new()
+		tie.size = Vector3(0.06, 0.58, 0.06)
+		_add_detailed_cargo(tie, tie_material, Vector3(x, 1.25 + float(layer) * 0.64, z))
+		
+func _build_steel_coil_cargo() -> void:
+	var steel_material := _trailer_material(Color(0.34, 0.39, 0.43), 0.32, 0.86)
+	var inner_material := _trailer_material(Color(0.055, 0.065, 0.075), 0.58, 0.72)
+	for index in range(3):
+		var coil := CylinderMesh.new()
+		coil.top_radius = 0.58
+		coil.bottom_radius = 0.58
+		coil.height = 0.92
+		coil.radial_segments = 32
+		_add_detailed_cargo(coil, steel_material, Vector3(0.0, 1.53, -2.35 + float(index) * 2.35), Vector3(PI * 0.5, 0.0, 0.0))
+		var core := CylinderMesh.new()
+		core.top_radius = 0.20
+		core.bottom_radius = 0.20
+		core.height = 0.94
+		core.radial_segments = 24
+		_add_detailed_cargo(core, inner_material, Vector3(0.0, 1.53, -2.35 + float(index) * 2.35), Vector3(PI * 0.5, 0.0, 0.0))
+
 
 static func calculate_loaded_center_of_mass_y(empty_mass: float, payload_mass: float, empty_center_y: float = 0.78, payload_center_y: float = 1.65) -> float:
 	var safe_empty := maxf(empty_mass, 0.0) if is_finite(empty_mass) else 0.0
@@ -289,13 +367,22 @@ static func calculate_loaded_center_of_mass_y(empty_mass: float, payload_mass: f
 	return (safe_empty * empty_center_y + safe_payload * payload_center_y) / total
 
 func _update_cargo_visual() -> void:
-	if not is_instance_valid(cargo_visual):
+	if not is_instance_valid(cargo_visual_root):
 		return
-	cargo_visual.visible = cargo_mass_kg > 0.0
+	if is_instance_valid(cargo_visual):
+		cargo_visual.visible = false
+	for child in cargo_visual_root.get_children():
+		child.queue_free()
 	var load_ratio := clampf(cargo_mass_kg / maxf(max_cargo_mass_kg, 1.0), 0.0, 1.0)
-	cargo_visual.scale = Vector3(1.0, 0.35 + load_ratio * 0.65, 1.0)
-	cargo_visual.position.y = 1.0 + load_ratio * 0.65
-	var strap_height := cargo_visual.position.y + 0.82 * cargo_visual.scale.y + 0.045
+	if cargo_mass_kg > 0.0:
+		var normalized_type := cargo_type.to_lower()
+		if normalized_type.contains("steel") or normalized_type.contains("coil"):
+			_build_steel_coil_cargo()
+		elif normalized_type.contains("cement") or normalized_type.contains("food") or normalized_type.contains("farm"):
+			_build_bag_cargo(load_ratio)
+		else:
+			_build_box_cargo(load_ratio)
+	var strap_height := 1.72 + load_ratio * 0.58
 	for strap in cargo_straps:
 		strap.visible = cargo_mass_kg > 0.0
 		strap.position.y = strap_height

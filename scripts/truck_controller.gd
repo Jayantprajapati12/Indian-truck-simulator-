@@ -125,6 +125,8 @@ func _apply_procedural_pbr_paint() -> void:
 			paint.set_shader_parameter("albedo_texture", albedo_map)
 			paint.set_shader_parameter("normal_texture", normal_map)
 			paint.set_shader_parameter("roughness_texture", roughness_map)
+			paint.set_shader_parameter("texture_uv_scale", Vector2(3.0, 2.0))
+			paint.set_shader_parameter("normal_map_strength", 0.72)
 			paint.set_shader_parameter("use_texture_maps", true)
 	for node_path in ["Cabin", "Chassis"]:
 		var panel := get_node_or_null(NodePath(node_path)) as MeshInstance3D
@@ -242,7 +244,8 @@ func _make_tapered_cab_mesh(profile: Dictionary = {}) -> ArrayMesh:
 	const EXPONENT := 3.2
 	var vertices := PackedVector3Array()
 	var indices := PackedInt32Array()
-	for ring in rings:
+	for ring_index in range(rings.size()):
+		var ring: Dictionary = rings[ring_index]
 		var half_height := (float(ring.top) - float(ring.bottom)) * 0.5
 		var centre_y := (float(ring.top) + float(ring.bottom)) * 0.5
 		for segment in range(SEGMENTS):
@@ -263,6 +266,9 @@ func _make_tapered_cab_mesh(profile: Dictionary = {}) -> ArrayMesh:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for index in indices:
+		var ring_index := int(index / SEGMENTS)
+		var segment_index := index % SEGMENTS
+		surface.set_uv(Vector2(float(segment_index) / float(SEGMENTS), float(ring_index) / float(rings.size() - 1)))
 		surface.add_vertex(vertices[index])
 	surface.generate_normals()
 	return surface.commit() as ArrayMesh

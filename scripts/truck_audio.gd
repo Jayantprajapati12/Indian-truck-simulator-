@@ -68,8 +68,7 @@ func set_horn_by_id(horn_id: String) -> bool:
 	var index := horn_ids.find(horn_id)
 	if index < 0:
 		return false
-	var free_ids := ["indian_classic", "punjabi_dual", "desi_air", "temple_bell", "highway_melody"]
-	if not free_ids.has(horn_id) and not Career.owned_accessories.has("horn_" + horn_id):
+	if not Career.equipped_horn_ids.has(horn_id):
 		return false
 	if horn_mode >= 0 and horn_mode < horn_players.size() and horn_mode != index:
 		horn_players[horn_mode].stop()
@@ -89,16 +88,12 @@ func stop_horn() -> void:
 		horn_players[horn_mode].stop()
 
 func cycle_horn() -> String:
-	var free_ids := ["indian_classic", "punjabi_dual", "desi_air", "temple_bell", "highway_melody"]
-	var available: Array[String] = []
-	for horn_id in horn_ids:
-		if free_ids.has(horn_id) or Career.owned_accessories.has("horn_" + horn_id):
-			available.append(horn_id)
-	if available.is_empty():
-		return get_horn_mode_name()
-	var current_id := horn_ids[horn_mode]
-	var next_index := posmod(available.find(current_id) + 1, available.size())
-	set_horn_by_id(available[next_index])
+	var next_slot := posmod(Career.active_horn_slot + 1, 5)
+	for _attempt in range(5):
+		if Career.set_active_horn_slot(next_slot):
+			set_horn_by_id(Career.selected_horn_id)
+			return get_horn_mode_name()
+		next_slot = posmod(next_slot + 1, 5)
 	return get_horn_mode_name()
 
 func get_horn_mode_name() -> String:

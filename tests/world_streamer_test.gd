@@ -64,7 +64,21 @@ func _initialize() -> void:
 	var generated_segment: Node3D = world._create_segment(0)
 	assert(generated_segment.get_node_or_null("TerrainCollision") != null, "Terrain must have a solid collision body so the player cannot fall through off-road")
 	assert(generated_segment.get_node_or_null("TerrainSurfaceSensor") != null, "Off-road terrain must apply its own friction and suspension settings")
+
 	assert(generated_segment.get_node_or_null("Continuous Asphalt carriagewayCollision") != null, "Main road must have solid collision")
+	var bridge_segment: Node3D = world._create_segment(14)
+	assert(bridge_segment.get_node_or_null("Bridge concrete parapet") != null, "Bridge segment must generate concrete safety parapets")
+	assert(bridge_segment.get_node_or_null("Bridge steel top rail") != null, "Bridge segment must generate raised steel guardrails")
+	assert(bridge_segment.get_node_or_null("Bridge gorge water") != null, "Bridge segment must show the gorge beneath the deck")
+	assert(bridge_segment.find_children("Bridge pier", "StaticBody3D", true, false).size() == 6, "Bridge segment must support the deck with six collidable piers")
+	assert(bridge_segment.find_children("Bridge expansion joint", "StaticBody3D", true, false).size() == 0, "Expansion joints must remain visual details rather than collision obstacles")
+	var tunnel_segment: Node3D = world._create_segment(15)
+	assert(tunnel_segment.get_node_or_null("Tunnel left rock wallCollision") != null, "Tunnel must have a collidable left retaining wall")
+	assert(tunnel_segment.get_node_or_null("Tunnel right rock wallCollision") != null, "Tunnel must have a collidable right retaining wall")
+	assert(tunnel_segment.get_node_or_null("Tunnel roof shellCollision") != null, "Tunnel roof must have collision above vehicle clearance")
+	assert(tunnel_segment.get_node_or_null("Tunnel inner ceiling") != null, "Tunnel must include an interior ceiling surface")
+	assert(tunnel_segment.find_children("Tunnel ceiling lamp", "MeshInstance3D", true, false).size() == 6, "Tunnel must include regularly spaced ceiling lamps")
+
 
 	var pothole_segment := Node3D.new()
 	pothole_segment.name = "PotholePhysicsTestSegment"

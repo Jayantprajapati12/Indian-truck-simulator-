@@ -7,6 +7,8 @@ func _initialize() -> void:
 	assert(cross_options.has("STRAIGHT") and cross_options.has("LEFT") and cross_options.has("RIGHT"), "Crossroads must expose straight and both side choices")
 	var graph: Dictionary = world_script.build_route_graph(0, 18, 0)
 	assert(graph.nodes.has("branch_1_left") and graph.nodes.has("branch_1_right"), "Four-way crossroads must expose both left and right branch nodes")
+	assert(graph.edges.any(func(edge): return str(edge.get("from", "")) == "branch_1_left" and str(edge.get("to", "")) == "main_2"), "Left crossroad branch must rejoin the next corridor segment")
+	assert(graph.edges.any(func(edge): return str(edge.get("from", "")) == "branch_1_right" and str(edge.get("to", "")) == "main_2"), "Right crossroad branch must rejoin the next corridor segment")
 	assert(graph.nodes.has("branch_7_"+world_script.get_junction_branch_side(7).to_lower()), "T-junction must expose its deterministic single side branch")
 	var route_path: Array = world_script.find_route_path(graph, "main_0", "main_3")
 	assert(route_path == ["main_0", "main_1", "main_2", "main_3"], "Route search must return the shortest forward corridor path")

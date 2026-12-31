@@ -105,10 +105,10 @@ This is the single stable register. There are **9 major workstreams still remain
 **Acceptance:** career systems form a consistent offline progression loop; costs, ownership, jobs and save data remain consistent.
 
 ### 9. Settings, UI, accessibility and save experience
-**Current state:** graphics presets, audio volume, UI scale, control remapping, reset, mini-map and versioned local saves exist. Runtime visual validation is outstanding.
+**Current state:** graphics presets, audio volume, UI scale, control remapping, reset, mini-map and versioned local saves exist. Runtime visual validation is outstanding. Settings source hardening is now in progress: malformed setting types fall back safely, restored controls are restricted to existing actions and supported event classes, and a reset-to-defaults UI action is available.
 
 **Remaining tasks**
-- Audit settings input validation, persistence, defaults and invalid/corrupt save handling.
+- [IN PROGRESS] Audit settings input validation, persistence, defaults and invalid/corrupt save handling; harden typed settings and restored input events; add reset-to-defaults UI.
 - Verify touch-control layout, scaling, readability and safe-area behaviour on phones.
 - Improve menu/HUD consistency, accessibility and control feedback.
 - Check save migrations, interrupted saves and backward compatibility.

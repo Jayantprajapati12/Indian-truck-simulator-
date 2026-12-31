@@ -48,6 +48,14 @@ func set_night_mode(enabled: bool) -> void:
 func set_weather_wetness(value: float) -> void:
 	weather_wetness = clampf(value, 0.0, 1.0)
 	_update_road_weather_materials()
+	var puddles_active := weather_wetness > 0.5
+	for puddle in get_tree().get_nodes_in_group("rain_puddles"):
+		if is_instance_valid(puddle):
+			puddle.visible = puddles_active
+			var sensor := puddle.get_node_or_null("PuddleSurfaceSensor") as Area3D
+			if sensor != null:
+				sensor.monitoring = puddles_active
+				sensor.monitorable = puddles_active
 
 func set_snow_cover(value: float) -> void:
 	snow_cover = clampf(value, 0.0, 1.0)
@@ -257,6 +265,22 @@ func _add_rain_puddles(root: Node3D, rng: RandomNumberGenerator) -> void:
 		puddle.add_to_group("rain_puddles")
 		puddle.visible = weather_wetness > 0.5
 		root.add_child(puddle)
+		var sensor := Area3D.new()
+		sensor.name = "PuddleSurfaceSensor"
+		sensor.position = puddle.position + Vector3(0.0, 0.48, 0.0)
+		sensor.collision_layer = 0
+		sensor.collision_mask = 1
+		sensor.monitoring = weather_wetness > 0.5
+		sensor.monitorable = weather_wetness > 0.5
+		var sensor_shape_node := CollisionShape3D.new()
+		var sensor_shape := BoxShape3D.new()
+		sensor_shape.size = Vector3(puddle_mesh.size.x, 1.0, puddle_mesh.size.y)
+		sensor_shape_node.shape = sensor_shape
+		sensor.add_child(sensor_shape_node)
+		var contact_id := sensor.get_instance_id()
+		sensor.body_entered.connect(_on_surface_body_entered.bind("Puddle water", 0.92, 0.88, contact_id))
+		sensor.body_exited.connect(_on_surface_body_exited.bind(contact_id))
+		puddle.add_child(sensor)
 
 func _add_roadwork_scene(root: Node3D, detour_side: float) -> void:
 	_add_sign(root, "आगे सड़क खुदी है / ROAD WORK", Vector3(-9.0, 2.5, -35.0))

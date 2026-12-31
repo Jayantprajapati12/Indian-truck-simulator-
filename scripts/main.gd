@@ -81,6 +81,9 @@ var settings_quality: OptionButton
 var settings_fps: OptionButton
 var steering_pad: PanelContainer
 var steering_touch_id := -1
+var steering_touch_last_angle := 0.0
+var steering_touch_axis := 0.0
+var steering_wheel_label: Label
 var mini_map: TruckMiniMap
 var pause_panel: PanelContainer
 var pause_button: Button
@@ -1339,6 +1342,7 @@ func _build_mobile_controls() -> void:
 		button.pressed.connect(callback)
 		grid.add_child(button)
 
+	add_more_button.call("CAMERA", "केबिन और बाहरी कैमरा बदलें", _toggle_camera_view)
 	add_more_button.call("D/R", "आगे या रिवर्स दिशा", _toggle_direction)
 	add_more_button.call("AUTO/M", "ऑटो या मैनुअल गियर", _toggle_transmission_mode)
 	add_more_button.call("GEAR +", "गियर बढ़ाएँ", func(): truck.shift_up())
@@ -1432,13 +1436,13 @@ func _build_virtual_steering(root: Control) -> void:
 	steering_pad.size = Vector2(105, 105)
 	steering_pad.add_theme_stylebox_override("panel", _panel_style())
 	steering_pad.mouse_filter = Control.MOUSE_FILTER_STOP
-	var wheel_label := Label.new()
-	wheel_label.text = "◉"
-	wheel_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	wheel_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	wheel_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	wheel_label.add_theme_font_size_override("font_size", 66)
-	steering_pad.add_child(wheel_label)
+	steering_wheel_label = Label.new()
+	steering_wheel_label.text = "◉"
+	steering_wheel_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	steering_wheel_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	steering_wheel_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	steering_wheel_label.add_theme_font_size_override("font_size", 66)
+	steering_pad.add_child(steering_wheel_label)
 	steering_pad.gui_input.connect(_on_steering_pad_input)
 	root.add_child(steering_pad)
 
@@ -1447,32 +1451,51 @@ func _on_steering_pad_input(event: InputEvent) -> void:
 		var touch := event as InputEventScreenTouch
 		if touch.pressed:
 			steering_touch_id = touch.index
-			_set_virtual_steering(touch.position.x)
+			steering_touch_last_angle = _steering_pointer_angle(touch.position)
+			steering_touch_axis = 0.0
+			_set_virtual_steering_axis(steering_touch_axis)
 		elif touch.index == steering_touch_id:
 			steering_touch_id = -1
-			_set_virtual_steering(0.0)
+			steering_touch_axis = 0.0
+			_set_virtual_steering_axis(0.0)
 	elif event is InputEventScreenDrag:
 		var drag := event as InputEventScreenDrag
 		if drag.index == steering_touch_id:
-			_set_virtual_steering(drag.position.x)
+			var angle := _steering_pointer_angle(drag.position)
+			var angle_delta := wrapf(angle - steering_touch_last_angle, -PI, PI)
+			steering_touch_axis = clampf(steering_touch_axis + angle_delta * 0.68, -1.0, 1.0)
+			steering_touch_last_angle = angle
+			_set_virtual_steering_axis(steering_touch_axis)
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
-			_set_virtual_steering(event.position.x)
+			steering_touch_last_angle = _steering_pointer_angle(event.position)
+			steering_touch_axis = 0.0
+			_set_virtual_steering_axis(0.0)
 		else:
-			_set_virtual_steering(0.0)
+			steering_touch_axis = 0.0
+			_set_virtual_steering_axis(0.0)
 	elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-		_set_virtual_steering(event.position.x)
+		var angle := _steering_pointer_angle(event.position)
+		var angle_delta := wrapf(angle - steering_touch_last_angle, -PI, PI)
+		steering_touch_axis = clampf(steering_touch_axis + angle_delta * 0.68, -1.0, 1.0)
+		steering_touch_last_angle = angle
+		_set_virtual_steering_axis(steering_touch_axis)
 
-func _set_virtual_steering(local_x: float) -> void:
-	if not is_instance_valid(steering_pad):
-		return
-	var axis := clampf((local_x - steering_pad.size.x * 0.5) / (steering_pad.size.x * 0.5), -1.0, 1.0)
+func _steering_pointer_angle(point: Vector2) -> float:
+	var centre := steering_pad.size * 0.5
+	return atan2(point.y - centre.y, point.x - centre.x)
+
+func _set_virtual_steering_axis(axis_value: float) -> void:
+	var axis := clampf(axis_value, -1.0, 1.0)
 	Input.action_release("steer_left")
 	Input.action_release("steer_right")
 	if axis < -0.12:
 		Input.action_press("steer_left", absf(axis))
 	elif axis > 0.12:
 		Input.action_press("steer_right", axis)
+	if is_instance_valid(steering_wheel_label):
+		steering_wheel_label.rotation_degrees = -axis * 150.0
+
 
 func _apply_control_icon(button: Button, caption: String) -> void:
 	var icon_paths := {
@@ -2093,15 +2116,20 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("cycle_weather"):
 		_cycle_weather()
 	if Input.is_action_just_pressed("toggle_camera"):
-		cabin_camera = not cabin_camera
-		camera.position = Vector3(0, 2.1, -0.35) if cabin_camera else Vector3(0, 5.2, 10.5)
-		camera.rotation_degrees = Vector3(-2, 0, 0) if cabin_camera else Vector3(-19, 0, 0)
-		var cabin_shell := truck.get_node_or_null("Cabin") as MeshInstance3D
-		var cabin_interior := truck.get_node_or_null("CabinInterior") as Node3D
-		if cabin_shell != null:
-			cabin_shell.visible = not cabin_camera
-		if cabin_interior != null:
-			cabin_interior.visible = cabin_camera
+		_toggle_camera_view()
+
+func _toggle_camera_view() -> void:
+	if not is_instance_valid(camera) or not is_instance_valid(truck):
+		return
+	cabin_camera = not cabin_camera
+	camera.position = Vector3(0, 2.1, -0.35) if cabin_camera else Vector3(0, 5.2, 10.5)
+	camera.rotation_degrees = Vector3(-2, 0, 0) if cabin_camera else Vector3(-19, 0, 0)
+	var cabin_shell := truck.get_node_or_null("Cabin") as MeshInstance3D
+	var cabin_interior := truck.get_node_or_null("CabinInterior") as Node3D
+	if cabin_shell != null:
+		cabin_shell.visible = not cabin_camera
+	if cabin_interior != null:
+		cabin_interior.visible = cabin_camera
 
 func _get_next_road_instruction() -> String:
 	# The streamed prototype contains a repeating T-junction pattern every ten

@@ -97,7 +97,7 @@ func _initialize() -> void:
 	var all_wheel_load_fraction := combined_front_left + combined_front_right + combined_rear_left + combined_rear_right
 	assert(is_equal_approx(all_wheel_load_fraction, 1.0), "Four independent wheel support fractions must conserve total trailer normal load during combined braking and cornering")
 	assert(combined_front_left > combined_front_right and combined_rear_left > combined_rear_right, "Combined rightward cornering must consistently load the left wheel on both axles")
-	assert(minf(combined_front_left, combined_front_right, combined_rear_left, combined_rear_right) >= 0.0, "Combined dynamic wheel support must never become negative")
+	assert(minf(minf(combined_front_left, combined_front_right), minf(combined_rear_left, combined_rear_right)) >= 0.0, "Combined dynamic wheel support must never become negative")
 	var extreme_left_load := trailer_script.calculate_dynamic_wheel_load_fraction(0.0, -2.0, 2.0, 0.0, 1000.0, 4.0, 0.2, true, true)
 	var extreme_right_load := trailer_script.calculate_dynamic_wheel_load_fraction(0.0, -2.0, 2.0, 0.0, 1000.0, 4.0, 0.2, true, false)
 	assert(is_equal_approx(extreme_left_load, 0.45) and is_equal_approx(extreme_right_load, 0.05), "Extreme cornering must clamp wheel load transfer without creating negative support")

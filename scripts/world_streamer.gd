@@ -105,6 +105,20 @@ func set_route_profile(seed_value: int) -> void:
 static func get_route_profile_index(segment_index: int, route_offset: int) -> int:
 	return segment_index + posmod(route_offset, 18)
 
+static func is_crossroad_profile(profile_index: int) -> bool:
+	var normalized := posmod(profile_index, 18)
+	return normalized == 1 or normalized == 16
+
+static func is_t_junction_profile(profile_index: int) -> bool:
+	return not is_crossroad_profile(profile_index) and posmod(profile_index, 10) == 7
+
+static func get_junction_kind(profile_index: int) -> String:
+	if is_crossroad_profile(profile_index):
+		return "CROSSROAD"
+	if is_t_junction_profile(profile_index):
+		return "T_JUNCTION"
+	return "NONE"
+
 func _process(_delta: float) -> void:
 	if is_instance_valid(player):
 		_update_chunks(false)

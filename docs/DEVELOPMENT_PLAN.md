@@ -74,8 +74,8 @@
 5. Build navigable road network and route guidance: real junctions, city streets, village links, weighbridges, depots, dhabas, NPC route choices and destination triggers. Toll plaza visuals and a one-time crossing fee are implemented, and city weighbridges check cargo against the selected truck's payload capacity. Full road-network navigation remains outstanding.
 6. Add weather depth: current rain/fog, wet-road visuals and wipers are prototypes; add puddle physics, more detailed tyre spray, changing visibility, weather transitions and water interaction.
 7. Add mountain/ghat roads, elevation, curves, bridges, tunnels, drainage, roadworks and roadside details.
-8. Complete career gameplay: truck purchase/sale, accessory customization, cargo selection/loading, driver assignment, parallel hired-driver trips, service-centre location requirements, repair and operating expenses. Paid fuel-station refuelling is now present.
-9. Add save migration/versioning, settings, graphics quality options, control remapping and accessibility.
+8. Complete career gameplay: accessory customization, cargo selection/loading, driver assignment, parallel hired-driver trips, service-centre location requirements, repair and operating expenses. Truck resale API and a confirmation-based garage sale interface are now present; paid fuel-station refuelling is also implemented.
+9. Complete save migration/versioning and accessibility. Graphics quality, FPS, volume, UI-scale and in-game keyboard remapping/reset controls are now present; settings runtime validation remains outstanding.
 10. Profile frame time, memory and chunk generation on the target Android phone; optimize before increasing world density.
 
 ## Known limitations

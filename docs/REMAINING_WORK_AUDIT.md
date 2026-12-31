@@ -55,7 +55,7 @@ This audit consolidates requirements recoverable from project conversations and 
 
 
 ### Direction-relative traffic recycling
-- `scripts/main.gd`: traffic pool recycling now projects each vehicle's player-relative position onto that vehicle's sanitized travel direction. Recycled vehicles spawn ahead along their own direction with a direction-relative lateral offset, rather than assuming the world Z axis.
+- `scripts/main.gd`: traffic pool recycling now projects vehicle positions onto the player's horizontal driving direction, preserving the original near-rear / far-forward corridor for both same-direction and oncoming traffic. Recycled vehicles spawn ahead along the player's road corridor, retain their existing travel direction, and receive a lane offset relative to that direction.
 - `scripts/traffic_vehicle.gd`: `should_recycle_traffic` now accepts signed forward-axis distance, rejects non-finite input, and preserves the existing 155 m rear / 920 m forward corridor limits.
 - `tests/traffic_vehicle_test.gd`: added assertions for passed-behind, too-far-ahead, in-corridor and invalid-distance cases.
 - Validation status: assertions were added but not executed; no build or CI was run.

@@ -4,6 +4,7 @@ const TRUCK_SCENE := preload("res://scenes/truck.tscn")
 const TRAILER_SCENE := preload("res://scenes/trailer.tscn")
 const ROAD_LENGTH := 900.0
 const WORLD_STREAMER_SCRIPT := preload("res://scripts/world_streamer.gd")
+const UI_THEME := preload("res://scripts/ui_theme.gd")
 const MINI_MAP_SCRIPT := preload("res://scripts/truck_minimap.gd")
 
 var truck: TruckController
@@ -121,6 +122,7 @@ var game_paused := false
 const AUTOSAVE_INTERVAL := 5.0
 
 func _ready() -> void:
+	get_tree().root.theme = UI_THEME.create_theme()
 	_setup_input()
 	_build_environment()
 	_spawn_truck()
@@ -1487,10 +1489,10 @@ func _build_hud() -> void:
 	panel.add_child(column)
 	var title := Label.new()
 	title.text = "INDIAN TRUCK SIMULATOR"
-	title.add_theme_font_size_override("font_size", 15)
+	title.add_theme_font_size_override("font_size", UI_THEME.FONT_CAPTION)
 	column.add_child(title)
 	speed_label = Label.new()
-	speed_label.add_theme_font_size_override("font_size", 23)
+	speed_label.add_theme_font_size_override("font_size", UI_THEME.FONT_SECTION)
 	column.add_child(speed_label)
 	status_label = Label.new()
 	status_label.text = "GEAR: 1  |  DAY"
@@ -1587,7 +1589,7 @@ func _build_pause_and_minimap_ui() -> void:
 	var heading := Label.new()
 	heading.text = "GAME PAUSED"
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	heading.add_theme_font_size_override("font_size", 22)
+	heading.add_theme_font_size_override("font_size", UI_THEME.FONT_SECTION)
 	menu.add_child(heading)
 	var hint := Label.new()
 	hint.text = "आपकी ड्राइविंग स्थिति सुरक्षित की गई है।"
@@ -1746,7 +1748,7 @@ func _make_hold(root: Control, caption: String, offset: Vector2, button_size: Ve
 	_apply_control_icon(button, caption)
 	button.custom_minimum_size = button_size
 	button.size = button_size
-	button.add_theme_font_size_override("font_size", 14)
+	button.add_theme_font_size_override("font_size", UI_THEME.FONT_CAPTION)
 	button.modulate = Color(1, 1, 1, 0.86)
 	button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT if right_side else Control.PRESET_BOTTOM_LEFT)
 	button.position = offset
@@ -1916,7 +1918,7 @@ func _make_action_button_right(root: Control, caption: String, offset: Vector2, 
 	_apply_control_icon(button, caption)
 	button.custom_minimum_size = button_size
 	button.size = button_size
-	button.add_theme_font_size_override("font_size", 10)
+	button.add_theme_font_size_override("font_size", UI_THEME.FONT_MICRO)
 	button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	button.position = offset
 	button.pressed.connect(callback)
@@ -1937,7 +1939,7 @@ func _build_job_board_panel(layer: CanvasLayer) -> void:
 	job_board_panel.add_child(outer)
 	var heading := Label.new()
 	heading.text = "AVAILABLE DELIVERY CONTRACTS"
-	heading.add_theme_font_size_override("font_size", 16)
+	heading.add_theme_font_size_override("font_size", UI_THEME.FONT_BODY)
 	outer.add_child(heading)
 	var note := Label.new()
 	note.text = "Choose one of up to 8 loads within this truck's capacity. Earnings stay hidden until delivery."
@@ -2004,7 +2006,7 @@ func _make_action_button(root: Control, caption: String, offset: Vector2, button
 	_apply_control_icon(button, caption)
 	button.custom_minimum_size = button_size
 	button.size = button_size
-	button.add_theme_font_size_override("font_size", 11)
+	button.add_theme_font_size_override("font_size", UI_THEME.FONT_MICRO)
 	button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	button.position = offset
 	button.pressed.connect(callback)

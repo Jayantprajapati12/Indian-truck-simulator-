@@ -1330,6 +1330,16 @@ func _check_rollover(delta: float) -> void:
 static func can_start_crane_recovery(balance: int, fee: int, trailer_is_attached: bool, rollover_ready: bool, already_recovering: bool) -> bool:
 	return fee >= 0 and balance >= fee and not trailer_is_attached and rollover_ready and not already_recovering
 
+static func calculate_crane_recovery_pose(position: Vector3, yaw: float, lift_height: float = 0.65) -> Dictionary:
+	if not position.is_finite() or not is_finite(yaw):
+		return {"position": Vector3.ZERO, "rotation": Vector3.ZERO, "valid": false}
+	var safe_lift := clampf(lift_height, 0.25, 2.0) if is_finite(lift_height) else 0.65
+	return {
+		"position": position + Vector3.UP * safe_lift,
+		"rotation": Vector3(0.0, yaw, 0.0),
+		"valid": true
+	}
+
 func _recover_truck_with_crane() -> void:
 	const RECOVERY_FEE := 5000
 	if not can_start_crane_recovery(Career.balance, RECOVERY_FEE, trailer_attached, rollover_elapsed >= 1.0, recovery_in_progress):
@@ -1379,7 +1389,20 @@ func _recover_truck_with_crane() -> void:
 	hook.material_override = _mat(Color(0.18,0.18,0.18))
 	crane.add_child(hook)
 	var original_position := truck.global_position
-	var upright_rotation := Vector3(0.0, truck.global_rotation.y, 0.0)
+	var recovery_pose := calculate_crane_recovery_pose(original_position, truck.global_rotation.y, 0.65)
+	if not bool(recovery_pose.get("valid", false)):
+		truck.freeze = false
+		truck.controls_enabled = true
+		recovery_in_progress = false
+		if is_instance_valid(crane):
+			crane.queue_free()
+		if is_instance_valid(recovery_button):
+			recovery_button.disabled = false
+			recovery_button.text = "🚧 CRANE RECOVERY  |  ₹5,000"
+		dialogue_label.text = "रिकवरी स्थान अमान्य है। सुरक्षित जगह पर दोबारा प्रयास करें।"
+		return
+	var safe_recovery_position: Vector3 = recovery_pose.position
+	var upright_rotation: Vector3 = recovery_pose.rotation
 	var tween := create_tween()
 	tween.set_trans(Tween.TRANS_SINE)
 	tween.set_ease(Tween.EASE_IN_OUT)
@@ -1391,7 +1414,7 @@ func _recover_truck_with_crane() -> void:
 	tween.tween_property(hook, "position:y", 0.0, 1.2)
 	tween.parallel().tween_property(cable, "scale:y", 1.0, 1.2)
 	await tween.finished
-	truck.global_position = original_position + Vector3(0.0, 0.65, 0.0)
+	truck.global_position = safe_recovery_position
 	truck.global_rotation = upright_rotation
 	truck.linear_velocity = Vector3.ZERO
 	truck.angular_velocity = Vector3.ZERO

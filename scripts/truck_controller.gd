@@ -91,6 +91,7 @@ func _ready() -> void:
 	_apply_rounded_body_meshes()
 	_build_truck_detail_meshes()
 	_apply_procedural_pbr_paint()
+	_rebuild_suspension_hardware()
 
 # Procedural 3D detail pass. These are real MeshInstance3D objects, not 2D sprites.
 # Keep the geometry deliberately lightweight for Android; replace with authored
@@ -228,6 +229,52 @@ func _make_tapered_cab_mesh(profile: Dictionary = {}) -> ArrayMesh:
 		surface.add_vertex(vertices[index])
 	surface.generate_normals()
 	return surface.commit() as ArrayMesh
+
+func _rebuild_suspension_hardware() -> void:
+	var previous := get_node_or_null("SuspensionHardware")
+	if previous != null:
+		previous.queue_free()
+	var hardware := Node3D.new()
+	hardware.name = "SuspensionHardware"
+	add_child(hardware)
+	var steel := _visual_material(Color(0.16, 0.18, 0.20), 0.72, 0.68)
+	var spring_steel := _visual_material(Color(0.38, 0.42, 0.45), 0.34, 0.82)
+	for wheel in _wheel_nodes:
+		if wheel.position.x > 0.0:
+			continue
+		var axle_z := wheel.position.z
+		for side in [-1.0, 1.0]:
+			var leaf := BoxMesh.new()
+			leaf.size = Vector3(0.13, 0.085, 1.58 if axle_z > 0.0 else 1.20)
+			var leaf_node := MeshInstance3D.new()
+			leaf_node.name = "LeafSpring_%s_%s" % [str(side), str(axle_z)]
+			leaf_node.mesh = leaf
+			leaf_node.position = Vector3(side * 0.78, 0.31, axle_z)
+			leaf_node.material_override = steel
+			hardware.add_child(leaf_node)
+			var shock_mesh := CylinderMesh.new()
+			shock_mesh.top_radius = 0.065
+			shock_mesh.bottom_radius = 0.085
+			shock_mesh.height = 0.48
+			shock_mesh.radial_segments = 12
+			var shock := MeshInstance3D.new()
+			shock.name = "SuspensionDamper_%s_%s" % [str(side), str(axle_z)]
+			shock.mesh = shock_mesh
+			shock.position = Vector3(side * 0.72, 0.62, axle_z)
+			shock.material_override = spring_steel
+			hardware.add_child(shock)
+			var coil_mesh := TorusMesh.new()
+			coil_mesh.inner_radius = 0.085
+			coil_mesh.outer_radius = 0.13
+			coil_mesh.rings = 8
+			coil_mesh.ring_segments = 8
+			var coil := MeshInstance3D.new()
+			coil.name = "SuspensionCoil_%s_%s" % [str(side), str(axle_z)]
+			coil.mesh = coil_mesh
+			coil.rotation.x = PI * 0.5
+			coil.position = Vector3(side * 0.72, 0.62, axle_z)
+			coil.material_override = spring_steel
+			hardware.add_child(coil)
 
 func _apply_rounded_body_meshes() -> void:
 	var cabin := get_node_or_null("Cabin") as MeshInstance3D
@@ -1022,6 +1069,7 @@ func _apply_truck_visual_profile(profile: Dictionary) -> void:
 	var chassis_paint := _visual_material(Color.from_hsv(hue, 0.42, 0.30), 0.82, 0.42)
 	if chassis != null:
 		chassis.material_override = chassis_paint
+	_rebuild_suspension_hardware()
 
 func apply_distance_wear(distance_m: float) -> void:
 	if distance_m <= 0.0:

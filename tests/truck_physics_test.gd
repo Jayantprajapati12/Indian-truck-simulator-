@@ -28,6 +28,8 @@ func _initialize() -> void:
 	truck._add_visual_rear_dual_tyre(visual_wheel, rubber_material, -1.0)
 	assert(visual_wheel.get_node_or_null("OuterDualTyre") != null, "Rear heavy-truck wheels must have an outer dual tyre visual")
 	assert(visual_wheel.get_node_or_null("OuterDualTread_Batched") != null, "Outer dual tyre tread must also use a batched mesh")
+	assert(visual_wheel.get_node_or_null("OuterDualRim") != null and visual_wheel.get_node_or_null("OuterDualRimRing") != null, "Outer dual tyre must include a metal rim and outer ring")
+	assert(visual_wheel.find_children("OuterDualLug_*", "MeshInstance3D", true, false).size() == 8, "Outer dual rim must include eight lug details")
 	var truck = truck_script.new()
 	var indian_cab: ArrayMesh = truck._make_tapered_cab_mesh({"region":"India"})
 	var european_cab: ArrayMesh = truck._make_tapered_cab_mesh({"region":"Europe"})

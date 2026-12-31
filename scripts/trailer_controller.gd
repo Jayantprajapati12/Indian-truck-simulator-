@@ -350,7 +350,7 @@ func load_cargo(weight_kg: float, load_type: String = "General cargo", payload_c
 	cargo_center_of_mass_z = sanitize_trailer_value(payload_center_z, 0.0, -1.5, 1.5)
 	mass = empty_mass_kg + cargo_mass_kg
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
-	center_of_mass = Vector3(0.0, calculate_loaded_center_of_mass_y(empty_mass_kg, cargo_mass_kg), 0.0)
+	center_of_mass = Vector3(0.0, calculate_loaded_center_of_mass_y(empty_mass_kg, cargo_mass_kg), calculate_loaded_center_of_mass_z(empty_mass_kg, cargo_mass_kg, cargo_center_of_mass_z))
 	_cargo_offset = Vector3.ZERO
 	sleeping = false
 	_update_cargo_visual()

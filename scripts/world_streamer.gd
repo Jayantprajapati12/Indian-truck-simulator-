@@ -435,12 +435,21 @@ func _apply_segment_grade(root: Node3D, index: int, road_width: float) -> void:
 	if grade == Vector2.ZERO:
 		return
 	var road := root.get_node_or_null("Continuous %s carriageway" % str(_surface_for(index)["name"])) as MeshInstance3D
-	if road == null:
-		return
-	road.rotation = Vector3(deg_to_rad(grade.x), 0.0, deg_to_rad(grade.y))
-	var collision := root.get_node_or_null("Continuous %s carriagewayCollision" % str(_surface_for(index)["name"])) as StaticBody3D
-	if collision != null:
-		collision.rotation = road.rotation
+	var road_rotation := Vector3(deg_to_rad(grade.x), 0.0, deg_to_rad(grade.y))
+	if road != null:
+		road.rotation = road_rotation
+		var collision := root.get_node_or_null("Continuous %s carriagewayCollision" % str(_surface_for(index)["name"])) as StaticBody3D
+		if collision != null:
+			collision.rotation = road_rotation
+	else:
+		var rough_slabs := root.find_children("Rough road slab", "MeshInstance3D", true, false)
+		if rough_slabs.is_empty():
+			return
+		for slab in rough_slabs:
+			slab.rotation = road_rotation
+			var slab_collision := root.get_node_or_null("%sCollision" % slab.name) as StaticBody3D
+			if slab_collision != null:
+				slab_collision.rotation = road_rotation
 	var sensor := root.get_node_or_null("RoadSurfaceSensor") as Area3D
 	if sensor != null:
 		sensor.rotation = road.rotation

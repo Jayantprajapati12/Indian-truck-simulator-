@@ -815,6 +815,25 @@ static func is_dust_emission_surface(surface_name: String) -> bool:
 static func is_mud_splash_surface(surface_name: String) -> bool:
 	return surface_name == "Wet mud"
 
+static func get_dust_surface_factor(surface_name: String) -> float:
+	match surface_name:
+		"Kachha dirt", "Temporary farm dirt":
+			return 1.0
+		"Kachha gravel", "Loose gravel":
+			return 0.72
+		"Pothole":
+			return 0.45
+		_:
+			return 0.0
+
+static func calculate_dust_strength(speed_kmh: float, wetness: float, surface_factor: float) -> float:
+	var safe_speed := clampf(absf(speed_kmh) if is_finite(speed_kmh) else 0.0, 0.0, 160.0)
+	var safe_wetness := clampf(wetness if is_finite(wetness) else 0.0, 0.0, 1.0)
+	var safe_surface := clampf(surface_factor if is_finite(surface_factor) else 0.0, 0.0, 1.0)
+	var speed_factor := clampf((safe_speed - 3.0) / 32.0, 0.0, 1.0)
+	return clampf(speed_factor * (1.0 - safe_wetness * 0.92) * safe_surface, 0.0, 1.0)
+
+
 static func get_water_spray_surface_factor(surface_name: String) -> float:
 	match surface_name:
 		"Flooded road":
@@ -1242,10 +1261,12 @@ func _update_vehicle_effects(delta: float) -> void:
 		var throttle := Input.get_action_strength("accelerate") if truck.controls_enabled else 0.0
 		exhaust_particles.amount = 14 + int(throttle * 28.0 + load_ratio * 12.0)
 		exhaust_particles.emitting = truck.engine_running
-	var dusty_surface := is_dust_emission_surface(truck.road_surface_name)
+	var dust_strength := calculate_dust_strength(absf(truck.current_speed_kmh), current_weather_wetness, get_dust_surface_factor(truck.road_surface_name))
 	if is_instance_valid(dust_particles):
-		dust_particles.emitting = dusty_surface and weather_state != "RAIN" and absf(truck.current_speed_kmh) > 3.0
-		dust_particles.amount = clampi(int(absf(truck.current_speed_kmh) * 0.7), GameSettings.quality_int(8, 14, 20, 28), GameSettings.quality_int(16, 30, 46, 64))
+		dust_particles.emitting = dust_strength > 0.04
+		var dust_min := GameSettings.quality_int(8, 14, 20, 28)
+		var dust_max := GameSettings.quality_int(16, 30, 46, 64)
+		dust_particles.amount = clampi(int(round(lerpf(float(dust_min), float(dust_max), dust_strength))), dust_min, dust_max)
 	_update_mud_accumulation(delta)
 	var surface_spray_factor := get_water_spray_surface_factor(truck.road_surface_name)
 	var rain_factor := current_weather_wetness if weather_state == "RAIN" else 0.0

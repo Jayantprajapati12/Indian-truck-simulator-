@@ -340,11 +340,30 @@ func _build_truck_detail_meshes() -> void:
 	_add_visual_box(details, "RightSideGlass", Vector3(1.015, 2.20, -1.02), Vector3(0.065, 0.70, 1.20), glass)
 	_add_visual_box(details, "RearCabGlass", Vector3(0, 2.20, -0.16), Vector3(1.55, 0.62, 0.06), glass)
 
+	# Windscreen framing and split glass panels add depth to the cab front.
+	_add_visual_box(details, "WindscreenUpperSeal", Vector3(0.0, 2.605, -1.975), Vector3(1.78, 0.055, 0.055), dark_metal)
+	_add_visual_box(details, "WindscreenLowerSeal", Vector3(0.0, 1.835, -1.975), Vector3(1.78, 0.055, 0.055), dark_metal)
+	_add_visual_box(details, "WindscreenCentreDivider", Vector3(0.0, 2.22, -2.012), Vector3(0.045, 0.72, 0.045), dark_metal)
+	for side in [-1.0, 1.0]:
+		_add_visual_box(details, "WindscreenSidePillar_%s" % str(side), Vector3(side * 0.89, 2.22, -1.91), Vector3(0.075, 0.80, 0.11), chrome, Vector3(-0.16, 0.0, side * -0.08))
+		_add_visual_box(details, "SideWindowLowerSeal_%s" % str(side), Vector3(side * 1.052, 1.835, -1.02), Vector3(0.055, 0.045, 1.22), dark_metal)
+		_add_visual_box(details, "SideWindowFrontPillar_%s" % str(side), Vector3(side * 1.05, 2.20, -1.62), Vector3(0.055, 0.72, 0.08), chrome)
+		_add_visual_box(details, "SideWindowRearPillar_%s" % str(side), Vector3(side * 1.05, 2.20, -0.43), Vector3(0.055, 0.72, 0.08), chrome)
+
 	# Front fascia, grille slats, bumper and lighting.
 	_add_visual_box(details, "FrontGrille", Vector3(0, 1.08, -1.965), Vector3(1.02, 0.48, 0.07), dark_metal)
 	for slat in range(5):
 		_add_visual_box(details, "GrilleSlat_%d" % slat, Vector3(0, 0.91 + slat * 0.085, -2.012), Vector3(0.94, 0.025, 0.025), chrome)
 	_add_visual_box(details, "FrontBumper", Vector3(0, 0.72, -2.12), Vector3(2.22, 0.22, 0.20), chrome)
+
+	_add_visual_box(details, "GrilleUpperTrim", Vector3(0.0, 1.345, -2.02), Vector3(1.12, 0.045, 0.035), chrome)
+	_add_visual_box(details, "GrilleLowerTrim", Vector3(0.0, 0.815, -2.02), Vector3(1.12, 0.045, 0.035), chrome)
+	for side in [-1.0, 1.0]:
+		_add_visual_box(details, "GrilleSideTrim_%s" % str(side), Vector3(side * 0.54, 1.08, -2.02), Vector3(0.045, 0.55, 0.035), chrome)
+		_add_visual_box(details, "HeadlampHousing_%s" % str(side), Vector3(side * 0.79, 1.23, -2.055), Vector3(0.40, 0.29, 0.07), dark_metal)
+		_add_visual_box(details, "HeadlampLens_%s" % str(side), Vector3(side * 0.79, 1.23, -2.10), Vector3(0.32, 0.21, 0.035), lamp)
+		_add_visual_box(details, "BumperEndCap_%s" % str(side), Vector3(side * 1.12, 0.72, -2.12), Vector3(0.18, 0.25, 0.23), dark_metal)
+		_add_visual_box(details, "BumperCornerMarker_%s" % str(side), Vector3(side * 1.20, 0.76, -2.245), Vector3(0.08, 0.10, 0.025), signal_mat)
 	for side in [-1.0, 1.0]:
 		_add_visual_box(details, "Headlamp_%s" % str(side), Vector3(side * 0.78, 1.22, -2.015), Vector3(0.36, 0.25, 0.075), lamp)
 		_add_visual_box(details, "Indicator_%s" % str(side), Vector3(side * 0.98, 0.99, -2.02), Vector3(0.16, 0.10, 0.06), signal_mat)
@@ -355,6 +374,9 @@ func _build_truck_detail_meshes() -> void:
 	# Door seams/handles and exhaust stack.
 	for side in [-1.0, 1.0]:
 		_add_visual_box(details, "DoorHandle_%s" % str(side), Vector3(side * 1.025, 1.73, -0.48), Vector3(0.035, 0.055, 0.20), chrome)
+		_add_visual_box(details, "DoorFrontSeam_%s" % str(side), Vector3(side * 1.04, 1.30, -1.42), Vector3(0.035, 0.90, 0.035), dark_metal)
+		_add_visual_box(details, "DoorRearSeam_%s" % str(side), Vector3(side * 1.04, 1.30, -0.24), Vector3(0.035, 0.90, 0.035), dark_metal)
+		_add_visual_box(details, "CabLowerSill_%s" % str(side), Vector3(side * 1.04, 0.78, -0.78), Vector3(0.10, 0.09, 1.45), chrome)
 		_add_visual_box(details, "ExhaustStack_%s" % str(side), Vector3(side * 0.88, 1.66, 0.72), Vector3(0.12, 1.45, 0.12), dark_metal)
 		_add_visual_box(details, "ExhaustTip_%s" % str(side), Vector3(side * 0.88, 2.40, 0.72), Vector3(0.16, 0.12, 0.16), chrome)
 

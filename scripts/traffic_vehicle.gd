@@ -162,7 +162,11 @@ func _physics_process(delta: float) -> void:
 
 	var rate := braking_mps2 if braking_for_traffic else acceleration_mps2
 	current_speed_mps = move_toward(current_speed_mps, desired_speed, rate * delta)
+	# Apply lateral lane correction through CharacterBody velocity so collision
+	# resolution remains active; never teleport the traffic body sideways.
+	var target_x := _base_lane_x + _avoidance_offset
 	velocity = forward * current_speed_mps
+	velocity.x = calculate_lateral_velocity(global_position.x, target_x, lane_return_rate)
 	move_and_slide()
 	var wheel_rotation := current_speed_mps / 0.34 * delta
 	for wheel in wheel_visuals:
@@ -186,14 +190,19 @@ func _physics_process(delta: float) -> void:
 		var active := indicating_left if index < 2 else indicating_right
 		indicator_materials[index].emission_energy_multiplier = 2.0 if active and indicator_lit else 0.0
 
-	# Return smoothly to the authored lane centre after avoiding a collision.
-	var target_x := _base_lane_x + _avoidance_offset
-	global_position.x = move_toward(global_position.x, target_x, lane_return_rate * delta)
-	if not braking_for_traffic and _avoidance_offset != 0.0 and absf(global_position.x - target_x) < 0.12:
+	# Ease the temporary offset back only after the obstacle is cleared.
+	if not braking_for_traffic and _avoidance_offset != 0.0 and absf(global_position.x - target_x) < 0.18:
 		_avoidance_offset = move_toward(_avoidance_offset, 0.0, lane_return_rate * delta * 0.55)
 	elif _avoidance_offset != 0.0 and _lane_change_cooldown <= 0.0:
 		_avoidance_offset = move_toward(_avoidance_offset, 0.0, lane_return_rate * delta)
 
+
+static func calculate_lateral_velocity(current_x: float, target_x: float, response: float, maximum_speed: float = 2.8) -> float:
+	if not is_finite(current_x) or not is_finite(target_x):
+		return 0.0
+	var safe_response := sanitize_traffic_value(response, 1.4, 0.1, 5.0)
+	var safe_maximum := sanitize_traffic_value(maximum_speed, 2.8, 0.1, 6.0)
+	return clampf((target_x - current_x) * safe_response, -safe_maximum, safe_maximum)
 
 static func sanitize_travel_direction(direction: Vector3) -> Vector3:
 	if not is_finite(direction.x) or not is_finite(direction.y) or not is_finite(direction.z):

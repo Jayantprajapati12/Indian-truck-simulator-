@@ -152,3 +152,5 @@
 - This is a gameplay thermal approximation, not a measured brake-disc thermal model; no temperature sensor UI or wheel-by-wheel brake temperature is implemented. Regression assertions were added but not executed.
 
 - Trailer brake distribution follow-up: the main controller now passes tractor mass into the coupled trailer brake controller. Trailer brake demand receives a bounded gross trailer-to-tractor mass bias (0.88–1.18), so heavier combinations get proportionally more trailer braking while the existing friction cap remains active. This is a gameplay distribution approximation, not a measured pneumatic brake-pressure model or wheel-by-wheel ABS system; regression assertions were added but not run.
+
+- [x] Menu and in-game UI share one theme resource and a controlled typography scale (display, section, button, body, caption and micro text); common control font colors and interaction states are centralized. Existing emphasis sizes use shared tokens instead of unrelated numeric values. No third-party font file has been added, so the game uses Godot's bundled default font consistently.

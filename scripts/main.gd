@@ -1311,9 +1311,9 @@ func _build_mobile_controls() -> void:
 	var more_panel := PanelContainer.new()
 	more_panel.name = "MoreDrivingControls"
 	more_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	more_panel.position = Vector2(-300.0, -470.0)
-	more_panel.custom_minimum_size = Vector2(286.0, 270.0)
-	more_panel.size = Vector2(286.0, 270.0)
+	more_panel.position = Vector2(-300.0, -520.0)
+	more_panel.custom_minimum_size = Vector2(286.0, 320.0)
+	more_panel.size = Vector2(286.0, 320.0)
 	more_panel.add_theme_stylebox_override("panel", _panel_style())
 	more_panel.visible = false
 	root.add_child(more_panel)

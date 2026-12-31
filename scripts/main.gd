@@ -72,6 +72,7 @@ var headlights_on := false
 var weather_state := "CLEAR"
 var weather_auto_elapsed := 0.0
 var weather_auto_interval := 300.0
+var configured_trip_id := ""
 var target_weather_wetness := 0.0
 var current_weather_wetness := 0.0
 var target_weather_snow := 0.0
@@ -697,7 +698,21 @@ func _build_tyre_spray_effects() -> void:
 func _cycle_weather() -> void:
 	weather_state = get_next_weather_state(weather_state)
 	weather_auto_elapsed = 0.0
-	weather_auto_interval = traffic_rng.randf_range(240.0, 480.0)
+	weather_auto_interval = traffic_rng.randf_range(180.0, 300.0)
+	_apply_weather()
+
+func _configure_active_trip_world() -> void:
+	if Career.active_trip.is_empty():
+		configured_trip_id = ""
+		return
+	configured_trip_id = str(Career.active_trip.get("job_id", ""))
+	var route_seed := int(Career.active_trip.get("road_profile_seed", abs(hash(configured_trip_id))))
+	if is_instance_valid(world_streamer):
+		world_streamer.set_route_profile(route_seed)
+	var weather_options := ["CLEAR", "RAIN", "FOG", "COLD", "SNOW"]
+	weather_state = weather_options[posmod(route_seed, weather_options.size())]
+	weather_auto_elapsed = 0.0
+	weather_auto_interval = traffic_rng.randf_range(180.0, 260.0)
 	_apply_weather()
 
 static func get_next_weather_state(current_state: String) -> String:
@@ -2341,6 +2356,11 @@ func _on_truck_body_entered(body: Node) -> void:
 
 func _process(delta: float) -> void:
 	collision_cooldown = maxf(0.0, collision_cooldown - delta)
+	var active_trip_id := str(Career.active_trip.get("job_id", "")) if not Career.active_trip.is_empty() else ""
+	if active_trip_id != configured_trip_id:
+		_configure_active_trip_world()
+	if not game_paused and not Career.active_trip.is_empty():
+		Career.record_trip_time(delta)
 	_update_traffic_stream()
 	_update_weather_transition(delta)
 	if not game_paused:

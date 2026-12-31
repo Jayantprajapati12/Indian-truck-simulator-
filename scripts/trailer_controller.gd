@@ -384,7 +384,7 @@ func _update_cargo_visual() -> void:
 			_build_bag_cargo(load_ratio)
 		else:
 			_build_box_cargo(load_ratio)
-	var strap_height := 2.30 if load_ratio > 0.42 else 1.72
+	var strap_height := 2.30 if load_ratio > 0.42 or cargo_type.to_lower().contains("steel") or cargo_type.to_lower().contains("coil") else 1.72
 	for strap in cargo_straps:
 		strap.visible = cargo_mass_kg > 0.0
 		strap.position.y = strap_height

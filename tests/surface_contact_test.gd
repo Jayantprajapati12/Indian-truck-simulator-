@@ -32,5 +32,13 @@ func _initialize() -> void:
 	truck.exit_surface_contact(1)
 	assert(truck.road_surface_name == "Asphalt", "Clearing the final terrain contact must restore the safe default")
 
-	print("SURFACE_CONTACT_TESTS_PASSED: overlapping road, dirt, mud and pothole sensor transitions")
+	assert(is_equal_approx(truck.sanitize_surface_parameter(NAN, 2.8, 0.55, 3.5), 2.8), "Non-finite surface friction must use a safe fallback")
+	assert(is_equal_approx(truck.sanitize_surface_parameter(INF, 1.0, 0.35, 1.15), 1.0), "Non-finite suspension scale must use a safe fallback")
+	assert(is_equal_approx(truck.sanitize_surface_parameter(99.0, 1.0, 0.35, 1.15), 1.15), "Suspension scale must be clamped to its supported range")
+	truck.enter_surface_contact(606, "Invalid surface", NAN, INF)
+	assert(is_equal_approx(truck.target_friction_slip, 2.8), "Invalid contact friction must not corrupt tyre grip")
+	assert(is_equal_approx(truck.target_suspension_scale, 1.0), "Invalid contact suspension must not corrupt suspension response")
+	truck.exit_surface_contact(606)
+
+	print("SURFACE_CONTACT_TESTS_PASSED: overlapping contacts and invalid surface-parameter guards")
 	quit(0)

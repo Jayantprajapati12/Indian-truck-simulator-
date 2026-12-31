@@ -2814,10 +2814,11 @@ func _get_next_road_instruction() -> String:
 		var junction_distance := float(segment_index) * IndianWorldStreamer.SEGMENT_LENGTH + IndianWorldStreamer.SEGMENT_LENGTH * 0.5 - travelled_m
 		if junction_distance < -2.0:
 			continue
+		var options := IndianWorldStreamer.get_junction_route_options(profile_index)
+		var option_text := " / ".join(options)
 		if junction_kind == "CROSSROAD":
-			return "ROAD: CROSSROAD AHEAD — SLOW DOWN (%.0f m)" % maxf(0.0, junction_distance)
-		var branch_side := "LEFT" if posmod(profile_index, 2) == 0 else "RIGHT"
-		return "ROAD: T-JUNCTION IN %.0f m — %s BRANCH" % [maxf(0.0, junction_distance), branch_side]
+			return "ROAD: CROSSROAD IN %.0f m — %s" % [maxf(0.0, junction_distance), option_text]
+		return "ROAD: T-JUNCTION IN %.0f m — %s" % [maxf(0.0, junction_distance), option_text]
 	return "ROAD: CONTINUE — NO JUNCTION IN NEXT 1.5 KM"
 
 

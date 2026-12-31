@@ -49,6 +49,15 @@ func _initialize() -> void:
 	assert(manager.selected_horn_id == "rajasthani", "Selected horn ID must update")
 	assert(not manager.select_horn("unknown_horn"), "Unknown horn IDs must be rejected")
 	assert(manager.balance == 347500, "Premium horn purchase must deduct the exact listed price")
+	assert(manager.equipped_horn_ids.size() == 5, "Driver must carry exactly five horn slots")
+	assert(manager.equipped_horn_ids[manager.active_horn_slot] == "rajasthani", "Fitted horn must occupy an active slot")
+	assert(not manager.equip_horn_to_slot(1, "rajasthani"), "The same horn must not be fitted into two slots")
+	assert(manager.buy_horn("haryana", 3000), "A second premium horn must be purchasable into the owned bucket")
+	assert(manager.get_owned_horn_ids().has("haryana"), "Purchased horns must appear in the owned horn bucket")
+	assert(manager.equip_horn_to_slot(1, "haryana"), "Owned horns must be editable into a selected slot")
+	assert(manager.set_active_horn_slot(1), "Driver must be able to switch to another fitted horn slot")
+	assert(manager.selected_horn_id == "haryana", "Active horn slot must update the selected horn")
+	assert(not manager.equip_horn_to_slot(5, "haryana"), "A sixth horn slot must not be allowed")
 
 	manager.hired_drivers = [
 		{"name":"Assigned Driver", "salary_per_trip":1800, "status":"available", "owned":true}

@@ -11,7 +11,7 @@
 - [x] Collidable recessed pothole sections and raised speed breakers
 - [x] Dirt, gravel and stone-like side-road foundations; junction navigation is not yet implemented
 - [x] Animated water shader and pond/canal/bridge foundations
-- [x] Basic two-way traffic with forward obstacle detection, braking response and timed signal compliance at village T-junctions
+- [x] Basic two-way traffic with forward obstacle detection, braking response and timed signal compliance at village T-junctions; AI now brakes against the nearest lane-aligned signal only
 - [x] AI traffic vehicles have physical collision shapes for obstacle-ray detection, traffic-to-traffic contact and player collision reporting; runtime braking and collision behaviour still require validation
 - [x] Bounded ambient traffic recycling to keep a finite moving traffic pool around the player
 - [x] Side-clearance ray check before outer-shoulder avoidance; common mirror and bumper detail on procedural traffic models
@@ -37,6 +37,7 @@
 - [x] Speed-triggered water-splash particles on flooded-road and wet-mud surfaces; LOW/MEDIUM/HIGH quality caps for exhaust, dust, splash and tyre-track effects
 - [x] Compact live mini-map with player heading and nearby traffic markers; pause/resume menu and save-before-exit action, with lifecycle autosave on application pause or focus loss
 - [x] Add a 1920×1080 logical viewport, 4× 3D MSAA, FXAA, anisotropic texture filtering and LOW / MEDIUM / HIGH / ULTRA graphics profiles; tune shadows, glow and particle counts by profile
+- [x] Persist master volume, validated UI scale and complete control-event bindings; expose APIs to remap named actions and restore project defaults (settings UI integration and runtime validation remain outstanding)
 - [x]  Extend the procedural truck exterior with PBR paint, cabin glazing/interior, chassis rails, wheel guards, splash flaps, roof markers and rear towing details
 - [x] Build drivable long winding village loop roads, narrow residential alleys and short connector lanes with surface sensors; render village road layout on mini-map
 - [x] Reduce world-streaming CPU work by updating chunk windows only on segment changes; preload shared shader resources and distance-cull non-road scenery meshes while keeping road/collision geometry available

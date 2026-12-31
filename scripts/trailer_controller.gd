@@ -82,9 +82,8 @@ func _physics_process(delta: float) -> void:
 	var active_brake_input := resolve_brake_input(_brake_input, Input.get_action_strength("brake"), Input.is_action_pressed("handbrake"))
 	_brake_input = 0.0
 	if active_brake_input > 0.0:
-		var horizontal_velocity := Vector3(linear_velocity.x, 0.0, linear_velocity.z)
-		var load_bias := calculate_trailer_brake_load_bias(mass, _tractor_mass_kg, trailer_brake_load_gain)
-		apply_central_force(calculate_trailer_brake_force(mass, horizontal_velocity, brake_strength * load_bias, brake_friction_coefficient, active_brake_input))
+			var load_bias := calculate_trailer_brake_load_bias(mass, _tractor_mass_kg, trailer_brake_load_gain)
+		apply_central_force(calculate_trailer_brake_force(mass, linear_velocity, brake_strength * load_bias, brake_friction_coefficient, active_brake_input, global_transform.basis.y))
 	for lamp_material in trailer_lamp_materials:
 		lamp_material.emission_energy_multiplier = 2.0 if active_brake_input > 0.05 else 0.22
 
@@ -561,15 +560,19 @@ static func calculate_trailer_brake_load_bias(trailer_mass_kg: float, tractor_ma
 	var gross_ratio := safe_trailer_mass / safe_tractor_mass
 	return clampf(0.88 + gross_ratio * safe_gain, 0.88, 1.18)
 
-static func calculate_trailer_brake_force(trailer_mass_kg: float, horizontal_velocity: Vector3, requested_deceleration_mps2: float, friction_coefficient: float, brake_input: float) -> Vector3:
+static func calculate_trailer_brake_force(trailer_mass_kg: float, horizontal_velocity: Vector3, requested_deceleration_mps2: float, friction_coefficient: float, brake_input: float, support_up: Vector3 = Vector3.UP) -> Vector3:
 	var safe_mass := maxf(trailer_mass_kg, 0.0) if is_finite(trailer_mass_kg) else 0.0
 	var safe_deceleration := maxf(requested_deceleration_mps2, 0.0) if is_finite(requested_deceleration_mps2) else 0.0
 	var safe_friction := clampf(friction_coefficient, 0.0, 2.0) if is_finite(friction_coefficient) else 0.0
 	var safe_input := clampf(brake_input, 0.0, 1.0) if is_finite(brake_input) else 0.0
-	if not is_finite(horizontal_velocity.x) or not is_finite(horizontal_velocity.z):
+	if not horizontal_velocity.is_finite() or not support_up.is_finite():
 		return Vector3.ZERO
-	var velocity := Vector3(horizontal_velocity.x, 0.0, horizontal_velocity.z)
-	if safe_mass <= 0.0 or not is_finite(velocity.length_squared()) or velocity.length_squared() <= 0.0001 or safe_input <= 0.0:
+	var safe_up := support_up.normalized() if support_up.length_squared() > 0.0001 else Vector3.UP
+	# Brake only the velocity tangent to the trailer support plane. This keeps
+	# the force aligned on banked roads and grades instead of flattening it to
+	# world X/Z and adding an artificial sideways or vertical component.
+	var velocity := horizontal_velocity - safe_up * horizontal_velocity.dot(safe_up)
+	if safe_mass <= 0.0 or not velocity.is_finite() or velocity.length_squared() <= 0.0001 or safe_input <= 0.0:
 		return Vector3.ZERO
 	var deceleration := minf(safe_deceleration, safe_friction * 9.81) * safe_input
 	return -velocity.normalized() * safe_mass * deceleration

@@ -113,6 +113,19 @@ func _apply_procedural_pbr_paint() -> void:
 	paint.set_shader_parameter("flake_strength", 0.035)
 	paint.set_shader_parameter("dirt_amount", 0.06)
 	paint.set_shader_parameter("dirt_scale", 13.0)
+	# Load authored PBR maps only as a complete set.
+	var albedo_path := "res://assets/textures/truck/paint_albedo.png"
+	var normal_path := "res://assets/textures/truck/paint_normal.png"
+	var roughness_path := "res://assets/textures/truck/paint_roughness.png"
+	if ResourceLoader.exists(albedo_path) and ResourceLoader.exists(normal_path) and ResourceLoader.exists(roughness_path):
+		var albedo_map := load(albedo_path) as Texture2D
+		var normal_map := load(normal_path) as Texture2D
+		var roughness_map := load(roughness_path) as Texture2D
+		if albedo_map != null and normal_map != null and roughness_map != null:
+			paint.set_shader_parameter("albedo_texture", albedo_map)
+			paint.set_shader_parameter("normal_texture", normal_map)
+			paint.set_shader_parameter("roughness_texture", roughness_map)
+			paint.set_shader_parameter("use_texture_maps", true)
 	for node_path in ["Cabin", "Chassis"]:
 		var panel := get_node_or_null(NodePath(node_path)) as MeshInstance3D
 		if panel != null:

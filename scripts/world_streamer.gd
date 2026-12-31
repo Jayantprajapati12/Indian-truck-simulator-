@@ -135,6 +135,30 @@ static func get_junction_route_options(profile_index: int) -> Array[String]:
 		return ["STRAIGHT", get_junction_branch_side(profile_index)]
 	return ["STRAIGHT"]
 
+static func get_next_junction_guidance(travelled_m: float, route_offset: int, max_distance_m: float = 1440.0) -> String:
+	if not is_finite(travelled_m) or not is_finite(max_distance_m):
+		return "ROAD: route position unavailable"
+	var safe_distance := maxf(0.0, travelled_m)
+	var safe_range := clampf(max_distance_m, 0.0, 1440.0)
+	var current_segment := int(floor(safe_distance / SEGMENT_LENGTH))
+	for look_ahead in range(0, 13):
+		var segment_index := current_segment + look_ahead
+		var profile_index := get_route_profile_index(segment_index, route_offset)
+		var junction_kind := get_junction_kind(profile_index)
+		if junction_kind == "NONE":
+			continue
+		var junction_distance := float(segment_index) * SEGMENT_LENGTH + SEGMENT_LENGTH * 0.5 - safe_distance
+		if junction_distance < -2.0:
+			continue
+		if junction_distance > safe_range:
+			return "ROAD: NO JUNCTION BEFORE DESTINATION"
+		var options := get_junction_route_options(profile_index)
+		var option_text := " / ".join(PackedStringArray(options))
+		if junction_kind == "CROSSROAD":
+			return "ROAD: CROSSROAD IN %.0f m — %s" % [maxf(0.0, junction_distance), option_text]
+		return "ROAD: T-JUNCTION IN %.0f m — %s" % [maxf(0.0, junction_distance), option_text]
+	return "ROAD: NO JUNCTION IN NEXT %.1f KM" % (safe_range / 1000.0)
+
 static func build_route_graph(first_segment: int, last_segment: int, route_offset: int) -> Dictionary:
 	var start_index := mini(first_segment, last_segment)
 	var end_index := maxi(first_segment, last_segment)

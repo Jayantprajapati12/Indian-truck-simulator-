@@ -15,6 +15,7 @@ class_name CargoTrailer
 @export var suspension_travel := 0.28
 
 var wheel_visuals: Array[MeshInstance3D] = []
+var suspension_visuals: Array[Node3D] = []
 var cargo_straps: Array[MeshInstance3D] = []
 var trailer_lamp_materials: Array[StandardMaterial3D] = []
 var wheel_anchors: Array[Vector3] = [
@@ -51,6 +52,7 @@ func _ready() -> void:
 	cargo_visual_root = Node3D.new()
 	cargo_visual_root.name = "DetailedCargoLoad"
 	add_child(cargo_visual_root)
+	_build_trailer_suspension_visuals()
 	_build_cargo_straps()
 	_build_trailer_lamps()
 	_build_trailer_exterior_details()
@@ -229,6 +231,42 @@ func _trailer_material(color: Color, roughness: float, metallic: float) -> Stand
 	material.metallic = metallic
 	return material
 
+func _build_trailer_suspension_visuals() -> void:
+	var spring_material := _trailer_material(Color(0.34, 0.38, 0.41), 0.42, 0.78)
+	var damper_material := _trailer_material(Color(0.12, 0.14, 0.16), 0.58, 0.42)
+	for axle_index in range(wheel_anchors.size()):
+		var anchor: Vector3 = wheel_anchors[axle_index]
+		var assembly := Node3D.new()
+		assembly.name = "TrailerSuspension_%d" % axle_index
+		assembly.position = Vector3(anchor.x, 0.0, anchor.z)
+		add_child(assembly)
+		var leaf_stack := Node3D.new()
+		leaf_stack.name = "LeafSpringPack"
+		leaf_stack.position = Vector3(0.0, 0.36, 0.0)
+		assembly.add_child(leaf_stack)
+		for leaf_index in range(4):
+			var leaf_mesh := BoxMesh.new()
+			leaf_mesh.size = Vector3(0.11, 0.035, 1.18 - float(leaf_index) * 0.13)
+			var leaf := MeshInstance3D.new()
+			leaf.name = "Leaf_%d" % leaf_index
+			leaf.mesh = leaf_mesh
+			leaf.position.y = float(leaf_index) * 0.045
+			leaf.material_override = spring_material
+			leaf_stack.add_child(leaf)
+		var damper_mesh := CylinderMesh.new()
+		damper_mesh.top_radius = 0.055
+		damper_mesh.bottom_radius = 0.075
+		damper_mesh.height = 0.42
+		damper_mesh.radial_segments = 12
+		var damper := MeshInstance3D.new()
+		damper.name = "TrailerShockAbsorber"
+		damper.mesh = damper_mesh
+		damper.position = Vector3(signf(anchor.x) * -0.12, 0.62, 0.0)
+		damper.rotation.z = signf(anchor.x) * 0.20
+		damper.material_override = damper_material
+		assembly.add_child(damper)
+		suspension_visuals.append(assembly)
+
 func _update_independent_axle_suspension() -> void:
 	var space := get_world_3d().direct_space_state
 	for axle_index in range(wheel_anchors.size()):
@@ -243,6 +281,8 @@ func _update_independent_axle_suspension() -> void:
 		if hit.is_empty():
 			if axle_index < wheel_visuals.size():
 				wheel_visuals[axle_index].position.y = anchor.y - 0.04
+			if axle_index < suspension_visuals.size():
+				suspension_visuals[axle_index].position.y = 0.0
 			continue
 		var hit_position: Vector3 = hit.position
 		var current_length := ray_start.distance_to(hit_position) - 0.12
@@ -261,6 +301,8 @@ func _update_independent_axle_suspension() -> void:
 		# Keep the visible axle wheels in sync with each independent spring.
 		if axle_index < wheel_visuals.size():
 			wheel_visuals[axle_index].position.y = anchor.y - 0.04 + compression
+		if axle_index < suspension_visuals.size():
+			suspension_visuals[axle_index].position.y = compression * 0.65
 
 func _build_cargo_straps() -> void:
 	for strap_index in range(2):

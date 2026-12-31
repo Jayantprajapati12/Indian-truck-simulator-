@@ -67,7 +67,7 @@
 
 - [x] Traffic obstacle-braking helper now clamps distance, braking strength and following-gap inputs and safely handles non-finite values; full route-aware lane changes and intersection right-of-way remain open.
 - [x] Streamed junctions now expose deterministic straight/left/right route choices and a bounded main-corridor/branch/rejoin graph for planning; this is a graph foundation only, not yet connected to GPS routing or NPC navigation.
-- [x] Driving HUD now reads the streamed junction option helper and displays the available straight/left/right choices at the next generated junction; it remains local junction guidance, not destination-aware GPS.
+- [x] Driving HUD reads the streamed junction helper and displays straight/left/right options only when the next generated junction falls within the active delivery's remaining distance; this is bounded local guidance, not destination-aware GPS pathfinding.
 - [x] Fog and wet-road conditions reduce AI traffic target speed through separate bounded factors (dense fog floor 0.62, fully wet road floor 0.82); this is a conservative gameplay response, not sensor-based visibility or measured tyre-water physics.
 - [x] World wetness and snow-cover setters now sanitize non-finite inputs and clamp finite intensity values; regression assertions cover NaN, infinity and out-of-range values.
 - [x] Wet-weather traction now sanitizes non-finite wetness input and exposes a bounded friction multiplier helper with dry/half/full-wet regression assertions; this remains a gameplay grip approximation, not measured tyre-water physics.

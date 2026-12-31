@@ -31,6 +31,7 @@ func _initialize() -> void:
 	var pothole_floor := pothole_segment.find_child("Pothole recessed floor", true, false) as MeshInstance3D
 	assert(pothole_floor != null and is_equal_approx(pothole_floor.position.y, -0.50), "Pothole floor must sit 0.42m below the normal road top")
 	assert(pothole_segment.find_children("PotholeSurfaceSensor", "Area3D", true, false).size() == 3, "Each pothole must expose a physical contact sensor")
+	assert(pothole_segment.find_children("Broken asphalt fragment", "MeshInstance3D", true, false).size() == 12, "Potholes must have broken asphalt fragments around the rim")
 	var village_segment := Node3D.new()
 	village_segment.name = "DetailedVillageTestSegment"
 	world.add_child(village_segment)

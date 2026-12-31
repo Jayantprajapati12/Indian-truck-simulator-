@@ -25,8 +25,11 @@ This list preserves the six concrete deliverables the user identified on 2026-12
 ## 5. Crash, rollover and recovery system — IN PROGRESS
 - Existing collision damage and crane rollover recovery were present.
 - Added an affordability check so crane recovery cannot proceed without the displayed ₹5,000 fee.
+- Recovery now refuses to start while a trailer is attached, avoiding a crane lift that would fight the live hitch joint; the player is told to detach it first.
+- Recovery entry conditions are centralized in a pure guard covering fee, confirmed rollover, trailer detachment and duplicate recovery; regression assertions were added but not executed.
+- Recovery now persists the full driving state after the lift rather than only position and rotation.
 - Corrected the severe collision engine-start lockout threshold: the previous 85% threshold was unreachable because collision damage is capped at 25%.
-- Remaining: validate crash severity/damage progression, trailer recovery interactions, recovery placement and save-state consistency in runtime.
+- Remaining: validate crash severity/damage progression, recovery placement and save-state consistency in runtime.
 
 ## 6. Real-phone FPS and temperature testing — BLOCKED / AUTHORIZATION REQUIRED
 - No verified target-phone FPS, frame-time, memory or thermal measurements are available.

@@ -15,5 +15,8 @@ func _initialize() -> void:
 	assert(segment.get_node_or_null("Junction merge apron") != null, "T-junction merge apron must be created")
 	assert(segment.get_node_or_null("Junction stop line") != null, "T-junction stop line must be created")
 	assert(segment.get_tree().get_nodes_in_group("traffic_signals").size() >= 2, "T-junction must create both traffic signals")
+	for signal_node in segment.get_children():
+		if signal_node.is_in_group("traffic_signals"):
+			assert((signal_node.get("_lamps") as Dictionary).size() == 3, "Traffic signal must register all three lamp nodes during initialization")
 	print("WORLD_STREAMER_TESTS_PASSED: T-junction geometry and signal generation")
 	quit(0)

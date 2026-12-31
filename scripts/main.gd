@@ -760,7 +760,7 @@ func _attach_trailer(automatic: bool = false) -> bool:
 		if not automatic:
 			dialogue_label.text = "ट्रेलर जोड़ने से पहले ट्रक पूरी तरह रोकें।"
 		return false
-	if truck.global_position.distance_to(trailer.global_position) > 6.5:
+	if truck.global_position.distance_to(trailer.global_position) > 8.0:
 		if not automatic:
 			dialogue_label.text = "ट्रेलर के कपलिंग पॉइंट के पास ट्रक पीछे लेकर आएँ।"
 		return false
@@ -788,6 +788,8 @@ func _detach_trailer() -> bool:
 
 func _try_trailer_coupling() -> bool:
 	if not is_instance_valid(trailer):
+		return false
+	if not trailer_attached and truck.global_position.distance_to(trailer.global_position) > 9.0:
 		return false
 	if trailer_attached:
 		if absf(truck.current_speed_kmh) > 1.0:

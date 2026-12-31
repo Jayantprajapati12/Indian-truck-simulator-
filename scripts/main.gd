@@ -994,7 +994,7 @@ func _build_mud_effects() -> void:
 		truck.add_child(overlay)
 		mud_overlay_materials.append(material)
 	# Mud coats the rotating tyre surfaces as well as the lower body panels.
-	for wheel in truck.find_children("*Wheel", "VehicleWheel3D", true, false):
+	for wheel in truck.find_children("*", "VehicleWheel3D", true, false):
 		for patch_index in range(8):
 			var patch := MeshInstance3D.new()
 			patch.name = "TyreMudPatch_%d" % patch_index

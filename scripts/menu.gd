@@ -343,8 +343,13 @@ func _add_garage_horn_section(parent: VBoxContainer) -> void:
 	heading.text = "INDIAN HORN COLLECTION • 5 FREE + 20 PREMIUM"
 	heading.add_theme_font_size_override("font_size", 20)
 	parent.add_child(heading)
+	var selected_horn_name := str(Career.selected_horn_id)
+	for horn_item in TRUCK_AUDIO_SCRIPT.get_horn_catalog():
+		if str(horn_item.id) == Career.selected_horn_id:
+			selected_horn_name = str(horn_item.name)
+			break
 	var selected := Label.new()
-	selected.text = "FITTED HORN: " + str(Career.selected_horn_id)
+	selected.text = "FITTED HORN: " + selected_horn_name
 	selected.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	parent.add_child(selected)
 	for item in TRUCK_AUDIO_SCRIPT.get_horn_catalog():

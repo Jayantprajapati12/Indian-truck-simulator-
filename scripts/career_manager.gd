@@ -34,6 +34,7 @@ var total_expenses := 0
 var next_job_number := 1
 var last_result: Dictionary = {}
 var owned_accessories: Array[String] = []
+var selected_horn_id := "indian_classic"
 var rented_driver: Dictionary = {}
 var driver_dispatches: Array[Dictionary] = []
 const CATEGORY_RATE_PER_KM := {"A":190.0,"B":155.0,"C":125.0,"D":95.0}
@@ -265,6 +266,19 @@ func install_accessory(accessory_id: String, cost: int) -> bool:
 	save_career()
 	return true
 
+func select_horn(horn_id: String) -> bool:
+	var free_horns := ["indian_classic", "punjabi_dual", "desi_air", "temple_bell", "highway_melody"]
+	if not free_horns.has(horn_id) and not owned_accessories.has("horn_" + horn_id):
+		return false
+	selected_horn_id = horn_id
+	save_career()
+	return true
+
+func buy_horn(horn_id: String, cost: int) -> bool:
+	if cost < 0 or horn_id.strip_edges().is_empty():
+		return false
+	return install_accessory("horn_" + horn_id, cost)
+
 func select_truck(truck_id: String) -> bool:
 	if not TRUCK_PROFILES.has(truck_id) or not owned_trucks.has(truck_id):
 		return false
@@ -479,6 +493,7 @@ func save_career() -> bool:
 	cfg.set_value("career", "total_expenses", total_expenses)
 	cfg.set_value("career", "next_job_number", next_job_number)
 	cfg.set_value("career", "owned_accessories", owned_accessories)
+	cfg.set_value("career", "selected_horn_id", selected_horn_id)
 	cfg.set_value("career", "rented_driver", rented_driver)
 	cfg.set_value("career", "driver_dispatches", driver_dispatches)
 	return cfg.save(SAVE_PATH) == OK
@@ -595,6 +610,7 @@ func _load_career() -> bool:
 	total_revenue = int(_safe_career_number(cfg.get_value("career", "total_revenue", total_revenue), float(total_revenue), 0.0, 2000000000.0))
 	total_expenses = int(_safe_career_number(cfg.get_value("career", "total_expenses", total_expenses), float(total_expenses), 0.0, 2000000000.0))
 	next_job_number = int(_safe_career_number(cfg.get_value("career", "next_job_number", next_job_number), float(next_job_number), 1.0, float(maxi(1, job_templates.size()))))
+	selected_horn_id = str(cfg.get_value("career", "selected_horn_id", selected_horn_id))
 	var loaded_accessories: Variant = cfg.get_value("career", "owned_accessories", owned_accessories)
 	owned_accessories.clear()
 	if loaded_accessories is Array:

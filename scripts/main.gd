@@ -2815,7 +2815,7 @@ func _get_next_road_instruction() -> String:
 		if junction_distance < -2.0:
 			continue
 		var options := IndianWorldStreamer.get_junction_route_options(profile_index)
-		var option_text := " / ".join(options)
+		var option_text := " / ".join(PackedStringArray(options))
 		if junction_kind == "CROSSROAD":
 			return "ROAD: CROSSROAD IN %.0f m — %s" % [maxf(0.0, junction_distance), option_text]
 		return "ROAD: T-JUNCTION IN %.0f m — %s" % [maxf(0.0, junction_distance), option_text]

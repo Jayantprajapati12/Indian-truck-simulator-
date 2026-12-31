@@ -89,3 +89,9 @@ This audit consolidates requirements recoverable from project conversations and 
 - `scripts/main.gd`: off-road dust strength now scales with vehicle speed, surface type and current weather wetness (including weather fade transitions), instead of switching solely on the weather state label. Dry dirt produces a stronger trail than loose gravel; wet conditions suppress dust smoothly.
 - `tests/weather_horn_test.gd`: added assertions for surface-relative dust strength, wet-weather suppression, low-speed cutoff and invalid numeric inputs.
 - Validation status: assertions were added but not executed; no build, CI or device validation was run.
+
+
+### Wetness-scaled mud splash
+- `scripts/main.gd`: wet-mud particle emission now uses actual weather wetness and accumulated truck contamination instead of a constant fully-wet input. Emission is suppressed until the truck has picked up some mud; particle count, velocity and spread scale with calculated spray strength.
+- `tests/weather_horn_test.gd`: added an assertion that higher wetness/contamination produces stronger mud spray. Assertions have not been executed.
+- Validation status: source and test changes committed; no tests, build, CI or device validation were run.

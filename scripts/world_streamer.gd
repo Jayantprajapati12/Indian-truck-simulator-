@@ -603,14 +603,36 @@ func _add_fuel_station(root: Node3D, position: Vector3) -> void:
 	root.add_child(service)
 
 func _add_parked_car(root: Node3D, position: Vector3, rng: RandomNumberGenerator, paint: Color) -> void:
-	_add_box(root, "Parked Indian car body", position + Vector3(0, 0.68, 0), Vector3(1.95, 0.72, 4.1), _material(paint))
-	_add_box(root, "Parked car cabin", position + Vector3(0, 1.28, 0.25), Vector3(1.62, 0.62, 2.0), _material(Color(0.16, 0.25, 0.29)))
+	var body_mat := _material(paint)
+	var glass_mat := _material(Color(0.055, 0.13, 0.17))
+	var trim_mat := _material(Color(0.10, 0.11, 0.12))
+	var chrome_mat := _material(Color(0.55, 0.60, 0.62))
+	_add_box(root, "Parked Indian car lower body", position + Vector3(0, 0.62, 0), Vector3(1.92, 0.62, 4.05), body_mat)
+	_add_box(root, "Parked Indian car bonnet", position + Vector3(0, 0.91, -1.28), Vector3(1.88, 0.16, 1.35), body_mat)
+	_add_box(root, "Parked Indian car boot", position + Vector3(0, 0.91, 1.42), Vector3(1.88, 0.16, 0.92), body_mat)
+	_add_box(root, "Parked car cabin shell", position + Vector3(0, 1.25, 0.20), Vector3(1.58, 0.72, 2.08), body_mat)
+	_add_box(root, "Parked car roof", position + Vector3(0, 1.64, 0.22), Vector3(1.48, 0.12, 1.92), body_mat)
+	_add_box(root, "Car front windscreen", position + Vector3(0, 1.34, -0.79), Vector3(1.43, 0.50, 0.055), glass_mat)
+	_add_box(root, "Car rear windscreen", position + Vector3(0, 1.34, 1.23), Vector3(1.40, 0.46, 0.055), glass_mat)
+	for side in [-1.0, 1.0]:
+		_add_box(root, "Car side glass front", position + Vector3(side * 0.80, 1.35, -0.36), Vector3(0.045, 0.42, 0.76), glass_mat)
+		_add_box(root, "Car side glass rear", position + Vector3(side * 0.80, 1.35, 0.58), Vector3(0.045, 0.42, 0.68), glass_mat)
+		_add_box(root, "Car window divider", position + Vector3(side * 0.83, 1.35, 0.12), Vector3(0.055, 0.52, 0.07), trim_mat)
+		_add_box(root, "Car door sill", position + Vector3(side * 0.94, 0.65, 0.18), Vector3(0.06, 0.16, 1.65), chrome_mat)
+		_add_box(root, "Car side mirror", position + Vector3(side * 0.98, 1.38, -0.73), Vector3(0.18, 0.16, 0.26), trim_mat)
 	for x in [-0.92, 0.92]:
 		for z in [-1.25, 1.25]:
-			var wheel := _add_cylinder(root, "Parked car tyre", position + Vector3(x, 0.42, z), 0.34, 0.20, _material(Color(0.035, 0.035, 0.04)))
+			var wheel := _add_cylinder(root, "Parked car tyre", position + Vector3(x, 0.42, z), 0.34, 0.20, trim_mat)
 			wheel.rotation_degrees.z = 90.0
-	_add_box(root, "Car front windscreen", position + Vector3(0, 1.30, -0.78), Vector3(1.48, 0.48, 0.06), _material(Color(0.12, 0.25, 0.31)))
-	_add_box(root, "Car rear windscreen", position + Vector3(0, 1.30, 1.28), Vector3(1.48, 0.48, 0.06), _material(Color(0.12, 0.25, 0.31)))
+			_add_cylinder(root, "Car alloy wheel hub", position + Vector3(x * 1.01, 0.42, z), 0.19, 0.215, chrome_mat).rotation_degrees.z = 90.0
+	_add_box(root, "Car front grille", position + Vector3(0, 0.76, -2.045), Vector3(0.72, 0.22, 0.055), trim_mat)
+	_add_box(root, "Car front bumper", position + Vector3(0, 0.42, -2.08), Vector3(1.92, 0.16, 0.14), chrome_mat)
+	_add_box(root, "Car rear bumper", position + Vector3(0, 0.42, 2.08), Vector3(1.92, 0.16, 0.14), chrome_mat)
+	for side in [-1.0, 1.0]:
+		_add_box(root, "Car headlamp", position + Vector3(side * 0.68, 0.80, -2.06), Vector3(0.36, 0.20, 0.06), _material(Color(0.92, 0.88, 0.68)))
+		_add_box(root, "Car tail lamp", position + Vector3(side * 0.70, 0.78, 2.06), Vector3(0.28, 0.24, 0.06), _material(Color(0.72, 0.025, 0.015)))
+		_add_box(root, "Car wheel arch trim", position + Vector3(side * 0.94, 0.77, -1.25), Vector3(0.055, 0.72, 0.88), trim_mat)
+		_add_box(root, "Car wheel arch trim", position + Vector3(side * 0.94, 0.77, 1.25), Vector3(0.055, 0.72, 0.88), trim_mat)
 
 func _add_house(root: Node3D, position: Vector3, rng: RandomNumberGenerator, variant: int) -> void:
 	var width := rng.randf_range(5.0, 8.0)
@@ -632,6 +654,40 @@ func _add_house(root: Node3D, position: Vector3, rng: RandomNumberGenerator, var
 	_add_box(root, "House front plinth", position + Vector3(0.0, 0.18, -depth * 0.5 - 0.08), Vector3(width, 0.30, 0.18), _material(Color(0.42, 0.37, 0.29)))
 	_add_box(root, "House door", position + Vector3(0, 1.0, -depth * 0.5 - 0.035), Vector3(0.95, 2.0, 0.08), _material(Color(0.22, 0.13, 0.08)))
 	_add_box(root, "House door lintel", position + Vector3(0.0, 2.08, -depth * 0.5 - 0.08), Vector3(1.18, 0.14, 0.14), _material(Color(0.34, 0.23, 0.14)))
+	# Exterior facade: window recesses, plaster trim, sill, rain shade and side vents.
+	var facade_z := -depth * 0.5 - 0.075
+	for side in [-1.0, 1.0]:
+		var window_x := side * width * 0.28
+		_add_box(root, "House window outer frame", position + Vector3(window_x, 2.0, facade_z), Vector3(1.12, 1.02, 0.10), _material(Color(0.35, 0.31, 0.25)))
+		_add_box(root, "House window sill", position + Vector3(window_x, 1.48, facade_z - 0.08), Vector3(1.28, 0.12, 0.24), _material(Color(0.60, 0.55, 0.45)))
+		_add_box(root, "House window sunshade", position + Vector3(window_x, 2.56, facade_z - 0.10), Vector3(1.30, 0.10, 0.32), _material(Color(0.52, 0.18, 0.10)))
+		_add_box(root, "House window grille vertical", position + Vector3(window_x, 2.0, facade_z - 0.09), Vector3(0.055, 0.82, 0.08), _material(Color(0.12, 0.13, 0.13)))
+		_add_box(root, "House window grille horizontal", position + Vector3(window_x, 2.0, facade_z - 0.10), Vector3(0.88, 0.055, 0.08), _material(Color(0.12, 0.13, 0.13)))
+	for side in [-1.0, 1.0]:
+		_add_box(root, "House side corner plaster trim", position + Vector3(side * (width * 0.5 - 0.12), height * 0.5, 0.0), Vector3(0.16, height, depth + 0.08), _material(Color(0.62, 0.53, 0.40)))
+	# Common rural rooftop details: water tank, pipe and small dish.
+	var tank_mesh := CylinderMesh.new()
+	tank_mesh.top_radius = 0.62
+	tank_mesh.bottom_radius = 0.62
+	tank_mesh.height = 0.95
+	var tank := MeshInstance3D.new()
+	tank.name = "Rooftop water tank"
+	tank.mesh = tank_mesh
+	tank.position = position + Vector3(width * 0.22, height + 0.82, depth * 0.18)
+	tank.material_override = _material(Color(0.12, 0.28, 0.40))
+	root.add_child(tank)
+	_add_cylinder(root, "Water tank inlet pipe", position + Vector3(width * 0.22, height + 1.42, depth * 0.18), 0.055, 0.28, _material(Color(0.58, 0.60, 0.59)))
+	_add_cylinder(root, "Roof dish mast", position + Vector3(-width * 0.25, height + 0.60, -depth * 0.18), 0.035, 1.1, _material(Color(0.28, 0.29, 0.30)))
+	var dish := MeshInstance3D.new()
+	dish.name = "Roof satellite dish"
+	var dish_mesh := SphereMesh.new()
+	dish_mesh.radius = 0.42
+	dish_mesh.height = 0.18
+	dish.mesh = dish_mesh
+	dish.scale = Vector3(1.0, 0.22, 1.0)
+	dish.position = position + Vector3(-width * 0.25, height + 1.12, -depth * 0.18)
+	dish.material_override = _material(Color(0.52, 0.55, 0.56))
+	root.add_child(dish)
 	for side in [-1.0, 1.0]:
 		var window := MeshInstance3D.new()
 		window.name = "Warm lit house window"
@@ -990,11 +1046,11 @@ func _add_rough_road_with_potholes(root: Node3D, surface: Dictionary, index: int
 				continue
 			_add_box(root, "Rough road slab", Vector3(x, -0.20, z), Vector3(tile_width + 0.015, 0.30, tile_length + 0.015), road_material, true)
 	for pit in pit_centres:
-		_add_box(root, "Pothole recessed floor", Vector3(pit.x, -0.32, pit.y), Vector3(3.1, 0.06, 4.1), _material(Color(0.07, 0.075, 0.08)), true)
+		_add_box(root, "Pothole recessed floor", Vector3(pit.x, -0.50, pit.y), Vector3(3.1, 0.06, 4.1), _material(Color(0.07, 0.075, 0.08)), true)
 		for side in [-1.0, 1.0]:
-			_add_box(root, "Broken pothole edge", Vector3(pit.x + side * 1.62, -0.12, pit.y), Vector3(0.12, 0.12, 4.2), _material(Color(0.20, 0.19, 0.17)))
+			_add_box(root, "Broken pothole edge", Vector3(pit.x + side * 1.62, -0.24, pit.y), Vector3(0.12, 0.24, 4.2), _material(Color(0.20, 0.19, 0.17)))
 		for end in [-1.0, 1.0]:
-			_add_box(root, "Broken pothole edge", Vector3(pit.x, -0.12, pit.y + end * 2.12), Vector3(3.2, 0.12, 0.12), _material(Color(0.20, 0.19, 0.17)))
+			_add_box(root, "Broken pothole edge", Vector3(pit.x, -0.24, pit.y + end * 2.12), Vector3(3.2, 0.24, 0.12), _material(Color(0.20, 0.19, 0.17)))
 		_add_pothole_sensor(root, pit)
 
 
@@ -1018,7 +1074,7 @@ func _add_pothole_sensor(root: Node3D, pit: Vector2) -> void:
 	var contact_id := area.get_instance_id()
 	area.body_entered.connect(func(body: Node3D) -> void:
 		if body is TruckController:
-			(body as TruckController).enter_surface_contact(contact_id, "Pothole", 0.72, 0.42)
+			(body as TruckController).enter_surface_contact(contact_id, "Pothole", 0.62, 0.35)
 	)
 	area.body_exited.connect(func(body: Node3D) -> void:
 		if body is TruckController:

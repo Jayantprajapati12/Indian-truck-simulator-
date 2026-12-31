@@ -1,6 +1,7 @@
 extends Node
 
 const SAVE_PATH := "user://indian_truck_career.cfg"
+const MIN_TRIP_DURATION_SECONDS := 1320.0
 var job_templates: Array[Dictionary] = []
 const TRUCK_PROFILES := {
 	"starter_truck":{"name":"Tata 4018 Haulage","region":"India","category":"D","axles":2,"capacity_kg":6000.0,"torque_nm":1250.0,"power_kw":210.0,"price":0,"max_speed_kmh":140.0,"default_horn_id":"indian_classic"},
@@ -66,7 +67,7 @@ func _build_job_templates() -> void:
 		for cargo_index in range(CARGO_TYPES.size()):
 			var cargo: Array = CARGO_TYPES[cargo_index]
 			var weight := float(cargo[1]) * (0.82 + float(route_index % 3) * 0.12)
-			var distance := float(route[2]) + float((cargo_index * 17 + route_index * 11) % 95)
+			var distance := maxf(32.0, float(route[2]) * 0.12 + float((cargo_index * 7 + route_index * 11) % 13))
 			var payout := int(distance * (72.0 + weight / 900.0))
 			job_templates.append({"route":"%s → %s" % [route[0],route[1]],"from":route[0],"to":route[1],"cargo":cargo[0],"distance_km":distance,"weight_kg":weight,"payout":payout,"fuel_budget":int(distance * 20.0)})
 
@@ -125,6 +126,9 @@ func _activate_job(job: Dictionary) -> bool:
 		return false
 	active_trip = job.duplicate(true)
 	active_trip["status"] = "active"
+	active_trip["elapsed_seconds"] = 0.0
+	active_trip["minimum_duration_seconds"] = MIN_TRIP_DURATION_SECONDS
+	active_trip["road_profile_seed"] = abs(hash("%s|%s|%s|%d" % [str(active_trip.get("job_id", "")), str(active_trip.get("from", "")), str(active_trip.get("to", "")), completed_trips]))
 	if not rented_driver.is_empty():
 		active_trip["driver_name"] = str(rented_driver.get("name", "Driver"))
 		active_trip["driver_rent"] = int(rented_driver.get("rent", 0))
@@ -160,8 +164,16 @@ func record_trip_distance(distance_km: float) -> void:
 	var new_progress := minf(old_progress + distance_km, float(active_trip.distance_km))
 	active_trip["progress_km"] = new_progress
 
+func record_trip_time(delta: float) -> void:
+	if active_trip.is_empty() or not is_finite(delta) or delta <= 0.0:
+		return
+	active_trip["elapsed_seconds"] = minf(float(active_trip.get("elapsed_seconds", 0.0)) + delta, 86400.0)
+
+static func is_trip_duration_met(elapsed_seconds: float, minimum_seconds: float = MIN_TRIP_DURATION_SECONDS) -> bool:
+	return is_finite(elapsed_seconds) and is_finite(minimum_seconds) and elapsed_seconds >= maxf(minimum_seconds, MIN_TRIP_DURATION_SECONDS)
+
 func can_complete_trip() -> bool:
-	return not active_trip.is_empty() and float(active_trip.progress_km) + 0.001 >= float(active_trip.distance_km)
+	return not active_trip.is_empty() and float(active_trip.progress_km) + 0.001 >= float(active_trip.distance_km) and is_trip_duration_met(float(active_trip.get("elapsed_seconds", 0.0)), float(active_trip.get("minimum_duration_seconds", MIN_TRIP_DURATION_SECONDS)))
 
 static func is_delivery_stop_ready(speed_kmh: float, max_unload_speed_kmh: float = 2.0) -> bool:
 	return absf(speed_kmh) <= maxf(max_unload_speed_kmh, 0.0)
@@ -170,7 +182,7 @@ func complete_trip() -> Dictionary:
 	if active_trip.is_empty():
 		return {"ok":false,"message":"No active delivery"}
 	if not can_complete_trip():
-		return {"ok":false,"message":"Destination not reached"}
+		return {"ok":false,"message":"Destination or minimum 22-minute trip duration not reached"}
 	var gross := int(active_trip.payout)
 	var fuel_cost := int(active_trip.fuel_budget)
 	var driver_cost := int(active_trip.get("driver_rent", 0)) if active_trip.has("driver_name") else 0
@@ -720,6 +732,9 @@ func _sanitize_career_state() -> void:
 			active_trip = {}
 		else:
 			active_trip["progress_km"] = clampf(float(progress), 0.0, float(distance))
+			active_trip["elapsed_seconds"] = _safe_career_number(active_trip.get("elapsed_seconds", 0.0), 0.0, 0.0, 86400.0)
+			active_trip["minimum_duration_seconds"] = MIN_TRIP_DURATION_SECONDS
+			active_trip["road_profile_seed"] = int(active_trip.get("road_profile_seed", abs(hash(str(active_trip.get("job_id", "legacy-trip"))))))
 	if not driver_dispatches is Array:
 		driver_dispatches = []
 	_sanitize_driver_dispatches()

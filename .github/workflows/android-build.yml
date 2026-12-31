@@ -93,6 +93,7 @@ jobs:
             tests/player_signal_braking_test.gd \
             tests/traffic_phase_test.gd \
             tests/weather_horn_test.gd \
+            tests/garage_catalog_test.gd \
             tests/delivery_unload_test.gd \
             tests/water_physics_test.gd; do
             echo "Running $test_file"

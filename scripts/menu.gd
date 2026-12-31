@@ -37,6 +37,7 @@ var content_box: VBoxContainer
 var status_label: Label
 var master_volume_slider: HSlider
 var master_volume_label: Label
+var pending_sale_truck_id := ""
 
 func _ready() -> void:
 	_build_preview_world()
@@ -311,11 +312,25 @@ func _open_garage() -> void:
 		if not Career.TRUCK_PROFILES.has(truck_id):
 			continue
 		var profile: Dictionary = Career.TRUCK_PROFILES[truck_id]
+		var row := HBoxContainer.new()
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var button := Button.new()
 		button.text = "%s\n%s class • %.1f t capacity • %d kW%s" % [str(profile.get("name", truck_id)), str(profile.get("category", "D")), float(profile.get("capacity_kg", 0.0)) / 1000.0, int(profile.get("power_kw", 0)), "  •  SELECTED" if truck_id == Career.selected_truck else ""]
 		button.custom_minimum_size.y = 76.0
 		button.pressed.connect(_select_owned_truck.bind(truck_id))
-		list.add_child(button)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(button)
+		var sell_button := Button.new()
+		var resale := int(round(float(profile.get("price", 0)) * 0.55))
+		sell_button.text = "SELL\n₹%d" % resale
+		sell_button.custom_minimum_size = Vector2(112.0, 76.0)
+		sell_button.disabled = truck_id == Career.selected_truck or Career.owned_trucks.size() <= 1 or not Career.active_trip.is_empty()
+		for dispatch in Career.driver_dispatches:
+			if str(dispatch.get("truck_id", "")) == truck_id:
+				sell_button.disabled = true
+		sell_button.pressed.connect(_confirm_sell_truck.bind(truck_id))
+		row.add_child(sell_button)
+		list.add_child(row)
 	var selected := Career.get_selected_truck_profile()
 	var selected_info := Label.new()
 	selected_info.text = "CURRENT TRUCK\n%s\nTop speed: %d km/h • Torque: %d Nm\nAccessories: %s" % [str(selected.get("name", "Truck")), int(selected.get("max_speed_kmh", 0)), int(selected.get("torque_nm", 0)), ", ".join(Career.owned_accessories) if not Career.owned_accessories.is_empty() else "None"]
@@ -492,6 +507,40 @@ func _perform_garage_service(service_id: String, cost: int) -> void:
 	GameSave.save_game()
 	Career.save_career()
 	status_label.text = "Garage service completed: %s." % service_id
+	_open_garage()
+
+
+func _confirm_sell_truck(truck_id: String) -> void:
+	if not Career.active_trip.is_empty():
+		status_label.text = "Finish the active delivery before selling a truck."
+		return
+	if truck_id == Career.selected_truck or Career.owned_trucks.size() <= 1:
+		status_label.text = "Select another truck first; keep at least one truck."
+		return
+	pending_sale_truck_id = truck_id
+	var profile: Dictionary = Career.TRUCK_PROFILES.get(truck_id, {})
+	var resale := int(round(float(profile.get("price", 0)) * 0.55))
+	var dialog := ConfirmationDialog.new()
+	dialog.title = "Confirm truck sale"
+	dialog.dialog_text = "Sell %s for ₹%d? This cannot be undone." % [str(profile.get("name", truck_id)), resale]
+	add_child(dialog)
+	dialog.confirmed.connect(_execute_truck_sale)
+	dialog.canceled.connect(func() -> void: pending_sale_truck_id = "")
+	dialog.close_requested.connect(func() -> void: pending_sale_truck_id = "")
+	dialog.confirmed.connect(dialog.queue_free)
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.popup_centered(Vector2i(420, 180))
+
+func _execute_truck_sale() -> void:
+	var truck_id := pending_sale_truck_id
+	pending_sale_truck_id = ""
+	if truck_id.is_empty():
+		return
+	var resale := Career.sell_truck(truck_id)
+	if resale <= 0:
+		status_label.text = "Truck sale failed: it may be selected or assigned to a driver."
+	else:
+		status_label.text = "Truck sold for ₹%d." % resale
 	_open_garage()
 
 func _select_owned_truck(truck_id: String) -> void:

@@ -198,6 +198,23 @@ func _initialize() -> void:
 	assert(world_script.get_mp_region_for(24) == "MAHAKOSHAL", "MP world must include the Mahakoshal region")
 	assert(world_script.get_mp_region_for(29) == "CHAMBAL REGION", "MP world must include the Chambal region")
 	assert(get_nodes_in_group("traffic_signals").size() >= 2, "T-junction must create both traffic signals")
+
+	var mountain_segment := Node3D.new()
+	world.add_child(mountain_segment)
+	world._add_mountain_backdrop(mountain_segment, 3)
+	var mountain_ranges := mountain_segment.find_children("DistantMountainRange_*", "MeshInstance3D", true, false)
+	assert(mountain_ranges.size() == 4, "Each streamed segment must create two mountain ridges on both sides")
+	for mountain_value in mountain_ranges:
+		var mountain_mesh := (mountain_value as MeshInstance3D).mesh as ArrayMesh
+		var mountain_vertices: PackedVector3Array = mountain_mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		assert(mountain_vertices.size() >= 192, "Mountain ridges must contain triangulated sloped faces with depth, not a single flat sheet")
+
+	var city_detail_segment := Node3D.new()
+	world.add_child(city_detail_segment)
+	world._add_city_roadside_details(city_detail_segment, rng, 11)
+	assert(city_detail_segment.find_children("City curb block", "MeshInstance3D", true, false).size() == 8, "City roadsides must include curb blocks along both sides")
+	assert(city_detail_segment.find_children("City tree planter", "MeshInstance3D", true, false).size() == 6, "City roadsides must include landscaped tree planters")
+	assert(city_detail_segment.find_children("City roadside bollard", "MeshInstance3D", true, false).size() >= 2, "Selected city curb sections must include roadside bollards")
 	for signal_node in segment.get_children():
 		if signal_node.is_in_group("traffic_signals"):
 			var lamps: Dictionary = signal_node.get("_lamps")

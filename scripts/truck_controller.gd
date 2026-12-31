@@ -966,7 +966,7 @@ func _refresh_surface_contact() -> void:
 func set_weather_condition(wetness: float) -> void:
 	weather_friction_multiplier = clampf(1.0 - wetness * 0.22, 0.72, 1.0)
 
-static func should_downshift_for_grade(uphill_grade: float, throttle: float, current_gear_index: int) -> bool:
+static static func should_downshift_for_grade(uphill_grade: float, throttle: float, current_gear_index: int) -> bool:
 	return uphill_grade > 0.075 and throttle > 0.32 and current_gear_index > 1
 
 static func calculate_grade_load_factor(uphill_grade: float, gross_mass_ratio: float) -> float:

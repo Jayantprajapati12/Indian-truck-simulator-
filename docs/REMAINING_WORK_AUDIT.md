@@ -100,3 +100,9 @@ This audit consolidates requirements recoverable from project conversations and 
 ### Differential mud coverage on body and tyres
 - `scripts/main.gd`: accumulated mud now uses separate opacity levels for lower body overlays and rotating tyre patches. Tyre patches become more visible than the body coating as contamination rises, instead of applying one identical alpha value to every surface.
 - Validation status: source change committed; no tests, build, CI or device validation were run.
+
+
+### Bounded mud-overlay opacity calculation
+- `scripts/main.gd`: added a reusable finite-safe mud visual alpha helper. Contamination and per-surface coverage are clamped to 0–1 before material opacity is calculated, preventing invalid or out-of-range values from producing invalid overlay transparency.
+- `tests/weather_horn_test.gd`: added regression assertions for body/tyre opacity scaling, clamping and invalid numeric inputs. Assertions have not been executed.
+- Validation status: source, test and audit updates committed; no tests, build, CI or device validation were run.

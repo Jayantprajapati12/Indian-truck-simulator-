@@ -143,3 +143,5 @@
 - Service-brake temperature now rises with braking input and vehicle speed, and cools toward ambient temperature with additional airflow cooling while moving.
 - Brake torque begins fading above 260°C and is bounded to retain at least 55% of nominal service-brake force at the upper temperature cap. Brake service resets wear and the simulated brake temperature.
 - This is a gameplay thermal approximation, not a measured brake-disc thermal model; no temperature sensor UI or wheel-by-wheel brake temperature is implemented. Regression assertions were added but not executed.
+
+- Trailer brake distribution follow-up: the main controller now passes tractor mass into the coupled trailer brake controller. Trailer brake demand receives a bounded gross trailer-to-tractor mass bias (0.88–1.18), so heavier combinations get proportionally more trailer braking while the existing friction cap remains active. This is a gameplay distribution approximation, not a measured pneumatic brake-pressure model or wheel-by-wheel ABS system; regression assertions were added but not run.

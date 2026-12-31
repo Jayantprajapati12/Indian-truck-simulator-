@@ -85,7 +85,10 @@ func _ready() -> void:
 	contact_monitor = true
 	max_contacts_reported = 8
 	_puncture_rng.randomize()
-	mass = calculate_vehicle_mass_kg(base_mass_kg, cargo_mass_kg)
+	var initial_mass := sanitize_vehicle_mass(base_mass_kg, cargo_mass_kg)
+	base_mass_kg = initial_mass.x
+	cargo_mass_kg = initial_mass.y
+	mass = initial_mass.x + initial_mass.y
 	for wheel_path in ["FrontLeftWheel", "FrontRightWheel", "RearLeftWheel", "RearRightWheel"]:
 		var wheel := get_node_or_null(NodePath(wheel_path)) as VehicleWheel3D
 		if wheel != null:

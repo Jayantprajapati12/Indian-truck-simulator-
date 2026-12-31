@@ -1272,46 +1272,98 @@ func _save_and_exit_game() -> void:
 
 func _build_mobile_controls() -> void:
 	var layer := CanvasLayer.new()
+	layer.name = "DrivingControls"
 	add_child(layer)
 	var root := Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_PASS
 	layer.add_child(root)
-	_make_hold(root, "◀", Vector2(22, -100), Vector2(72, 70), "steer_left", false)
-	_make_hold(root, "▶", Vector2(104, -100), Vector2(72, 70), "steer_right", false)
-	_make_hold(root, "■", Vector2(-190, -100), Vector2(82, 70), "brake", true)
-	_make_hold(root, "▲", Vector2(-100, -100), Vector2(82, 70), "accelerate", true)
-	_make_action_button_right(root, "⇄", Vector2(-180, -240), Vector2(82, 50), _toggle_direction)
-	_make_action_button_right(root, "⚙", Vector2(-90, -240), Vector2(82, 50), _toggle_transmission_mode)
-	_make_action_button_right(root, "＋", Vector2(-180, -300), Vector2(82, 48), func(): truck.shift_up())
-	_make_action_button_right(root, "－", Vector2(-90, -300), Vector2(82, 48), func(): truck.shift_down())
-	_make_hold(root, "Ⓟ", Vector2(-190, -178), Vector2(82, 58), "handbrake", true)
-	_make_action_button(root, "←", Vector2(22, -178), Vector2(82, 58), func(): truck.toggle_left_indicator())
-	_make_action_button(root, "→", Vector2(112, -178), Vector2(82, 58), func(): truck.toggle_right_indicator())
-	_make_action_button(root, "△", Vector2(202, -250), Vector2(82, 52), func(): truck.toggle_hazards())
-	_make_action_button(root, "☼", Vector2(22, -250), Vector2(82, 52), _toggle_headlights)
-	_make_action_button(root, "☁", Vector2(112, -250), Vector2(82, 52), _cycle_weather)
-	_make_action_button(root, "⇄", Vector2(22, -310), Vector2(90, 50), _toggle_walk_mode)
-	_make_action_button(root, "▢", Vector2(120, -310), Vector2(58, 50), _talk_to_guide)
-	_make_action_button(root, "◉", Vector2(22, -370), Vector2(110, 48), _try_dhaba_meal)
-	_make_action_button(root, "⛽", Vector2(140, -370), Vector2(110, 48), _try_refuel)
-	_make_action_button(root, "⏻", Vector2(22, -425), Vector2(110, 48), _toggle_engine)
-	_make_action_button(root, "◴", Vector2(140, -425), Vector2(110, 48), _toggle_cruise_control)
+
+	# Keep only essential driving inputs visible at all times.
 	_build_virtual_steering(root)
+	steering_pad.position = Vector2(22.0, -170.0)
+	steering_pad.custom_minimum_size = Vector2(124.0, 124.0)
+	steering_pad.size = Vector2(124.0, 124.0)
+
+	_make_hold(root, "▲", Vector2(-104.0, -112.0), Vector2(88.0, 88.0), "accelerate", true)
+	_make_hold(root, "■", Vector2(-202.0, -112.0), Vector2(88.0, 88.0), "brake", true)
+	_make_hold(root, "Ⓟ", Vector2(-202.0, -178.0), Vector2(82.0, 54.0), "handbrake", true)
+
 	var horn := Button.new()
 	horn.text = "≋"
-	horn.tooltip_text = "हॉर्न"
+	horn.tooltip_text = "हॉर्न दबाकर रखें"
 	_apply_control_icon(horn, "≋")
-	horn.custom_minimum_size = Vector2(82, 58)
+	horn.custom_minimum_size = Vector2(82.0, 54.0)
 	horn.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	horn.position = Vector2(-100, -178)
+	horn.position = Vector2(-104.0, -178.0)
 	horn.button_down.connect(func():
-		status_label.text = "HORN: " + truck_audio.get_horn_mode_name()
+		if is_instance_valid(status_label):
+			status_label.text = "HORN: " + truck_audio.get_horn_mode_name()
 		truck_audio.play_horn()
 	)
-	horn.button_up.connect(func(): status_label.text = "DRIVING")
+	horn.button_up.connect(func():
+		if is_instance_valid(status_label):
+			status_label.text = "DRIVING"
+	)
 	root.add_child(horn)
-	_make_action_button_right(root, "≋", Vector2(-100, -365), Vector2(125, 46), _cycle_horn_type)
+
+	# Secondary vehicle functions stay in one clearly labelled panel.
+	var more_panel := PanelContainer.new()
+	more_panel.name = "MoreDrivingControls"
+	more_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	more_panel.position = Vector2(-300.0, -470.0)
+	more_panel.custom_minimum_size = Vector2(286.0, 270.0)
+	more_panel.size = Vector2(286.0, 270.0)
+	more_panel.add_theme_stylebox_override("panel", _panel_style())
+	more_panel.visible = false
+	root.add_child(more_panel)
+	var more_column := VBoxContainer.new()
+	more_column.add_theme_constant_override("separation", 5)
+	more_panel.add_child(more_column)
+	var more_title := Label.new()
+	more_title.text = "VEHICLE CONTROLS"
+	more_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	more_column.add_child(more_title)
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 5)
+	grid.add_theme_constant_override("v_separation", 5)
+	more_column.add_child(grid)
+
+	var add_more_button := func(caption: String, hint: String, callback: Callable) -> void:
+		var button := Button.new()
+		button.text = caption
+		button.tooltip_text = hint
+		button.custom_minimum_size = Vector2(84.0, 38.0)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(callback)
+		grid.add_child(button)
+
+	add_more_button.call("D/R", "आगे या रिवर्स दिशा", _toggle_direction)
+	add_more_button.call("AUTO/M", "ऑटो या मैनुअल गियर", _toggle_transmission_mode)
+	add_more_button.call("GEAR +", "गियर बढ़ाएँ", func(): truck.shift_up())
+	add_more_button.call("GEAR -", "गियर घटाएँ", func(): truck.shift_down())
+	add_more_button.call("LEFT", "बायाँ इंडिकेटर", func(): truck.toggle_left_indicator())
+	add_more_button.call("RIGHT", "दायाँ इंडिकेटर", func(): truck.toggle_right_indicator())
+	add_more_button.call("HAZARD", "हैजार्ड लाइट", func(): truck.toggle_hazards())
+	add_more_button.call("LIGHTS", "हेडलाइट", _toggle_headlights)
+	add_more_button.call("WEATHER", "मौसम बदलें", _cycle_weather)
+	add_more_button.call("WALK", "पैदल मोड", _toggle_walk_mode)
+	add_more_button.call("INTERACT", "बातचीत / इंटरैक्शन", _talk_to_guide)
+	add_more_button.call("DHABA", "ढाबे पर खाना", _try_dhaba_meal)
+	add_more_button.call("FUEL", "डीजल भरवाएँ", _try_refuel)
+	add_more_button.call("ENGINE", "इंजन चालू / बंद", _toggle_engine)
+	add_more_button.call("CRUISE", "क्रूज़ कंट्रोल", _toggle_cruise_control)
+	add_more_button.call("HORN TYPE", "हॉर्न का प्रकार बदलें", _cycle_horn_type)
+
+	var more_button := Button.new()
+	more_button.text = "MORE  ☰"
+	more_button.tooltip_text = "अन्य वाहन कंट्रोल"
+	more_button.custom_minimum_size = Vector2(92.0, 48.0)
+	more_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	more_button.position = Vector2(-300.0, -112.0)
+	more_button.pressed.connect(func(): more_panel.visible = not more_panel.visible)
+	root.add_child(more_button)
 
 func _make_hold(root: Control, caption: String, offset: Vector2, button_size: Vector2, action: String, right_side: bool) -> void:
 	var button := Button.new()

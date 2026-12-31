@@ -32,6 +32,7 @@ func _initialize() -> void:
 	assert(absf(slow_brake.length() - fast_brake.length()) < 1.0, "Trailer braking force must deliver consistent deceleration at different speeds")
 	assert(absf(slow_brake.length() / 40000.0 - 3.8) < 0.001, "Trailer braking force must equal mass times requested deceleration")
 	assert(trailer_script.calculate_trailer_brake_force(40000.0, Vector3.ZERO, 3.8, 0.62, 1.0) == Vector3.ZERO, "Trailer brakes must not generate force at rest")
+	assert(trailer_script.calculate_trailer_brake_force(40000.0, Vector3(NAN, 0.0, -10.0), 3.8, 0.62, 1.0) == Vector3.ZERO, "Non-finite trailer velocity must not generate an invalid brake force")
 	assert(trailer_script.calculate_trailer_brake_force(40000.0, Vector3(0.0, 0.0, -10.0), 8.0, 0.3, 1.0).length() <= 40000.0 * 0.3 * 9.81 + 1.0, "Trailer braking must respect tyre friction limit")
 	var trailer_scene: PackedScene = load("res://scenes/trailer.tscn")
 	assert(trailer_scene != null, "Trailer scene must load")

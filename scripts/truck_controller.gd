@@ -1413,6 +1413,52 @@ func _apply_truck_visual_profile(profile: Dictionary) -> void:
 	if chassis != null:
 		chassis.material_override = chassis_paint
 	_rebuild_suspension_hardware()
+	_build_catalogue_specific_details(profile, details)
+
+func _build_catalogue_specific_details(profile: Dictionary, details: Node3D) -> void:
+	# Model-family details add actual 3D geometry to the procedural interim fleet.
+	# These remain catalogue-specific procedural variants, not authored OEM assets.
+	var model_name := str(profile.get("name", ""))
+	var style_index := [
+		"Tata 4018 Haulage", "BharatBenz 4228T", "Ashok Leyland 4825",
+		"Eicher Pro 6048", "Volvo FH16 750", "Scania S770", "MAN TGX 18.640",
+		"Mercedes-Benz Actros", "DAF XF 530", "Iveco S-Way", "Tata Signa 5530.S",
+		"Eicher Pro 6035", "Tata Prima 5530.S", "Tata LPT 1918", "Ashok Leyland 3520"
+	].find(model_name)
+	if style_index < 0:
+		return
+	var root_name := "CatalogueGeometry"
+	var old_root := details.get_node_or_null(root_name)
+	if old_root != null:
+		old_root.queue_free()
+	var root := Node3D.new()
+	root.name = root_name
+	details.add_child(root)
+	var dark := _visual_material(Color(0.045, 0.055, 0.065), 0.78, 0.62)
+	var trim := _visual_material(Color.from_hsv(float(style_index) / 15.0, 0.32, 0.78), 0.42, 0.72)
+	var chrome := _visual_material(Color(0.58, 0.62, 0.65), 0.22, 0.88)
+	# Every entry gets a distinct fascia signature and a family-specific roof/side treatment.
+	var grille_count := 3 + style_index % 5
+	for i in range(grille_count):
+		var y := 0.91 + float(i) * (0.34 / float(maxi(grille_count - 1, 1)))
+		_add_visual_box(root, "CatalogueGrille_%02d" % i, Vector3(0.0, y, -2.045), Vector3(0.72 + float(style_index % 3) * 0.08, 0.018, 0.028), trim)
+	var badge_width := 0.16 + float(style_index % 4) * 0.035
+	_add_visual_box(root, "CatalogueEmblem", Vector3(0.0, 1.50, -2.045), Vector3(badge_width, 0.075, 0.035), chrome)
+	for side in [-1.0, 1.0]:
+		var mirror_height := 2.15 + float(style_index % 3) * 0.07
+		_add_visual_box(root, "CatalogueMirrorArm_%s" % str(side), Vector3(side * 1.12, mirror_height, -1.58), Vector3(0.16, 0.035, 0.035), dark)
+		_add_visual_box(root, "CatalogueSideMarker_%s" % str(side), Vector3(side * 1.055, 1.12, -0.55), Vector3(0.035, 0.10, 0.22), trim)
+		if style_index % 3 == 0:
+			_add_visual_box(root, "CatalogueStep_%s" % str(side), Vector3(side * 1.12, 0.58, -0.28), Vector3(0.18, 0.12, 0.72), dark)
+		elif style_index % 3 == 1:
+			_add_visual_box(root, "CatalogueCabStripe_%s" % str(side), Vector3(side * 1.025, 1.47, -0.72), Vector3(0.025, 0.10, 1.28), trim)
+		else:
+			_add_visual_box(root, "CatalogueAirIntake_%s" % str(side), Vector3(side * 1.035, 1.72, -0.52), Vector3(0.035, 0.28, 0.24), dark)
+	if style_index % 2 == 0:
+		_add_visual_box(root, "CatalogueRoofVisor", Vector3(0.0, 2.72, -1.82), Vector3(1.68, 0.11, 0.22), dark, Vector3(-0.10, 0.0, 0.0))
+	else:
+		for side in [-1.0, 1.0]:
+			_add_visual_box(root, "CatalogueRoofLamp_%s" % str(side), Vector3(side * 0.62, 2.73, -1.83), Vector3(0.18, 0.10, 0.10), trim)
 
 func apply_distance_wear(distance_m: float) -> void:
 	if distance_m <= 0.0:

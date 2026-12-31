@@ -272,10 +272,9 @@ func _update_independent_axle_suspension() -> void:
 	for axle_index in range(wheel_anchors.size()):
 		var anchor: Vector3 = wheel_anchors[axle_index]
 		var world_anchor := global_transform * anchor
-		var suspension_axis := global_transform.basis.y.normalized()
-		var ray_start := world_anchor + suspension_axis * 0.12
-		var ray_end := world_anchor - suspension_axis * (suspension_rest_length + suspension_travel)
-		var query := PhysicsRayQueryParameters3D.create(ray_start, ray_end)
+		var ray_data := calculate_suspension_ray(world_anchor, global_transform.basis.y, suspension_rest_length, suspension_travel)
+		var suspension_axis: Vector3 = ray_data.axis
+		var query := PhysicsRayQueryParameters3D.create(ray_data.start, ray_data.end)
 		query.exclude = [get_rid()]
 		query.collision_mask = 1
 		var hit := space.intersect_ray(query)
@@ -449,6 +448,16 @@ static func calculate_trailer_brake_force(trailer_mass_kg: float, horizontal_vel
 		return Vector3.ZERO
 	var deceleration := minf(safe_deceleration, safe_friction * 9.81) * safe_input
 	return -velocity.normalized() * safe_mass * deceleration
+
+static func calculate_suspension_ray(anchor_world: Vector3, chassis_up: Vector3, rest_length: float, travel: float) -> Dictionary:
+	var axis := chassis_up.normalized() if chassis_up.length_squared() > 0.0001 else Vector3.UP
+	var safe_rest := maxf(rest_length, 0.0) if is_finite(rest_length) else 0.0
+	var safe_travel := maxf(travel, 0.0) if is_finite(travel) else 0.0
+	return {
+		"axis": axis,
+		"start": anchor_world + axis * 0.12,
+		"end": anchor_world - axis * (safe_rest + safe_travel)
+	}
 
 static func calculate_axle_suspension_force(sprung_mass_kg: float, spring_rate_n_m: float, damping_n_s_m: float, compression_m: float, vertical_velocity_m_s: float) -> float:
 	var safe_mass := maxf(sprung_mass_kg, 0.0) if is_finite(sprung_mass_kg) else 0.0

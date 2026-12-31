@@ -30,6 +30,11 @@ var job_board_list: VBoxContainer
 var trailer: CargoTrailer
 var trailer_hitch: PinJoint3D
 var trailer_attached := false
+var delivery_parking_bay: Node3D
+var delivery_parking_area: Area3D
+var delivery_parking_pending := false
+var delivery_parking_truck_inside := false
+var delivery_parking_trailer_inside := false
 var truck_audio: TruckAudio
 var last_audio_gear := 1
 var world_streamer: IndianWorldStreamer
@@ -792,6 +797,9 @@ func _try_trailer_coupling() -> bool:
 	if not trailer_attached and truck.global_position.distance_to(trailer.global_position) > 9.0:
 		return false
 	if trailer_attached:
+		if not Career.active_trip.is_empty():
+			dialogue_label.text = "सक्रिय डिलीवरी के दौरान ट्रेलर अलग नहीं कर सकते।"
+			return true
 		if absf(truck.current_speed_kmh) > 1.0:
 			dialogue_label.text = "ट्रेलर अलग करने से पहले ट्रक रोकें।"
 			return true
@@ -2403,14 +2411,10 @@ func _process(delta: float) -> void:
 			job_button.text = "DELIVERY IN PROGRESS"
 			job_button.disabled = true
 			if Career.can_complete_trip():
-				if Career.is_delivery_stop_ready(truck.current_speed_kmh):
-					var delivery_result: Dictionary = Career.complete_trip()
-					if bool(delivery_result.get("ok", false)):
-						trailer.load_cargo(0.0)
-						truck.set_towed_mass(trailer.mass)
-											status_label.text = "DELIVERED | NET ₹%d" % int(delivery_result.get("net", 0))
-				else:
-					dialogue_label.text = "DESTINATION REACHED: Stop the truck to unload cargo."
+				if not delivery_parking_pending:
+					_begin_delivery_parking()
+				elif delivery_parking_truck_inside and delivery_parking_trailer_inside:
+					_try_complete_delivery_parking()
 		if distance_since_save >= 500.0:
 			GameSave.fuel_litres = truck.fuel_litres
 			GameSave.save_game()
@@ -2424,6 +2428,88 @@ func _process(delta: float) -> void:
 		_cycle_weather()
 	if Input.is_action_just_pressed("toggle_camera"):
 		_toggle_camera_view()
+
+func _begin_delivery_parking() -> void:
+	if delivery_parking_pending or not is_instance_valid(truck) or not is_instance_valid(trailer):
+		return
+	delivery_parking_pending = true
+	delivery_parking_truck_inside = false
+	delivery_parking_trailer_inside = false
+	delivery_parking_bay = Node3D.new()
+	delivery_parking_bay.name = "DestinationTruckParkingBay"
+	delivery_parking_bay.global_position = truck.global_position + truck.global_transform.basis * Vector3(0.0, 0.0, -18.0)
+	delivery_parking_bay.global_rotation.y = truck.global_rotation.y
+	add_child(delivery_parking_bay)
+	var pad := MeshInstance3D.new()
+	pad.name = "ParkingBayConcretePad"
+	var pad_mesh := BoxMesh.new()
+	pad_mesh.size = Vector3(5.2, 0.08, 36.0)
+	pad.mesh = pad_mesh
+	pad.position.y = -0.10
+	pad.material_override = _mat(Color(0.25, 0.28, 0.29))
+	delivery_parking_bay.add_child(pad)
+	for side in [-1.0, 1.0]:
+		var line := MeshInstance3D.new()
+		line.name = "ParkingBayBoundaryLine"
+		var line_mesh := BoxMesh.new()
+		line_mesh.size = Vector3(0.14, 0.025, 35.0)
+		line.mesh = line_mesh
+		line.position = Vector3(side * 2.42, -0.045, 0.0)
+		line.material_override = _mat(Color(0.92, 0.82, 0.28))
+		delivery_parking_bay.add_child(line)
+	var area := Area3D.new()
+	area.name = "DeliveryParkingDetectionArea"
+	area.collision_layer = 0
+	area.collision_mask = 1
+	var shape_node := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(4.8, 3.0, 34.0)
+	shape_node.shape = shape
+	area.add_child(shape_node)
+	area.body_entered.connect(_on_delivery_parking_body_entered)
+	area.body_exited.connect(_on_delivery_parking_body_exited)
+	delivery_parking_bay.add_child(area)
+	delivery_parking_area = area
+	dialogue_label.text = "गंतव्य आ गया। पीली लाइनों के बीच ट्रक और ट्रेलर पार्क करें, फिर पूरी तरह रोकें।"
+
+func _on_delivery_parking_body_entered(body: Node3D) -> void:
+	if body == truck:
+		delivery_parking_truck_inside = true
+	elif body == trailer:
+		delivery_parking_trailer_inside = true
+
+func _on_delivery_parking_body_exited(body: Node3D) -> void:
+	if body == truck:
+		delivery_parking_truck_inside = false
+	elif body == trailer:
+		delivery_parking_trailer_inside = false
+
+func _try_complete_delivery_parking() -> void:
+	if not delivery_parking_pending or not Career.can_complete_trip():
+		return
+	if not Career.is_delivery_stop_ready(truck.current_speed_kmh, 0.5):
+		dialogue_label.text = "पार्किंग बे के अंदर ट्रक और ट्रेलर रोकें।"
+		return
+	var truck_forward := -truck.global_transform.basis.z.normalized()
+	var bay_forward := -delivery_parking_bay.global_transform.basis.z.normalized()
+	if truck_forward.dot(bay_forward) < cos(deg_to_rad(12.0)):
+		dialogue_label.text = "ट्रक को पार्किंग लाइनों के समानांतर सीधा करें।"
+		return
+	var delivery_result: Dictionary = Career.complete_trip()
+	if not bool(delivery_result.get("ok", false)):
+		dialogue_label.text = "डिलीवरी पार्किंग पूरी नहीं हुई: %s" % str(delivery_result.get("message", "Unknown error"))
+		return
+	trailer.load_cargo(0.0)
+	truck.set_towed_mass(trailer.mass)
+	delivery_parking_pending = false
+	if is_instance_valid(delivery_parking_bay):
+		delivery_parking_bay.queue_free()
+	delivery_parking_bay = null
+	delivery_parking_area = null
+	delivery_parking_truck_inside = false
+	delivery_parking_trailer_inside = false
+	status_label.text = "DELIVERED • PARKED | NET ₹%d" % int(delivery_result.get("net", 0))
+	dialogue_label.text = "डिलीवरी पूरी। ट्रक और खाली ट्रेलर सुरक्षित पार्क हो गए।"
 
 func _toggle_camera_view() -> void:
 	if not is_instance_valid(camera) or not is_instance_valid(truck):

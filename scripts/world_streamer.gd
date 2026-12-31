@@ -173,14 +173,15 @@ static func build_route_graph(first_segment: int, last_segment: int, route_offse
 		var kind := get_junction_kind(profile_index)
 		if kind == "NONE":
 			continue
-		var side := get_junction_branch_side(profile_index)
-		var branch_id := "branch_%d_%s" % [segment_index, side.to_lower()]
-		nodes[branch_id] = {"segment":segment_index, "kind":"BRANCH", "side":side}
-		edges.append({"from":main_id, "to":branch_id, "choice":side})
-		# The generated side-road prototype rejoins the streamed corridor after
-		# one segment. This is a route-planning representation, not GPS geometry.
-		if segment_index + 1 <= end_index:
-			edges.append({"from":branch_id, "to":"main_%d" % (segment_index + 1), "choice":"REJOIN"})
+		var branch_sides: Array[String] = ["LEFT", "RIGHT"] if kind == "CROSSROAD" else [get_junction_branch_side(profile_index)]
+		for side in branch_sides:
+			var branch_id := "branch_%d_%s" % [segment_index, side.to_lower()]
+			nodes[branch_id] = {"segment":segment_index, "kind":"BRANCH", "side":side}
+			edges.append({"from":main_id, "to":branch_id, "choice":side})
+			# Generated branch prototypes rejoin the corridor after one segment.
+			# This remains an abstract planning graph, not GPS road geometry.
+			if segment_index + 1 <= end_index:
+				edges.append({"from":branch_id, "to":"main_%d" % (segment_index + 1), "choice":"REJOIN"})
 	return {"nodes":nodes, "edges":edges}
 
 

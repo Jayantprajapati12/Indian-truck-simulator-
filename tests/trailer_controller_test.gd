@@ -68,6 +68,18 @@ func _initialize() -> void:
 	assert(combined_left_front > static_left_load and combined_right_rear < 0.25, "Combined braking and cornering must shift load to the outside front wheel")
 	assert(is_equal_approx(trailer_script.calculate_dynamic_wheel_load_fraction(0.0, -2.0, 2.0, NAN, INF, NAN, NAN, true, true), 0.25), "Invalid wheel load transfer inputs must fall back to a finite static wheel load")
 
+
+	var mirrored_right_load := trailer_script.calculate_dynamic_wheel_load_fraction(0.0, -2.0, 2.0, 0.0, -4.0, 1.2, 2.24, true, false)
+	var mirrored_left_load := trailer_script.calculate_dynamic_wheel_load_fraction(0.0, -2.0, 2.0, 0.0, -4.0, 1.2, 2.24, true, true)
+	assert(mirrored_right_load > static_right_load and mirrored_left_load < static_left_load, "Leftward cornering acceleration must transfer load to the right wheels")
+	var rear_left_load := trailer_script.calculate_dynamic_wheel_load_fraction(0.0, -2.0, 2.0, 4.0, 4.0, 1.2, 2.24, false, true)
+	var rear_right_load := trailer_script.calculate_dynamic_wheel_load_fraction(0.0, -2.0, 2.0, 4.0, 4.0, 1.2, 2.24, false, false)
+	var dynamic_rear_fraction := trailer_script.calculate_dynamic_axle_load_fraction(0.0, -2.0, 2.0, 4.0, 1.2, false)
+	assert(is_equal_approx(rear_left_load + rear_right_load, dynamic_rear_fraction), "Rear wheel loads must conserve the dynamically transferred rear axle load")
+	var extreme_left_load := trailer_script.calculate_dynamic_wheel_load_fraction(0.0, -2.0, 2.0, 0.0, 1000.0, 4.0, 0.2, true, true)
+	var extreme_right_load := trailer_script.calculate_dynamic_wheel_load_fraction(0.0, -2.0, 2.0, 0.0, 1000.0, 4.0, 0.2, true, false)
+	assert(is_equal_approx(extreme_left_load, 0.45) and is_equal_approx(extreme_right_load, 0.05), "Extreme cornering must clamp wheel load transfer without creating negative support")
+
 	var slow_brake: Vector3 = trailer_script.calculate_trailer_brake_force(40000.0, Vector3(0.0, 0.0, -5.0), 3.8, 0.62, 1.0)
 	var fast_brake: Vector3 = trailer_script.calculate_trailer_brake_force(40000.0, Vector3(0.0, 0.0, -25.0), 3.8, 0.62, 1.0)
 	assert(absf(slow_brake.length() - fast_brake.length()) < 1.0, "Trailer braking force must deliver consistent deceleration at different speeds")

@@ -5,7 +5,8 @@ func _initialize() -> void:
 	var menu_script = load("res://scripts/menu.gd")
 	var world_script = load("res://scripts/world_streamer.gd")
 	var career_script = load("res://scripts/career_manager.gd")
-	assert(audio_script != null and menu_script != null and world_script != null and career_script != null, "Garage catalog dependencies must load")
+	var truck_script = load("res://scripts/truck_controller.gd")
+	assert(audio_script != null and menu_script != null and world_script != null and career_script != null and truck_script != null, "Garage catalog dependencies must load")
 
 	var horns: Array[Dictionary] = audio_script.get_horn_catalog()
 	assert(horns.size() == 25, "Garage must expose exactly 25 horn options")
@@ -44,7 +45,15 @@ func _initialize() -> void:
 			india_count += 1
 		elif str(profile.get("region", "")) == "Europe":
 			europe_count += 1
-	assert(india_count == 12 and europe_count == 8, "Fleet must include 10 Indian and 14 European trucks")
+	assert(india_count == 12 and europe_count == 8, "Fleet must include 12 Indian and 8 European trucks")
+	var style_indices := {}
+	for profile in profiles.values():
+		var model_name := str(profile.get("name", ""))
+		var style_index: int = truck_script.get_catalogue_model_style_index(model_name)
+		assert(style_index >= 0 and style_index < 20, "Every garage truck must map to a supported 3D cab style: " + model_name)
+		assert(not style_indices.has(style_index), "Every truck must use a distinct cab proportion/fascia style")
+		style_indices[style_index] = model_name
+	assert(style_indices.size() == 20, "All twenty truck profiles must have independent visual style indices")
 
 	var accessories: Array[Dictionary] = menu_script.get_accessory_catalog()
 	assert(accessories.size() == 20, "Garage must expose exactly 20 accessories")

@@ -12,6 +12,7 @@ const WORLD_HALF_WIDTH := 52.0
 const TERRAIN_SHADER := preload("res://shaders/procedural_terrain.gdshader")
 const BUILDING_SHADER := preload("res://shaders/building_pbr.gdshader")
 const FOLIAGE_SHADER := preload("res://shaders/foliage_pbr.gdshader")
+const ROAD_SHADER := preload("res://shaders/road_pbr.gdshader")
 const SCENERY_DETAIL_RANGE := 260.0
 var _last_streamed_index := -2147483648
 
@@ -21,7 +22,7 @@ var water_material: ShaderMaterial
 var weather_wetness := 0.0
 var snow_cover := 0.0
 var night_mode := false
-var road_materials: Array[StandardMaterial3D] = []
+var road_materials: Array[Material] = []
 var chunk_road_materials: Dictionary = {}
 
 const ROAD_SURFACES := [
@@ -61,10 +62,16 @@ func _update_road_weather_materials() -> void:
 		if not is_instance_valid(material):
 			road_materials.remove_at(i)
 			continue
-		var dry_color: Color = material.get_meta("dry_color", material.albedo_color)
-		var wet_color := dry_color.lerp(Color(0.075, 0.10, 0.13), weather_wetness * 0.55)
-		material.albedo_color = wet_color.lerp(Color(0.72, 0.78, 0.84), snow_cover * 0.72)
-		material.roughness = lerpf(lerpf(0.82, 0.18, weather_wetness), 0.92, snow_cover)
+		if material is ShaderMaterial:
+			var road_shader_material := material as ShaderMaterial
+			road_shader_material.set_shader_parameter("wetness", weather_wetness)
+			road_shader_material.set_shader_parameter("snow_cover", snow_cover)
+		elif material is StandardMaterial3D:
+			var standard_material := material as StandardMaterial3D
+			var dry_color: Color = standard_material.get_meta("dry_color", standard_material.albedo_color)
+			var wet_color := dry_color.lerp(Color(0.075, 0.10, 0.13), weather_wetness * 0.55)
+			standard_material.albedo_color = wet_color.lerp(Color(0.72, 0.78, 0.84), snow_cover * 0.72)
+			standard_material.roughness = lerpf(lerpf(0.82, 0.18, weather_wetness), 0.92, snow_cover)
 
 func follow(target: Node3D) -> void:
 	player = target
@@ -233,13 +240,8 @@ func _add_road(root: Node3D, index: int) -> void:
 	if str(surface["name"]) == "Rough asphalt":
 		_add_rough_road_with_potholes(root, surface, index)
 	else:
-		var road_material := _material(surface["color"])
-		road_material.roughness = lerpf(0.82, 0.18, weather_wetness)
-		road_material.albedo_color = Color(surface["color"]).lerp(Color(0.075, 0.10, 0.13), weather_wetness * 0.55)
+		var road_material := _road_surface_material(surface["color"])
 		road_materials.append(road_material)
-		road_material.set_meta("dry_color", surface["color"])
-		road_material.albedo_color = Color(surface["color"]).lerp(Color(0.075, 0.10, 0.13), weather_wetness * 0.55).lerp(Color(0.72, 0.78, 0.84), snow_cover * 0.72)
-		road_material.roughness = lerpf(lerpf(0.82, 0.18, weather_wetness), 0.92, snow_cover)
 		_add_box(root, "Continuous %s carriageway" % surface["name"], Vector3(0, -0.20, 0), Vector3(ROAD_WIDTH, 0.30, SEGMENT_LENGTH + 0.08), road_material, true)
 	_add_surface_sensor(root, surface)
 	_add_surface_detail(root, surface, index)
@@ -768,6 +770,17 @@ func _is_core_road_visual(label: String) -> bool:
 	var key := label.to_lower()
 	return key.contains("terrain") or key.contains("carriageway") or key.contains("shoulder") or key.contains("edge line") or key.contains("centre line") or key.contains("center line") or key.contains("village long loop road") or key.contains("narrow village alley") or key.contains("connector") or key.contains("shortcut road") or key.contains("village gravel road") or key.contains("village dirt road") or key.contains("village stone road")
 
+func _road_surface_material(color: Color) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = ROAD_SHADER
+	material.set_shader_parameter("base_color", color)
+	material.set_shader_parameter("wetness", weather_wetness)
+	material.set_shader_parameter("snow_cover", snow_cover)
+	material.set_shader_parameter("aggregate_scale", 118.0)
+	material.set_shader_parameter("aggregate_strength", 0.18)
+	material.set_shader_parameter("crack_strength", 0.18)
+	return material
+
 func _material(color: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
@@ -852,13 +865,8 @@ func _add_surface_detail(root: Node3D, surface: Dictionary, index: int) -> void:
 		flood.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 
 func _add_rough_road_with_potholes(root: Node3D, surface: Dictionary, index: int) -> void:
-	var road_material := _material(surface["color"])
-	road_material.roughness = lerpf(0.86, 0.22, weather_wetness)
-	road_material.albedo_color = Color(surface["color"]).lerp(Color(0.075, 0.10, 0.13), weather_wetness * 0.48)
+	var road_material := _road_surface_material(surface["color"])
 	road_materials.append(road_material)
-	road_material.set_meta("dry_color", surface["color"])
-	road_material.albedo_color = Color(surface["color"]).lerp(Color(0.075, 0.10, 0.13), weather_wetness * 0.48).lerp(Color(0.72, 0.78, 0.84), snow_cover * 0.72)
-	road_material.roughness = lerpf(lerpf(0.86, 0.22, weather_wetness), 0.92, snow_cover)
 	var pit_centres := [Vector2(-3.0, -31.0), Vector2(3.0, 12.0), Vector2(-1.0, 43.0)]
 	var tile_width := ROAD_WIDTH / 6.0
 	var tile_length := 4.0

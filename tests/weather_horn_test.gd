@@ -17,6 +17,7 @@ func _initialize() -> void:
 	assert(main_script.calculate_water_spray_strength(35.0, 1.0, 1.0) > main_script.calculate_water_spray_strength(8.0, 1.0, 1.0), "Tyre spray must intensify with speed")
 	assert(main_script.calculate_water_spray_strength(35.0, 0.2, 1.0) < main_script.calculate_water_spray_strength(35.0, 1.0, 1.0), "Rain wetness must scale tyre spray")
 	assert(is_equal_approx(main_script.calculate_water_spray_strength(35.0, 1.0, 0.0), 0.0), "Dry asphalt must not generate water spray")
+	assert(main_script.calculate_water_spray_strength(35.0, 0.2, 0.65) < main_script.calculate_water_spray_strength(35.0, 0.75, 0.65), "Mud splash strength must increase with surface wetness and accumulated contamination")
 	assert(main_script.get_dust_surface_factor("Kachha dirt") > main_script.get_dust_surface_factor("Loose gravel"), "Dry dirt must create more dust than loose gravel")
 	assert(main_script.calculate_dust_strength(45.0, 0.0, 1.0) > main_script.calculate_dust_strength(45.0, 0.8, 1.0), "Wet weather must suppress off-road dust")
 	assert(is_equal_approx(main_script.calculate_dust_strength(2.0, 0.0, 1.0), 0.0), "Stationary or very slow trucks must not create a dust trail")

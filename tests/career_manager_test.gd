@@ -4,6 +4,7 @@ func _initialize() -> void:
 	var manager_script = load("res://scripts/career_manager.gd")
 	assert(manager_script != null, "Career manager script must load")
 	var manager = manager_script.new()
+	assert(manager.CAREER_SAVE_VERSION == 2, "Career saves must declare the current schema version")
 	manager._build_job_templates()
 
 	var profiles: Dictionary = manager.TRUCK_PROFILES

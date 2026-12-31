@@ -49,7 +49,8 @@ var exhaust_particles: GPUParticles3D
 var dust_particles: GPUParticles3D
 var water_splash_particles: GPUParticles3D
 var mud_splash_particles: GPUParticles3D
-var mud_overlay_materials: Array[StandardMaterial3D] = []
+var mud_body_overlay_materials: Array[StandardMaterial3D] = []
+var mud_tyre_overlay_materials: Array[StandardMaterial3D] = []
 var mud_accumulation := 0.0
 var terrain_track_marks: Array[MeshInstance3D] = []
 var terrain_track_last_position := Vector3.ZERO
@@ -1160,7 +1161,7 @@ func _build_mud_effects() -> void:
 		material.roughness = 1.0
 		overlay.material_override = material
 		truck.add_child(overlay)
-		mud_overlay_materials.append(material)
+		mud_body_overlay_materials.append(material)
 	# Mud coats the rotating tyre surfaces as well as the lower body panels.
 	for wheel in truck.find_children("*", "VehicleWheel3D", true, false):
 		for patch_index in range(8):
@@ -1178,7 +1179,7 @@ func _build_mud_effects() -> void:
 			patch_material.roughness = 1.0
 			patch.material_override = patch_material
 			wheel.add_child(patch)
-			mud_overlay_materials.append(patch_material)
+			mud_tyre_overlay_materials.append(patch_material)
 
 static func calculate_mud_accumulation(current: float, delta: float, speed_kmh: float, surface_name: String, raining: bool) -> float:
 	var safe_current := clampf(current if is_finite(current) else 0.0, 0.0, 1.0)
@@ -1203,9 +1204,12 @@ static func calculate_mud_accumulation(current: float, delta: float, speed_kmh: 
 
 func _update_mud_accumulation(delta: float) -> void:
 	mud_accumulation = calculate_mud_accumulation(mud_accumulation, delta, truck.current_speed_kmh, truck.road_surface_name, weather_state == "RAIN")
-	for material in mud_overlay_materials:
-		var color := Color(0.18, 0.105, 0.045, mud_accumulation * 0.72)
-		material.albedo_color = color
+	var body_mud_alpha := mud_accumulation * 0.46
+	for material in mud_body_overlay_materials:
+		material.albedo_color = Color(0.18, 0.105, 0.045, body_mud_alpha)
+	var tyre_mud_alpha := mud_accumulation * 0.78
+	for material in mud_tyre_overlay_materials:
+		material.albedo_color = Color(0.16, 0.095, 0.045, tyre_mud_alpha)
 	truck.set_mud_contamination(mud_accumulation)
 
 func _build_indicator_lamps() -> void:

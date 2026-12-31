@@ -37,6 +37,7 @@ func _initialize() -> void:
 	assert(trailer_script.calculate_trailer_brake_force(40000.0, Vector3.ZERO, 3.8, 0.62, 1.0) == Vector3.ZERO, "Trailer brakes must not generate force at rest")
 	assert(trailer_script.calculate_trailer_brake_force(40000.0, Vector3(NAN, 0.0, -10.0), 3.8, 0.62, 1.0) == Vector3.ZERO, "Non-finite trailer velocity must not generate an invalid brake force")
 	assert(trailer_script.calculate_trailer_brake_force(40000.0, Vector3(0.0, 0.0, -10.0), 8.0, 0.3, 1.0).length() <= 40000.0 * 0.3 * 9.81 + 1.0, "Trailer braking must respect tyre friction limit")
+	assert(trailer_script.calculate_trailer_brake_force(40000.0, Vector3(0.0, 0.0, -10.0), 100.0, 50.0, 1.0).length() <= 40000.0 * 2.0 * 9.81 + 1.0, "Extreme configured friction must not create unbounded trailer braking")
 	var trailer_scene: PackedScene = load("res://scenes/trailer.tscn")
 	assert(trailer_scene != null, "Trailer scene must load")
 	var trailer = trailer_scene.instantiate()

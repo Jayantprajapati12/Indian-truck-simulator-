@@ -6,6 +6,7 @@ class_name CargoTrailer
 @export var max_cargo_mass_kg := 35000.0
 @export var brake_strength := 3.8
 @export var brake_friction_coefficient := 0.62
+@export var trailer_brake_load_gain := 0.28
 @export var cargo_shift_strength := 0.000018
 @export var roll_stability := 3.8
 @export var yaw_damping := 1.6
@@ -30,6 +31,7 @@ var cargo_type := "General cargo"
 var _previous_velocity := Vector3.ZERO
 var _cargo_offset := Vector3.ZERO
 var _brake_input := 0.0
+var _tractor_mass_kg := 7200.0
 
 func _ready() -> void:
 	empty_mass_kg = sanitize_trailer_value(empty_mass_kg, 5200.0, 100.0, 100000.0)
@@ -77,7 +79,8 @@ func _physics_process(delta: float) -> void:
 	_brake_input = 0.0
 	if active_brake_input > 0.0:
 		var horizontal_velocity := Vector3(linear_velocity.x, 0.0, linear_velocity.z)
-		apply_central_force(calculate_trailer_brake_force(mass, horizontal_velocity, brake_strength, brake_friction_coefficient, active_brake_input))
+		var load_bias := calculate_trailer_brake_load_bias(mass, _tractor_mass_kg, trailer_brake_load_gain)
+		apply_central_force(calculate_trailer_brake_force(mass, horizontal_velocity, brake_strength * load_bias, brake_friction_coefficient, active_brake_input))
 	for lamp_material in trailer_lamp_materials:
 		lamp_material.emission_energy_multiplier = 2.0 if active_brake_input > 0.05 else 0.22
 
@@ -119,8 +122,9 @@ func _physics_process(delta: float) -> void:
 	)
 	apply_torque(global_transform.basis * stability_torque)
 
-func set_brake_input(value: float) -> void:
+func set_brake_input(value: float, tractor_mass_kg: float = 7200.0) -> void:
 	_brake_input = clampf(value, 0.0, 1.0)
+	_tractor_mass_kg = sanitize_trailer_value(tractor_mass_kg, 7200.0, 100.0, 200000.0)
 
 func _build_trailer_lamps() -> void:
 	for side in [-1.0, 1.0]:
@@ -437,6 +441,13 @@ func _update_cargo_visual() -> void:
 		strap.visible = cargo_mass_kg > 0.0
 		strap.position.y = strap_height
 
+
+static func calculate_trailer_brake_load_bias(trailer_mass_kg: float, tractor_mass_kg: float, load_gain: float = 0.28) -> float:
+	var safe_trailer_mass := maxf(trailer_mass_kg, 0.0) if is_finite(trailer_mass_kg) else 0.0
+	var safe_tractor_mass := maxf(tractor_mass_kg, 100.0) if is_finite(tractor_mass_kg) else 7200.0
+	var safe_gain := clampf(load_gain, 0.0, 0.6) if is_finite(load_gain) else 0.28
+	var gross_ratio := safe_trailer_mass / safe_tractor_mass
+	return clampf(0.88 + gross_ratio * safe_gain, 0.88, 1.18)
 
 static func calculate_trailer_brake_force(trailer_mass_kg: float, horizontal_velocity: Vector3, requested_deceleration_mps2: float, friction_coefficient: float, brake_input: float) -> Vector3:
 	var safe_mass := maxf(trailer_mass_kg, 0.0) if is_finite(trailer_mass_kg) else 0.0

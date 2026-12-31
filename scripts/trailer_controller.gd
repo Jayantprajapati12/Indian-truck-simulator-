@@ -3,6 +3,7 @@ class_name CargoTrailer
 
 @export var empty_mass_kg := 5200.0
 @export var cargo_mass_kg := 0.0
+@export var cargo_center_of_mass_z := 0.0
 @export var max_cargo_mass_kg := 35000.0
 @export var brake_strength := 3.8
 @export var brake_friction_coefficient := 0.62
@@ -38,6 +39,7 @@ func _ready() -> void:
 	empty_mass_kg = sanitize_trailer_value(empty_mass_kg, 5200.0, 100.0, 100000.0)
 	max_cargo_mass_kg = sanitize_trailer_value(max_cargo_mass_kg, 35000.0, 0.0, 100000.0)
 	cargo_mass_kg = sanitize_trailer_value(cargo_mass_kg, 0.0, 0.0, max_cargo_mass_kg)
+	cargo_center_of_mass_z = sanitize_trailer_value(cargo_center_of_mass_z, 0.0, -1.5, 1.5)
 	brake_strength = sanitize_trailer_value(brake_strength, 3.8, 0.0, 12.0)
 	brake_friction_coefficient = sanitize_trailer_value(brake_friction_coefficient, 0.62, 0.05, 1.2)
 	trailer_brake_load_gain = sanitize_trailer_value(trailer_brake_load_gain, 0.28, 0.0, 0.6)
@@ -50,7 +52,7 @@ func _ready() -> void:
 	suspension_travel = sanitize_trailer_value(suspension_travel, 0.28, 0.05, 0.8)
 	mass = empty_mass_kg + cargo_mass_kg
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
-	center_of_mass = Vector3(0.0, calculate_loaded_center_of_mass_y(empty_mass_kg, cargo_mass_kg), 0.0)
+	center_of_mass = Vector3(0.0, calculate_loaded_center_of_mass_y(empty_mass_kg, cargo_mass_kg), calculate_loaded_center_of_mass_z(empty_mass_kg, cargo_mass_kg, cargo_center_of_mass_z))
 	_previous_velocity = linear_velocity
 	cargo_visual = get_node_or_null("CargoVisual") as MeshInstance3D
 	cargo_visual_root = Node3D.new()
@@ -301,14 +303,17 @@ func _update_independent_axle_suspension() -> void:
 		var support_alignment := maxf(hit_normal.dot(suspension_axis), 0.35)
 		var point_velocity := linear_velocity + angular_velocity.cross(hit_position - global_position)
 		var suspension_velocity := point_velocity.dot(suspension_axis)
-		var sprung_mass_per_wheel := mass / maxf(float(wheel_anchors.size()), 1.0)
+		var is_front_axle := axle_index < 2
+		var axle_fraction := calculate_axle_load_fraction(center_of_mass.z, wheel_anchors[0].z, wheel_anchors[2].z, is_front_axle)
+		var sprung_mass_per_wheel := mass * axle_fraction / 2.0
 		var support_force := calculate_axle_suspension_force(
 			sprung_mass_per_wheel,
 			suspension_stiffness,
 			suspension_damping,
 			compression,
 			suspension_velocity
-		) / support_alignment
+		)
+		support_force = minf(support_force / support_alignment, sprung_mass_per_wheel * 3.0 * 9.81)
 		# Apply suspension load along the actual chassis-up axis. The ray hit
 		# normal is used to reject steep/side contacts rather than pushing the
 		# trailer sideways from a wall or rock.
@@ -336,12 +341,13 @@ func _build_cargo_straps() -> void:
 		add_child(strap)
 		cargo_straps.append(strap)
 
-func load_cargo(weight_kg: float, load_type: String = "General cargo") -> void:
+func load_cargo(weight_kg: float, load_type: String = "General cargo", payload_center_z: float = 0.0) -> void:
 	empty_mass_kg = sanitize_trailer_value(empty_mass_kg, 5200.0, 100.0, 100000.0)
 	max_cargo_mass_kg = sanitize_trailer_value(max_cargo_mass_kg, 35000.0, 0.0, 100000.0)
 	cargo_mass_kg = sanitize_trailer_value(weight_kg, 0.0, 0.0, max_cargo_mass_kg)
 	var safe_load_type := load_type.strip_edges()
 	cargo_type = safe_load_type if not safe_load_type.is_empty() else "General cargo"
+	cargo_center_of_mass_z = sanitize_trailer_value(payload_center_z, 0.0, -1.5, 1.5)
 	mass = empty_mass_kg + cargo_mass_kg
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 	center_of_mass = Vector3(0.0, calculate_loaded_center_of_mass_y(empty_mass_kg, cargo_mass_kg), 0.0)
@@ -469,6 +475,26 @@ static func calculate_loaded_center_of_mass_y(empty_mass: float, payload_mass: f
 	if total <= 0.001:
 		return safe_empty_center
 	return (safe_empty * safe_empty_center + safe_payload * safe_payload_center) / total
+
+static func calculate_loaded_center_of_mass_z(empty_mass: float, payload_mass: float, payload_center_z: float, empty_center_z: float = 0.0) -> float:
+	var safe_empty := maxf(empty_mass, 0.0) if is_finite(empty_mass) else 0.0
+	var safe_payload := maxf(payload_mass, 0.0) if is_finite(payload_mass) else 0.0
+	var safe_payload_center := clampf(payload_center_z, -1.5, 1.5) if is_finite(payload_center_z) else 0.0
+	var safe_empty_center := empty_center_z if is_finite(empty_center_z) else 0.0
+	var total := safe_empty + safe_payload
+	if total <= 0.001:
+		return safe_empty_center
+	return (safe_empty * safe_empty_center + safe_payload * safe_payload_center) / total
+
+static func calculate_axle_load_fraction(center_z: float, front_axle_z: float, rear_axle_z: float, front_axle: bool) -> float:
+	var safe_center := center_z if is_finite(center_z) else 0.0
+	var safe_front := front_axle_z if is_finite(front_axle_z) else -2.0
+	var safe_rear := rear_axle_z if is_finite(rear_axle_z) else 2.0
+	var wheelbase := safe_rear - safe_front
+	if wheelbase <= 0.1:
+		return 0.5
+	var front_fraction := clampf((safe_rear - safe_center) / wheelbase, 0.1, 0.9)
+	return front_fraction if front_axle else 1.0 - front_fraction
 
 func _update_cargo_visual() -> void:
 	if not is_instance_valid(cargo_visual_root):

@@ -1613,6 +1613,7 @@ func _accept_selected_job(job_id: String) -> void:
 		return
 	job_board_panel.visible = false
 	trailer.load_cargo(float(Career.active_trip.get("weight_kg", 0.0)))
+	truck.set_towed_mass(trailer.mass)
 	job_label.text = Career.get_board_text()
 	job_button.text = "DELIVERY IN PROGRESS"
 	job_button.disabled = true
@@ -2099,6 +2100,7 @@ func _process(delta: float) -> void:
 					var delivery_result: Dictionary = Career.complete_trip()
 					if bool(delivery_result.get("ok", false)):
 						trailer.load_cargo(0.0)
+						truck.set_towed_mass(trailer.mass)
 											status_label.text = "DELIVERED | NET ₹%d" % int(delivery_result.get("net", 0))
 				else:
 					dialogue_label.text = "DESTINATION REACHED: Stop the truck to unload cargo."

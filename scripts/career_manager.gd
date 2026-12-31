@@ -786,6 +786,9 @@ func _load_career() -> bool:
 	var loaded_active: Variant = cfg.get_value("career", "active_trip", active_trip)
 	active_trip = loaded_active if loaded_active is Dictionary else {}
 	_sanitize_career_state()
-	_activate_truck_horn_loadout(selected_truck)
+	if truck_horn_loadouts.is_empty():
+		_store_selected_truck_horn_loadout()
+	else:
+		_activate_truck_horn_loadout(selected_truck)
 	settle_driver_dispatches()
 	return true

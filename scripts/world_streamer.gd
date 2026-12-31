@@ -47,8 +47,13 @@ func set_night_mode(enabled: bool) -> void:
 		if is_instance_valid(light_node):
 			light_node.visible = night_mode
 
+static func sanitize_weather_amount(value: float, fallback: float = 0.0) -> float:
+	if not is_finite(value):
+		return clampf(fallback, 0.0, 1.0)
+	return clampf(value, 0.0, 1.0)
+
 func set_weather_wetness(value: float) -> void:
-	weather_wetness = clampf(value, 0.0, 1.0)
+	weather_wetness = sanitize_weather_amount(value)
 	_update_road_weather_materials()
 	var puddles_active := weather_wetness > 0.5
 	for puddle in get_tree().get_nodes_in_group("rain_puddles"):
@@ -60,7 +65,7 @@ func set_weather_wetness(value: float) -> void:
 				sensor.monitorable = puddles_active
 
 func set_snow_cover(value: float) -> void:
-	snow_cover = clampf(value, 0.0, 1.0)
+	snow_cover = sanitize_weather_amount(value)
 	_update_road_weather_materials()
 	for bank in get_tree().get_nodes_in_group("snow_banks"):
 		if is_instance_valid(bank):

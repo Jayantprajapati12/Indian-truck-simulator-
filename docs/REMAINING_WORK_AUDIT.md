@@ -95,3 +95,8 @@ This audit consolidates requirements recoverable from project conversations and 
 - `scripts/main.gd`: wet-mud particle emission now uses actual weather wetness and accumulated truck contamination instead of a constant fully-wet input. Emission is suppressed until the truck has picked up some mud; particle count, velocity and spread scale with calculated spray strength.
 - `tests/weather_horn_test.gd`: added an assertion that higher wetness/contamination produces stronger mud spray. Assertions have not been executed.
 - Validation status: source and test changes committed; no tests, build, CI or device validation were run.
+
+
+### Differential mud coverage on body and tyres
+- `scripts/main.gd`: accumulated mud now uses separate opacity levels for lower body overlays and rotating tyre patches. Tyre patches become more visible than the body coating as contamination rises, instead of applying one identical alpha value to every surface.
+- Validation status: source change committed; no tests, build, CI or device validation were run.

@@ -328,6 +328,8 @@ func _build_truck_detail_meshes() -> void:
 	var chrome := _visual_material(Color(0.52, 0.57, 0.60), 0.24, 0.82)
 	var rubber := _visual_material(Color(0.035, 0.038, 0.04), 0.96, 0.0)
 	var lamp := _visual_material(Color(0.88, 0.91, 0.78), 0.18, 0.05)
+	var mirror_shell := _visual_material(Color(0.035, 0.042, 0.048), 0.42, 0.62)
+	var mirror_surface := _visual_material(Color(0.34, 0.39, 0.42), 0.12, 0.88)
 	lamp.emission_enabled = true
 	lamp.emission = Color(0.82, 0.86, 0.68)
 	lamp.emission_energy_multiplier = 0.55
@@ -389,9 +391,19 @@ func _build_truck_detail_meshes() -> void:
 	var left_mirror := get_node_or_null("LeftMirror") as MeshInstance3D
 	var right_mirror := get_node_or_null("RightMirror") as MeshInstance3D
 	if left_mirror != null:
-		_add_visual_box(details, "LeftMirrorGlass", Vector3(-1.25, 2.05, -1.65), Vector3(0.035, 0.28, 0.24), glass)
+		_add_visual_box(details, "LeftMirrorHousing", Vector3(-1.25, 2.05, -1.65), Vector3(0.13, 0.40, 0.34), mirror_shell)
+		_add_visual_box(details, "LeftMirrorGlass", Vector3(-1.322, 2.05, -1.65), Vector3(0.025, 0.31, 0.25), mirror_surface, Vector3(0.0, 0.0, -0.08))
+		_add_visual_box(details, "LeftConvexMirrorHousing", Vector3(-1.25, 1.78, -1.64), Vector3(0.11, 0.18, 0.24), mirror_shell)
+		_add_visual_box(details, "LeftConvexMirrorGlass", Vector3(-1.312, 1.78, -1.64), Vector3(0.022, 0.12, 0.17), mirror_surface)
 	if right_mirror != null:
-		_add_visual_box(details, "RightMirrorGlass", Vector3(1.25, 2.05, -1.65), Vector3(0.035, 0.28, 0.24), glass)
+		_add_visual_box(details, "RightMirrorHousing", Vector3(1.25, 2.05, -1.65), Vector3(0.13, 0.40, 0.34), mirror_shell)
+		_add_visual_box(details, "RightMirrorGlass", Vector3(1.322, 2.05, -1.65), Vector3(0.025, 0.31, 0.25), mirror_surface, Vector3(0.0, 0.0, 0.08))
+		_add_visual_box(details, "RightConvexMirrorHousing", Vector3(1.25, 1.78, -1.64), Vector3(0.11, 0.18, 0.24), mirror_shell)
+		_add_visual_box(details, "RightConvexMirrorGlass", Vector3(1.312, 1.78, -1.64), Vector3(0.022, 0.12, 0.17), mirror_surface)
+	# A small interior rear-view mirror sits below the upper windscreen frame.
+	_add_visual_box(details, "InteriorRearViewMirrorMount", Vector3(0.0, 2.53, -1.72), Vector3(0.045, 0.10, 0.08), mirror_shell)
+	_add_visual_box(details, "InteriorRearViewMirrorHousing", Vector3(0.0, 2.46, -1.68), Vector3(0.34, 0.10, 0.055), mirror_shell)
+	_add_visual_box(details, "InteriorRearViewMirrorGlass", Vector3(0.0, 2.46, -1.645), Vector3(0.27, 0.065, 0.018), mirror_surface)
 
 	# Mirror support arms and windscreen wiper hardware.
 	for side in [-1.0, 1.0]:

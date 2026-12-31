@@ -937,7 +937,7 @@ func _add_rough_road_with_potholes(root: Node3D, surface: Dictionary, index: int
 	var tile_length := 4.0
 	for column in range(6):
 		for row in range(30):
-			var x := -road_width * 0.5 + tile_width * (float(column) + 0.5)
+			var x := get_rough_road_tile_center_x(road_width, column, 6)
 			var z := -SEGMENT_LENGTH * 0.5 + tile_length * (float(row) + 0.5)
 			var inside_pothole := false
 			for pit in pit_centres:
@@ -954,6 +954,13 @@ func _add_rough_road_with_potholes(root: Node3D, surface: Dictionary, index: int
 		for end in [-1.0, 1.0]:
 			_add_box(root, "Broken pothole edge", Vector3(pit.x, -0.12, pit.y + end * 2.12), Vector3(3.2, 0.12, 0.12), _material(Color(0.20, 0.19, 0.17)))
 		_add_pothole_sensor(root, pit, surface)
+
+
+static func get_rough_road_tile_center_x(road_width: float, column: int, column_count: int = 6) -> float:
+	if road_width <= 0.0 or column_count <= 0 or column < 0 or column >= column_count:
+		return 0.0
+	var tile_width := road_width / float(column_count)
+	return -road_width * 0.5 + tile_width * (float(column) + 0.5)
 
 func _add_pothole_sensor(root: Node3D, pit: Vector2, base_surface: Dictionary) -> void:
 	var area := Area3D.new()

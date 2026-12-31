@@ -24,5 +24,14 @@ func _initialize() -> void:
 	assert(is_equal_approx(recycled_vehicle._avoidance_offset, 0.0), "Recycled vehicle must clear old avoidance offset")
 	assert(is_equal_approx(recycled_vehicle._lane_change_cooldown, 0.0), "Recycled vehicle must clear old lane-change cooldown")
 	recycled_vehicle.free()
+	var horn_vehicle = traffic_script.new()
+	horn_vehicle.global_position = Vector3.ZERO
+	horn_vehicle.travel_direction = Vector3(0.0, 0.0, -1.0)
+	horn_vehicle.request_yield_to_player_horn(Vector3(0.0, 0.0, 24.0))
+	assert(horn_vehicle._horn_yield_requested, "A nearby following vehicle horn must request a safe yield")
+	horn_vehicle._horn_yield_requested = false
+	horn_vehicle.request_yield_to_player_horn(Vector3(0.0, 0.0, 60.0))
+	assert(not horn_vehicle._horn_yield_requested, "Distant horns must not trigger a yield")
+	horn_vehicle.free()
 	print("TRAFFIC_VEHICLE_TESTS_PASSED: spawn, direction and collision-aware lane correction validation")
 	quit(0)

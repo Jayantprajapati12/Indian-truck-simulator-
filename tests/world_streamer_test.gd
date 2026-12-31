@@ -5,16 +5,20 @@ func _initialize() -> void:
 	assert(world_script != null, "World streamer script must load")
 	var world = world_script.new()
 	root.add_child(world)
+	await process_frame
+
 	var segment := Node3D.new()
 	segment.name = "JunctionTestSegment"
 	world.add_child(segment)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 71
 	world._add_t_junction(segment, rng, 7)
+	await process_frame
+
 	assert(segment.get_node_or_null("Village junction branch") != null, "T-junction branch road must be created")
 	assert(segment.get_node_or_null("Junction merge apron") != null, "T-junction merge apron must be created")
 	assert(segment.get_node_or_null("Junction stop line") != null, "T-junction stop line must be created")
-	assert(segment.get_tree().get_nodes_in_group("traffic_signals").size() >= 2, "T-junction must create both traffic signals")
+	assert(get_nodes_in_group("traffic_signals").size() >= 2, "T-junction must create both traffic signals")
 	for signal_node in segment.get_children():
 		if signal_node.is_in_group("traffic_signals"):
 			var lamps: Dictionary = signal_node.get("_lamps")

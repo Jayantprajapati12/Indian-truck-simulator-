@@ -2642,22 +2642,27 @@ static func next_camera_mode(current_mode: int) -> int:
 	return (current_mode + 1) % 3
 
 func _get_next_road_instruction() -> String:
-	# The streamed prototype contains a repeating T-junction pattern every ten
-	# 120 m segments. Give a local road cue, not a fabricated GPS route.
-	if not is_instance_valid(truck):
+	# Read the same seeded profile rules used by the streamed world so the HUD
+	# never announces a junction on a segment that has no generated junction.
+	if not is_instance_valid(truck) or not is_instance_valid(world_streamer):
 		return "ROAD: awaiting vehicle position"
 	var travelled_m := maxf(0.0, -truck.global_position.z)
-	var segment_index := int(floor(travelled_m / 120.0))
-	var offset := posmod(segment_index, 10)
-	var target_index := segment_index + posmod(7 - offset, 10)
-	var junction_distance := float(target_index) * 120.0 + 60.0 - travelled_m
-	if junction_distance < 0.0:
-		target_index += 10
-		junction_distance = float(target_index) * 120.0 + 60.0 - travelled_m
-	if junction_distance <= 35.0:
-		var branch_side := "LEFT" if posmod(target_index, 2) == 0 else "RIGHT"
-		return "ROAD: T-JUNCTION AHEAD — %s SIDE ROAD" % branch_side
-	return "ROAD: T-JUNCTION IN %.0f m" % junction_distance
+	var current_segment := int(floor(travelled_m / IndianWorldStreamer.SEGMENT_LENGTH))
+	var route_offset := int(world_streamer.get("_route_profile_offset"))
+	for look_ahead in range(0, 13):
+		var segment_index := current_segment + look_ahead
+		var profile_index := IndianWorldStreamer.get_route_profile_index(segment_index, route_offset)
+		var junction_kind := IndianWorldStreamer.get_junction_kind(profile_index)
+		if junction_kind == "NONE":
+			continue
+		var junction_distance := float(segment_index) * IndianWorldStreamer.SEGMENT_LENGTH + IndianWorldStreamer.SEGMENT_LENGTH * 0.5 - travelled_m
+		if junction_distance < -2.0:
+			continue
+		if junction_kind == "CROSSROAD":
+			return "ROAD: CROSSROAD AHEAD — SLOW DOWN (%.0f m)" % maxf(0.0, junction_distance)
+		var branch_side := "LEFT" if posmod(profile_index, 2) == 0 else "RIGHT"
+		return "ROAD: T-JUNCTION IN %.0f m — %s BRANCH" % [maxf(0.0, junction_distance), branch_side]
+	return "ROAD: CONTINUE — NO JUNCTION IN NEXT 1.5 KM"
 
 
 func _notification(what: int) -> void:

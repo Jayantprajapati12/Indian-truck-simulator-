@@ -24,6 +24,26 @@ func _initialize() -> void:
 	assert(generated_segment.get_node_or_null("TerrainSurfaceSensor") != null, "Off-road terrain must apply its own friction and suspension settings")
 	assert(generated_segment.get_node_or_null("Continuous Asphalt carriagewayCollision") != null, "Main road must have solid collision")
 
+	var pothole_segment := Node3D.new()
+	pothole_segment.name = "PotholePhysicsTestSegment"
+	world.add_child(pothole_segment)
+	world._add_rough_road_with_potholes(pothole_segment, {"name":"Rough asphalt","friction":2.35,"suspension":0.82,"color":Color(0.15,0.145,0.13)}, 2, 12.0)
+	var pothole_floor := pothole_segment.find_child("Pothole recessed floor", true, false) as MeshInstance3D
+	assert(pothole_floor != null and is_equal_approx(pothole_floor.position.y, -0.50), "Pothole floor must sit 0.42m below the normal road top")
+	assert(pothole_segment.find_children("PotholeSurfaceSensor", "Area3D", true, false).size() == 3, "Each pothole must expose a physical contact sensor")
+	var village_segment := Node3D.new()
+	village_segment.name = "DetailedVillageTestSegment"
+	world.add_child(village_segment)
+	world._add_house(village_segment, Vector3.ZERO, rng, 0)
+	assert(village_segment.find_child("Rooftop water tank", true, false) != null, "Village house must include rooftop water tank detail")
+	assert(village_segment.find_child("House window grille vertical", true, false) != null, "Village house must include facade window details")
+	var car_segment := Node3D.new()
+	car_segment.name = "DetailedCarTestSegment"
+	world.add_child(car_segment)
+	world._add_parked_car(car_segment, Vector3.ZERO, rng, Color(0.2, 0.3, 0.5))
+	assert(car_segment.find_child("Car front grille", true, false) != null, "Parked car must include a front grille")
+	assert(car_segment.find_child("Car alloy wheel hub", true, false) != null, "Parked car must include wheel hub details")
+
 	var road_segment := Node3D.new()
 	road_segment.name = "ShoulderCollisionTestSegment"
 	world.add_child(road_segment)

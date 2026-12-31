@@ -43,6 +43,14 @@ func _ready() -> void:
 	_build_traffic_indicators()
 	_build_traffic_lighting()
 
+func reset_traffic_lane(new_lane_x: float) -> void:
+	var safe_lane := sanitize_traffic_value(new_lane_x, 2.4, -12.0, 12.0)
+	lane_center_x = safe_lane
+	_base_lane_x = safe_lane
+	_avoidance_offset = 0.0
+	_lane_change_cooldown = 0.0
+	global_position.x = safe_lane
+
 func _build_traffic_indicators() -> void:
 	for side in [-1.0, 1.0]:
 		for end_z in [-1.0, 1.0]:

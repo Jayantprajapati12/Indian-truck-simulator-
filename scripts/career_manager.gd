@@ -17,7 +17,17 @@ const TRUCK_PROFILES := {
 	"volvo_fm":{"name":"Volvo FM 460","region":"Europe","category":"C","axles":3,"capacity_kg":26000.0,"torque_nm":2300.0,"power_kw":345.0,"price":2700000,"max_speed_kmh":170.0},
 	"kenworth_t680":{"name":"Kenworth T680","region":"North America","category":"A","axles":3,"capacity_kg":36000.0,"torque_nm":3500.0,"power_kw":510.0,"price":4400000,"max_speed_kmh":210.0},
 	"tata_signa_5530":{"name":"Tata Signa 5530.S","region":"India","category":"B","axles":4,"capacity_kg":30000.0,"torque_nm":2500.0,"power_kw":400.0,"price":1850000,"max_speed_kmh":155.0},
-	"eicher_pro_6035":{"name":"Eicher Pro 6035","region":"India","category":"D","axles":3,"capacity_kg":20000.0,"torque_nm":1800.0,"power_kw":260.0,"price":1320000,"max_speed_kmh":145.0}
+	"eicher_pro_6035":{"name":"Eicher Pro 6035","region":"India","category":"D","axles":3,"capacity_kg":20000.0,"torque_nm":1800.0,"power_kw":260.0,"price":1320000,"max_speed_kmh":145.0,"default_horn_id":"highway_melody"},
+	"tata_prima_5530":{"name":"Tata Prima 5530.S","region":"India","category":"B","axles":4,"capacity_kg":30000.0,"torque_nm":2500.0,"power_kw":400.0,"price":1950000,"max_speed_kmh":155.0,"default_horn_id":"indian_classic"},
+	"tata_lpt_1918":{"name":"Tata LPT 1918","region":"India","category":"D","axles":2,"capacity_kg":12000.0,"torque_nm":850.0,"power_kw":134.0,"price":720000,"max_speed_kmh":120.0,"default_horn_id":"punjabi_dual"},
+	"ashok_leyland_3520":{"name":"Ashok Leyland 3520","region":"India","category":"C","axles":3,"capacity_kg":20000.0,"torque_nm":1900.0,"power_kw":200.0,"price":1120000,"max_speed_kmh":125.0,"default_horn_id":"desi_air"},
+	"ashok_leyland_5525":{"name":"Ashok Leyland 5525","region":"India","category":"B","axles":4,"capacity_kg":32000.0,"torque_nm":2500.0,"power_kw":250.0,"price":1780000,"max_speed_kmh":135.0,"default_horn_id":"temple_bell"},
+	"bharatbenz_5528tt":{"name":"BharatBenz 5528TT","region":"India","category":"A","axles":4,"capacity_kg":40000.0,"torque_nm":1100.0,"power_kw":208.0,"price":2250000,"max_speed_kmh":120.0,"default_horn_id":"rajasthani"},
+	"mahindra_blazo_x49":{"name":"Mahindra Blazo X 49","region":"India","category":"A","axles":4,"capacity_kg":35000.0,"torque_nm":2300.0,"power_kw":206.0,"price":2050000,"max_speed_kmh":130.0,"default_horn_id":"haryana"},
+	"volvo_fh540":{"name":"Volvo FH 540","region":"Europe","category":"A","axles":3,"capacity_kg":33000.0,"torque_nm":2600.0,"power_kw":405.0,"price":4100000,"max_speed_kmh":160.0,"default_horn_id":"royal"},
+	"scania_r500":{"name":"Scania R 500","region":"Europe","category":"A","axles":3,"capacity_kg":32000.0,"torque_nm":2550.0,"power_kw":368.0,"price":3900000,"max_speed_kmh":160.0,"default_horn_id":"express"},
+	"mercedes_arocs":{"name":"Mercedes-Benz Arocs","region":"Europe","category":"B","axles":4,"capacity_kg":36000.0,"torque_nm":2600.0,"power_kw":375.0,"price":3650000,"max_speed_kmh":145.0,"default_horn_id":"heavy_duty"},
+	"man_tgs":{"name":"MAN TGS TGX 6x4","region":"Europe","category":"B","axles":3,"capacity_kg":30000.0,"torque_nm":2500.0,"power_kw":375.0,"price":3450000,"max_speed_kmh":150.0,"default_horn_id":"premium_dual"}
 }
 const ROUTES := [["Bhopal","Indore",195.0],["Bhopal","Jabalpur",320.0],["Bhopal","Ujjain",145.0],["Indore","Nagpur",420.0],["Bhopal","Gwalior",430.0],["Indore","Pune",560.0],["Jabalpur","Raipur",360.0],["Ujjain","Jaipur",510.0],["Bhopal","Sagar",175.0],["Indore","Ahmedabad",390.0]]
 const CARGO_TYPES := [["Parcel boxes",1200.0],["Food supplies",2200.0],["Electrical goods",3500.0],["Furniture",4800.0],["Cement bags",6000.0],["Steel coils",8000.0],["Farm equipment",10000.0],["Packaged machinery",14000.0],["Construction materials",18000.0],["Industrial machinery",24000.0]]
@@ -37,6 +47,7 @@ var owned_accessories: Array[String] = []
 var selected_horn_id := "indian_classic"
 var equipped_horn_ids: Array[String] = ["indian_classic", "punjabi_dual", "desi_air", "temple_bell", "highway_melody"]
 var active_horn_slot := 0
+var truck_horn_loadouts: Dictionary = {}
 var rented_driver: Dictionary = {}
 var driver_dispatches: Array[Dictionary] = []
 const CATEGORY_RATE_PER_KM := {"A":190.0,"B":155.0,"C":125.0,"D":95.0}
@@ -333,10 +344,60 @@ func buy_horn(horn_id: String, cost: int) -> bool:
 		return false
 	return install_accessory("horn_" + horn_id, cost)
 
+func _default_horn_slots_for_truck(truck_id: String) -> Array[String]:
+	var profile: Dictionary = TRUCK_PROFILES.get(truck_id, TRUCK_PROFILES["starter_truck"])
+	var preferred := str(profile.get("default_horn_id", "indian_classic"))
+	var free_ids: Array[String] = ["indian_classic", "punjabi_dual", "desi_air", "temple_bell", "highway_melody"]
+	var result: Array[String] = []
+	if free_ids.has(preferred):
+		result.append(preferred)
+	for horn_id in free_ids:
+		if not result.has(horn_id):
+			result.append(horn_id)
+	return result
+
+func _store_selected_truck_horn_loadout() -> void:
+	if not selected_truck.is_empty():
+		truck_horn_loadouts[selected_truck] = {"horns":equipped_horn_ids.duplicate(), "active_slot":active_horn_slot}
+
+func _activate_truck_horn_loadout(truck_id: String) -> void:
+	var saved: Variant = truck_horn_loadouts.get(truck_id, null)
+	var slots: Array[String] = []
+	var active := 0
+	if saved is Dictionary and saved.get("horns", null) is Array:
+		for item in saved.get("horns", []):
+			var horn_id := str(item)
+			if horn_id.is_empty() or not is_horn_owned(horn_id) or slots.has(horn_id):
+				slots.append("")
+			else:
+				slots.append(horn_id)
+			if slots.size() >= 5:
+				break
+		active = int(saved.get("active_slot", 0))
+	else:
+		slots = _default_horn_slots_for_truck(truck_id)
+	while slots.size() < 5:
+		slots.append("")
+	active_horn_slot = clampi(active, 0, 4)
+	if slots[active_horn_slot].is_empty():
+		active_horn_slot = 0
+	for index in range(5):
+		if not slots[index].is_empty():
+			active_horn_slot = index
+			break
+	equipped_horn_ids = slots
+	selected_horn_id = equipped_horn_ids[active_horn_slot]
+	if selected_horn_id.is_empty():
+		selected_horn_id = "indian_classic"
+		equipped_horn_ids[0] = selected_horn_id
+	truck_horn_loadouts[truck_id] = {"horns":equipped_horn_ids.duplicate(), "active_slot":active_horn_slot}
+
 func select_truck(truck_id: String) -> bool:
 	if not TRUCK_PROFILES.has(truck_id) or not owned_trucks.has(truck_id):
 		return false
+	_store_selected_truck_horn_loadout()
 	selected_truck = truck_id
+	_activate_truck_horn_loadout(truck_id)
 	save_career()
 	return true
 
@@ -349,7 +410,9 @@ func buy_truck(truck_id: String, price: int) -> bool:
 	balance -= expected_price
 	total_expenses += expected_price
 	owned_trucks.append(truck_id)
+	_store_selected_truck_horn_loadout()
 	selected_truck = truck_id
+	_activate_truck_horn_loadout(truck_id)
 	save_career()
 	return true
 
@@ -534,6 +597,7 @@ func get_driver_dispatch_text() -> String:
 	return "\n".join(lines)
 
 func save_career() -> bool:
+	_store_selected_truck_horn_loadout()
 	_sanitize_career_state()
 	var cfg := ConfigFile.new()
 	cfg.set_value("career", "balance", balance)
@@ -550,6 +614,7 @@ func save_career() -> bool:
 	cfg.set_value("career", "selected_horn_id", selected_horn_id)
 	cfg.set_value("career", "equipped_horn_ids", equipped_horn_ids)
 	cfg.set_value("career", "active_horn_slot", active_horn_slot)
+	cfg.set_value("career", "truck_horn_loadouts", truck_horn_loadouts)
 	cfg.set_value("career", "rented_driver", rented_driver)
 	cfg.set_value("career", "driver_dispatches", driver_dispatches)
 	return cfg.save(SAVE_PATH) == OK
@@ -696,6 +761,8 @@ func _load_career() -> bool:
 		for horn_id in loaded_horn_slots:
 			equipped_horn_ids.append(str(horn_id))
 	active_horn_slot = int(cfg.get_value("career", "active_horn_slot", active_horn_slot))
+	var loaded_truck_horns: Variant = cfg.get_value("career", "truck_horn_loadouts", {})
+	truck_horn_loadouts = loaded_truck_horns if loaded_truck_horns is Dictionary else {}
 	var loaded_accessories: Variant = cfg.get_value("career", "owned_accessories", owned_accessories)
 	owned_accessories.clear()
 	if loaded_accessories is Array:
@@ -719,5 +786,6 @@ func _load_career() -> bool:
 	var loaded_active: Variant = cfg.get_value("career", "active_trip", active_trip)
 	active_trip = loaded_active if loaded_active is Dictionary else {}
 	_sanitize_career_state()
+	_activate_truck_horn_loadout(selected_truck)
 	settle_driver_dispatches()
 	return true

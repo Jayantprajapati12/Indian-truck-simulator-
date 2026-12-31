@@ -71,6 +71,7 @@ func _add_menu_mountains() -> void:
 		var mesh := ArrayMesh.new()
 		var vertices := PackedVector3Array()
 		var indices := PackedInt32Array()
+		var normals := PackedVector3Array()
 		var base_x := -105.0 - float(ridge) * 18.0
 		var steps := 34
 		for i in range(steps):
@@ -78,12 +79,15 @@ func _add_menu_mountains() -> void:
 			var peak := 17.0 + rng.randf_range(4.0, 23.0) + (8.0 if i % 7 == 0 else 0.0)
 			vertices.append(Vector3(base_x, -0.7, z))
 			vertices.append(Vector3(base_x, peak, z))
+			normals.append(Vector3(1.0, 0.0, 0.0))
+			normals.append(Vector3(1.0, 0.0, 0.0))
 			if i < steps - 1:
 				var p := i * 2
 				indices.append_array(PackedInt32Array([p, p + 1, p + 3, p, p + 3, p + 2]))
 		var arrays := []
 		arrays.resize(Mesh.ARRAY_MAX)
 		arrays[Mesh.ARRAY_VERTEX] = vertices
+		arrays[Mesh.ARRAY_NORMAL] = normals
 		arrays[Mesh.ARRAY_INDEX] = indices
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		var mountain := MeshInstance3D.new()
@@ -101,7 +105,6 @@ func _add_menu_mountains() -> void:
 	var ground_mesh := PlaneMesh.new()
 	ground_mesh.size = Vector2(420.0, 420.0)
 	ground.mesh = ground_mesh
-	ground.rotation_degrees.x = -90.0
 	ground.position = Vector3(0.0, -0.72, -10.0)
 	var ground_material := StandardMaterial3D.new()
 	ground_material.albedo_color = Color(0.20, 0.25, 0.17)

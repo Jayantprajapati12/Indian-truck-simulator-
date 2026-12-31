@@ -1861,7 +1861,7 @@ func _toggle_engine() -> void:
 	if truck.fuel_litres <= 0.0:
 		dialogue_label.text = "डीजल खत्म है। पहले ईंधन भरवाएँ।"
 		return
-	if truck.collision_damage >= 85.0 or truck.engine_wear >= 98.0:
+	if truck.collision_damage >= 22.0 or truck.engine_wear >= 98.0:
 		dialogue_label.text = "इंजन गंभीर रूप से क्षतिग्रस्त है। वर्कशॉप में सर्विस कराएँ।"
 		return
 	truck.engine_running = true

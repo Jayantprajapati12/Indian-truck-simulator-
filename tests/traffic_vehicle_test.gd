@@ -12,6 +12,11 @@ func _initialize() -> void:
 	assert(is_equal_approx(traffic_script.calculate_signal_approach_speed(25.0, INF), 0.0), "Invalid signal braking strength must not produce an infinite speed")
 	assert(is_equal_approx(traffic_script.calculate_signal_approach_speed(25.0, 6.0, NAN), sqrt(2.0 * 6.0 * 19.5)), "Invalid stop-line offset must use a safe default")
 
+	assert(is_equal_approx(traffic_script.sanitize_physics_delta(0.016), 0.016), "Normal physics frame delta must be preserved")
+	assert(is_equal_approx(traffic_script.sanitize_physics_delta(0.5), 0.1), "Long frame stalls must be capped to prevent oversized traffic movement")
+	assert(is_equal_approx(traffic_script.sanitize_physics_delta(-0.1), 0.0), "Negative frame delta must be rejected")
+	assert(is_equal_approx(traffic_script.sanitize_physics_delta(NAN), 0.0), "Invalid frame delta must be rejected")
+	assert(is_equal_approx(traffic_script.sanitize_physics_delta(INF), 0.0), "Infinite frame delta must be rejected")
 	assert(traffic_script.sanitize_travel_direction(Vector3.ZERO) == Vector3(0.0, 0.0, -1.0), "Zero direction must use a safe forward default")
 	assert(traffic_script.sanitize_travel_direction(Vector3(3.0, 4.0, 0.0)).is_equal_approx(Vector3(1.0, 0.0, 0.0)), "Road grade must not tilt the traffic lane heading out of the horizontal plane")
 	assert(traffic_script.get_lateral_axis(Vector3(3.0, 4.0, 0.0)).is_equal_approx(Vector3(0.0, 0.0, 1.0)), "Graded-road lane correction must retain a unit horizontal lateral axis")

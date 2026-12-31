@@ -58,11 +58,23 @@ func _ready() -> void:
 	engine_player.play()
 	set_horn_by_id(Career.selected_horn_id)
 
+static func sanitize_audio_frequency(value: float) -> float:
+	return clampf(value, 40.0, 1800.0) if is_finite(value) else 220.0
+
+static func sanitize_audio_duration(value: float) -> float:
+	return clampf(value, 0.02, 10.0) if is_finite(value) else 0.18
+
+static func audio_sample_to_int16(value: float) -> int:
+	var safe_value := clampf(value, -1.0, 1.0) if is_finite(value) else 0.0
+	return int(round(safe_value * 32767.0))
+
 func update_engine(rpm: float, throttle: float, running: bool) -> void:
 	_engine_running = running
+	var safe_rpm := clampf(rpm, 0.0, 6000.0) if is_finite(rpm) else 0.0
+	var safe_throttle := clampf(throttle, 0.0, 1.0) if is_finite(throttle) else 0.0
 	engine_player.stream_paused = not running
-	engine_player.pitch_scale = clampf(0.62 + rpm / 4200.0, 0.62, 1.85)
-	engine_player.volume_db = lerpf(-23.0, -9.0, clampf(throttle, 0.0, 1.0)) if running else -80.0
+	engine_player.pitch_scale = clampf(0.62 + safe_rpm / 4200.0, 0.62, 1.85)
+	engine_player.volume_db = lerpf(-23.0, -9.0, safe_throttle) if running else -80.0
 
 func set_horn_by_id(horn_id: String) -> bool:
 	var index := horn_ids.find(horn_id)
@@ -104,12 +116,20 @@ static func get_horn_mode_name_for_index(index: int) -> String:
 
 func _make_indian_horn(frequencies: Array) -> AudioStreamWAV:
 	var duration := 1.15
+	var safe_frequencies: Array[float] = []
+	for value in frequencies:
+		if safe_frequencies.size() >= 8:
+			break
+		var frequency := float(value)
+		safe_frequencies.append(sanitize_audio_frequency(frequency))
+	if safe_frequencies.is_empty():
+		safe_frequencies.append(220.0)
 	return _make_pcm(duration, func(t: float) -> float:
-		var note_count := maxi(1, frequencies.size())
+		var note_count := safe_frequencies.size()
 		var note_span := duration / float(note_count)
 		var note_index := mini(note_count - 1, int(t / note_span))
 		var local_t := fposmod(t, note_span)
-		var frequency := float(frequencies[note_index])
+		var frequency := safe_frequencies[note_index]
 		var pulse := 0.72 + 0.28 * sin(TAU * 5.0 * t)
 		var envelope := minf(1.0, local_t * 24.0) * minf(1.0, (note_span - local_t) * 9.0)
 		var fundamental := sin(TAU * frequency * t) * 0.24
@@ -140,10 +160,12 @@ func _make_player(player_name: String, stream: AudioStreamWAV, volume: float) ->
 	return player
 
 func _make_loop(frequency: float, duration: float, harmonics: int) -> AudioStreamWAV:
+	var safe_frequency := sanitize_audio_frequency(frequency)
+	var safe_harmonics := clampi(harmonics, 1, 8)
 	return _make_pcm(duration, func(t: float) -> float:
 		var sample := 0.0
-		for h in range(1, harmonics + 1):
-			sample += sin(TAU * frequency * float(h) * t) / float(h)
+		for h in range(1, safe_harmonics + 1):
+			sample += sin(TAU * safe_frequency * float(h) * t) / float(h)
 		return sample * 0.20
 	, true)
 
@@ -155,13 +177,14 @@ func _make_noise_burst(duration: float) -> AudioStreamWAV:
 
 func _make_pcm(duration: float, sampler: Callable, looping: bool) -> AudioStreamWAV:
 	const SAMPLE_RATE := 22050
-	var sample_count := maxi(1, int(duration * SAMPLE_RATE))
+	var safe_duration := sanitize_audio_duration(duration)
+	var sample_count := clampi(int(round(safe_duration * SAMPLE_RATE)), 1, SAMPLE_RATE * 10)
 	var bytes := PackedByteArray()
 	bytes.resize(sample_count * 2)
 	for i in range(sample_count):
 		var t := float(i) / float(SAMPLE_RATE)
-		var value := clampf(float(sampler.call(t)), -1.0, 1.0)
-		bytes.encode_s16(i * 2, int(value * 32767.0))
+		var value := float(sampler.call(t))
+		bytes.encode_s16(i * 2, audio_sample_to_int16(value))
 	var stream := AudioStreamWAV.new()
 	stream.format = AudioStreamWAV.FORMAT_16_BITS
 	stream.mix_rate = SAMPLE_RATE

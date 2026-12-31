@@ -39,6 +39,7 @@ func _ready() -> void:
 	cargo_mass_kg = sanitize_trailer_value(cargo_mass_kg, 0.0, 0.0, max_cargo_mass_kg)
 	brake_strength = sanitize_trailer_value(brake_strength, 3.8, 0.0, 12.0)
 	brake_friction_coefficient = sanitize_trailer_value(brake_friction_coefficient, 0.62, 0.05, 1.2)
+	trailer_brake_load_gain = sanitize_trailer_value(trailer_brake_load_gain, 0.28, 0.0, 0.6)
 	cargo_shift_strength = sanitize_trailer_value(cargo_shift_strength, 0.000018, 0.0, 0.001)
 	roll_stability = sanitize_trailer_value(roll_stability, 3.8, 0.0, 20.0)
 	yaw_damping = sanitize_trailer_value(yaw_damping, 1.6, 0.0, 20.0)
@@ -123,7 +124,7 @@ func _physics_process(delta: float) -> void:
 	apply_torque(global_transform.basis * stability_torque)
 
 func set_brake_input(value: float, tractor_mass_kg: float = 7200.0) -> void:
-	_brake_input = clampf(value, 0.0, 1.0)
+	_brake_input = sanitize_trailer_value(value, 0.0, 0.0, 1.0)
 	_tractor_mass_kg = sanitize_trailer_value(tractor_mass_kg, 7200.0, 100.0, 200000.0)
 
 func _build_trailer_lamps() -> void:
@@ -331,8 +332,11 @@ func _build_cargo_straps() -> void:
 		cargo_straps.append(strap)
 
 func load_cargo(weight_kg: float, load_type: String = "General cargo") -> void:
+	empty_mass_kg = sanitize_trailer_value(empty_mass_kg, 5200.0, 100.0, 100000.0)
+	max_cargo_mass_kg = sanitize_trailer_value(max_cargo_mass_kg, 35000.0, 0.0, 100000.0)
 	cargo_mass_kg = sanitize_trailer_value(weight_kg, 0.0, 0.0, max_cargo_mass_kg)
-	cargo_type = load_type.strip_edges() if not load_type.strip_edges().is_empty() else "General cargo"
+	var safe_load_type := load_type.strip_edges()
+	cargo_type = safe_load_type if not safe_load_type.is_empty() else "General cargo"
 	mass = empty_mass_kg + cargo_mass_kg
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 	center_of_mass = Vector3(0.0, calculate_loaded_center_of_mass_y(empty_mass_kg, cargo_mass_kg), 0.0)
@@ -415,10 +419,12 @@ func _build_steel_coil_cargo() -> void:
 static func calculate_loaded_center_of_mass_y(empty_mass: float, payload_mass: float, empty_center_y: float = 0.78, payload_center_y: float = 1.65) -> float:
 	var safe_empty := maxf(empty_mass, 0.0) if is_finite(empty_mass) else 0.0
 	var safe_payload := maxf(payload_mass, 0.0) if is_finite(payload_mass) else 0.0
+	var safe_empty_center := empty_center_y if is_finite(empty_center_y) else 0.78
+	var safe_payload_center := payload_center_y if is_finite(payload_center_y) else 1.65
 	var total := safe_empty + safe_payload
 	if total <= 0.001:
-		return empty_center_y
-	return (safe_empty * empty_center_y + safe_payload * payload_center_y) / total
+		return safe_empty_center
+	return (safe_empty * safe_empty_center + safe_payload * safe_payload_center) / total
 
 func _update_cargo_visual() -> void:
 	if not is_instance_valid(cargo_visual_root):

@@ -64,17 +64,17 @@
 - Procedural diesel engine, horn, air-brake and gear-change sound effects (placeholder synthesis, not recorded vehicle audio)
 - Roadside diesel station props and paid refuelling interaction; city weighbridges with cargo-capacity checks; toll plaza props with one-time ₹150 crossing fee; dhaba meal purchase and driver energy
 
-- [x] Career truck resale API: blocks sale of the selected/starter truck and trucks assigned to remote dispatch; returns 55% of catalogue price and persists the updated fleet/balance (garage sale UI remains outstanding)
+- [x] Career truck resale API: blocks sale of the selected/starter truck and trucks assigned to remote dispatch; returns 55% of catalogue price and persists the updated fleet/balance (garage sale UI is now implemented)
 
 ## Remaining major work
 1. Validate and tune vehicle/trailer physics on-device; improve trailer brake distribution and stable articulation. Cargo restraint straps and a restoring force now limit load shift, but their parameters still need on-device tuning.
 2. Replace placeholder truck, trailer, cars, buses and buildings with detailed original 3D models, interiors, mirrors, lights, materials and optimized LODs.
 3. Replace synthesized placeholder audio with recorded/engineered diesel RPM/load layers, gear changes, air brakes, horns, indicators, tyre/road noise, rain and ambient traffic.
-4. Expand traffic AI: add lane discipline, turn signals, safe overtaking, full intersection right-of-way, buses/motorcycles/tractors behavior and pedestrian-safe zones. Timed red/amber/green lights now make traffic slow and stop at village T-junction approaches.
-5. Build navigable road network and route guidance: real junctions, city streets, village links, weighbridges, depots, dhabas, NPC route choices and destination triggers. Toll plaza visuals and a one-time crossing fee are implemented, and city weighbridges check cargo against the selected truck's payload capacity. Full road-network navigation remains outstanding.
+4. Expand traffic AI: add route-aware lane discipline, safe overtaking, full intersection right-of-way and pedestrian-safe zones. Traffic vehicles now follow a bounded shoulder-yield/braking prototype with indicators; timed red/amber/green lights make traffic slow and stop at village T-junction approaches. Cross-traffic right-of-way and opposing-lane overtaking remain intentionally unimplemented.
+5. Build a complete navigable road network and route guidance: connected route graph, city streets, village links, NPC route choices and destination triggers. The HUD now scans the same seeded segment rules as the streamed world and reports the next generated T-junction/crossroad distance; this is local junction guidance, not a route graph or GPS navigation. Toll plaza visuals and a one-time crossing fee are implemented, and city weighbridges check cargo against the selected truck's payload capacity.
 6. Add weather depth: current rain/fog, wet-road visuals and wipers are prototypes; add puddle physics, more detailed tyre spray, changing visibility, weather transitions and water interaction.
 7. Add mountain/ghat roads, elevation, curves, bridges, tunnels, drainage, roadworks and roadside details.
-8. Complete career gameplay: accessory customization, cargo selection/loading, driver assignment, parallel hired-driver trips, service-centre location requirements, repair and operating expenses. Truck resale API and a confirmation-based garage sale interface are now present; paid fuel-station refuelling is also implemented.
+8. Complete career gameplay: deeper accessory customization, expanded cargo selection/loading, service-centre location enforcement for each repair action and operating expenses. Truck resale API and a confirmation-based garage sale interface are present; paid fuel-station refuelling, driver assignment and parallel hired-driver trips are implemented.
 9. Complete save migration/versioning and accessibility. Graphics quality, FPS, volume, UI-scale and in-game keyboard remapping/reset controls are now present; settings runtime validation remains outstanding.
 10. Profile frame time, memory and chunk generation on the target Android phone; optimize before increasing world density.
 

@@ -906,7 +906,7 @@ func _update_weather_transition(delta: float) -> void:
 func _spawn_trailer() -> void:
 	trailer = TRAILER_SCENE.instantiate() as CargoTrailer
 	add_child(trailer)
-	trailer.global_position = truck.global_position + truck.global_transform.basis * Vector3(0.0, 0.8, 7.0)
+	trailer.global_position = truck.global_position + truck.global_transform.basis * Vector3(0.0, 0.05, 4.65)
 	trailer.global_rotation = truck.global_rotation
 	var saved_load := float(Career.active_trip.get("weight_kg", 0.0)) if not Career.active_trip.is_empty() else 0.0
 	trailer.load_cargo(saved_load)
@@ -923,14 +923,16 @@ func _attach_trailer(automatic: bool = false) -> bool:
 		if not automatic:
 			dialogue_label.text = "ट्रेलर जोड़ने से पहले ट्रक पूरी तरह रोकें।"
 		return false
-	if truck.global_position.distance_to(trailer.global_position) > 8.0:
+	var truck_hitch_anchor := truck.global_transform * Vector3(0.0, 0.95, 2.65)
+	var trailer_hitch_anchor := trailer.global_transform * Vector3(0.0, 0.9, -2.0)
+	if not CargoTrailer.is_hitch_alignment_valid(truck_hitch_anchor, trailer_hitch_anchor, 1.0):
 		if not automatic:
-			dialogue_label.text = "ट्रेलर के कपलिंग पॉइंट के पास ट्रक पीछे लेकर आएँ।"
+			dialogue_label.text = "ट्रक को ट्रेलर के आगे वाले कपलिंग पॉइंट से ठीक पीछे अलाइन करें।"
 		return false
 	trailer_hitch = PinJoint3D.new()
 	trailer_hitch.name = "TrailerHitch"
 	add_child(trailer_hitch)
-	trailer_hitch.global_position = truck.global_position + truck.global_transform.basis * Vector3(0.0, 1.0, 2.5)
+	trailer_hitch.global_position = CargoTrailer.calculate_hitch_pivot(truck_hitch_anchor, trailer_hitch_anchor)
 	trailer_hitch.node_a = truck.get_path()
 	trailer_hitch.node_b = trailer.get_path()
 	trailer_attached = true

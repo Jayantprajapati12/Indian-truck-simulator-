@@ -21,5 +21,17 @@ func _initialize() -> void:
 	assert(is_equal_approx(truck.target_friction_slip, 0.62), "Pothole surface must reduce tyre grip")
 	assert(is_equal_approx(truck.target_suspension_scale, 0.35), "Pothole contact must apply the deep-impact suspension profile")
 	truck.free()
+	var truck_scene: PackedScene = load("res://scenes/truck.tscn")
+	assert(truck_scene != null, "Truck scene must load")
+	var detailed_truck = truck_scene.instantiate()
+	root.add_child(detailed_truck)
+	await process_frame
+	detailed_truck.apply_truck_profile({"name":"BharatBenz 5528TT","region":"India","axles":4,"torque_nm":1100.0,"power_kw":208.0,"max_speed_kmh":120.0})
+	var suspension_nodes := detailed_truck.find_children("SuspensionDamper_*", "MeshInstance3D", true, false)
+	assert(suspension_nodes.size() >= 8, "Four-axle truck must show dampers for every axle side")
+	detailed_truck.apply_truck_profile({"name":"Volvo FH 540","region":"Europe","axles":3,"torque_nm":2600.0,"power_kw":405.0,"max_speed_kmh":160.0})
+	var european_style := detailed_truck.get_node("VisualDetails/EuropeanCabStyling") as Node3D
+	assert(european_style != null and european_style.visible, "European truck must show its own cab fairing")
+	detailed_truck.queue_free()
 	print("TRUCK_PHYSICS_TESTS_PASSED: speed-sensitive steering, aerodynamic drag and rolling resistance")
 	quit(0)

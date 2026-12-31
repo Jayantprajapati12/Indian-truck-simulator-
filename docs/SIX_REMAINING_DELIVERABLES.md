@@ -14,7 +14,9 @@ This list preserves the six concrete deliverables the user identified on 2026-12
 
 ## 3. Higher-detail roads, cities, villages and mountain environments — IN PROGRESS
 - Road grade alignment and several streamed-world details have source-level improvements.
-- Remaining: improve continuous road curves and banking, junction geometry, bridges/tunnels, regional city/village props and mountain environment assets; ensure visual and collision continuity.
+- Village road links now use deterministic shallow quadratic curves, assembled from short connected road sections; each section receives a matching surface-friction sensor so road appearance and handling zones follow the bend.
+- Added regression assertions for exact curve endpoints, mid-curve lateral deviation, multi-section construction and matching surface sensors. Assertions have not been executed.
+- Remaining: improve main-corridor curves and banking, junction geometry, bridges/tunnels, regional city/village props and mountain environment assets; ensure visual and collision continuity.
 - Runtime appearance and performance remain unverified.
 
 ## 4. Trailer suspension and loaded-trailer physics — IN PROGRESS

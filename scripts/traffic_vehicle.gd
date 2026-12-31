@@ -139,11 +139,18 @@ func _physics_process(delta: float) -> void:
 				if gap < detection_distance_m * 0.72 and _lane_change_cooldown <= 0.0:
 					var side_sign := signf(_base_lane_x)
 					var side_origin := global_position + Vector3(side_sign * 1.1, 0.8, 0.0)
+					# Check the adjacent strip itself before checking the forward
+					# shoulder corridor; a clear forward ray alone misses vehicles
+					# already alongside this vehicle.
+					var lateral_query := PhysicsRayQueryParameters3D.create(origin, side_origin)
+					lateral_query.exclude = [get_rid()]
+					lateral_query.collision_mask = 1
+					var lateral_hit := space.intersect_ray(lateral_query)
 					var side_query := PhysicsRayQueryParameters3D.create(side_origin, side_origin + forward * 12.0)
 					side_query.exclude = [get_rid()]
 					side_query.collision_mask = 1
 					var side_hit := space.intersect_ray(side_query)
-					if side_hit.is_empty():
+					if lateral_hit.is_empty() and side_hit.is_empty():
 						_avoidance_offset = side_sign * 0.72
 						_lane_change_cooldown = 2.8
 

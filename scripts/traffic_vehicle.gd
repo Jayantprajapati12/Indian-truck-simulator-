@@ -164,7 +164,7 @@ func _physics_process(delta: float) -> void:
 				# brakes first and only uses the outer shoulder after two clear rays.
 				desired_speed = minf(desired_speed, calculate_obstacle_safe_speed(gap, braking_mps2, dynamic_gap, 4.0, 12.0))
 				braking_for_traffic = true
-				if gap < detection_distance_m * 0.78 and _lane_change_cooldown <= 0.0 and absf(_avoidance_offset) < 0.12: and get_safe_shoulder_sign(_base_lane_x) != 0.0:
+				if gap < detection_distance_m * 0.78 and _lane_change_cooldown <= 0.0 and absf(_avoidance_offset) < 0.12 and get_safe_shoulder_sign(_base_lane_x) != 0.0:
 					var shoulder_sign := get_safe_shoulder_sign(_base_lane_x)
 					var side_origin := global_position + get_lateral_axis(forward) * shoulder_sign * 1.35 + Vector3.UP * 0.8
 					var lateral_query := PhysicsRayQueryParameters3D.create(origin, side_origin)
@@ -188,7 +188,7 @@ func _physics_process(delta: float) -> void:
 				var stopping_gap := maxf(0.0, gap - dynamic_gap)
 				desired_speed = minf(desired_speed, sqrt(2.0 * braking_mps2 * stopping_gap))
 				braking_for_traffic = true
-				if gap < detection_distance_m * 0.72 and _lane_change_cooldown <= 0.0 and absf(_avoidance_offset) < 0.12: and get_safe_shoulder_sign(_base_lane_x) != 0.0:
+				if gap < detection_distance_m * 0.72 and _lane_change_cooldown <= 0.0 and absf(_avoidance_offset) < 0.12 and get_safe_shoulder_sign(_base_lane_x) != 0.0:
 					var side_sign := get_safe_shoulder_sign(_base_lane_x)
 					var side_origin := global_position + get_lateral_axis(forward) * side_sign * 1.1 + Vector3.UP * 0.8
 					var lateral_query := PhysicsRayQueryParameters3D.create(origin, side_origin)
@@ -213,7 +213,7 @@ func _physics_process(delta: float) -> void:
 
 	# A short horn from a vehicle following behind requests a gradual shoulder yield.
 	# The vehicle never jumps lanes: both the side strip and forward shoulder must be clear.
-	if _horn_yield_requested and _lane_change_cooldown <= 0.0 and absf(_avoidance_offset) < 0.12: and get_safe_shoulder_sign(_base_lane_x) != 0.0:
+	if _horn_yield_requested and _lane_change_cooldown <= 0.0 and absf(_avoidance_offset) < 0.12 and get_safe_shoulder_sign(_base_lane_x) != 0.0:
 		var shoulder_sign := get_safe_shoulder_sign(_base_lane_x)
 		var side_origin := global_position + get_lateral_axis(forward) * shoulder_sign * 1.25 + Vector3.UP * 0.8
 		var lateral_query := PhysicsRayQueryParameters3D.create(origin, side_origin)

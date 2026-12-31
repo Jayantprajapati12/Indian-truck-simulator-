@@ -118,3 +118,9 @@ This audit consolidates requirements recoverable from project conversations and 
 - `scripts/trailer_controller.gd`: corrected the suspension contact calculation to use the ray's actual `ray_data.start` point; the prior reference used an undeclared `ray_start` identifier. Added a finite-safe, bounded compression helper and routed all four axle contacts through it.
 - `tests/trailer_controller_test.gd`: added regression assertions for compressed contact, full-rest contact, invalid suspension settings and invalid ray coordinates. Assertions have not been executed.
 - Validation status: source, regression assertions and audit updated; no tests, build, CI or device validation were run.
+
+
+### Trailer physics non-finite runtime input guard
+- `scripts/trailer_controller.gd`: trailer physics now rejects non-finite frame delta values. Brake-force calculation returns zero when either horizontal velocity component is non-finite, preventing NaN velocity from propagating into force vectors.
+- `tests/trailer_controller_test.gd`: added a regression assertion for non-finite horizontal velocity. Assertions have not been executed.
+- Validation status: source, regression assertion and audit updated; no tests, build, CI or device validation were run.

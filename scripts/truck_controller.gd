@@ -21,6 +21,10 @@ class_name TruckController
 @export var reverse_torque_nm := 650.0
 @export var max_steering_angle := 0.42
 @export var steering_response := 2.8
+@export var high_speed_steering_factor := 0.42
+@export var aerodynamic_drag_area_m2 := 5.8
+@export var rolling_resistance_coefficient := 0.012
+@export var lateral_stability_strength := 1.35
 @export_group("Mass and condition")
 @export var base_mass_kg := 7200.0
 @export var cargo_mass_kg := 0.0
@@ -430,11 +434,26 @@ func _physics_process(delta: float) -> void:
 	if controls_enabled:
 		brake_input = maxf(brake_input, traffic_signal_brake_input)
 	var steering_input := Input.get_axis("steer_left", "steer_right") if controls_enabled else 0.0
-	steering = move_toward(steering, steering_input * max_steering_angle, steering_response * delta)
-	_update_indicator_auto_cancel(delta)
-
 	var signed_speed := linear_velocity.dot(-global_transform.basis.z)
+	var speed_ratio := clampf(absf(signed_speed) / 27.78, 0.0, 1.0)
+	var speed_steering_limit := max_steering_angle * lerpf(1.0, high_speed_steering_factor, speed_ratio)
+	steering = move_toward(steering, steering_input * speed_steering_limit, steering_response * delta)
+	_update_indicator_auto_cancel(delta)
 	current_speed_kmh = signed_speed * 3.6
+
+	# Heavy-vehicle road loads: aerodynamic drag and rolling resistance scale with speed and mass.
+	var horizontal_velocity := Vector3(linear_velocity.x, 0.0, linear_velocity.z)
+	var horizontal_speed := horizontal_velocity.length()
+	if horizontal_speed > 0.05:
+		var travel_direction := horizontal_velocity / horizontal_speed
+		var aero_force := 0.5 * 1.225 * maxf(aerodynamic_drag_area_m2, 0.0) * horizontal_speed * horizontal_speed
+		var rolling_force := mass * 9.81 * maxf(rolling_resistance_coefficient, 0.0)
+		apply_central_force(-travel_direction * (aero_force + rolling_force))
+		# Damp sideways drift in proportion to available tyre grip; wet/rough surfaces remain less stable.
+		var local_velocity := global_transform.basis.inverse() * linear_velocity
+		var grip_scale := clampf(road_friction_slip / 2.8, 0.18, 1.15) * weather_friction_multiplier
+		var lateral_acceleration := clampf(local_velocity.x * lateral_stability_strength, -5.0, 5.0) * grip_scale
+		apply_central_force(-global_transform.basis.x * mass * lateral_acceleration)
 	if cruise_control_enabled:
 		if not controls_enabled or reverse_selected or not engine_running or fuel_litres <= 0.0 or brake_input > 0.05 or throttle > 0.05:
 			cruise_control_enabled = false

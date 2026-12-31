@@ -19,6 +19,10 @@ func _initialize() -> void:
 	assert(segment.get_node_or_null("Junction merge apron") != null, "T-junction merge apron must be created")
 	assert(segment.get_node_or_null("Junction stop line") != null, "T-junction stop line must be created")
 
+	var generated_segment: Node3D = world._create_segment(0)
+	assert(generated_segment.get_node_or_null("TerrainCollision") != null, "Terrain must have a solid collision body so the player cannot fall through off-road")
+	assert(generated_segment.get_node_or_null("Continuous Asphalt carriagewayCollision") != null, "Main road must have solid collision")
+
 	var road_segment := Node3D.new()
 	road_segment.name = "ShoulderCollisionTestSegment"
 	world.add_child(road_segment)

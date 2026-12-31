@@ -25,6 +25,7 @@ class_name TruckController
 @export var aerodynamic_drag_area_m2 := 5.8
 @export var rolling_resistance_coefficient := 0.012
 @export var lateral_stability_strength := 1.35
+@export var abs_enabled := true
 @export_group("Mass and condition")
 @export var base_mass_kg := 7200.0
 @export var cargo_mass_kg := 0.0
@@ -525,7 +526,10 @@ func _physics_process(delta: float) -> void:
 
 	_update_puncture_risk(delta, absf(signed_speed))
 	if brake_input > 0.0:
-		brake = service_brake_power * (1.0 - brake_wear * 0.004) * brake_input
+		var abs_scale := 1.0
+		if abs_enabled and not (controls_enabled and Input.is_action_pressed("handbrake")) and absf(signed_speed) > 2.0:
+			abs_scale = calculate_abs_brake_scale(_get_worst_wheel_skid_info())
+		brake = service_brake_power * (1.0 - brake_wear * 0.004) * brake_input * abs_scale
 		if absf(current_speed_kmh) > 5.0:
 			brake_wear = minf(100.0, brake_wear + delta * 0.002 * brake_input)
 	elif engine_running and fuel_litres > 0.0 and throttle > 0.0:
@@ -567,6 +571,24 @@ func _physics_process(delta: float) -> void:
 		fuel_used_litres += consumed
 		if fuel_litres <= 0.0:
 			engine_running = false
+
+func _get_worst_wheel_skid_info() -> float:
+	var worst_skid_info := 1.0
+	var grounded_wheels := 0
+	for wheel in _wheel_nodes:
+		if wheel.is_in_contact():
+			grounded_wheels += 1
+			worst_skid_info = minf(worst_skid_info, wheel.get_skidinfo())
+	if grounded_wheels == 0:
+		return 1.0
+	return worst_skid_info
+
+static func calculate_abs_brake_scale(skid_info: float, lock_threshold: float = 0.55) -> float:
+	var safe_skid := clampf(skid_info, 0.0, 1.0) if is_finite(skid_info) else 1.0
+	var safe_threshold := clampf(lock_threshold, 0.1, 0.95) if is_finite(lock_threshold) else 0.55
+	if safe_skid >= safe_threshold:
+		return 1.0
+	return lerpf(0.35, 1.0, safe_skid / safe_threshold)
 
 static func calculate_speed_scaled_steering_limit(max_angle: float, speed_mps: float, high_speed_factor: float) -> float:
 	var safe_angle := maxf(max_angle, 0.0) if is_finite(max_angle) else 0.0

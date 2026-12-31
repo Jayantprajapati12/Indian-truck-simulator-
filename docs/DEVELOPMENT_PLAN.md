@@ -89,6 +89,8 @@
 - Side roads are physically connected prototype branches, but are not yet connected to a navigable route graph; NPC dialogue does not yet calculate a real route or dynamically reroute the truck.
 - Contract distances are career data; there is no complete route/destination system yet to guarantee that each named city trip is geographically represented.
 - The engine, tyre and drivetrain calculations are approximations, not calibrated real-truck telemetry.
+- Grade-aware transmission logic is a gameplay model: the physics engine supplies gravity on rotated road collision, automatic gear selection responds to uphill grade and payload, and fuel demand/engine braking scale with grade. It is not a calibrated diesel ECU, turbo/boost, clutch-temperature or engine-stall simulation. Wheel slip is approximated by reducing VehicleWheel3D friction under high throttle on low-grip surfaces; there is no full tyre contact-patch or deformable-terrain solver.
+- Dust, water spray and mud buildup are speed/surface-triggered particle and overlay effects. Mud patches are visual overlays on tyre meshes and lower body panels, not a physically simulated mud layer; water spray has no fluid mass, wheel-by-wheel displacement or splash interaction with nearby geometry.
 
 ## Engineering rules
 - Keep the game playable offline; cloud services remain optional.

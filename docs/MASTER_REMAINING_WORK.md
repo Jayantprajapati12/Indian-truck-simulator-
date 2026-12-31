@@ -1,6 +1,6 @@
 # Indian Truck Simulator — Master Remaining Work Register
 
-This is the single stable register. There are **6 major workstreams still waiting**. Workstreams 7, 8, 9 and 10 have moved into active execution and are no longer counted as waiting. Small fixes, regression assertions and commits belong inside these workstreams; they do not increase the count. A workstream is complete only when its acceptance criteria are met and the required validation is recorded.
+This is the single stable register. There are **5 major workstreams still waiting**. Workstreams 6, 7, 8, 9 and 10 have moved into active execution and are no longer counted as waiting. Small fixes, regression assertions and commits belong inside these workstreams; they do not increase the count. A workstream is complete only when its acceptance criteria are met and the required validation is recorded.
 
 ## Status key
 - **Source work possible now:** can be implemented and reviewed in repository source without running tests/builds.
@@ -68,19 +68,15 @@ This is the single stable register. There are **6 major workstreams still waitin
 
 **Acceptance:** final audio samples are integrated and state-responsive; synthesized placeholders are no longer presented as recorded vehicle audio.
 
-### 6. Weather, water and surface interaction
-**Current state:** rain, fog, snow, wet grip, puddle visuals, wipers, spray, dust and mud accumulation prototypes exist.
-
-**Remaining tasks**
-- Improve weather visibility changes and smooth transitions.
-- Add puddle depth and wheel interaction, water-depth variation and more convincing spray.
-- Improve rain/wet-road transitions, drainage and surface-specific grip response.
-- Refine mud pickup/wash-off, tyre/body coverage and particle lifecycle.
-- Keep visual effects within mobile performance budgets.
-
-**Acceptance:** weather state, road surface response, vehicle effects and HUD remain consistent across transitions; water remains explicitly an approximation unless a real fluid model is implemented.
-
 ## Active work — removed from the remaining count
+
+### 6. Weather, water and surface interaction — IN PROGRESS
+**Current source change:** shallow rain-puddle and river-ford contact sensors now use depth-bounded vertical bands instead of tall one-metre/two-metre volumes. A finite-safe helper clamps configured depth and safety margin; regression assertions cover puddle, ford, NaN and oversized depth inputs.
+
+**Remaining tasks:** improve weather visibility transitions, water depth variation, wheel-specific interaction and spray, drainage, wet-road grip transitions, mud pickup/wash-off and mobile particle budgets. Water remains an approximation, not a fluid simulation.
+
+**Acceptance:** weather state, road response, wheel effects and HUD remain consistent across transitions. No runtime validation has been performed.
+
 
 ### 7. World, roads and regional content — IN PROGRESS
 **Current source change:** align the visible road deck, road collision, shoulders, lane markings and surface details to the same segment grade transform. The helper rotates both node basis and local position, preventing road-edge details from remaining flat while the carriageway is sloped.
@@ -133,11 +129,11 @@ This is the single stable register. There are **6 major workstreams still waitin
 ## Execution order
 1. Workstreams 8, 9 and 10 are active: career/economy hardening, settings/UI hardening and source-only release-readiness audit; tests/build/CI/device profiling remain blocked pending explicit user authorization.
 2. Physics source review and corrections (Workstream 1).
-3. Continue world and road source work (Workstream 7), then source-level correctness improvements in traffic, navigation and weather (Workstreams 2, 3, 6).
+3. Continue world and road source work (Workstream 7), then source-level correctness improvements in traffic and navigation (Workstreams 2 and 3).
 4. Asset/audio/world integration as licensed source assets and decisions become available (Workstreams 4, 5, 7).
 
 ## Counting rule
-The remaining count is now **6** because Workstreams 7, 8, 9 and 10 have moved to active execution. Active does not mean completed. A new defect is recorded under its relevant workstream, not added as an extra item. Completion is not claimed merely because code or a test assertion was committed.
+The remaining count is now **5** because Workstreams 6, 7, 8, 9 and 10 have moved to active execution. Active does not mean completed. A new defect is recorded under its relevant workstream, not added as an extra item. Completion is not claimed merely because code or a test assertion was committed.
 
 ## Validation and safety constraints
 - Work may continue on the feature branch; do not push to main.

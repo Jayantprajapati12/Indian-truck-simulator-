@@ -17,6 +17,8 @@ func _initialize() -> void:
 	assert(is_equal_approx(traffic_script.sanitize_physics_delta(-0.1), 0.0), "Negative frame delta must be rejected")
 	assert(is_equal_approx(traffic_script.sanitize_physics_delta(NAN), 0.0), "Invalid frame delta must be rejected")
 	assert(is_equal_approx(traffic_script.sanitize_physics_delta(INF), 0.0), "Infinite frame delta must be rejected")
+	assert(is_equal_approx(traffic_script.get_lane_coordinate(Vector3(2.4, 0.0, 0.0), Vector3(0.0, 0.0, -1.0)), 2.4), "Negative-Z traffic must retain the correct world-X lane coordinate")
+	assert(is_equal_approx(traffic_script.get_lane_coordinate(Vector3(2.4, 0.0, 0.0), Vector3(0.0, 0.0, 1.0)), -2.4), "Positive-Z traffic must invert its lateral lane coordinate to stay in its own world-X lane")
 	assert(traffic_script.sanitize_travel_direction(Vector3.ZERO) == Vector3(0.0, 0.0, -1.0), "Zero direction must use a safe forward default")
 	assert(traffic_script.sanitize_travel_direction(Vector3(3.0, 4.0, 0.0)).is_equal_approx(Vector3(1.0, 0.0, 0.0)), "Road grade must not tilt the traffic lane heading out of the horizontal plane")
 	assert(traffic_script.get_lateral_axis(Vector3(3.0, 4.0, 0.0)).is_equal_approx(Vector3(0.0, 0.0, 1.0)), "Graded-road lane correction must retain a unit horizontal lateral axis")

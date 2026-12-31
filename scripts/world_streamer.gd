@@ -179,7 +179,9 @@ func _create_segment(index: int) -> Node3D:
 		_add_water_feature(root, rng, true)
 	elif profile_index % 6 == 2:
 		_add_water_feature(root, rng, false)
-	if posmod(profile_index, 10) == 7:
+	if posmod(profile_index, 18) == 1 or posmod(profile_index, 18) == 16:
+		_add_crossroad_junction(root, rng, profile_index)
+	elif posmod(profile_index, 10) == 7:
 		_add_t_junction(root, rng, profile_index)
 	_add_snow_roadside_edges(root)
 	chunk_road_materials[index] = road_materials.slice(material_start)
@@ -225,6 +227,21 @@ func _add_mountain_backdrop(root: Node3D, segment_index: int) -> void:
 			mountain.material_override = material
 			mountain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			root.add_child(mountain)
+
+func _add_crossroad_junction(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
+	var road_width := get_road_width_for(index)
+	var cross_width := 12.0 if road_width < 14.0 else road_width
+	_add_box(root, "Four-way crossroad asphalt", Vector3(0.0, -0.19, 0.0), Vector3(42.0, 0.30, cross_width + 5.0), _road_surface_material(Color(0.12, 0.125, 0.13)), true)
+	_add_box(root, "Four-way junction merge apron", Vector3(0.0, -0.12, 0.0), Vector3(road_width + 5.0, 0.18, cross_width + 5.0), _material(Color(0.22, 0.22, 0.20)), true)
+	for side in [-1.0, 1.0]:
+		_add_sign(root, "चौराहा / CROSSROAD", Vector3(side * 18.0, 2.4, -18.0))
+		_add_traffic_signal(root, Vector3(side * 8.0, 0.0, -cross_width * 0.5 - 2.0), Vector3(-side, 0.0, 0.0), float(index % 20))
+	for z in [-cross_width * 0.5 - 3.0, cross_width * 0.5 + 3.0]:
+		_add_box(root, "Crossroad stop line", Vector3(0.0, -0.025, z), Vector3(road_width + 4.0, 0.035, 0.22), _material(Color(0.94, 0.92, 0.82)))
+	for x in [-road_width * 0.5 - 3.0, road_width * 0.5 + 3.0]:
+		_add_box(root, "Crossroad side stop line", Vector3(x, -0.025, 0.0), Vector3(0.22, 0.035, cross_width + 4.0), _material(Color(0.94, 0.92, 0.82)))
+	_add_box(root, "Crossroad north branch", Vector3(0.0, -0.20, -38.0), Vector3(cross_width, 0.28, 42.0), _material(Color(0.13, 0.135, 0.14)), true)
+	_add_box(root, "Crossroad south branch", Vector3(0.0, -0.20, 38.0), Vector3(cross_width, 0.28, 42.0), _material(Color(0.13, 0.135, 0.14)), true)
 
 func _add_t_junction(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
 	var side := -1.0 if index % 2 == 0 else 1.0
@@ -373,20 +390,30 @@ func _add_road(root: Node3D, index: int) -> void:
 static func get_road_width_for(index: int) -> float:
 	var cycle := posmod(index, 18)
 	if cycle == 4 or cycle == 5 or cycle == 6:
-		return 8.5
-	if cycle == 8 or cycle == 9 or cycle == 10:
-		return 7.5
-	if cycle == 11 or cycle == 12 or cycle == 13:
-		return 15.0
-	if cycle == 15:
+		return 6.5
+	if cycle == 7 or cycle == 8 or cycle == 9:
+		return 5.5
+	if cycle == 10:
 		return 9.0
+	if cycle == 11 or cycle == 12 or cycle == 13:
+		return 16.0
+	if cycle == 2 or cycle == 17:
+		return 22.5
+	if cycle == 15:
+		return 8.5
 	return 12.0
 
 func _add_lane_markings(root: Node3D, index: int) -> void:
 	var road_width := get_road_width_for(index)
 	if road_width < 10.0:
 		return
-	if road_width >= 14.0:
+	if road_width >= 22.0:
+		for lane_x in [-7.2, -3.6, 3.6, 7.2]:
+			for z in range(-54, 60, 14):
+				_add_box(root, "Six-lane highway divider", Vector3(lane_x, -0.035, float(z)), Vector3(0.12, 0.035, 5.0), _material(Color(0.92, 0.90, 0.78)))
+		_add_box(root, "Six-lane highway central median", Vector3(-0.14, -0.035, 0.0), Vector3(0.12, 0.035, SEGMENT_LENGTH), _material(Color(0.94, 0.76, 0.30)))
+		_add_box(root, "Six-lane highway central median", Vector3(0.14, -0.035, 0.0), Vector3(0.12, 0.035, SEGMENT_LENGTH), _material(Color(0.94, 0.76, 0.30)))
+	elif road_width >= 14.0:
 		_add_box(root, "Double centre divider", Vector3(-0.12, -0.035, 0.0), Vector3(0.10, 0.035, SEGMENT_LENGTH), _material(Color(0.94, 0.76, 0.30)))
 		_add_box(root, "Double centre divider", Vector3(0.12, -0.035, 0.0), Vector3(0.10, 0.035, SEGMENT_LENGTH), _material(Color(0.94, 0.76, 0.30)))
 		for z in range(-54, 60, 14):
@@ -449,6 +476,7 @@ func _add_village(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
 			var x: float = side * rng.randf_range(17.0, 35.0)
 			var z := -43.0 + float(i) * 21.0 + rng.randf_range(-5.0, 5.0)
 			_add_house(root, Vector3(x, 0.0, z), rng, i)
+		_add_house(root, Vector3(side * 43.0, 0.0, -31.0 + float(i) * 15.0), rng, 10 + posmod(index + i, 3))
 		for i in range(5):
 			_add_tree(root, Vector3(side * rng.randf_range(13.0, 42.0), 0.0, rng.randf_range(-55.0, 55.0)), rng)
 	_add_box(root, "Village bus stop platform", Vector3(-10.0, -0.12, 28.0), Vector3(4.0, 0.25, 9.0), _material(Color(0.48, 0.44, 0.34)))
@@ -728,9 +756,10 @@ func _add_parked_car(root: Node3D, position: Vector3, rng: RandomNumberGenerator
 		_add_box(root, "Car wheel arch trim", position + Vector3(side * 0.94, 0.77, 1.25), Vector3(0.055, 0.72, 0.88), trim_mat)
 
 func _add_house(root: Node3D, position: Vector3, rng: RandomNumberGenerator, variant: int) -> void:
-	var width := rng.randf_range(5.0, 8.0)
-	var depth := rng.randf_range(5.0, 8.0)
-	var height := rng.randf_range(3.0, 4.5)
+	var is_large_house := variant >= 10
+	var width := rng.randf_range(12.0, 16.0) if is_large_house else rng.randf_range(5.0, 8.0)
+	var depth := rng.randf_range(11.0, 15.0) if is_large_house else rng.randf_range(5.0, 8.0)
+	var height := rng.randf_range(6.0, 8.5) if is_large_house else rng.randf_range(3.0, 4.5)
 	var wall_color := Color(0.72, 0.58, 0.40) if variant % 2 == 0 else Color(0.76, 0.70, 0.56)
 	var wall_material := ShaderMaterial.new()
 	wall_material.shader = BUILDING_SHADER
@@ -1037,6 +1066,8 @@ func _surface_for(index: int) -> Dictionary:
 	var cycle := posmod(index, 18)
 	if cycle == 5 or cycle == 12:
 		return ROAD_SURFACES[2]
+	if cycle == 7:
+		return ROAD_SURFACES[6]
 	if cycle == 8:
 		return ROAD_SURFACES[3]
 	if cycle == 9:

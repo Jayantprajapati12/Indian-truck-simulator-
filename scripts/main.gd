@@ -2041,6 +2041,7 @@ func _create_accessory_visual(node_name: String, accessory_id: String) -> void:
 		cabin_light.light_energy = 0.7
 		cabin_light.omni_range = 4.0
 		cabin_light.visible = night_mode
+		cabin_light.add_to_group("night_lights")
 		truck.add_child(cabin_light)
 		return
 	if accessory_id == "side_marker_lights":

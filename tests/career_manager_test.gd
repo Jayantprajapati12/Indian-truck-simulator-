@@ -7,13 +7,13 @@ func _initialize() -> void:
 	manager._build_job_templates()
 
 	var profiles: Dictionary = manager.TRUCK_PROFILES
-	assert(profiles.size() == 15, "Expected 15 truck profiles")
+	assert(profiles.size() == 25, "Expected 25 truck profiles across Indian, European and North American fleets")
 	var counts := {"A": 0, "B": 0, "C": 0, "D": 0}
 	for profile in profiles.values():
 		var category := str(profile.get("category", ""))
 		assert(counts.has(category), "Unknown truck category: " + category)
 		counts[category] += 1
-	assert(counts["A"] == 4 and counts["B"] == 4 and counts["C"] == 4 and counts["D"] == 3, "Truck categories must be balanced 4/4/4/3")
+	assert(counts["A"] == 8 and counts["B"] == 8 and counts["C"] == 5 and counts["D"] == 4, "Truck categories must be balanced 8/8/5/4")
 	assert(manager.job_templates.size() >= 100, "Expected at least 100 cargo-route templates")
 
 	var offers: Array[Dictionary] = manager.get_available_jobs(8)
@@ -37,6 +37,7 @@ func _initialize() -> void:
 	assert(not manager.buy_truck("bharat_6x2", 650001), "Incorrect purchase prices must be rejected")
 	assert(manager.buy_truck("bharat_6x2", 650000), "A valid owned-fleet purchase must succeed")
 	assert(manager.selected_truck == "bharat_6x2", "A purchased truck must become selected")
+	assert(manager.selected_horn_id == "punjabi_dual", "Each truck must activate its own default cabin horn")
 	assert(manager.balance == 350000, "The exact listed truck price must be deducted")
 	assert(not manager.buy_truck("bharat_6x2", 650000), "Duplicate truck purchases must be rejected")
 
@@ -56,6 +57,10 @@ func _initialize() -> void:
 	assert(manager.get_owned_horn_ids().has("haryana"), "Purchased horns must appear in the owned horn bucket")
 	assert(manager.equip_horn_to_slot(1, "haryana"), "Owned horns must be editable into a selected slot")
 	assert(manager.set_active_horn_slot(1), "Driver must be able to switch to another fitted horn slot")
+	assert(manager.select_truck("starter_truck"), "An owned truck can be selected again")
+	assert(manager.selected_horn_id == "indian_classic", "Switching trucks must load that truck’s independent horn loadout")
+	assert(manager.select_truck("bharat_6x2"), "The second owned truck can be reselected")
+	assert(manager.selected_horn_id == "haryana", "A truck must restore its previously edited active horn")
 	assert(manager.selected_horn_id == "haryana", "Active horn slot must update the selected horn")
 	assert(not manager.equip_horn_to_slot(5, "haryana"), "A sixth horn slot must not be allowed")
 
@@ -205,5 +210,5 @@ func _initialize() -> void:
 	assert(not active_text.to_lower().contains("gross"), "Active job must not reveal gross payout")
 	assert(not active_text.to_lower().contains("fuel budget"), "Active job must not reveal fuel budget")
 
-	print("CAREER_TESTS_PASSED: 15 trucks, balanced classes, 100+ templates, eight selectable capacity-matched offers, hidden pre-delivery finances")
+	print("CAREER_TESTS_PASSED: 25 trucks, balanced classes, 100+ templates, eight selectable capacity-matched offers, hidden pre-delivery finances")
 	quit(0)

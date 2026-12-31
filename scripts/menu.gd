@@ -413,7 +413,7 @@ func _add_garage_horn_section(parent: VBoxContainer) -> void:
 		button.pressed.connect(_purchase_or_fit_horn.bind(horn_id, price))
 		parent.add_child(button)
 
-func _edit_horn_slot(slot_index: int, picker: OptionButton, selected_index: int) -> void:
+func _edit_horn_slot(selected_index: int, slot_index: int, picker: OptionButton) -> void:
 	if selected_index <= 0:
 		status_label.text = "Five horn slots must each contain an owned horn."
 		_open_garage()

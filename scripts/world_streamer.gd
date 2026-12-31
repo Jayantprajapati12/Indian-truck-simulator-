@@ -180,7 +180,7 @@ func _create_segment(index: int) -> Node3D:
 	elif profile_index % 6 == 2:
 		_add_water_feature(root, rng, false)
 	if posmod(profile_index, 10) == 7:
-		_add_t_junction(root, rng, index)
+		_add_t_junction(root, rng, profile_index)
 	_add_snow_roadside_edges(root)
 	chunk_road_materials[index] = road_materials.slice(material_start)
 

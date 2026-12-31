@@ -20,6 +20,7 @@ func _initialize() -> void:
 	var empty_cg: float = trailer_script.calculate_loaded_center_of_mass_y(5200.0, 0.0)
 	var loaded_cg: float = trailer_script.calculate_loaded_center_of_mass_y(5200.0, 35000.0)
 	assert(absf(empty_cg - 0.78) < 0.001, "Empty trailer centre of mass must use the empty chassis reference")
+	assert(is_equal_approx(trailer_script.calculate_loaded_center_of_mass_y(5200.0, 35000.0, NAN, INF), loaded_cg), "Invalid centre-of-mass reference heights must use safe defaults")
 	assert(loaded_cg > empty_cg and loaded_cg < 1.65, "Payload must raise the combined trailer centre of mass")
 	var slow_brake: Vector3 = trailer_script.calculate_trailer_brake_force(40000.0, Vector3(0.0, 0.0, -5.0), 3.8, 0.62, 1.0)
 	var fast_brake: Vector3 = trailer_script.calculate_trailer_brake_force(40000.0, Vector3(0.0, 0.0, -25.0), 3.8, 0.62, 1.0)
@@ -32,6 +33,8 @@ func _initialize() -> void:
 	var trailer = trailer_scene.instantiate()
 	root.add_child(trailer)
 	await process_frame
+	trailer.set_brake_input(NAN)
+	assert(trailer._brake_input == 0.0, "Non-finite runtime brake input must be rejected")
 	trailer.load_cargo(8000.0, "Steel coils")
 	assert(trailer.cargo_type == "Steel coils", "Trailer must retain the selected cargo type")
 	assert(trailer.suspension_visuals.size() == 4, "Trailer must show independent suspension hardware at all four wheel positions")

@@ -65,6 +65,12 @@ func _initialize() -> void:
 	assert(is_equal_approx(world_script.get_road_width_for(4), 8.5), "Village road must narrow to single-lane width")
 	assert(is_equal_approx(world_script.get_road_width_for(8), 7.5), "Kachha road must be narrow")
 	assert(is_equal_approx(world_script.get_road_width_for(11), 15.0), "City arterial must widen for multiple lanes")
+	assert(world_script.get_mp_region_for(0) == "MALWA PLATEAU", "MP world must include the Malwa plateau region")
+	assert(world_script.get_mp_region_for(6) == "NARMADA VALLEY", "MP world must include the Narmada valley region")
+	assert(world_script.get_mp_region_for(12) == "SATPURA HILLS", "MP world must include the Satpura hills region")
+	assert(world_script.get_mp_region_for(18) == "BUNDELKHAND", "MP world must include the Bundelkhand region")
+	assert(world_script.get_mp_region_for(24) == "MAHAKOSHAL", "MP world must include the Mahakoshal region")
+	assert(world_script.get_mp_region_for(29) == "CHAMBAL REGION", "MP world must include the Chambal region")
 	assert(get_nodes_in_group("traffic_signals").size() >= 2, "T-junction must create both traffic signals")
 	for signal_node in segment.get_children():
 		if signal_node.is_in_group("traffic_signals"):

@@ -1208,8 +1208,22 @@ func _spawn_traffic() -> void:
 		elif is_goods:
 			_add_traffic_box(vehicle, "CargoBox", Vector3(0,1.72,0.55), Vector3(1.9,1.4,2.35), _mat(Color(0.70,0.70,0.66)))
 		else:
-			_add_traffic_box(vehicle, "Cabin", Vector3(0,1.45,0.35), Vector3(1.58,0.72,1.75), _mat(Color(0.08,0.18,0.23)))
-			_add_traffic_box(vehicle, "Windscreen", Vector3(0,1.48,-0.57), Vector3(1.48,0.52,0.045), _mat(Color(0.12,0.25,0.30)))
+			var car_glass := _mat(Color(0.055, 0.13, 0.17))
+			var car_trim := _mat(Color(0.08, 0.09, 0.10))
+			var car_chrome := _mat(Color(0.52, 0.57, 0.60))
+			_add_traffic_box(vehicle, "Cabin", Vector3(0,1.45,0.35), Vector3(1.58,0.72,1.75), paint)
+			_add_traffic_box(vehicle, "CarRoof", Vector3(0,1.82,0.38), Vector3(1.46,0.10,1.55), paint)
+			_add_traffic_box(vehicle, "Windscreen", Vector3(0,1.48,-0.57), Vector3(1.48,0.52,0.045), car_glass)
+			_add_traffic_box(vehicle, "RearWindscreen", Vector3(0,1.48,1.27), Vector3(1.42,0.44,0.045), car_glass)
+			for car_side in [-1.0, 1.0]:
+				_add_traffic_box(vehicle, "CarSideWindowFront", Vector3(car_side * 0.80,1.48,-0.12), Vector3(0.045,0.40,0.68), car_glass)
+				_add_traffic_box(vehicle, "CarSideWindowRear", Vector3(car_side * 0.80,1.48,0.82), Vector3(0.045,0.40,0.62), car_glass)
+				_add_traffic_box(vehicle, "CarWindowPillar", Vector3(car_side * 0.82,1.48,0.45), Vector3(0.06,0.52,0.07), car_trim)
+				_add_traffic_box(vehicle, "CarMirror", Vector3(car_side * 0.98,1.48,-0.48), Vector3(0.18,0.16,0.22), car_trim)
+				_add_traffic_box(vehicle, "CarDoorHandle", Vector3(car_side * 0.94,1.12,0.48), Vector3(0.05,0.06,0.20), car_chrome)
+			_add_traffic_box(vehicle, "CarFrontGrille", Vector3(0,0.83,-1.87), Vector3(0.72,0.20,0.05), car_trim)
+			_add_traffic_box(vehicle, "CarFrontBumper", Vector3(0,0.42,-1.91), Vector3(1.82,0.16,0.12), car_chrome)
+			_add_traffic_box(vehicle, "CarRearBumper", Vector3(0,0.42,1.91), Vector3(1.82,0.16,0.12), car_chrome)
 		var axle_positions: Array[float] = [-1.25, 1.25]
 		if is_bus:
 			axle_positions = [-2.5, 2.5]

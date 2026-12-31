@@ -93,3 +93,7 @@ No new Godot validation, regression-test execution, Android export, APK build or
 ## Trailer suspension update
 - The four-point raycast suspension now includes static sprung-load support at rest, bump-compression resistance and damping, applies force along the trailer chassis-up axis, and rejects steep side contacts.
 - This remains a simplified raycast model. Per-wheel tyre contact, brake balance and suspension rates still need runtime calibration on the target Android device.
+
+
+## AI traffic collision update
+- Spawned traffic vehicles now include physical collision shapes. This enables the traffic obstacle rays to detect other AI vehicles and allows the player truck's collision monitor to receive traffic-body contacts. AI braking and avoidance are still approximate and need runtime validation.

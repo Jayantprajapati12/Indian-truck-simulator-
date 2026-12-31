@@ -82,7 +82,7 @@ func _physics_process(delta: float) -> void:
 	var active_brake_input := resolve_brake_input(_brake_input, Input.get_action_strength("brake"), Input.is_action_pressed("handbrake"))
 	_brake_input = 0.0
 	if active_brake_input > 0.0:
-			var load_bias := calculate_trailer_brake_load_bias(mass, _tractor_mass_kg, trailer_brake_load_gain)
+		var load_bias := calculate_trailer_brake_load_bias(mass, _tractor_mass_kg, trailer_brake_load_gain)
 		apply_central_force(calculate_trailer_brake_force(mass, linear_velocity, brake_strength * load_bias, brake_friction_coefficient, active_brake_input, global_transform.basis.y))
 	for lamp_material in trailer_lamp_materials:
 		lamp_material.emission_energy_multiplier = 2.0 if active_brake_input > 0.05 else 0.22

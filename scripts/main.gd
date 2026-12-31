@@ -993,9 +993,27 @@ func _build_mud_effects() -> void:
 		overlay.material_override = material
 		truck.add_child(overlay)
 		mud_overlay_materials.append(material)
+	# Mud coats the rotating tyre surfaces as well as the lower body panels.
+	for wheel in truck.find_children("*Wheel", "VehicleWheel3D", true, false):
+		for patch_index in range(8):
+			var patch := MeshInstance3D.new()
+			patch.name = "TyreMudPatch_%d" % patch_index
+			var patch_mesh := SphereMesh.new()
+			patch_mesh.radius = 0.075
+			patch_mesh.height = 0.055
+			patch.mesh = patch_mesh
+			var angle := TAU * float(patch_index) / 8.0
+			patch.position = Vector3(0.0, cos(angle) * 0.455, sin(angle) * 0.455)
+			var patch_material := StandardMaterial3D.new()
+			patch_material.albedo_color = Color(0.16, 0.095, 0.045, 0.0)
+			patch_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			patch_material.roughness = 1.0
+			patch.material_override = patch_material
+			wheel.add_child(patch)
+			mud_overlay_materials.append(patch_material)
 
 func _update_mud_accumulation(delta: float) -> void:
-	var dirty_surface := truck.road_surface_name in ["Wet mud", "Kachha dirt", "Kachha gravel"]
+	var dirty_surface := truck.road_surface_name in ["Wet mud", "Kachha dirt", "Kachha gravel", "Temporary farm dirt", "River ford water"]
 	if dirty_surface and absf(truck.current_speed_kmh) > 4.0:
 		mud_accumulation = minf(1.0, mud_accumulation + delta * 0.018 * (absf(truck.current_speed_kmh) / 35.0))
 	elif weather_state == "RAIN" and not dirty_surface:
@@ -1051,13 +1069,13 @@ func _update_vehicle_effects(delta: float) -> void:
 		var throttle := Input.get_action_strength("accelerate") if truck.controls_enabled else 0.0
 		exhaust_particles.amount = 14 + int(throttle * 28.0 + load_ratio * 12.0)
 		exhaust_particles.emitting = truck.engine_running
-	var dusty_surface := truck.road_surface_name in ["Kachha dirt", "Wet mud", "Loose gravel", "Kachha gravel"]
+	var dusty_surface := truck.road_surface_name in ["Kachha dirt", "Wet mud", "Loose gravel", "Kachha gravel", "Pothole", "Temporary farm dirt"]
 	if is_instance_valid(dust_particles):
-		dust_particles.emitting = dusty_surface and weather_state != "RAIN" and absf(truck.current_speed_kmh) > 7.0
-		dust_particles.amount = GameSettings.quality_int(10, 22, 34, 48)
+		dust_particles.emitting = dusty_surface and weather_state != "RAIN" and absf(truck.current_speed_kmh) > 3.0
+		dust_particles.amount = clampi(int(absf(truck.current_speed_kmh) * 0.7), GameSettings.quality_int(8, 14, 20, 28), GameSettings.quality_int(16, 30, 46, 64))
 	_update_mud_accumulation(delta)
 	var spray_active := weather_state == "RAIN" and absf(truck.current_speed_kmh) > 12.0
-	var water_surface := truck.road_surface_name in ["Flooded road", "Wet mud"]
+	var water_surface := truck.road_surface_name in ["Flooded road", "Wet mud", "River ford water", "Puddle water"]
 	if is_instance_valid(water_splash_particles):
 		water_splash_particles.emitting = water_surface and absf(truck.current_speed_kmh) > 9.0
 		water_splash_particles.amount = GameSettings.quality_int(8, 16, 24, 36)

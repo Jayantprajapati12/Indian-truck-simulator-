@@ -19,11 +19,13 @@ This list preserves the six concrete deliverables the user identified on 2026-12
 - Remaining: replace the stylized normal/roughness patterns with physically coherent authored maps, validate normal-map interpretation and truck UV/tangent basis, set import compression, create trailer/environment map sets, and verify mobile memory/performance.
 
 ## 3. Higher-detail roads, cities, villages and mountain environments — IN PROGRESS
-- Road grade alignment and several streamed-world details have source-level improvements.
-- Village road links now use deterministic shallow quadratic curves, assembled from short connected road sections; each section receives a matching surface-friction sensor so road appearance and handling zones follow the bend.
-- Added regression assertions for exact curve endpoints, mid-curve lateral deviation, multi-section construction and matching surface sensors. Assertions have not been executed.
-- Remaining: improve main-corridor curves and banking, junction geometry, bridges/tunnels, regional city/village props and mountain environment assets; ensure visual and collision continuity.
-- Runtime appearance and performance remain unverified.
+- Road grade alignment and streamed-world details have source-level improvements.
+- Village road links use deterministic shallow quadratic curves assembled from connected road sections; each section has a matching surface-friction sensor.
+- Added a drivable gorge bridge on route profile 14: deck-side concrete parapets, steel top rails, six support piers, expansion-joint visuals and gorge water below the carriageway.
+- Added a rock tunnel on route profile 15: collidable retaining walls and roof, portal crowns/piers, interior ceiling and seven ceiling lamps linked to night mode.
+- Bridge and tunnel geometry is included in road-grade transform handling so it follows the segment grade. Regression assertions cover bridge supports/rails/water and tunnel walls/roof/lighting; assertions have not been executed.
+- Remaining: improve main-corridor curves and cross-segment banking, replace the remaining box-based junction prototypes with continuous junction geometry, add region-specific city/village and mountain assets, and validate visual/collision continuity.
+- Runtime appearance, vehicle clearance and performance remain unverified.
 
 ## 4. Trailer suspension and loaded-trailer physics — IN PROGRESS
 - Corrected suspension ray geometry: the ray begins above the wheel anchor, so its origin offset must be subtracted from measured hit distance to recover anchor-to-contact length.

@@ -4,6 +4,7 @@ const SETTINGS_PATH := "user://indian_truck_settings.cfg"
 var graphics_quality := "HIGH"
 var target_fps := 60
 var master_volume := 0.8
+var ui_scale := 1.0
 
 func _ready() -> void:
 	var config := ConfigFile.new()
@@ -11,11 +12,22 @@ func _ready() -> void:
 		graphics_quality = str(config.get_value("graphics", "quality", graphics_quality)).strip_edges().to_upper()
 		target_fps = int(config.get_value("performance", "target_fps", target_fps))
 		master_volume = float(config.get_value("audio", "master_volume", master_volume))
+		ui_scale = float(config.get_value("accessibility", "ui_scale", ui_scale))
+		for action_name in config.get_section_keys("controls"):
+			if not InputMap.has_action(action_name):
+				continue
+			var event_data = config.get_value("controls", action_name, {})
+			if event_data is Dictionary and not event_data.is_empty():
+				var restored_event := InputEvent.from_dict(event_data)
+				if restored_event != null:
+					InputMap.action_erase_events(action_name)
+					InputMap.action_add_event(action_name, restored_event)
 	if graphics_quality not in ["LOW", "MEDIUM", "HIGH", "ULTRA"]:
 		graphics_quality = "HIGH"
 	if target_fps not in [30, 60]:
 		target_fps = 60
 	master_volume = clampf(master_volume, 0.0, 1.0)
+	ui_scale = clampf(ui_scale, 0.85, 1.35)
 	_apply_master_volume()
 	Engine.max_fps = target_fps
 
@@ -39,6 +51,33 @@ func set_master_volume(value: float) -> void:
 	master_volume = clampf(value, 0.0, 1.0)
 	_apply_master_volume()
 	_save()
+
+func set_ui_scale(value: float) -> void:
+	if not is_finite(value):
+		return
+	ui_scale = clampf(value, 0.85, 1.35)
+	_save()
+
+func apply_ui_scale(root: Control) -> void:
+	if is_instance_valid(root):
+		root.scale = Vector2.ONE * ui_scale
+
+func set_input_binding(action_name: String, event: InputEvent) -> bool:
+	var action := action_name.strip_edges()
+	if action.is_empty() or not InputMap.has_action(action) or event == null:
+		return false
+	InputMap.action_erase_events(action)
+	InputMap.action_add_event(action, event)
+	_save()
+	return true
+
+func reset_input_binding(action_name: String) -> bool:
+	var action := action_name.strip_edges()
+	if action.is_empty() or not InputMap.has_action(action):
+		return false
+	InputMap.action_erase_events(action)
+	_save()
+	return true
 
 func _apply_master_volume() -> void:
 	var master_bus := AudioServer.get_bus_index("Master")
@@ -110,4 +149,9 @@ func _save() -> void:
 	config.set_value("graphics", "quality", graphics_quality)
 	config.set_value("performance", "target_fps", target_fps)
 	config.set_value("audio", "master_volume", master_volume)
+	config.set_value("accessibility", "ui_scale", ui_scale)
+	for action_name in InputMap.get_actions():
+		var events := InputMap.action_get_events(action_name)
+		if not events.is_empty():
+			config.set_value("controls", action_name, events[0].to_dict())
 	config.save(SETTINGS_PATH)

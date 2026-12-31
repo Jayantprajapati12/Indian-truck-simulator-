@@ -7,14 +7,19 @@ func _initialize() -> void:
 	manager._build_job_templates()
 
 	var profiles: Dictionary = manager.TRUCK_PROFILES
-	assert(profiles.size() == 20, "Expected 25 truck profiles across Indian, European and North American fleets")
+	assert(profiles.size() == 20, "Expected 12 Indian and 8 European truck profiles")
 	var counts := {"A": 0, "B": 0, "C": 0, "D": 0}
 	for profile in profiles.values():
 		var category := str(profile.get("category", ""))
 		assert(counts.has(category), "Unknown truck category: " + category)
 		counts[category] += 1
-	assert(counts["A"] == 5 and counts["B"] == 8 and counts["C"] == 3 and counts["D"] == 4, "Truck categories must be balanced 8/8/5/4")
+	assert(counts["A"] == 5 and counts["B"] == 8 and counts["C"] == 3 and counts["D"] == 4, "Truck categories must match the 20-profile fleet")
 	assert(manager.job_templates.size() >= 100, "Expected at least 100 cargo-route templates")
+	var chhindwara_routes := 0
+	for route in manager.ROUTES:
+		if str(route[0]) == "Chhindwara" or str(route[1]) == "Chhindwara":
+			chhindwara_routes += 1
+	assert(chhindwara_routes >= 5, "Career board must include real Madhya Pradesh routes from Chhindwara")
 
 	var offers: Array[Dictionary] = manager.get_available_jobs(8)
 	assert(offers.size() == 8, "Delivery board must show eight capacity-matched offers")

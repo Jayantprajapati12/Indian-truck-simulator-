@@ -1,3 +1,5 @@
+> **Master remaining-work register:** Use [docs/MASTER_REMAINING_WORK.md](MASTER_REMAINING_WORK.md) as the single stable count of 10 major workstreams. Small fixes belong inside those workstreams and do not increase the count.
+
 Traffic signal selection now measures lateral distance relative to each vehicle's travel direction instead of assuming every road runs along the global Z axis; regression assertions cover both travel axes and signals ahead/behind.
 
 # Indian Truck Simulator — implementation roadmap

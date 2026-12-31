@@ -2064,7 +2064,8 @@ func _require_workshop_for_service() -> bool:
 		return true
 	if is_instance_valid(dialogue_label):
 		dialogue_label.text = "सर्विस/अपग्रेड के लिए ट्रक को वर्कशॉप के पास रोकें।"
-	garage_panel.visible = false
+	if is_instance_valid(garage_panel):
+		garage_panel.visible = false
 	return false
 
 func _service_oil() -> void:
@@ -2316,6 +2317,8 @@ func _create_accessory_visual(node_name: String, accessory_id: String) -> void:
 		truck.add_child(opposite)
 
 func _install_bullbar() -> void:
+	if not _require_workshop_for_service():
+		return
 	if Career.install_accessory("front_bullbar", 8000):
 		var node := truck.get_node_or_null("FrontBullBar")
 		if node is Node3D:
@@ -2324,6 +2327,8 @@ func _install_bullbar() -> void:
 	_save_driving_state()
 
 func _install_roof_bar() -> void:
+	if not _require_workshop_for_service():
+		return
 	if Career.install_accessory("roof_accessory_bar", 6000):
 		var node := truck.get_node_or_null("RoofAccessoryBar")
 		if node is Node3D:
@@ -2332,6 +2337,8 @@ func _install_roof_bar() -> void:
 	_save_driving_state()
 
 func _install_mirrors() -> void:
+	if not _require_workshop_for_service():
+		return
 	if Career.install_accessory("mirror_upgrade", 4000):
 		for node_name in ["LeftMirror", "RightMirror"]:
 			var node := truck.get_node_or_null(node_name)

@@ -1,13 +1,13 @@
 # Indian Truck Simulator — Master Remaining Work Register
 
-This is the single stable register. There are **5 major workstreams still waiting**. Workstreams 6, 7, 8, 9 and 10 have moved into active execution and are no longer counted as waiting. Small fixes, regression assertions and commits belong inside these workstreams; they do not increase the count. A workstream is complete only when its acceptance criteria are met and the required validation is recorded.
+This is the single stable register. There are **5 major workstreams still waiting**. Workstreams 5, 6, 7, 8, 9 and 10 have moved into active execution and are no longer counted as waiting. Small fixes, regression assertions and commits belong inside these workstreams; they do not increase the count. A workstream is complete only when its acceptance criteria are met and the required validation is recorded.
 
 ## Status key
 - **Source work possible now:** can be implemented and reviewed in repository source without running tests/builds.
 - **External/runtime blocked:** requires licensed assets, recorded audio, user-provided decisions, or authorized runtime/device validation.
 - **Not complete:** a prototype or helper exists, but the acceptance criteria below are not met.
 
-## The 6 remaining workstreams
+## The 4 remaining workstreams
 
 ### 1. Truck, trailer and vehicle physics — highest priority
 **Current state:** Truck dynamics, engine/gearbox, braking/ABS approximations, surface grip, grade response and a four-point raycast trailer suspension prototype exist. Trailer cargo mass/CoM and brake-load logic exist. Recent finite-input and suspension-ray corrections are source changes only; they have not been executed or tuned in-game.
@@ -57,18 +57,15 @@ This is the single stable register. There are **5 major workstreams still waitin
 
 **Acceptance:** asset files are actually present in the repository, licensed, integrated, optimized and visible in-game. No asset is counted from a link or placeholder reference alone.
 
-### 5. Audio system
-**Current state:** procedural/synthesized placeholder engine, horn, air-brake and gear sounds exist.
-
-**Remaining tasks**
-- Replace placeholders with recorded or properly licensed engine RPM/load layers.
-- Add gear/clutch, air-brake, horns, indicators, tyre/road, rain, traffic and environment audio.
-- Implement speed/load/pitch blending, distance attenuation, cabin/exterior mix and audio settings.
-- Verify license/attribution and mobile file size.
-
-**Acceptance:** final audio samples are integrated and state-responsive; synthesized placeholders are no longer presented as recorded vehicle audio.
-
 ## Active work — removed from the remaining count
+
+### 5. Audio system — IN PROGRESS
+**Current source change:** procedural audio generation now sanitizes engine RPM/throttle, clamps generated horn frequencies, bounds generated PCM duration and harmonic count, and converts invalid/non-finite PCM samples to silence. Regression assertions cover invalid values, range clamps and signed 16-bit sample limits.
+
+**Remaining tasks:** recorded/licensed engine RPM/load layers, gear/clutch and air-brake samples, indicators, tyre/road, rain, traffic and environment audio; spatial attenuation and cabin/exterior mix; connect master volume settings to all audio; verify licensing and mobile file size. Existing generated tones remain placeholders, not recorded truck audio.
+
+**Acceptance:** final licensed/recorded audio is integrated and state-responsive; placeholders are not presented as recorded vehicle audio. Runtime validation has not been performed.
+
 
 ### 6. Weather, water and surface interaction — IN PROGRESS
 **Current source change:** shallow rain-puddle and river-ford contact sensors now use depth-bounded vertical bands instead of tall one-metre/two-metre volumes. A finite-safe helper clamps configured depth and safety margin; regression assertions cover puddle, ford, NaN and oversized depth inputs.
@@ -130,10 +127,10 @@ This is the single stable register. There are **5 major workstreams still waitin
 1. Workstreams 8, 9 and 10 are active: career/economy hardening, settings/UI hardening and source-only release-readiness audit; tests/build/CI/device profiling remain blocked pending explicit user authorization.
 2. Physics source review and corrections (Workstream 1).
 3. Continue world and road source work (Workstream 7), then source-level correctness improvements in traffic and navigation (Workstreams 2 and 3).
-4. Asset/audio/world integration as licensed source assets and decisions become available (Workstreams 4, 5, 7).
+4. Asset/world integration as licensed source assets and decisions become available (Workstreams 4 and 7).
 
 ## Counting rule
-The remaining count is now **5** because Workstreams 6, 7, 8, 9 and 10 have moved to active execution. Active does not mean completed. A new defect is recorded under its relevant workstream, not added as an extra item. Completion is not claimed merely because code or a test assertion was committed.
+The remaining count is now **4** because Workstreams 5, 6, 7, 8, 9 and 10 have moved to active execution. Active does not mean completed. A new defect is recorded under its relevant workstream, not added as an extra item. Completion is not claimed merely because code or a test assertion was committed.
 
 ## Validation and safety constraints
 - Work may continue on the feature branch; do not push to main.

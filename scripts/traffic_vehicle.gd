@@ -308,6 +308,11 @@ func _physics_process(delta: float) -> void:
 		_avoidance_offset = move_toward(_avoidance_offset, 0.0, lane_return_rate * step_delta)
 
 
+static func get_lane_coordinate(world_position: Vector3, direction: Vector3) -> float:
+	if not is_finite(world_position.x) or not is_finite(world_position.y) or not is_finite(world_position.z):
+		return 0.0
+	return world_position.dot(get_lateral_axis(direction))
+
 static func get_lateral_axis(direction: Vector3) -> Vector3:
 	var forward := sanitize_travel_direction(direction)
 	return Vector3(-forward.z, 0.0, forward.x)

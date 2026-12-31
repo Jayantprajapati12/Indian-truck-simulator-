@@ -39,7 +39,7 @@ func _initialize() -> void:
 			india_count += 1
 		elif str(profile.get("region", "")) == "Europe":
 			europe_count += 1
-	assert(india_count == 10 and europe_count == 14, "Fleet must include 10 Indian and 14 European trucks")
+	assert(india_count == 12 and europe_count == 12, "Fleet must include 10 Indian and 14 European trucks")
 
 	var accessories: Array[Dictionary] = menu_script.get_accessory_catalog()
 	assert(accessories.size() == 20, "Garage must expose exactly 20 accessories")

@@ -1,16 +1,16 @@
 # Indian Truck Simulator — Master Remaining Work Register
 
-This is the single stable register. There is **1 major workstream still waiting**. Workstreams 2, 3, 4, 5, 6, 7, 8, 9 and 10 have moved into active execution and are no longer counted as waiting. Small fixes, regression assertions and commits belong inside these workstreams; they do not increase the count. A workstream is complete only when its acceptance criteria are met and the required validation is recorded.
+This is the single stable register. There are **no unstarted major workstreams**. All 10 workstreams have moved into active execution; none is complete merely because it has started. Small fixes, regression assertions and commits belong inside these workstreams; they do not increase the count. A workstream is complete only when its acceptance criteria are met and the required validation is recorded.
 
 ## Status key
 - **Source work possible now:** can be implemented and reviewed in repository source without running tests/builds.
 - **External/runtime blocked:** requires licensed assets, recorded audio, user-provided decisions, or authorized runtime/device validation.
 - **Not complete:** a prototype or helper exists, but the acceptance criteria below are not met.
 
-## The 1 remaining workstream
+## No unstarted workstreams
 
-### 1. Truck, trailer and vehicle physics — highest priority
-**Current state:** Truck dynamics, engine/gearbox, braking/ABS approximations, surface grip, grade response and a four-point raycast trailer suspension prototype exist. Trailer cargo mass/CoM and brake-load logic exist. Recent finite-input and suspension-ray corrections are source changes only; they have not been executed or tuned in-game.
+### 1. Truck, trailer and vehicle physics — highest priority — IN PROGRESS
+**Current source change:** bounded the trailer's acceleration input to cargo inertia/sway calculations (12 m/s² default cap, finite-safe) so abrupt velocity discontinuities cannot inject arbitrarily large cargo forces. Added regression assertions for extreme velocity changes, invalid velocity and invalid delta. Truck dynamics, engine/gearbox, braking/ABS approximations, surface grip, grade response and a four-point raycast trailer suspension prototype exist. These changes are source-only and have not been executed or tuned in-game.
 
 **Remaining tasks**
 - Review truck force/torque, braking, steering, tyre grip, suspension and mass calculations for unit consistency, finite-value safety and frame-rate dependence.
@@ -111,13 +111,12 @@ This is the single stable register. There is **1 major workstream still waiting*
 **Acceptance:** authorized tests/build complete, device measurements recorded, critical gameplay flows verified and an installable release artifact is actually produced.
 
 ## Execution order
-1. Workstreams 8, 9 and 10 are active: career/economy hardening, settings/UI hardening and source-only release-readiness audit; tests/build/CI/device profiling remain blocked pending explicit user authorization.
-2. Physics source review and corrections (Workstream 1).
+1. Workstreams 1–10 are active. Continue physics source review and corrections (Workstream 1) alongside the other active workstreams.
 3. Continue world and road source work (Workstream 7), then source-level correctness improvements in traffic and navigation (Workstreams 2 and 3).
 4. World integration as licensed source assets and decisions become available (Workstream 7).
 
 ## Counting rule
-The remaining count is now **1** because Workstreams 2, 3, 4, 5, 6, 7, 8, 9 and 10 have moved to active execution. Active does not mean completed. A new defect is recorded under its relevant workstream, not added as an extra item. Completion is not claimed merely because code or a test assertion was committed.
+The remaining count is now **0** because all 10 workstreams have moved to active execution. Active does not mean completed. A new defect is recorded under its relevant workstream, not added as an extra item. Completion is not claimed merely because code or a test assertion was committed.
 
 ## Validation and safety constraints
 - Work may continue on the feature branch; do not push to main.

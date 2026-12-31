@@ -8,7 +8,8 @@ This audit consolidates requirements recoverable from project conversations and 
 - Procedural roads, streamed scenery, village/city/rural prototypes, weather prototypes and mixed traffic.
 - Basic collision/damage, rollover detection and crane recovery prototype.
 - Garage, fleet, accessories, drivers and remote dispatch economy.
-- Basic route graph/junction options and local HUD guidance bounded by the active delivery distance (not full GPS routing).
+- Basic route graph/junction options, bounded shortest-path search over the abstract graph, and local HUD guidance bounded by the active delivery distance (not full GPS routing).
+- Traffic shoulder-yield manoeuvres now require clear lateral, forward and rearward ray checks; this reduces unsafe merges but does not implement lane-graph route following or overtaking.
 - Mobile graphics presets, controls remapping, mini-map and shared UI theme.
 
 ## Explicitly not complete
@@ -38,3 +39,7 @@ This audit consolidates requirements recoverable from project conversations and 
 - Source edits and repository reads are allowed.
 - Do not run tests, CI, Godot exports, Android builds or APK generation without explicit authorization.
 - Do not push changes to main; keep work on the feature branch.
+
+## Latest source-only improvements
+- Added bounded breadth-first route search (`find_route_path`) over the existing abstract junction graph, with missing-node and malformed-graph guards. It is not connected to destination selection, real road geometry or GPS.
+- Added rear-approach clearance checks to all three AI shoulder-yield paths (player obstruction, slower traffic and horn request), plus helper-level regression assertions. Assertions have not been executed.

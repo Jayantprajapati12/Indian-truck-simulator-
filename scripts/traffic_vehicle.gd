@@ -69,14 +69,16 @@ func reset_traffic_lane(new_lane_x: float) -> void:
 	global_position += lateral_axis * (safe_lane - current_lane)
 
 func _build_traffic_indicators() -> void:
+	var forward := sanitize_travel_direction(travel_direction)
+	var lateral := get_lateral_axis(forward)
 	for side in [-1.0, 1.0]:
-		for end_z in [-1.0, 1.0]:
+		for end_sign in [-1.0, 1.0]:
 			var lamp := MeshInstance3D.new()
-			lamp.name = "TrafficIndicator_%s_%s" % ["Left" if side < 0.0 else "Right", "Front" if end_z < 0.0 else "Rear"]
+			lamp.name = "TrafficIndicator_%s_%s" % ["Left" if side < 0.0 else "Right", "Front" if end_sign > 0.0 else "Rear"]
 			var mesh := BoxMesh.new()
 			mesh.size = Vector3(0.20, 0.11, 0.055)
 			lamp.mesh = mesh
-			lamp.position = Vector3(side * 0.91, 0.78, end_z * 2.0)
+			lamp.position = lateral * side * 0.91 + Vector3.UP * 0.78 + forward * end_sign * 2.0
 			var material := StandardMaterial3D.new()
 			material.albedo_color = Color(0.95, 0.25, 0.015)
 			material.emission_enabled = true
@@ -87,11 +89,14 @@ func _build_traffic_indicators() -> void:
 			indicator_materials.append(material)
 
 func _build_traffic_lighting() -> void:
+	var forward := sanitize_travel_direction(travel_direction)
+	var lateral := get_lateral_axis(forward)
+	var facing_y := atan2(-forward.x, -forward.z)
 	for side in [-1.0, 1.0]:
 		var front := SpotLight3D.new()
 		front.name = "TrafficHeadlight"
-		front.position = Vector3(side * 0.58, 0.92, -1.9 if travel_direction.z < 0.0 else 1.9)
-		front.rotation.y = 0.0 if travel_direction.z < 0.0 else PI
+		front.position = lateral * side * 0.58 + Vector3.UP * 0.92 + forward * 1.9
+		front.rotation.y = facing_y
 		front.light_color = Color(1.0, 0.91, 0.72)
 		front.light_energy = 2.0
 		front.spot_range = 25.0
@@ -106,7 +111,7 @@ func _build_traffic_lighting() -> void:
 		var front_mesh := BoxMesh.new()
 		front_mesh.size = Vector3(0.28, 0.16, 0.05)
 		front_lens.mesh = front_mesh
-		front_lens.position = front.position + Vector3(0.0, 0.0, -0.08 if travel_direction.z < 0.0 else 0.08)
+		front_lens.position = front.position + forward * 0.08
 		var front_material := StandardMaterial3D.new()
 		front_material.albedo_color = Color(0.82, 0.88, 0.92)
 		front_material.emission_enabled = true
@@ -121,7 +126,7 @@ func _build_traffic_lighting() -> void:
 		var mesh := BoxMesh.new()
 		mesh.size = Vector3(0.22, 0.13, 0.05)
 		rear.mesh = mesh
-		rear.position = Vector3(side * 0.62, 0.78, 1.9 if travel_direction.z < 0.0 else -1.9)
+		rear.position = lateral * side * 0.62 + Vector3.UP * 0.78 - forward * 1.9
 		var material := StandardMaterial3D.new()
 		material.albedo_color = Color(0.18, 0.015, 0.01)
 		material.emission_enabled = true

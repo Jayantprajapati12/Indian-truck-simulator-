@@ -303,7 +303,7 @@ func _add_village(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
 	_add_farmer_group(root, rng, Vector3(37.0, 0.0, 12.0))
 	for side in [-1.0, 1.0]:
 		for i in range(5):
-			var x := side * rng.randf_range(17.0, 35.0)
+			var x: float = side * rng.randf_range(17.0, 35.0)
 			var z := -43.0 + float(i) * 21.0 + rng.randf_range(-5.0, 5.0)
 			_add_house(root, Vector3(x, 0.0, z), rng, i)
 		for i in range(5):
@@ -378,7 +378,7 @@ func _add_city(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
 	_add_street_lights(root, rng, 6)
 	for side in [-1.0, 1.0]:
 		for i in range(4):
-			var x := side * (18.0 + float(i % 2) * 12.0)
+			var x: float = side * (18.0 + float(i % 2) * 12.0)
 			var z := -40.0 + float(i) * 25.0
 			var h := rng.randf_range(8.0, 19.0)
 			var building := _add_box(root, "City building", Vector3(x, h * 0.5 - 0.35, z), Vector3(rng.randf_range(8.0, 12.0), h, rng.randf_range(10.0, 16.0)), _material(Color(0.48 + rng.randf() * 0.12, 0.43, 0.34 + rng.randf() * 0.12)))
@@ -471,7 +471,7 @@ func _add_service_garage(root: Node3D, position: Vector3) -> void:
 func _add_farmland(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
 	for side in [-1.0, 1.0]:
 		for row in range(7):
-			var x := side * (15.0 + float(row) * 4.0)
+			var x: float = side * (15.0 + float(row) * 4.0)
 			var crop_color := Color(0.24 + rng.randf() * 0.12, 0.34 + rng.randf() * 0.12, 0.12)
 			_add_box(root, "Farm crop strip", Vector3(x, -0.29, 0), Vector3(1.8, 0.10, SEGMENT_LENGTH), _material(crop_color))
 			for crop_index in range(7):
@@ -484,7 +484,7 @@ func _add_farmland(root: Node3D, rng: RandomNumberGenerator, index: int) -> void
 func _add_rural_roadsides(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
 	for side in [-1.0, 1.0]:
 		for i in range(7):
-			var x := side * rng.randf_range(14.0, 43.0)
+			var x: float = side * rng.randf_range(14.0, 43.0)
 			var z := rng.randf_range(-57.0, 57.0)
 			if rng.randf() > 0.35:
 				_add_tree(root, Vector3(x, 0, z), rng)

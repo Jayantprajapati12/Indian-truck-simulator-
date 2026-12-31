@@ -444,7 +444,7 @@ func _build_vehicle_lights() -> void:
 		housing_mesh.size = Vector3(0.38, 0.23, 0.10)
 		headlight_housing.mesh = housing_mesh
 		headlight_housing.position = Vector3(side * 0.68, 1.48, -2.015)
-		headlight_housing.material_override = _mat(Color(0.025, 0.03, 0.035), 0.48)
+		headlight_housing.material_override = _mat(Color(0.025, 0.03, 0.035))
 		truck.add_child(headlight_housing)
 		var lens := MeshInstance3D.new()
 		lens.name = "FrontHeadlightLens"
@@ -520,7 +520,7 @@ func _build_vehicle_lights() -> void:
 		rear_housing_mesh.size = Vector3(0.31, 0.22, 0.075)
 		rear_housing.mesh = rear_housing_mesh
 		rear_housing.position = Vector3(side * 0.78, 1.08, 2.225)
-		rear_housing.material_override = _mat(Color(0.025, 0.028, 0.03), 0.72)
+		rear_housing.material_override = _mat(Color(0.025, 0.028, 0.03))
 		truck.add_child(rear_housing)
 		var rear_marker := MeshInstance3D.new()
 		rear_marker.name = "RearRunningMarker_%s" % str(side)

@@ -140,12 +140,20 @@ func _build_traffic_lighting() -> void:
 		add_child(rear)
 		traffic_rear_lamps.append(material)
 
-func _physics_process(delta: float) -> void:
+static func sanitize_physics_delta(delta: float) -> float:
+	if not is_finite(delta) or delta <= 0.0:
+		return 0.0
+	return minf(delta, 0.1)
+
+func _physics_process(step_delta: float) -> void:
+	var step_delta := sanitize_physics_delta(step_delta)
+	if step_delta <= 0.0:
+		return
 	var desired_speed := maxf(0.0, speed_kmh / 3.6) * clampf(weather_speed_factor * wet_road_speed_factor, 0.50, 1.0)
-	_horn_yield_timer = maxf(0.0, _horn_yield_timer - delta)
+	_horn_yield_timer = maxf(0.0, _horn_yield_timer - step_delta)
 	if _horn_yield_timer <= 0.0:
 		_horn_yield_requested = false
-	_lane_change_cooldown = maxf(0.0, _lane_change_cooldown - delta)
+	_lane_change_cooldown = maxf(0.0, _lane_change_cooldown - step_delta)
 	braking_for_traffic = false
 	var space := get_world_3d().direct_space_state
 	var origin := global_position + Vector3.UP * 0.65
@@ -262,7 +270,7 @@ func _physics_process(delta: float) -> void:
 			braking_for_traffic = true
 
 	var rate := braking_mps2 if braking_for_traffic else acceleration_mps2
-	current_speed_mps = move_toward(current_speed_mps, desired_speed, rate * delta)
+	current_speed_mps = move_toward(current_speed_mps, desired_speed, rate * step_delta)
 	# Apply lateral lane correction through CharacterBody velocity so collision
 	# resolution remains active; never teleport the traffic body sideways.
 	var target_lane := _base_lane_x + _avoidance_offset
@@ -271,7 +279,7 @@ func _physics_process(delta: float) -> void:
 	velocity = forward * current_speed_mps
 	velocity += lateral_axis * calculate_lateral_velocity(current_lane, target_lane, lane_return_rate)
 	move_and_slide()
-	var wheel_rotation := current_speed_mps / 0.34 * delta
+	var wheel_rotation := current_speed_mps / 0.34 * step_delta
 	for wheel in wheel_visuals:
 		wheel.rotate_object_local(Vector3.UP, wheel_rotation)
 	for lamp in brake_lamps:
@@ -283,7 +291,7 @@ func _physics_process(delta: float) -> void:
 		lamp_material.emission_energy_multiplier = 2.0 if braking_for_traffic else 0.2
 
 	# Flash the appropriate indicator while moving around a slower vehicle.
-	indicator_elapsed += delta
+	indicator_elapsed += step_delta
 	if indicator_elapsed >= 0.42:
 		indicator_elapsed = 0.0
 		indicator_lit = not indicator_lit
@@ -295,9 +303,9 @@ func _physics_process(delta: float) -> void:
 
 	# Ease the temporary offset back only after the obstacle is cleared.
 	if not braking_for_traffic and _avoidance_offset != 0.0 and absf(global_position.dot(lateral_axis) - target_lane) < 0.18:
-		_avoidance_offset = move_toward(_avoidance_offset, 0.0, lane_return_rate * delta * 0.55)
+		_avoidance_offset = move_toward(_avoidance_offset, 0.0, lane_return_rate * step_delta * 0.55)
 	elif _avoidance_offset != 0.0 and _lane_change_cooldown <= 0.0:
-		_avoidance_offset = move_toward(_avoidance_offset, 0.0, lane_return_rate * delta)
+		_avoidance_offset = move_toward(_avoidance_offset, 0.0, lane_return_rate * step_delta)
 
 
 static func get_lateral_axis(direction: Vector3) -> Vector3:

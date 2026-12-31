@@ -40,6 +40,16 @@ func _initialize() -> void:
 	assert(manager.balance == 350000, "The exact listed truck price must be deducted")
 	assert(not manager.buy_truck("bharat_6x2", 650000), "Duplicate truck purchases must be rejected")
 
+		assert(not manager.select_horn("maharaja"), "Unowned premium horns must not be selectable")
+		assert(not manager.buy_horn("maharaja", 1), "Horn prices must be validated against the catalogue")
+		assert(not manager.buy_horn("unknown_horn", 0), "Unknown horns must not be purchasable")
+		assert(manager.buy_horn("rajasthani", 2500), "A premium horn must be purchasable at its listed price")
+		assert(manager.owned_accessories.has("horn_rajasthani"), "Purchased horn ownership must be recorded")
+		assert(manager.select_horn("rajasthani"), "An owned premium horn must be selectable")
+		assert(manager.selected_horn_id == "rajasthani", "Selected horn ID must update")
+		assert(not manager.select_horn("unknown_horn"), "Unknown horn IDs must be rejected")
+		assert(manager.balance == 347500, "Premium horn purchase must deduct the exact listed price")
+
 	manager.hired_drivers = [
 		{"name":"Assigned Driver", "salary_per_trip":1800, "status":"available", "owned":true}
 	] as Array[Dictionary]

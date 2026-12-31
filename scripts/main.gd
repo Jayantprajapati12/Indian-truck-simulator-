@@ -1403,6 +1403,7 @@ func _build_mobile_controls() -> void:
 		truck_audio.play_horn()
 	)
 	horn.button_up.connect(func():
+		truck_audio.stop_horn()
 		if is_instance_valid(status_label):
 			status_label.text = "DRIVING"
 	)

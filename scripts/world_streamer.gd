@@ -295,6 +295,10 @@ func _create_segment(index: int) -> Node3D:
 	terrain_mesh.material_override = terrain_shader
 	_add_terrain_surface_sensor(root)
 	_add_road(root, profile_index)
+	if posmod(profile_index, 18) == 14:
+		_add_gorge_bridge(root, profile_index)
+	elif posmod(profile_index, 18) == 15:
+		_add_rock_tunnel(root, profile_index)
 	_add_mountain_backdrop(root, profile_index)
 	_add_lane_markings(root, profile_index)
 	_apply_segment_grade(root, profile_index, get_road_width_for(profile_index))
@@ -377,6 +381,49 @@ func _add_mountain_backdrop(root: Node3D, segment_index: int) -> void:
 			mountain.material_override = material
 			mountain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			root.add_child(mountain)
+
+
+func _add_gorge_bridge(root: Node3D, index: int) -> void:
+	# The road deck remains the streamed carriageway; this adds a visible
+	# bridge structure, guardrails, expansion joints and gorge water below.
+	var width := get_road_width_for(index)
+	var rail_x := width * 0.5 + 0.42
+	var barrier_material := _material(Color(0.68, 0.70, 0.68))
+	var concrete_material := _material(Color(0.36, 0.38, 0.37))
+	var water_material_local := _material(Color(0.075, 0.24, 0.31, 0.82))
+	water_material_local.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_add_box(root, "Bridge gorge water", Vector3(0.0, -3.25, 0.0), Vector3(width + 36.0, 0.08, SEGMENT_LENGTH + 8.0), water_material_local)
+	for side in [-1.0, 1.0]:
+		_add_box(root, "Bridge concrete parapet", Vector3(side * rail_x, 0.48, 0.0), Vector3(0.42, 1.18, SEGMENT_LENGTH), barrier_material, true)
+		_add_box(root, "Bridge steel top rail", Vector3(side * rail_x, 1.12, 0.0), Vector3(0.16, 0.12, SEGMENT_LENGTH), _material(Color(0.78, 0.80, 0.78)), true)
+		for pier_z in [-42.0, 0.0, 42.0]:
+			_add_box(root, "Bridge pier", Vector3(side * (rail_x + 2.0), -1.95, pier_z), Vector3(1.15, 3.3, 1.8), concrete_material, true)
+	for joint_z in [-48.0, -24.0, 24.0, 48.0]:
+		_add_box(root, "Bridge expansion joint", Vector3(0.0, -0.025, joint_z), Vector3(width - 0.25, 0.035, 0.18), _material(Color(0.08, 0.09, 0.10)))
+	for side in [-1.0, 1.0]:
+		_add_box(root, "Bridge end marker", Vector3(side * (rail_x + 0.35), 1.65, -53.0), Vector3(0.18, 0.34, 0.18), _material(Color(0.95, 0.70, 0.12)))
+	_add_sign(root, "पुल • BRIDGE", Vector3(rail_x + 3.0, 2.4, -48.0))
+
+func _add_rock_tunnel(root: Node3D, index: int) -> void:
+	# A full-clearance portal and roof surround the existing road without
+	# changing its width or road-surface sensor placement.
+	var width := get_road_width_for(index)
+	var half_width := width * 0.5 + 1.45
+	var rock := _material(Color(0.25, 0.27, 0.26))
+	var inner := _material(Color(0.12, 0.14, 0.15))
+	_add_box(root, "Tunnel left rock wall", Vector3(-half_width - 1.1, 2.25, 0.0), Vector3(2.2, 5.0, SEGMENT_LENGTH), rock, true)
+	_add_box(root, "Tunnel right rock wall", Vector3(half_width + 1.1, 2.25, 0.0), Vector3(2.2, 5.0, SEGMENT_LENGTH), rock, true)
+	_add_box(root, "Tunnel roof shell", Vector3(0.0, 5.25, 0.0), Vector3(width + 7.0, 1.0, SEGMENT_LENGTH), rock, true)
+	_add_box(root, "Tunnel inner ceiling", Vector3(0.0, 4.72, 0.0), Vector3(width + 3.8, 0.10, SEGMENT_LENGTH - 2.0), inner)
+	for portal_z in [-58.0, 58.0]:
+		_add_box(root, "Tunnel portal crown", Vector3(0.0, 5.0, portal_z), Vector3(width + 7.0, 1.0, 1.5), rock, true)
+		for side in [-1.0, 1.0]:
+			_add_box(root, "Tunnel portal pier", Vector3(side * half_width, 2.2, portal_z), Vector3(1.1, 4.5, 1.5), rock, true)
+	for lamp_z in range(-45, 50, 15):
+		var lamp := _add_box(root, "Tunnel ceiling lamp", Vector3(0.0, 4.58, float(lamp_z)), Vector3(0.48, 0.07, 0.24), _material(Color(0.92, 0.82, 0.58)))
+		lamp.add_to_group("night_lights")
+		lamp.visible = night_mode
+	_add_sign(root, "सुरंग • TUNNEL", Vector3(half_width + 3.0, 2.7, -52.0))
 
 func _add_crossroad_junction(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
 	var road_width := get_road_width_for(index)
@@ -594,7 +641,7 @@ static func is_grade_aligned_road_node(node_name: String) -> bool:
 		"Double centre divider", "Six-lane highway", "Asphalt repair patch",
 		"Rough road repair strip", "Road aggregate", "Mud tyre rut",
 		"Mud puddle", "Shallow flood water", "Raised speed breaker",
-		"Speed breaker reflective stripe"
+		"Speed breaker reflective stripe", "Bridge ", "Tunnel "
 	]
 	for prefix in road_prefixes:
 		if node_name.begins_with(prefix):

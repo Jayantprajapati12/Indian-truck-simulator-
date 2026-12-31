@@ -71,6 +71,8 @@ func set_horn_by_id(horn_id: String) -> bool:
 	var free_ids := ["indian_classic", "punjabi_dual", "desi_air", "temple_bell", "highway_melody"]
 	if not free_ids.has(horn_id) and not Career.owned_accessories.has("horn_" + horn_id):
 		return false
+	if horn_mode >= 0 and horn_mode < horn_players.size() and horn_mode != index:
+		horn_players[horn_mode].stop()
 	horn_mode = index
 	Career.select_horn(horn_id)
 	return true

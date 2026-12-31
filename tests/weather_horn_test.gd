@@ -10,6 +10,8 @@ func _initialize() -> void:
 	assert(main_script.get_next_weather_state("FOG") == "COLD", "Fog cycles to cold weather")
 	assert(main_script.get_next_weather_state("COLD") == "SNOW", "Cold weather cycles to snowfall")
 	assert(main_script.get_next_weather_state("SNOW") == "CLEAR", "Snow cycles back to clear weather")
+	assert(is_equal_approx(main_script.weather_transition_step(0.0, 1.0, 1.0, 42.0), 1.0 / 42.0), "Weather must transition gradually instead of snapping instantly")
+	assert(is_equal_approx(main_script.weather_transition_step(0.5, 0.0, 21.0, 42.0), 0.0), "Weather transition must reach its target over the configured duration")
 	assert(audio_script.get_horn_mode_name_for_index(0) == "Single-tone", "First horn style label")
 	assert(audio_script.get_horn_mode_name_for_index(1) == "Dual-tone", "Second horn style label")
 	assert(audio_script.get_horn_mode_name_for_index(2) == "Air-horn", "Third horn style label")

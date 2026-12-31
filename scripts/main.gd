@@ -62,6 +62,16 @@ var wiper_elapsed := 0.0
 var collision_cooldown := 0.0
 var headlights_on := false
 var weather_state := "CLEAR"
+var target_weather_wetness := 0.0
+var current_weather_wetness := 0.0
+var target_weather_snow := 0.0
+var current_weather_snow := 0.0
+var target_weather_fog := 0.0018
+var current_weather_fog := 0.0018
+var target_weather_friction := 0.0
+var current_weather_friction := 0.0
+var target_weather_ambient := Color(0.62, 0.68, 0.78)
+var current_weather_ambient := Color(0.62, 0.68, 0.78)
 var on_foot := false
 var foot_player: CharacterBody3D
 var foot_camera: Camera3D
@@ -635,24 +645,41 @@ static func get_next_weather_state(current_state: String) -> String:
 	return states[(current_index + 1) % states.size()]
 
 func _apply_weather() -> void:
-	var env := world_environment.environment
 	var is_rain := weather_state == "RAIN"
 	var is_fog := weather_state == "FOG" or weather_state == "COLD"
 	var is_snow := weather_state == "SNOW"
-	rain_particles.emitting = is_rain
-	snow_particles.emitting = is_snow
-	fog_mist_particles.emitting = is_fog
-	env.fog_enabled = is_fog
-	env.fog_light_color = Color(0.58, 0.66, 0.72) if is_rain else Color(0.68, 0.75, 0.84)
-	env.fog_density = 0.004 if is_rain else 0.010 if weather_state == "FOG" else 0.007 if weather_state == "COLD" else 0.0
-	env.ambient_light_color = Color(0.67, 0.73, 0.82) if is_snow and not night_mode else Color(0.22, 0.29, 0.43) if night_mode else Color(0.62, 0.68, 0.78)
-	truck.set_weather_condition(1.0 if is_rain else 0.25 if is_fog else 0.35 if is_snow else 0.0)
-	if is_instance_valid(world_streamer):
-		world_streamer.set_weather_wetness(1.0 if is_rain else 0.35 if is_snow else 0.0)
-		world_streamer.set_snow_cover(0.55 if is_snow else 0.0)
+	target_weather_wetness = 1.0 if is_rain else 0.35 if is_snow else 0.0
+	target_weather_snow = 0.55 if is_snow else 0.0
+	target_weather_fog = 0.004 if is_rain else 0.010 if weather_state == "FOG" else 0.007 if weather_state == "COLD" else 0.0018
+	target_weather_friction = 1.0 if is_rain else 0.25 if is_fog else 0.35 if is_snow else 0.0
+	target_weather_ambient = Color(0.67, 0.73, 0.82) if is_snow and not night_mode else Color(0.22, 0.29, 0.43) if night_mode else Color(0.62, 0.68, 0.78)
+	rain_particles.emitting = true
+	snow_particles.emitting = true
+	fog_mist_particles.emitting = true
+	world_environment.environment.fog_enabled = true
+	world_environment.environment.fog_light_color = Color(0.58, 0.66, 0.72) if is_rain else Color(0.68, 0.75, 0.84)
 	for puddle in get_tree().get_nodes_in_group("rain_puddles"):
 		if is_instance_valid(puddle):
-			puddle.visible = is_rain
+			puddle.visible = is_rain or current_weather_wetness > 0.12
+
+func _update_weather_transition(delta: float) -> void:
+	var wet_before := current_weather_wetness
+	var snow_before := current_weather_snow
+	current_weather_wetness = move_toward(current_weather_wetness, target_weather_wetness, delta / 42.0)
+	current_weather_snow = move_toward(current_weather_snow, target_weather_snow, delta / 90.0)
+	current_weather_fog = move_toward(current_weather_fog, target_weather_fog, delta * 0.00022)
+	current_weather_friction = move_toward(current_weather_friction, target_weather_friction, delta / 42.0)
+	current_weather_ambient = current_weather_ambient.lerp(target_weather_ambient, clampf(delta / 35.0, 0.0, 1.0))
+	var env := world_environment.environment
+	env.fog_density = current_weather_fog
+	env.ambient_light_color = current_weather_ambient
+	rain_particles.amount_ratio = current_weather_wetness
+	snow_particles.amount_ratio = current_weather_snow
+	fog_mist_particles.amount_ratio = clampf(current_weather_fog / 0.010, 0.0, 1.0)
+	truck.set_weather_condition(current_weather_friction)
+	if is_instance_valid(world_streamer) and (absf(wet_before - current_weather_wetness) > 0.002 or absf(snow_before - current_weather_snow) > 0.002):
+		world_streamer.set_weather_wetness(current_weather_wetness)
+		world_streamer.set_snow_cover(current_weather_snow)
 
 func _spawn_trailer() -> void:
 	trailer = TRAILER_SCENE.instantiate() as CargoTrailer
@@ -2034,6 +2061,7 @@ func _on_truck_body_entered(body: Node) -> void:
 func _process(delta: float) -> void:
 	collision_cooldown = maxf(0.0, collision_cooldown - delta)
 	_update_traffic_stream()
+	_update_weather_transition(delta)
 	autosave_elapsed += delta
 	driver_update_elapsed += delta
 	if driver_update_elapsed >= 1.0:
@@ -2190,6 +2218,11 @@ func _toggle_walk_mode() -> void:
 		foot_player = CharacterBody3D.new()
 		foot_player.name = "PlayerOnFoot"
 		foot_player.position = truck.global_position + truck.global_transform.basis.x * 2.8
+		foot_player.position.y = 0.0
+		foot_player.floor_snap_length = 0.55
+		foot_player.floor_max_angle = deg_to_rad(50.0)
+		foot_player.collision_layer = 2
+		foot_player.collision_mask = 1
 		var capsule := CapsuleShape3D.new()
 		capsule.radius = 0.34
 		capsule.height = 1.65
@@ -2318,6 +2351,11 @@ func _update_on_foot(delta: float) -> void:
 	foot_player.velocity.z = move_dir.z * 3.2
 	foot_player.velocity.y -= 22.0 * delta
 	foot_player.move_and_slide()
+	if foot_player.global_position.y < -4.0:
+		# Safety recovery for streamed-world seams or any missing collision tile.
+		foot_player.global_position = Vector3(truck.global_position.x + truck.global_transform.basis.x.x * 2.8, 0.0, truck.global_position.z + truck.global_transform.basis.x.z * 2.8)
+		foot_player.velocity = Vector3.ZERO
+		dialogue_label.text = "सुरक्षित स्थान पर वापस रखा गया—आगे जमीन की टक्कर जाँचें।"
 
 func _spawn_local_guide() -> void:
 	local_guide = Node3D.new()

@@ -26,6 +26,30 @@ jobs:
         run: godot --headless --path . --script tests/game_settings_test.gd
       - name: Run mobile performance monitor regression tests
         run: godot --headless --path . --script tests/performance_monitor_test.gd
+      - name: Run ABS braking regression tests
+        run: godot --headless --path . --script tests/abs_braking_test.gd
+      - name: Run Camera mode regression tests
+        run: godot --headless --path . --script tests/camera_mode_test.gd
+      - name: Run Crash recovery regression tests
+        run: godot --headless --path . --script tests/crash_recovery_test.gd
+      - name: Run Diesel torque load regression tests
+        run: godot --headless --path . --script tests/diesel_torque_load_test.gd
+      - name: Run Ground collision regression tests
+        run: godot --headless --path . --script tests/ground_collision_test.gd
+      - name: Run Loaded suspension regression tests
+        run: godot --headless --path . --script tests/loaded_suspension_test.gd
+      - name: Run Main menu regression tests
+        run: godot --headless --path . --script tests/main_menu_test.gd
+      - name: Run Mountain backdrop regression tests
+        run: godot --headless --path . --script tests/mountain_backdrop_test.gd
+      - name: Run Road shader regression tests
+        run: godot --headless --path . --script tests/road_shader_test.gd
+      - name: Run Trailer physics regression tests
+        run: godot --headless --path . --script tests/trailer_physics_test.gd
+      - name: Run Truck mass safety regression tests
+        run: godot --headless --path . --script tests/truck_mass_safety_test.gd
+      - name: Run Truck physics regression tests
+        run: godot --headless --path . --script tests/truck_physics_test.gd
       - name: Run truck damage regression tests
         run: godot --headless --path . --script tests/truck_damage_test.gd
       - name: Run transmission regression tests

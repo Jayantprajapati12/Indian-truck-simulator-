@@ -1,13 +1,13 @@
 # Indian Truck Simulator — Master Remaining Work Register
 
-This is the single stable register. There are **2 major workstreams still waiting**. Workstreams 3, 4, 5, 6, 7, 8, 9 and 10 have moved into active execution and are no longer counted as waiting. Small fixes, regression assertions and commits belong inside these workstreams; they do not increase the count. A workstream is complete only when its acceptance criteria are met and the required validation is recorded.
+This is the single stable register. There is **1 major workstream still waiting**. Workstreams 2, 3, 4, 5, 6, 7, 8, 9 and 10 have moved into active execution and are no longer counted as waiting. Small fixes, regression assertions and commits belong inside these workstreams; they do not increase the count. A workstream is complete only when its acceptance criteria are met and the required validation is recorded.
 
 ## Status key
 - **Source work possible now:** can be implemented and reviewed in repository source without running tests/builds.
 - **External/runtime blocked:** requires licensed assets, recorded audio, user-provided decisions, or authorized runtime/device validation.
 - **Not complete:** a prototype or helper exists, but the acceptance criteria below are not met.
 
-## The 2 remaining workstreams
+## The 1 remaining workstream
 
 ### 1. Truck, trailer and vehicle physics — highest priority
 **Current state:** Truck dynamics, engine/gearbox, braking/ABS approximations, surface grip, grade response and a four-point raycast trailer suspension prototype exist. Trailer cargo mass/CoM and brake-load logic exist. Recent finite-input and suspension-ray corrections are source changes only; they have not been executed or tuned in-game.
@@ -21,19 +21,14 @@ This is the single stable register. There are **2 major workstreams still waitin
 
 **Acceptance:** no known source-level physics defects remain in reviewed paths; tests/build/device validation are later run only with permission; parameters are tuned using recorded in-game observations. Do not call physics realistic/calibrated before evidence.
 
-### 2. AI traffic, road rules and pedestrian safety
-**Current state:** mixed traffic prototypes, obstacle braking, signals, shoulder clearance, direction-relative lane handling and recycling exist. There is no complete road/lane graph or reliable route-aware behaviour.
-
-**Remaining tasks**
-- Add lane/road topology and route-following for cars, buses, goods vehicles, tractors and motorcycles.
-- Implement safe lane changes/overtaking with front/rear/opposing-lane checks and abort logic.
-- Implement intersection priority, cross-traffic handling, stop/yield rules and signal phase handling.
-- Add pedestrian-safe zones and conservative interaction rules.
-- Improve traffic spawning, de-spawning, collision response and vehicle variety.
-
-**Acceptance:** AI decisions are route/lane aware, avoid unsafe merges and handle intersections consistently; runtime behaviour still requires validation.
 
 ## Active work — removed from the remaining count
+### 2. AI traffic, road rules and pedestrian safety — IN PROGRESS
+**Current source change:** corrected three malformed shoulder-clearance conditional expressions in the traffic controller. They now use valid combined conditions before traffic attempts to move toward the shoulder for player-truck avoidance, slower-traffic avoidance or horn-yield behaviour. Existing regression assertions cover the requirement that lateral, forward and rear clearance must all be free.
+
+**Remaining tasks:** build a connected lane/road topology and route-following for traffic classes; implement safe lane changes/overtaking with front/rear/opposing-lane checks and abort logic; improve intersection priority and cross-traffic handling; add pedestrian-safe zones; improve spawn/recycle and collision response. The current shoulder manoeuvre is a limited clearance check, not a complete lane-change planner.
+
+**Acceptance:** AI decisions are route/lane aware, avoid unsafe merges and handle intersections consistently; runtime behaviour still requires validation. No tests/build have been run.
 ### 3. Connected roads, destinations and GPS navigation — IN PROGRESS
 **Current source change:** added finite-safe world-position to streamed-segment mapping, per-segment progress and segment-distance helpers so route graph indexing can share the world's 120 m segment coordinate convention. Regression assertions cover segment boundaries, progress reset, invalid coordinates and route-node mapping. This is a coordinate bridge only; the current branch graph and mini-map are still abstract and are not a connected surveyed GPS network.
 
@@ -122,7 +117,7 @@ This is the single stable register. There are **2 major workstreams still waitin
 4. World integration as licensed source assets and decisions become available (Workstream 7).
 
 ## Counting rule
-The remaining count is now **2** because Workstreams 3, 4, 5, 6, 7, 8, 9 and 10 have moved to active execution. Active does not mean completed. A new defect is recorded under its relevant workstream, not added as an extra item. Completion is not claimed merely because code or a test assertion was committed.
+The remaining count is now **1** because Workstreams 2, 3, 4, 5, 6, 7, 8, 9 and 10 have moved to active execution. Active does not mean completed. A new defect is recorded under its relevant workstream, not added as an extra item. Completion is not claimed merely because code or a test assertion was committed.
 
 ## Validation and safety constraints
 - Work may continue on the feature branch; do not push to main.

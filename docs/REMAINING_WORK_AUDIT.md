@@ -12,6 +12,7 @@ This audit consolidates requirements recoverable from project conversations and 
 - Garage, fleet, accessories, drivers and remote dispatch economy.
 - Basic route graph/junction options, bounded shortest-path search over the abstract graph, and local HUD guidance bounded by the active delivery distance (not full GPS routing).
 - Traffic shoulder-yield manoeuvres now require clear lateral, forward and rearward ray checks; this reduces unsafe merges but does not implement lane-graph route following or overtaking.
+- Traffic lane-centre correction, horn proximity checks, shoulder offsets and recycled lane placement now use a travel-direction-relative lateral axis, so X-axis routes no longer apply their lateral correction along world X.
 - Mobile graphics presets, controls remapping, mini-map and shared UI theme.
 
 ## Explicitly not complete

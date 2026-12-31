@@ -371,7 +371,10 @@ static func is_signal_relevant_to_lane(vehicle_position: Vector3, signal_positio
 	return forward_distance > 0.0 and forward_distance <= safe_forward and lateral_distance <= safe_lateral
 
 static func calculate_signal_approach_speed(signal_distance_m: float, braking_mps2: float, stop_line_offset_m: float = 5.5) -> float:
-	var stopping_gap := signal_distance_m - stop_line_offset_m
+	var safe_distance := sanitize_traffic_value(signal_distance_m, 0.0, 0.0, 500.0)
+	var safe_braking := sanitize_traffic_value(braking_mps2, 0.0, 0.0, 20.0)
+	var safe_offset := sanitize_traffic_value(stop_line_offset_m, 5.5, 0.0, 30.0)
+	var stopping_gap := safe_distance - safe_offset
 	if stopping_gap <= 0.0:
 		return 0.0
-	return sqrt(2.0 * maxf(braking_mps2, 0.0) * stopping_gap)
+	return sqrt(2.0 * safe_braking * stopping_gap)

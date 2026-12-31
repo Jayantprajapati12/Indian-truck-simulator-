@@ -1,13 +1,13 @@
 # Indian Truck Simulator — Master Remaining Work Register
 
-This is the single stable register. There are **7 major workstreams still waiting**. Workstreams 8, 9 and 10 have moved into active execution and are no longer counted as waiting. Small fixes, regression assertions and commits belong inside these workstreams; they do not increase the count. A workstream is complete only when its acceptance criteria are met and the required validation is recorded.
+This is the single stable register. There are **6 major workstreams still waiting**. Workstreams 8, 9 and 10 have moved into active execution and are no longer counted as waiting. Small fixes, regression assertions and commits belong inside these workstreams; they do not increase the count. A workstream is complete only when its acceptance criteria are met and the required validation is recorded.
 
 ## Status key
 - **Source work possible now:** can be implemented and reviewed in repository source without running tests/builds.
 - **External/runtime blocked:** requires licensed assets, recorded audio, user-provided decisions, or authorized runtime/device validation.
 - **Not complete:** a prototype or helper exists, but the acceptance criteria below are not met.
 
-## The 7 remaining workstreams
+## The 6 remaining workstreams
 
 ### 1. Truck, trailer and vehicle physics — highest priority
 **Current state:** Truck dynamics, engine/gearbox, braking/ABS approximations, surface grip, grade response and a four-point raycast trailer suspension prototype exist. Trailer cargo mass/CoM and brake-load logic exist. Recent finite-input and suspension-ray corrections are source changes only; they have not been executed or tuned in-game.
@@ -80,8 +80,8 @@ This is the single stable register. There are **7 major workstreams still waitin
 
 **Acceptance:** weather state, road surface response, vehicle effects and HUD remain consistent across transitions; water remains explicitly an approximation unless a real fluid model is implemented.
 
-### 7. World, roads and regional content
-**Current state:** procedural rural/village/city/farm/ghat/ford/roadwork prototypes exist. Geometry is not a complete geographically accurate Madhya Pradesh map.
+### 7. World, roads and regional content — IN PROGRESS
+**Current state:** procedural rural/village/city/farm/ghat/ford/roadwork prototypes exist. Geometry is not a complete geographically accurate Madhya Pradesh map. Road-grade alignment has been improved so the main road, its collision, shoulders, road-edge lines, lane markings, surface details and speed breakers receive the same grade transform; source-level regression assertions were added. This is not yet a continuous curved-road or geographically accurate map solution.
 
 **Remaining tasks**
 - Expand continuous curved mountain/ghat roads, bridges, tunnels, drainage, retaining walls and roadside protection.
@@ -95,8 +95,14 @@ This is the single stable register. There are **7 major workstreams still waitin
 
 ## Active work — removed from the remaining count
 
+### 7. World, roads and regional content — IN PROGRESS
+**Current source change:** align the visible road deck, road collision, shoulders, lane markings and surface details to the same segment grade transform. The helper rotates both node basis and local position, preventing road-edge details from remaining flat while the carriageway is sloped.
+
+**Remaining tasks:** continuous curved road geometry, cross-segment grade/bank continuity, bridge/tunnel/retaining-wall expansion, junction/shoulder/sign refinements and regional prop variety. No runtime validation has been performed.
+
+
 ### 8. Career, economy, garage and service gameplay — IN PROGRESS
-**Current state:** contracts, delivery accounting, fuel, tolls, weighbridges, hired drivers, remote dispatch, truck ownership and resale foundations exist. Career ledger settlement now uses a shared saturating calculation for manual and remote deliveries, with regression assertions covering overflow boundaries and negative net results. Career ledger settlement now uses a shared saturating calculation for manual and remote deliveries, with regression assertions covering overflow boundaries and negative net results.
+**Current state:** contracts, delivery accounting, fuel, tolls, weighbridges, hired drivers, remote dispatch, truck ownership and resale foundations exist. Career ledger settlement uses a shared saturating calculation for manual and remote deliveries, with regression assertions covering overflow boundaries and negative net results.
 
 **Remaining tasks**
 - Complete deeper truck/accessory customization with persistent visual and functional effects.
@@ -138,11 +144,11 @@ This is the single stable register. There are **7 major workstreams still waitin
 ## Execution order
 1. Workstreams 8, 9 and 10 are active: career/economy hardening, settings/UI hardening and source-only release-readiness audit; tests/build/CI/device profiling remain blocked pending explicit user authorization.
 2. Physics source review and corrections (Workstream 1).
-3. Source-level correctness improvements in traffic, navigation and weather (Workstreams 2, 3, 6).
+3. Continue world and road source work (Workstream 7), then source-level correctness improvements in traffic, navigation and weather (Workstreams 2, 3, 6).
 4. Asset/audio/world integration as licensed source assets and decisions become available (Workstreams 4, 5, 7).
 
 ## Counting rule
-The remaining count is now **7** because Workstreams 8, 9 and 10 have moved to active execution. Active does not mean completed. A new defect is recorded under its relevant workstream, not added as an extra item. Completion is not claimed merely because code or a test assertion was committed.
+The remaining count is now **6** because Workstreams 7, 8, 9 and 10 have moved to active execution. Active does not mean completed. A new defect is recorded under its relevant workstream, not added as an extra item. Completion is not claimed merely because code or a test assertion was committed.
 
 ## Validation and safety constraints
 - Work may continue on the feature branch; do not push to main.

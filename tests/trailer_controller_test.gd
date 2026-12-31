@@ -11,5 +11,6 @@ func _initialize() -> void:
 	assert(trailer_script.resolve_brake_input(0.4, 0.65, false) == 0.65, "Trailer must use the strongest brake source")
 	assert(trailer_script.resolve_brake_input(0.2, 0.1, true) == 1.0, "Handbrake must fully engage trailer brakes")
 	assert(trailer_script.resolve_brake_input(NAN, 0.0, false) == 0.0, "Invalid brake input must not contaminate physics")
+	assert(is_equal_approx(trailer_script.sanitize_trailer_value(35000.0, 0.0, 0.0, 35000.0), 35000.0), "Full trailer payload must remain on the trailer body, not be added again to the tractor")
 	print("TRAILER_CONTROLLER_TESTS_PASSED: cargo bounds and brake input resolution")
 	quit(0)

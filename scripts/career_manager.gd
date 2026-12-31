@@ -8,26 +8,26 @@ const TRUCK_PROFILES := {
 	"ashok_8x4":{"name":"Ashok Leyland 4825","region":"India","category":"B","axles":4,"capacity_kg":25000.0,"torque_nm":2400.0,"power_kw":360.0,"price":1450000,"max_speed_kmh":160.0,"default_horn_id":"desi_air"},
 	"eicher_pro":{"name":"Eicher Pro 6048","region":"India","category":"D","axles":3,"capacity_kg":18000.0,"torque_nm":2100.0,"power_kw":320.0,"price":1150000,"max_speed_kmh":155.0,"default_horn_id":"temple_bell"},
 	"volvo_fh":{"name":"Volvo FH16 750","region":"Europe","category":"A","axles":3,"capacity_kg":35000.0,"torque_nm":3550.0,"power_kw":552.0,"price":4200000,"max_speed_kmh":220.0,"default_horn_id":"highway_melody"},
-	"scania_s":{"name":"Scania S770","region":"Europe","category":"A","axles":3,"capacity_kg":34000.0,"torque_nm":3700.0,"power_kw":566.0,"price":4500000,"max_speed_kmh":215.0,"default_horn_id":"indian_classic"},
-	"man_tgx":{"name":"MAN TGX 18.640","region":"Europe","category":"A","axles":3,"capacity_kg":30000.0,"torque_nm":3000.0,"power_kw":471.0,"price":3600000,"max_speed_kmh":205.0,"default_horn_id":"punjabi_dual"},
-	"mercedes_actros":{"name":"Mercedes-Benz Actros","region":"Europe","category":"B","axles":3,"capacity_kg":32000.0,"torque_nm":3000.0,"power_kw":460.0,"price":3800000,"max_speed_kmh":200.0,"default_horn_id":"desi_air"},
-	"daf_xf":{"name":"DAF XF 530","region":"Europe","category":"C","axles":3,"capacity_kg":30000.0,"torque_nm":2700.0,"power_kw":390.0,"price":3300000,"max_speed_kmh":195.0,"default_horn_id":"temple_bell"},
-	"iveco_sway":{"name":"Iveco S-Way","region":"Europe","category":"C","axles":3,"capacity_kg":28000.0,"torque_nm":2500.0,"power_kw":375.0,"price":3100000,"max_speed_kmh":190.0,"default_horn_id":"highway_melody"},
-	"renault_t":{"name":"Renault Trucks T","region":"Europe","category":"C","axles":3,"capacity_kg":27000.0,"torque_nm":2400.0,"power_kw":360.0,"price":2900000,"max_speed_kmh":180.0,"default_horn_id":"indian_classic"},
-	"volvo_fm":{"name":"Volvo FM 460","region":"Europe","category":"C","axles":3,"capacity_kg":26000.0,"torque_nm":2300.0,"power_kw":345.0,"price":2700000,"max_speed_kmh":170.0,"default_horn_id":"punjabi_dual"},
-	"kenworth_t680":{"name":"Kenworth T680","region":"North America","category":"A","axles":3,"capacity_kg":36000.0,"torque_nm":3500.0,"power_kw":510.0,"price":4400000,"max_speed_kmh":210.0,"default_horn_id":"desi_air"},
-	"tata_signa_5530":{"name":"Tata Signa 5530.S","region":"India","category":"B","axles":4,"capacity_kg":30000.0,"torque_nm":2500.0,"power_kw":400.0,"price":1850000,"max_speed_kmh":155.0,"default_horn_id":"temple_bell"},
-	"eicher_pro_6035":{"name":"Eicher Pro 6035","region":"India","category":"D","axles":3,"capacity_kg":20000.0,"torque_nm":1800.0,"power_kw":260.0,"price":1320000,"max_speed_kmh":145.0,"default_horn_id":"highway_melody"},
-	"tata_prima_5530":{"name":"Tata Prima 5530.S","region":"India","category":"B","axles":4,"capacity_kg":30000.0,"torque_nm":2500.0,"power_kw":400.0,"price":1950000,"max_speed_kmh":155.0,"default_horn_id":"indian_classic"},
-	"tata_lpt_1918":{"name":"Tata LPT 1918","region":"India","category":"D","axles":2,"capacity_kg":12000.0,"torque_nm":850.0,"power_kw":134.0,"price":720000,"max_speed_kmh":120.0,"default_horn_id":"punjabi_dual"},
-	"ashok_leyland_3520":{"name":"Ashok Leyland 3520","region":"India","category":"C","axles":3,"capacity_kg":20000.0,"torque_nm":1900.0,"power_kw":200.0,"price":1120000,"max_speed_kmh":125.0,"default_horn_id":"desi_air"},
-	"ashok_leyland_5525":{"name":"Ashok Leyland 5525","region":"India","category":"B","axles":4,"capacity_kg":32000.0,"torque_nm":2500.0,"power_kw":250.0,"price":1780000,"max_speed_kmh":135.0,"default_horn_id":"temple_bell"},
-	"bharatbenz_5528tt":{"name":"BharatBenz 5528TT","region":"India","category":"A","axles":4,"capacity_kg":40000.0,"torque_nm":1100.0,"power_kw":208.0,"price":2250000,"max_speed_kmh":120.0,"default_horn_id":"highway_melody"},
-	"mahindra_blazo_x49":{"name":"Mahindra Blazo X 49","region":"India","category":"A","axles":4,"capacity_kg":35000.0,"torque_nm":2300.0,"power_kw":206.0,"price":2050000,"max_speed_kmh":130.0,"default_horn_id":"indian_classic"},
-	"volvo_fh540":{"name":"Volvo FH 540","region":"Europe","category":"A","axles":3,"capacity_kg":33000.0,"torque_nm":2600.0,"power_kw":405.0,"price":4100000,"max_speed_kmh":160.0,"default_horn_id":"punjabi_dual"},
-	"scania_r500":{"name":"Scania R 500","region":"Europe","category":"A","axles":3,"capacity_kg":32000.0,"torque_nm":2550.0,"power_kw":368.0,"price":3900000,"max_speed_kmh":160.0,"default_horn_id":"desi_air"},
-	"mercedes_arocs":{"name":"Mercedes-Benz Arocs","region":"Europe","category":"B","axles":4,"capacity_kg":36000.0,"torque_nm":2600.0,"power_kw":375.0,"price":3650000,"max_speed_kmh":145.0,"default_horn_id":"temple_bell"},
-	"man_tgs":{"name":"MAN TGS TGX 6x4","region":"Europe","category":"B","axles":3,"capacity_kg":30000.0,"torque_nm":2500.0,"power_kw":375.0,"price":3450000,"max_speed_kmh":150.0,"default_horn_id":"highway_melody"},
+	"scania_s":{"name":"Scania S770","region":"Europe","category":"A","axles":3,"capacity_kg":34000.0,"torque_nm":3700.0,"power_kw":566.0,"price":4500000,"max_speed_kmh":215.0,"default_horn_id":"rajasthani"},
+	"man_tgx":{"name":"MAN TGX 18.640","region":"Europe","category":"A","axles":3,"capacity_kg":30000.0,"torque_nm":3000.0,"power_kw":471.0,"price":3600000,"max_speed_kmh":205.0,"default_horn_id":"haryana"},
+	"mercedes_actros":{"name":"Mercedes-Benz Actros","region":"Europe","category":"B","axles":3,"capacity_kg":32000.0,"torque_nm":3000.0,"power_kw":460.0,"price":3800000,"max_speed_kmh":200.0,"default_horn_id":"madhya_pradesh"},
+	"daf_xf":{"name":"DAF XF 530","region":"Europe","category":"C","axles":3,"capacity_kg":30000.0,"torque_nm":2700.0,"power_kw":390.0,"price":3300000,"max_speed_kmh":195.0,"default_horn_id":"maharashtra"},
+	"iveco_sway":{"name":"Iveco S-Way","region":"Europe","category":"C","axles":3,"capacity_kg":28000.0,"torque_nm":2500.0,"power_kw":375.0,"price":3100000,"max_speed_kmh":190.0,"default_horn_id":"gujarat"},
+	"renault_t":{"name":"Renault Trucks T","region":"Europe","category":"C","axles":3,"capacity_kg":27000.0,"torque_nm":2400.0,"power_kw":360.0,"price":2900000,"max_speed_kmh":180.0,"default_horn_id":"south_india"},
+	"volvo_fm":{"name":"Volvo FM 460","region":"Europe","category":"C","axles":3,"capacity_kg":26000.0,"torque_nm":2300.0,"power_kw":345.0,"price":2700000,"max_speed_kmh":170.0,"default_horn_id":"bengal"},
+	"kenworth_t680":{"name":"Kenworth T680","region":"North America","category":"A","axles":3,"capacity_kg":36000.0,"torque_nm":3500.0,"power_kw":510.0,"price":4400000,"max_speed_kmh":210.0,"default_horn_id":"assam"},
+	"tata_signa_5530":{"name":"Tata Signa 5530.S","region":"India","category":"B","axles":4,"capacity_kg":30000.0,"torque_nm":2500.0,"power_kw":400.0,"price":1850000,"max_speed_kmh":155.0,"default_horn_id":"himachal"},
+	"eicher_pro_6035":{"name":"Eicher Pro 6035","region":"India","category":"D","axles":3,"capacity_kg":20000.0,"torque_nm":1800.0,"power_kw":260.0,"price":1320000,"max_speed_kmh":145.0,"default_horn_id":"uttarakhand"},
+	"tata_prima_5530":{"name":"Tata Prima 5530.S","region":"India","category":"B","axles":4,"capacity_kg":30000.0,"torque_nm":2500.0,"power_kw":400.0,"price":1950000,"max_speed_kmh":155.0,"default_horn_id":"express"},
+	"tata_lpt_1918":{"name":"Tata LPT 1918","region":"India","category":"D","axles":2,"capacity_kg":12000.0,"torque_nm":850.0,"power_kw":134.0,"price":720000,"max_speed_kmh":120.0,"default_horn_id":"heavy_duty"},
+	"ashok_leyland_3520":{"name":"Ashok Leyland 3520","region":"India","category":"C","axles":3,"capacity_kg":20000.0,"torque_nm":1900.0,"power_kw":200.0,"price":1120000,"max_speed_kmh":125.0,"default_horn_id":"royal"},
+	"ashok_leyland_5525":{"name":"Ashok Leyland 5525","region":"India","category":"B","axles":4,"capacity_kg":32000.0,"torque_nm":2500.0,"power_kw":250.0,"price":1780000,"max_speed_kmh":135.0,"default_horn_id":"festival"},
+	"bharatbenz_5528tt":{"name":"BharatBenz 5528TT","region":"India","category":"A","axles":4,"capacity_kg":40000.0,"torque_nm":1100.0,"power_kw":208.0,"price":2250000,"max_speed_kmh":120.0,"default_horn_id":"long_route"},
+	"mahindra_blazo_x49":{"name":"Mahindra Blazo X 49","region":"India","category":"A","axles":4,"capacity_kg":35000.0,"torque_nm":2300.0,"power_kw":206.0,"price":2050000,"max_speed_kmh":130.0,"default_horn_id":"turbo"},
+	"volvo_fh540":{"name":"Volvo FH 540","region":"Europe","category":"A","axles":3,"capacity_kg":33000.0,"torque_nm":2600.0,"power_kw":405.0,"price":4100000,"max_speed_kmh":160.0,"default_horn_id":"premium_dual"},
+	"scania_r500":{"name":"Scania R 500","region":"Europe","category":"A","axles":3,"capacity_kg":32000.0,"torque_nm":2550.0,"power_kw":368.0,"price":3900000,"max_speed_kmh":160.0,"default_horn_id":"signature"},
+	"mercedes_arocs":{"name":"Mercedes-Benz Arocs","region":"Europe","category":"B","axles":4,"capacity_kg":36000.0,"torque_nm":2600.0,"power_kw":375.0,"price":3650000,"max_speed_kmh":145.0,"default_horn_id":"legend"},
+	"man_tgs":{"name":"MAN TGS TGX 6x4","region":"Europe","category":"B","axles":3,"capacity_kg":30000.0,"torque_nm":2500.0,"power_kw":375.0,"price":3450000,"max_speed_kmh":150.0,"default_horn_id":"maharaja"},
 }
 const ROUTES := [["Bhopal","Indore",195.0],["Bhopal","Jabalpur",320.0],["Bhopal","Ujjain",145.0],["Indore","Nagpur",420.0],["Bhopal","Gwalior",430.0],["Indore","Pune",560.0],["Jabalpur","Raipur",360.0],["Ujjain","Jaipur",510.0],["Bhopal","Sagar",175.0],["Indore","Ahmedabad",390.0]]
 const CARGO_TYPES := [["Parcel boxes",1200.0],["Food supplies",2200.0],["Electrical goods",3500.0],["Furniture",4800.0],["Cement bags",6000.0],["Steel coils",8000.0],["Farm equipment",10000.0],["Packaged machinery",14000.0],["Construction materials",18000.0],["Industrial machinery",24000.0]]
@@ -291,7 +291,13 @@ func install_accessory(accessory_id: String, cost: int) -> bool:
 func is_horn_owned(horn_id: String) -> bool:
 	if not HORN_PRICES.has(horn_id):
 		return false
-	return int(HORN_PRICES[horn_id]) == 0 or owned_accessories.has("horn_" + horn_id)
+	if int(HORN_PRICES[horn_id]) == 0 or owned_accessories.has("horn_" + horn_id):
+		return true
+	for truck_id in owned_trucks:
+		var profile: Dictionary = TRUCK_PROFILES.get(truck_id, {})
+		if str(profile.get("default_horn_id", "")) == horn_id:
+			return true
+	return false
 
 func get_owned_horn_ids() -> Array[String]:
 	var result: Array[String] = []
@@ -349,7 +355,7 @@ func _default_horn_slots_for_truck(truck_id: String) -> Array[String]:
 	var preferred := str(profile.get("default_horn_id", "indian_classic"))
 	var free_ids: Array[String] = ["indian_classic", "punjabi_dual", "desi_air", "temple_bell", "highway_melody"]
 	var result: Array[String] = []
-	if free_ids.has(preferred):
+	if is_horn_owned(preferred):
 		result.append(preferred)
 	for horn_id in free_ids:
 		if not result.has(horn_id):

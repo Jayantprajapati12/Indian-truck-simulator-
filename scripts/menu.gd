@@ -356,7 +356,7 @@ func _add_garage_horn_section(parent: VBoxContainer) -> void:
 				purchased_ids.append(owned_id)
 				break
 	var bucket_title := Label.new()
-	bucket_title.text = "MY PURCHASED HORN BUCKET • %d PURCHASED" % purchased_ids.size()
+	bucket_title.text = "MY OWNED PREMIUM HORNS • %d UNLOCKED" % purchased_ids.size()
 	parent.add_child(bucket_title)
 
 	for slot_index in range(5):
@@ -391,7 +391,7 @@ func _add_garage_horn_section(parent: VBoxContainer) -> void:
 		parent.add_child(row)
 
 	var bucket_heading := Label.new()
-	bucket_heading.text = "PURCHASED HORNS • SAVED IN YOUR BUCKET"
+	bucket_heading.text = "OWNED PREMIUM HORNS • SAVED IN YOUR BUCKET"
 	parent.add_child(bucket_heading)
 	for horn_id in purchased_ids:
 		var display_name := horn_id
@@ -401,7 +401,8 @@ func _add_garage_horn_section(parent: VBoxContainer) -> void:
 				break
 		var is_fitted := Career.equipped_horn_ids.has(horn_id)
 		var owned_label := Label.new()
-		owned_label.text = "✓ %s%s" % [display_name, " • FITTED" if is_fitted else " • IN BUCKET"]
+		var ownership_note := "PURCHASED" if Career.owned_accessories.has("horn_" + horn_id) else "INCLUDED WITH TRUCK"
+		owned_label.text = "✓ %s • %s%s" % [display_name, ownership_note, " • FITTED" if is_fitted else " • IN BUCKET"]
 		parent.add_child(owned_label)
 
 	var shop_heading := Label.new()

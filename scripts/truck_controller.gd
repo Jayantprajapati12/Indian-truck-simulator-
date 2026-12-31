@@ -435,8 +435,7 @@ func _physics_process(delta: float) -> void:
 		brake_input = maxf(brake_input, traffic_signal_brake_input)
 	var steering_input := Input.get_axis("steer_left", "steer_right") if controls_enabled else 0.0
 	var signed_speed := linear_velocity.dot(-global_transform.basis.z)
-	var speed_ratio := clampf(absf(signed_speed) / 27.78, 0.0, 1.0)
-	var speed_steering_limit := max_steering_angle * lerpf(1.0, high_speed_steering_factor, speed_ratio)
+	var speed_steering_limit := calculate_speed_scaled_steering_limit(max_steering_angle, signed_speed, high_speed_steering_factor)
 	steering = move_toward(steering, steering_input * speed_steering_limit, steering_response * delta)
 	_update_indicator_auto_cancel(delta)
 	current_speed_kmh = signed_speed * 3.6
@@ -446,8 +445,8 @@ func _physics_process(delta: float) -> void:
 	var horizontal_speed := horizontal_velocity.length()
 	if horizontal_speed > 0.05:
 		var travel_direction := horizontal_velocity / horizontal_speed
-		var aero_force := 0.5 * 1.225 * maxf(aerodynamic_drag_area_m2, 0.0) * horizontal_speed * horizontal_speed
-		var rolling_force := mass * 9.81 * maxf(rolling_resistance_coefficient, 0.0)
+		var aero_force := calculate_aerodynamic_drag_force(horizontal_speed, aerodynamic_drag_area_m2)
+		var rolling_force := calculate_rolling_resistance_force(mass, rolling_resistance_coefficient)
 		apply_central_force(-travel_direction * (aero_force + rolling_force))
 		# Damp sideways drift in proportion to available tyre grip; wet/rough surfaces remain less stable.
 		var local_velocity := global_transform.basis.inverse() * linear_velocity
@@ -513,6 +512,24 @@ func _physics_process(delta: float) -> void:
 		fuel_used_litres += consumed
 		if fuel_litres <= 0.0:
 			engine_running = false
+
+static func calculate_speed_scaled_steering_limit(max_angle: float, speed_mps: float, high_speed_factor: float) -> float:
+	var safe_angle := maxf(max_angle, 0.0) if is_finite(max_angle) else 0.0
+	var safe_factor := clampf(high_speed_factor, 0.0, 1.0) if is_finite(high_speed_factor) else 0.42
+	var speed_ratio := clampf(absf(speed_mps) / 27.78, 0.0, 1.0) if is_finite(speed_mps) else 0.0
+	return safe_angle * lerpf(1.0, safe_factor, speed_ratio)
+
+static func calculate_aerodynamic_drag_force(speed_mps: float, drag_area_m2: float, air_density: float = 1.225) -> float:
+	var safe_speed := absf(speed_mps) if is_finite(speed_mps) else 0.0
+	var safe_area := maxf(drag_area_m2, 0.0) if is_finite(drag_area_m2) else 0.0
+	var safe_density := maxf(air_density, 0.0) if is_finite(air_density) else 1.225
+	return 0.5 * safe_density * safe_area * safe_speed * safe_speed
+
+static func calculate_rolling_resistance_force(vehicle_mass_kg: float, coefficient: float, gravity: float = 9.81) -> float:
+	var safe_mass := maxf(vehicle_mass_kg, 0.0) if is_finite(vehicle_mass_kg) else 0.0
+	var safe_coefficient := maxf(coefficient, 0.0) if is_finite(coefficient) else 0.0
+	var safe_gravity := maxf(gravity, 0.0) if is_finite(gravity) else 9.81
+	return safe_mass * safe_gravity * safe_coefficient
 
 func _update_manual_rpm(speed_mps: float) -> void:
 	if gear_ratios.is_empty():

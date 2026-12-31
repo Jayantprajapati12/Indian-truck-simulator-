@@ -985,10 +985,10 @@ func _physics_process(delta: float) -> void:
 	# This is a stable arcade approximation, not a full fluid/ buoyancy solver.
 	var water_drag_factor := get_water_drag_factor(road_surface_name)
 	if water_drag_factor > 0.0:
-		var horizontal_velocity := Vector3(linear_velocity.x, 0.0, linear_velocity.z)
-		var water_resistance := calculate_water_resistance_acceleration(horizontal_velocity.length(), water_drag_factor)
-		if horizontal_velocity.length_squared() > 0.0001:
-			apply_central_force(-horizontal_velocity.normalized() * mass * water_resistance)
+		var water_velocity := Vector3(linear_velocity.x, 0.0, linear_velocity.z)
+		var water_resistance := calculate_water_resistance_acceleration(water_velocity.length(), water_drag_factor)
+		if water_velocity.length_squared() > 0.0001:
+			apply_central_force(-water_velocity.normalized() * mass * water_resistance)
 
 	if controls_enabled and Input.is_action_pressed("handbrake"):
 		brake = maxf(brake, service_brake_power * 1.8)

@@ -49,7 +49,7 @@ func _initialize() -> void:
 	manager.hired_drivers = [
 		{"name":"Company Driver 01", "salary_per_trip":1800, "status":"available", "owned":true},
 		{"name":"Company Driver 03", "salary_per_trip":1800, "status":"available", "owned":true}
-	]
+	] as Array[Dictionary]
 	manager.balance = 100000
 	assert(manager.hire_default_driver(), "Default driver hiring should succeed when funds and slots are available")
 	assert(str(manager.hired_drivers[2].get("name", "")) == "Company Driver 02", "Default driver hiring must fill the first unused name without duplicates")
@@ -111,7 +111,7 @@ func _initialize() -> void:
 		{"name":"Driver One", "salary_per_trip":1800, "status":"available"},
 		{"name":"driver one", "salary_per_trip":1800, "status":"available"},
 		{"name":"Invalid Salary", "salary_per_trip":INF, "status":"available"}
-	]
+	] as Array[Dictionary]
 	manager.active_trip = {"distance_km":INF, "progress_km":0.0, "payout":1000, "fuel_budget":500}
 	manager._sanitize_career_state()
 	assert(manager.balance == 2000000000, "Career balance must be clamped")
@@ -153,7 +153,7 @@ func _initialize() -> void:
 	manager.hired_drivers = [
 		{"name":"Test Driver", "salary_per_trip":1800, "status":"available", "owned":true},
 		{"name":"Orphan Driver", "salary_per_trip":1800, "status":"on trip", "owned":true}
-	]
+	] as Array[Dictionary]
 	manager.driver_dispatches = [valid_dispatch.duplicate(true)]
 	manager._sanitize_driver_dispatches()
 	assert(str(manager.hired_drivers[0].get("status", "")) == "on trip", "A driver with a valid remote dispatch must remain busy")

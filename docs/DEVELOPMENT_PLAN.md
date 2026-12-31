@@ -1,6 +1,7 @@
 # Indian Truck Simulator — implementation roadmap
 
 ## Implemented in source (runtime and physical-device validation outstanding)
+- [x] Shared UI typography tokens and semantic display/section/body/caption/micro label variations applied across the main menu, driving HUD and major panels; uses the bundled Godot font, with runtime visual validation still outstanding.
 - [x] Godot 4 Android-oriented project using the mobile GL Compatibility renderer
 - [x] VehicleBody3D truck foundation with four wheel nodes, steering, torque-curve engine and automatic six-speed transmission
 - [x] Fuel consumption, cargo/load mass adjustment, refuelling API and basic wear variables

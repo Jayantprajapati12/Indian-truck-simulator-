@@ -349,9 +349,14 @@ func _add_garage_horn_section(parent: VBoxContainer) -> void:
 	parent.add_child(loadout_title)
 	var catalog: Array[Dictionary] = TRUCK_AUDIO_SCRIPT.get_horn_catalog()
 	var owned_ids := Career.get_owned_horn_ids()
-	var owned_count := owned_ids.size()
+	var purchased_ids: Array[String] = []
+	for owned_id in owned_ids:
+		for horn_item in catalog:
+			if str(horn_item.id) == owned_id and int(horn_item.price) > 0:
+				purchased_ids.append(owned_id)
+				break
 	var bucket_title := Label.new()
-	bucket_title.text = "MY HORN BUCKET • %d OWNED" % owned_count
+	bucket_title.text = "MY PURCHASED HORN BUCKET • %d PURCHASED" % purchased_ids.size()
 	parent.add_child(bucket_title)
 
 	for slot_index in range(5):
@@ -386,9 +391,9 @@ func _add_garage_horn_section(parent: VBoxContainer) -> void:
 		parent.add_child(row)
 
 	var bucket_heading := Label.new()
-	bucket_heading.text = "OWNED HORN BUCKET • ALL PURCHASED & FREE HORNS"
+	bucket_heading.text = "PURCHASED HORNS • SAVED IN YOUR BUCKET"
 	parent.add_child(bucket_heading)
-	for horn_id in owned_ids:
+	for horn_id in purchased_ids:
 		var display_name := horn_id
 		for horn in catalog:
 			if str(horn.id) == horn_id:

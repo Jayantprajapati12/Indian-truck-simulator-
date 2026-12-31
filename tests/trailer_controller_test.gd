@@ -34,6 +34,7 @@ func _initialize() -> void:
 	await process_frame
 	trailer.load_cargo(8000.0, "Steel coils")
 	assert(trailer.cargo_type == "Steel coils", "Trailer must retain the selected cargo type")
+	assert(trailer.suspension_visuals.size() == 4, "Trailer must show independent suspension hardware at all four wheel positions")
 	assert(trailer.cargo_visual_root.get_child_count() == 6, "Steel coil cargo must render three coils with three visible cores")
 	trailer.load_cargo(6000.0, "Cement bags")
 	await process_frame

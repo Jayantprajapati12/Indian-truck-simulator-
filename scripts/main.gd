@@ -809,6 +809,12 @@ static func get_next_weather_state(current_state: String) -> String:
 	var current_index := states.find(current_state)
 	return states[(current_index + 1) % states.size()]
 
+static func is_dust_emission_surface(surface_name: String) -> bool:
+	return surface_name in ["Kachha dirt", "Loose gravel", "Kachha gravel", "Pothole", "Temporary farm dirt"]
+
+static func is_mud_splash_surface(surface_name: String) -> bool:
+	return surface_name == "Wet mud"
+
 static func get_water_spray_surface_factor(surface_name: String) -> float:
 	match surface_name:
 		"Flooded road":
@@ -842,9 +848,9 @@ func _apply_weather() -> void:
 	target_weather_fog = 0.004 if is_rain else 0.010 if weather_state == "FOG" else 0.007 if weather_state == "COLD" else 0.0018
 	target_weather_friction = 1.0 if is_rain else 0.25 if is_fog else 0.35 if is_snow else 0.0
 	target_weather_ambient = Color(0.67, 0.73, 0.82) if is_snow and not night_mode else Color(0.22, 0.29, 0.43) if night_mode else Color(0.62, 0.68, 0.78)
-	rain_particles.emitting = true
-	snow_particles.emitting = true
-	fog_mist_particles.emitting = true
+	rain_particles.emitting = current_weather_wetness > 0.01 or target_weather_wetness > 0.01
+	snow_particles.emitting = current_weather_snow > 0.01 or target_weather_snow > 0.01
+	fog_mist_particles.emitting = current_weather_fog > 0.0025 or target_weather_fog > 0.0025
 	world_environment.environment.fog_enabled = true
 	world_environment.environment.fog_light_color = Color(0.58, 0.66, 0.72) if is_rain else Color(0.68, 0.75, 0.84)
 	for puddle in get_tree().get_nodes_in_group("rain_puddles"):
@@ -868,6 +874,10 @@ func _update_weather_transition(delta: float) -> void:
 	rain_particles.amount_ratio = current_weather_wetness
 	snow_particles.amount_ratio = current_weather_snow
 	fog_mist_particles.amount_ratio = clampf(current_weather_fog / 0.010, 0.0, 1.0)
+	# Keep emitters alive during the fade-out, then stop them to avoid idle GPU work.
+	rain_particles.emitting = current_weather_wetness > 0.01 or target_weather_wetness > 0.01
+	snow_particles.emitting = current_weather_snow > 0.01 or target_weather_snow > 0.01
+	fog_mist_particles.emitting = current_weather_fog > 0.0025 or target_weather_fog > 0.0025
 	truck.set_weather_condition(current_weather_friction)
 	if is_instance_valid(world_streamer) and (absf(wet_before - current_weather_wetness) > 0.002 or absf(snow_before - current_weather_snow) > 0.002):
 		world_streamer.set_weather_wetness(current_weather_wetness)
@@ -1215,7 +1225,7 @@ func _update_vehicle_effects(delta: float) -> void:
 		var throttle := Input.get_action_strength("accelerate") if truck.controls_enabled else 0.0
 		exhaust_particles.amount = 14 + int(throttle * 28.0 + load_ratio * 12.0)
 		exhaust_particles.emitting = truck.engine_running
-	var dusty_surface := truck.road_surface_name in ["Kachha dirt", "Wet mud", "Loose gravel", "Kachha gravel", "Pothole", "Temporary farm dirt"]
+	var dusty_surface := is_dust_emission_surface(truck.road_surface_name)
 	if is_instance_valid(dust_particles):
 		dust_particles.emitting = dusty_surface and weather_state != "RAIN" and absf(truck.current_speed_kmh) > 3.0
 		dust_particles.amount = clampi(int(absf(truck.current_speed_kmh) * 0.7), GameSettings.quality_int(8, 14, 20, 28), GameSettings.quality_int(16, 30, 46, 64))
@@ -1232,7 +1242,7 @@ func _update_vehicle_effects(delta: float) -> void:
 			splash_process.initial_velocity_min = lerpf(0.5, 2.0, spray_strength)
 			splash_process.initial_velocity_max = lerpf(1.4, 5.2, spray_strength)
 	if is_instance_valid(mud_splash_particles):
-		var mud_strength := calculate_water_spray_strength(absf(truck.current_speed_kmh), 1.0, 0.65) if truck.road_surface_name == "Wet mud" else 0.0
+		var mud_strength := calculate_water_spray_strength(absf(truck.current_speed_kmh), 1.0, 0.65) if is_mud_splash_surface(truck.road_surface_name) else 0.0
 		mud_splash_particles.emitting = mud_strength > 0.04
 		mud_splash_particles.amount = int(round(lerpf(4.0, float(GameSettings.quality_int(6, 12, 20, 30)), mud_strength)))
 	var spray_limit := GameSettings.quality_int(16, 28, 40, 52)

@@ -748,8 +748,9 @@ func _update_weather_transition(delta: float) -> void:
 
 func _spawn_trailer() -> void:
 	trailer = TRAILER_SCENE.instantiate() as CargoTrailer
-	trailer.position = truck.position + Vector3(0.0, 0.8, 7.0)
 	add_child(trailer)
+	trailer.global_position = truck.global_position + truck.global_transform.basis * Vector3(0.0, 0.8, 7.0)
+	trailer.global_rotation = truck.global_rotation
 	var saved_load := float(Career.active_trip.get("weight_kg", 0.0)) if not Career.active_trip.is_empty() else 0.0
 	trailer.load_cargo(saved_load)
 	truck.set_towed_mass(0.0)
@@ -2429,6 +2430,12 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("toggle_camera"):
 		_toggle_camera_view()
 
+static func is_delivery_parking_aligned(truck_forward: Vector3, bay_forward: Vector3, max_angle_degrees: float = 12.0) -> bool:
+	if truck_forward.length_squared() < 0.0001 or bay_forward.length_squared() < 0.0001:
+		return false
+	var limit := clampf(max_angle_degrees, 0.0, 90.0)
+	return truck_forward.normalized().dot(bay_forward.normalized()) >= cos(deg_to_rad(limit))
+
 func _begin_delivery_parking() -> void:
 	if delivery_parking_pending or not is_instance_valid(truck) or not is_instance_valid(trailer):
 		return
@@ -2492,7 +2499,7 @@ func _try_complete_delivery_parking() -> void:
 		return
 	var truck_forward := -truck.global_transform.basis.z.normalized()
 	var bay_forward := -delivery_parking_bay.global_transform.basis.z.normalized()
-	if truck_forward.dot(bay_forward) < cos(deg_to_rad(12.0)):
+	if not is_delivery_parking_aligned(truck_forward, bay_forward):
 		dialogue_label.text = "ट्रक को पार्किंग लाइनों के समानांतर सीधा करें।"
 		return
 	var delivery_result: Dictionary = Career.complete_trip()

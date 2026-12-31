@@ -16,7 +16,7 @@ func _initialize() -> void:
 	var indian_vertices: PackedVector3Array = indian_cab.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	var european_vertices: PackedVector3Array = european_cab.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	assert(indian_vertices.size() == european_vertices.size(), "Truck cab variants must retain compatible mesh topology")
-	assert(not indian_vertices.is_equal_approx(european_vertices), "Indian and European truck cabs must have visibly different profiles")
+	assert(indian_vertices[0].distance_to(european_vertices[0]) > 0.1, "Indian and European truck cabs must have visibly different profiles")
 	truck.set_road_surface("Pothole", 0.62, 0.35)
 	assert(is_equal_approx(truck.target_friction_slip, 0.62), "Pothole surface must reduce tyre grip")
 	assert(is_equal_approx(truck.target_suspension_scale, 0.35), "Pothole contact must apply the deep-impact suspension profile")

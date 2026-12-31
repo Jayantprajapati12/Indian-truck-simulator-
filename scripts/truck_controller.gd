@@ -688,8 +688,6 @@ func _physics_process(delta: float) -> void:
 			var transmission_factor := 0.65 + transmission_condition * 0.0035
 			var wheel_force := torque * ratio * final_drive_ratio * drivetrain_efficiency * transmission_factor / wheel_radius_m
 			engine_force = wheel_force * throttle * desired_sign
-			if not reverse_selected:
-				engine_force /= grade_load_factor
 
 	# Shallow-water resistance: flooded sections slow the heavy truck progressively.
 	# This is a stable arcade approximation, not a full fluid/ buoyancy solver.
@@ -708,7 +706,7 @@ func _physics_process(delta: float) -> void:
 	if throttle > 0.75 and engine_rpm > upshift_rpm:
 		engine_wear = minf(100.0, engine_wear + delta * 0.0008)
 	if throttle > 0.0 and fuel_litres > 0.0:
-		var load_factor := 1.0 + (cargo_mass_kg + towed_mass_kg) / maxf(base_mass_kg, 1.0)
+		var load_factor := (1.0 + (cargo_mass_kg + towed_mass_kg) / maxf(base_mass_kg, 1.0)) * grade_load_factor
 		var maintenance_penalty := 1.0 + engine_wear * 0.006 + (100.0 - oil_condition) * 0.004 + tyre_wear * 0.004
 		var litres_per_second := 0.00042 * throttle * load_factor * (0.7 + engine_rpm / redline_rpm) * maintenance_penalty
 		var consumed := litres_per_second * delta

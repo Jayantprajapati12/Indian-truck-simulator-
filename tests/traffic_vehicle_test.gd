@@ -51,6 +51,10 @@ func _initialize() -> void:
 	assert(is_equal_approx(traffic_script.calculate_obstacle_safe_speed(30.0, 6.5, NAN), sqrt(2.0 * 6.5 * 30.0)), "Invalid following gap must fall back to zero and preserve conservative braking")
 	assert(is_equal_approx(traffic_script.calculate_obstacle_safe_speed(30.0, 6.5, 10.0, 4.0, 12.0), sqrt(2.0 * 6.5 * 16.0)), "Player-truck braking must preserve the larger safety envelope")
 	assert(is_equal_approx(traffic_script.calculate_obstacle_safe_speed(8.0, 6.5, 10.0, 4.0, 12.0), 0.0), "Traffic must stop when already inside the player safety gap")
+	assert(traffic_script.should_recycle_traffic(-156.0), "Traffic that has passed behind its travel direction must recycle")
+	assert(traffic_script.should_recycle_traffic(921.0), "Traffic too far ahead along its travel direction must recycle")
+	assert(not traffic_script.should_recycle_traffic(0.0), "Traffic inside the active corridor must remain")
+	assert(not traffic_script.should_recycle_traffic(NAN), "Invalid traffic distance must not trigger recycling")
 	var recycled_vehicle = traffic_script.new()
 	recycled_vehicle._avoidance_offset = 0.72
 	recycled_vehicle._lane_change_cooldown = 1.4

@@ -239,7 +239,7 @@ func _make_tapered_cab_mesh(profile: Dictionary = {}) -> ArrayMesh:
 	var width_scales := [0.96, 1.02, 1.00, 0.94, 1.04, 1.03, 1.01, 1.02, 0.99, 1.00, 1.05, 0.95, 1.04, 0.92, 0.98, 1.03, 1.01, 1.05, 1.04, 1.02]
 	var height_scales := [0.94, 0.98, 0.96, 0.92, 1.04, 1.06, 1.02, 1.00, 0.99, 1.01, 0.97, 0.93, 1.03, 0.90, 0.95, 0.99, 0.96, 1.00, 1.03, 1.01]
 	var nose_scales := [0.82, 0.96, 0.90, 0.84, 1.00, 1.02, 0.98, 0.97, 0.95, 0.99, 0.88, 0.86, 0.91, 0.80, 0.87, 0.93, 0.89, 0.96, 1.01, 0.98]
-	var style_phase := float(style_index) / 14.0
+	var style_phase := float(style_index) / 19.0
 	var width_scale: float = width_scales[style_index]
 	var height_scale: float = height_scales[style_index]
 	var nose_scale: float = nose_scales[style_index]
@@ -1506,10 +1506,10 @@ func _build_catalogue_specific_details(profile: Dictionary, details: Node3D) -> 
 
 	# Fifteen independent fascia signatures: grille proportions, lamp spacing,
 	# bumper width and grille-bar direction vary by catalogue entry.
-	var grille_widths := [0.82, 0.96, 0.88, 1.02, 0.92, 1.04, 0.98, 0.94, 0.90, 1.00, 1.06, 0.86, 1.02, 0.84, 0.92]
-	var grille_heights := [0.38, 0.46, 0.42, 0.50, 0.44, 0.48, 0.52, 0.43, 0.47, 0.51, 0.49, 0.40, 0.46, 0.37, 0.44]
-	var bumper_widths := [2.08, 2.22, 2.16, 2.28, 2.24, 2.30, 2.26, 2.20, 2.18, 2.25, 2.32, 2.12, 2.29, 2.06, 2.16]
-	var lamp_widths := [0.30, 0.36, 0.34, 0.40, 0.38, 0.42, 0.39, 0.37, 0.35, 0.41, 0.43, 0.32, 0.40, 0.31, 0.35]
+	var grille_widths := [0.82, 0.96, 0.88, 1.02, 0.92, 1.04, 0.98, 0.94, 0.90, 1.00, 1.06, 0.86, 1.02, 0.84, 0.92, 1.00, 1.05, 0.97, 1.03, 0.99]
+	var grille_heights := [0.38, 0.46, 0.42, 0.50, 0.44, 0.48, 0.52, 0.43, 0.47, 0.51, 0.49, 0.40, 0.46, 0.37, 0.44, 0.48, 0.51, 0.45, 0.53, 0.47]
+	var bumper_widths := [2.08, 2.22, 2.16, 2.28, 2.24, 2.30, 2.26, 2.20, 2.18, 2.25, 2.32, 2.12, 2.29, 2.06, 2.16, 2.27, 2.31, 2.24, 2.29, 2.25]
+	var lamp_widths := [0.30, 0.36, 0.34, 0.40, 0.38, 0.42, 0.39, 0.37, 0.35, 0.41, 0.43, 0.32, 0.40, 0.31, 0.35, 0.39, 0.41, 0.38, 0.42, 0.40]
 	var grille_width: float = grille_widths[style_index]
 	var grille_height: float = grille_heights[style_index]
 	var lamp_width: float = lamp_widths[style_index]

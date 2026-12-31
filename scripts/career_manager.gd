@@ -13,9 +13,6 @@ const TRUCK_PROFILES := {
 	"mercedes_actros":{"name":"Mercedes-Benz Actros","region":"Europe","category":"B","axles":3,"capacity_kg":32000.0,"torque_nm":3000.0,"power_kw":460.0,"price":3800000,"max_speed_kmh":200.0,"default_horn_id":"madhya_pradesh"},
 	"daf_xf":{"name":"DAF XF 530","region":"Europe","category":"C","axles":3,"capacity_kg":30000.0,"torque_nm":2700.0,"power_kw":390.0,"price":3300000,"max_speed_kmh":195.0,"default_horn_id":"maharashtra"},
 	"iveco_sway":{"name":"Iveco S-Way","region":"Europe","category":"C","axles":3,"capacity_kg":28000.0,"torque_nm":2500.0,"power_kw":375.0,"price":3100000,"max_speed_kmh":190.0,"default_horn_id":"gujarat"},
-	"renault_t":{"name":"Renault Trucks T","region":"Europe","category":"C","axles":3,"capacity_kg":27000.0,"torque_nm":2400.0,"power_kw":360.0,"price":2900000,"max_speed_kmh":180.0,"default_horn_id":"south_india"},
-	"volvo_fm":{"name":"Volvo FM 460","region":"Europe","category":"C","axles":3,"capacity_kg":26000.0,"torque_nm":2300.0,"power_kw":345.0,"price":2700000,"max_speed_kmh":170.0,"default_horn_id":"bengal"},
-	"kenworth_t680":{"name":"Kenworth T680","region":"North America","category":"A","axles":3,"capacity_kg":36000.0,"torque_nm":3500.0,"power_kw":510.0,"price":4400000,"max_speed_kmh":210.0,"default_horn_id":"assam"},
 	"tata_signa_5530":{"name":"Tata Signa 5530.S","region":"India","category":"B","axles":4,"capacity_kg":30000.0,"torque_nm":2500.0,"power_kw":400.0,"price":1850000,"max_speed_kmh":155.0,"default_horn_id":"himachal"},
 	"eicher_pro_6035":{"name":"Eicher Pro 6035","region":"India","category":"D","axles":3,"capacity_kg":20000.0,"torque_nm":1800.0,"power_kw":260.0,"price":1320000,"max_speed_kmh":145.0,"default_horn_id":"uttarakhand"},
 	"tata_prima_5530":{"name":"Tata Prima 5530.S","region":"India","category":"B","axles":4,"capacity_kg":30000.0,"torque_nm":2500.0,"power_kw":400.0,"price":1950000,"max_speed_kmh":155.0,"default_horn_id":"express"},
@@ -24,8 +21,6 @@ const TRUCK_PROFILES := {
 	"ashok_leyland_5525":{"name":"Ashok Leyland 5525","region":"India","category":"B","axles":4,"capacity_kg":32000.0,"torque_nm":2500.0,"power_kw":250.0,"price":1780000,"max_speed_kmh":135.0,"default_horn_id":"festival"},
 	"bharatbenz_5528tt":{"name":"BharatBenz 5528TT","region":"India","category":"A","axles":4,"capacity_kg":40000.0,"torque_nm":1100.0,"power_kw":208.0,"price":2250000,"max_speed_kmh":120.0,"default_horn_id":"long_route"},
 	"mahindra_blazo_x49":{"name":"Mahindra Blazo X 49","region":"India","category":"A","axles":4,"capacity_kg":35000.0,"torque_nm":2300.0,"power_kw":206.0,"price":2050000,"max_speed_kmh":130.0,"default_horn_id":"turbo"},
-	"volvo_fh540":{"name":"Volvo FH 540","region":"Europe","category":"A","axles":3,"capacity_kg":33000.0,"torque_nm":2600.0,"power_kw":405.0,"price":4100000,"max_speed_kmh":160.0,"default_horn_id":"premium_dual"},
-	"scania_r500":{"name":"Scania R 500","region":"Europe","category":"A","axles":3,"capacity_kg":32000.0,"torque_nm":2550.0,"power_kw":368.0,"price":3900000,"max_speed_kmh":160.0,"default_horn_id":"signature"},
 	"mercedes_arocs":{"name":"Mercedes-Benz Arocs","region":"Europe","category":"B","axles":4,"capacity_kg":36000.0,"torque_nm":2600.0,"power_kw":375.0,"price":3650000,"max_speed_kmh":145.0,"default_horn_id":"legend"},
 	"man_tgs":{"name":"MAN TGS TGX 6x4","region":"Europe","category":"B","axles":3,"capacity_kg":30000.0,"torque_nm":2500.0,"power_kw":375.0,"price":3450000,"max_speed_kmh":150.0,"default_horn_id":"maharaja"},
 }

@@ -1161,12 +1161,29 @@ func _build_mud_effects() -> void:
 			wheel.add_child(patch)
 			mud_overlay_materials.append(patch_material)
 
+static func calculate_mud_accumulation(current: float, delta: float, speed_kmh: float, surface_name: String, raining: bool) -> float:
+	var safe_current := clampf(current if is_finite(current) else 0.0, 0.0, 1.0)
+	var safe_delta := clampf(delta if is_finite(delta) else 0.0, 0.0, 0.25)
+	var safe_speed := clampf(absf(speed_kmh) if is_finite(speed_kmh) else 0.0, 0.0, 160.0)
+	var pickup_rate := 0.0
+	match surface_name:
+		"Wet mud":
+			pickup_rate = 0.034
+		"Kachha dirt", "Temporary farm dirt":
+			pickup_rate = 0.021
+		"Kachha gravel", "Loose gravel":
+			pickup_rate = 0.009
+		"River ford water", "Flooded road":
+			pickup_rate = 0.014
+	if pickup_rate > 0.0 and safe_speed > 4.0:
+		var speed_factor := clampf(safe_speed / 35.0, 0.0, 2.0)
+		return clampf(safe_current + safe_delta * pickup_rate * speed_factor, 0.0, 1.0)
+	if raining:
+		return maxf(0.0, safe_current - safe_delta * 0.035)
+	return safe_current
+
 func _update_mud_accumulation(delta: float) -> void:
-	var dirty_surface := truck.road_surface_name in ["Wet mud", "Kachha dirt", "Kachha gravel", "Temporary farm dirt", "River ford water"]
-	if dirty_surface and absf(truck.current_speed_kmh) > 4.0:
-		mud_accumulation = minf(1.0, mud_accumulation + delta * 0.018 * (absf(truck.current_speed_kmh) / 35.0))
-	elif weather_state == "RAIN" and not dirty_surface:
-		mud_accumulation = maxf(0.0, mud_accumulation - delta * 0.035)
+	mud_accumulation = calculate_mud_accumulation(mud_accumulation, delta, truck.current_speed_kmh, truck.road_surface_name, weather_state == "RAIN")
 	for material in mud_overlay_materials:
 		var color := Color(0.18, 0.105, 0.045, mud_accumulation * 0.72)
 		material.albedo_color = color

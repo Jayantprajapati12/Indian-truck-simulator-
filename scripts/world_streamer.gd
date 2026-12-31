@@ -420,9 +420,24 @@ func _add_rock_tunnel(root: Node3D, index: int) -> void:
 		for side in [-1.0, 1.0]:
 			_add_box(root, "Tunnel portal pier", Vector3(side * half_width, 2.2, portal_z), Vector3(1.1, 4.5, 1.5), rock, true)
 	for lamp_z in range(-45, 50, 15):
-		var lamp := _add_box(root, "Tunnel ceiling lamp", Vector3(0.0, 4.58, float(lamp_z)), Vector3(0.48, 0.07, 0.24), _material(Color(0.92, 0.82, 0.58)))
+		var lamp_material := _material(Color(0.92, 0.82, 0.58))
+		lamp_material.emission_enabled = true
+		lamp_material.emission = Color(0.92, 0.72, 0.42)
+		lamp_material.emission_energy_multiplier = 0.35
+		var lamp := _add_box(root, "Tunnel ceiling lamp", Vector3(0.0, 4.58, float(lamp_z)), Vector3(0.48, 0.07, 0.24), lamp_material)
 		lamp.add_to_group("night_lights")
 		lamp.visible = night_mode
+		var light := OmniLight3D.new()
+		light.name = "Tunnel ceiling light"
+		light.position = Vector3(0.0, 4.42, float(lamp_z))
+		light.light_color = Color(1.0, 0.78, 0.52)
+		light.light_energy = 0.55
+		light.omni_range = 8.0
+		light.omni_attenuation = 1.4
+		light.shadow_enabled = false
+		light.add_to_group("night_lights")
+		light.visible = night_mode
+		root.add_child(light)
 	_add_sign(root, "सुरंग • TUNNEL", Vector3(half_width + 3.0, 2.7, -52.0))
 
 func _add_crossroad_junction(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:

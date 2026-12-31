@@ -381,8 +381,8 @@ func _add_road(root: Node3D, index: int) -> void:
 		var road_material := _road_surface_material(surface["color"])
 		road_materials.append(road_material)
 		_add_box(root, "Continuous %s carriageway" % surface["name"], Vector3(0, -0.20, 0), Vector3(road_width, 0.30, SEGMENT_LENGTH + 0.08), road_material, true)
-	_apply_segment_grade(root, index, road_width)
 	_add_surface_sensor(root, surface, road_width)
+	_apply_segment_grade(root, index, road_width)
 	_add_surface_detail(root, surface, index)
 	if posmod(index, 9) == 4 or posmod(index, 13) == 7:
 		_add_speed_breaker(root, index)

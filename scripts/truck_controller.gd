@@ -1456,6 +1456,11 @@ func _build_catalogue_specific_details(profile: Dictionary, details: Node3D) -> 
 			_add_visual_box(root, "CatalogueCabStripe_%s" % str(side), Vector3(side * 1.025, 1.47, -0.72), Vector3(0.025, 0.10, 1.28), trim)
 		else:
 			_add_visual_box(root, "CatalogueAirIntake_%s" % str(side), Vector3(side * 1.035, 1.72, -0.52), Vector3(0.035, 0.28, 0.24), dark)
+		# Add a unique lower-cab service panel and wheel-arch accent per profile.
+		var panel_width := 0.42 + float((style_index * 3) % 5) * 0.055
+		_add_visual_box(root, "CatalogueServicePanel_%s" % str(side), Vector3(side * 1.035, 0.79, 0.22), Vector3(0.035, 0.22, panel_width), trim if style_index % 2 == 0 else dark)
+		var arch_z := 1.38 + float(style_index % 4) * 0.08
+		_add_visual_box(root, "CatalogueWheelArchAccent_%s" % str(side), Vector3(side * 1.035, 0.58, arch_z), Vector3(0.045, 0.22, 0.74), dark)
 	if style_index % 2 == 0:
 		_add_visual_box(root, "CatalogueRoofVisor", Vector3(0.0, 2.72, -1.82), Vector3(1.68, 0.11, 0.22), dark, Vector3(-0.10, 0.0, 0.0))
 	else:

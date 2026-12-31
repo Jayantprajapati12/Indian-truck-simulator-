@@ -171,7 +171,6 @@ func _add_traffic_signal(root: Node3D, position: Vector3, direction: Vector3, ph
 	signal_node.set("controlled_direction", direction)
 	signal_node.set("cycle_offset_seconds", phase_offset)
 	signal_node.position = position
-	root.add_child(signal_node)
 	_add_box(signal_node, "SignalPole", Vector3(0.0, 2.1, 0.0), Vector3(0.16, 4.2, 0.16), _material(Color(0.18, 0.19, 0.20)), true)
 	_add_box(signal_node, "SignalHousing", Vector3(0.0, 3.55, -0.12), Vector3(0.72, 1.72, 0.38), _material(Color(0.045, 0.05, 0.055)), true)
 	for i in range(3):
@@ -190,6 +189,7 @@ func _add_traffic_signal(root: Node3D, position: Vector3, direction: Vector3, ph
 		lamp_material.emission_energy_multiplier = 0.12
 		lamp.material_override = lamp_material
 		signal_node.add_child(lamp)
+	root.add_child(signal_node)
 
 func _add_rain_puddles(root: Node3D, rng: RandomNumberGenerator) -> void:
 	var puddle_material := StandardMaterial3D.new()

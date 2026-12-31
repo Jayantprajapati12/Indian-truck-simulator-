@@ -163,7 +163,11 @@ func _physics_process(delta: float) -> void:
 					forward_query.exclude = [get_rid()]
 					forward_query.collision_mask = 1
 					var forward_hit := space.intersect_ray(forward_query)
-					if lateral_hit.is_empty() and forward_hit.is_empty():
+					var rear_query := PhysicsRayQueryParameters3D.create(side_origin, side_origin - forward * 9.0)
+						rear_query.exclude = [get_rid()]
+						rear_query.collision_mask = 1
+						var rear_hit := space.intersect_ray(rear_query)
+						if can_use_shoulder(lateral_hit.is_empty(), forward_hit.is_empty(), rear_hit.is_empty()):
 						_avoidance_offset = shoulder_sign * 0.82
 						_lane_change_cooldown = 4.0
 			elif obstacle.is_in_group("traffic"):
@@ -183,7 +187,11 @@ func _physics_process(delta: float) -> void:
 					side_query.exclude = [get_rid()]
 					side_query.collision_mask = 1
 					var side_hit := space.intersect_ray(side_query)
-					if lateral_hit.is_empty() and side_hit.is_empty():
+					var rear_query := PhysicsRayQueryParameters3D.create(side_origin, side_origin - forward * 9.0)
+						rear_query.exclude = [get_rid()]
+						rear_query.collision_mask = 1
+						var rear_hit := space.intersect_ray(rear_query)
+						if can_use_shoulder(lateral_hit.is_empty(), side_hit.is_empty(), rear_hit.is_empty()):
 						_avoidance_offset = side_sign * 0.72
 						_lane_change_cooldown = 2.8
 			else:
@@ -204,7 +212,11 @@ func _physics_process(delta: float) -> void:
 		forward_query.exclude = [get_rid()]
 		forward_query.collision_mask = 1
 		var forward_hit := space.intersect_ray(forward_query)
-		if lateral_hit.is_empty() and forward_hit.is_empty():
+		var rear_query := PhysicsRayQueryParameters3D.create(side_origin, side_origin - forward * 9.0)
+			rear_query.exclude = [get_rid()]
+			rear_query.collision_mask = 1
+			var rear_hit := space.intersect_ray(rear_query)
+			if can_use_shoulder(lateral_hit.is_empty(), forward_hit.is_empty(), rear_hit.is_empty()):
 			_avoidance_offset = shoulder_sign * 0.82
 			_lane_change_cooldown = 3.8
 			_horn_yield_requested = false
@@ -273,6 +285,9 @@ func _physics_process(delta: float) -> void:
 	elif _avoidance_offset != 0.0 and _lane_change_cooldown <= 0.0:
 		_avoidance_offset = move_toward(_avoidance_offset, 0.0, lane_return_rate * delta)
 
+
+static func can_use_shoulder(lateral_clear: bool, forward_clear: bool, rear_clear: bool) -> bool:
+	return lateral_clear and forward_clear and rear_clear
 
 static func create_collision_shape(body_size: Vector3, body_height: float) -> CollisionShape3D:
 	var safe_size := Vector3(

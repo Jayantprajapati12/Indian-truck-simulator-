@@ -598,24 +598,37 @@ func _build_wipers() -> void:
 	for side in [-1.0, 1.0]:
 		var pivot := Node3D.new()
 		pivot.name = "WiperPivotLeft" if side < 0.0 else "WiperPivotRight"
-		pivot.position = Vector3(side * 0.52, 1.62, -1.72)
+		pivot.position = Vector3(side * 0.52, 1.88, -2.045)
 		truck.add_child(pivot)
+		var arm := MeshInstance3D.new()
+		arm.name = "WiperArm"
+		var arm_mesh := BoxMesh.new()
+		arm_mesh.size = Vector3(0.78, 0.035, 0.035)
+		arm.mesh = arm_mesh
+		arm.position = Vector3(-side * 0.36, 0.015, 0.0)
+		arm.material_override = _mat(Color(0.12, 0.14, 0.16), 0.55, 0.72)
+		pivot.add_child(arm)
 		var blade := MeshInstance3D.new()
+		blade.name = "WiperBlade"
 		var blade_mesh := BoxMesh.new()
-		blade_mesh.size = Vector3(0.82, 0.045, 0.07)
+		blade_mesh.size = Vector3(0.84, 0.045, 0.055)
 		blade.mesh = blade_mesh
-		blade.position = Vector3(side * 0.38, 0.0, 0.0)
+		blade.position = Vector3(-side * 0.38, 0.045, -0.012)
 		blade.material_override = _mat(Color(0.025, 0.03, 0.035))
 		pivot.add_child(blade)
 		wiper_pivots.append(pivot)
 
 func _update_wipers(delta: float) -> void:
-	if weather_state != "RAIN":
+	# Wipers follow the smoothed rain intensity rather than switching abruptly.
+	var rain_level := current_weather_wetness if weather_state == "RAIN" else 0.0
+	if rain_level < 0.08:
 		for pivot in wiper_pivots:
-			pivot.rotation.z = lerpf(pivot.rotation.z, 0.0, clampf(delta * 4.0, 0.0, 1.0))
+			pivot.rotation.z = lerpf(pivot.rotation.z, 0.0, clampf(delta * 3.5, 0.0, 1.0))
 		return
-	wiper_elapsed += delta * 2.6
-	var sweep := sin(wiper_elapsed) * 0.62
+	# Sweep frequency increases with rain intensity; low rain uses a slower cycle.
+	var sweep_rate := lerpf(1.25, 4.1, clampf(rain_level, 0.0, 1.0))
+	wiper_elapsed = fposmod(wiper_elapsed + delta * sweep_rate, TAU)
+	var sweep := sin(wiper_elapsed) * lerpf(0.34, 0.66, rain_level)
 	for i in range(wiper_pivots.size()):
 		var direction := 1.0 if i == 0 else -1.0
 		wiper_pivots[i].rotation.z = sweep * direction

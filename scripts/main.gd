@@ -1327,12 +1327,16 @@ func _check_rollover(delta: float) -> void:
 	if rollover_elapsed >= 1.0:
 		truck.controls_enabled = false
 
+static func can_start_crane_recovery(balance: int, fee: int, trailer_is_attached: bool, rollover_ready: bool, already_recovering: bool) -> bool:
+	return fee >= 0 and balance >= fee and not trailer_is_attached and rollover_ready and not already_recovering
+
 func _recover_truck_with_crane() -> void:
-	if recovery_in_progress or rollover_elapsed < 1.0:
-		return
 	const RECOVERY_FEE := 5000
-	if Career.balance < RECOVERY_FEE:
-		dialogue_label.text = "क्रेन रिकवरी के लिए ₹5,000 चाहिए। पहले कमाई करें या सर्विस शुल्क जुटाएँ।"
+	if not can_start_crane_recovery(Career.balance, RECOVERY_FEE, trailer_attached, rollover_elapsed >= 1.0, recovery_in_progress):
+		if trailer_attached:
+			dialogue_label.text = "क्रेन रिकवरी से पहले ट्रेलर को सुरक्षित रूप से अलग करें।"
+		elif Career.balance < RECOVERY_FEE:
+			dialogue_label.text = "क्रेन रिकवरी के लिए ₹5,000 चाहिए। पहले कमाई करें या सर्विस शुल्क जुटाएँ।"
 		return
 	recovery_in_progress = true
 	truck.controls_enabled = false
@@ -1397,9 +1401,7 @@ func _recover_truck_with_crane() -> void:
 	truck.sleeping = false
 	Career.balance -= RECOVERY_FEE
 	Career.save_career()
-	GameSave.resume_position = truck.global_position
-	GameSave.resume_rotation = truck.global_rotation
-	GameSave.save_game()
+	_save_driving_state()
 	rollover_elapsed = 0.0
 	if is_instance_valid(recovery_button):
 		recovery_button.visible = false

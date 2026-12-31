@@ -1,13 +1,13 @@
 # Indian Truck Simulator — Master Remaining Work Register
 
-This is the single stable register. There are **9 major workstreams still remaining**. Workstream 10 has been moved into active execution and is no longer counted as waiting. Small fixes, regression assertions and commits belong inside these workstreams; they do not increase the count. A workstream is complete only when its acceptance criteria are met and the required validation is recorded.
+This is the single stable register. There are **8 major workstreams still waiting**. Workstreams 9 and 10 have moved into active execution and are no longer counted as waiting. Small fixes, regression assertions and commits belong inside these workstreams; they do not increase the count. A workstream is complete only when its acceptance criteria are met and the required validation is recorded.
 
 ## Status key
 - **Source work possible now:** can be implemented and reviewed in repository source without running tests/builds.
 - **External/runtime blocked:** requires licensed assets, recorded audio, user-provided decisions, or authorized runtime/device validation.
 - **Not complete:** a prototype or helper exists, but the acceptance criteria below are not met.
 
-## The 9 remaining workstreams
+## The 8 remaining workstreams
 
 ### 1. Truck, trailer and vehicle physics — highest priority
 **Current state:** Truck dynamics, engine/gearbox, braking/ABS approximations, surface grip, grade response and a four-point raycast trailer suspension prototype exist. Trailer cargo mass/CoM and brake-load logic exist. Recent finite-input and suspension-ray corrections are source changes only; they have not been executed or tuned in-game.
@@ -104,7 +104,10 @@ This is the single stable register. There are **9 major workstreams still remain
 
 **Acceptance:** career systems form a consistent offline progression loop; costs, ownership, jobs and save data remain consistent.
 
-### 9. Settings, UI, accessibility and save experience
+
+## Active work — removed from the remaining count
+
+### 9. Settings, UI, accessibility and save experience — IN PROGRESS
 **Current state:** graphics presets, audio volume, UI scale, control remapping, reset, mini-map and versioned local saves exist. Runtime visual validation is outstanding. Settings source hardening is now in progress: malformed setting types fall back safely, restored controls are restricted to existing actions and supported event classes, and a reset-to-defaults UI action is available.
 
 **Remaining tasks**
@@ -116,7 +119,6 @@ This is the single stable register. There are **9 major workstreams still remain
 
 **Acceptance:** settings survive restart, invalid values recover safely, controls remain usable on target screens and saves migrate without data loss.
 
-## Active work — removed from the remaining count
 
 ### 10. Validation, performance and release readiness — IN PROGRESS
 **Current state:** Android-oriented project and quality presets exist. No current build, test execution, APK or target-phone performance result is verified.
@@ -132,9 +134,9 @@ This is the single stable register. There are **9 major workstreams still remain
 **Acceptance:** authorized tests/build complete, device measurements recorded, critical gameplay flows verified and an installable release artifact is actually produced.
 
 ## Execution order
-1. Workstream 10 is active: source-only release-readiness audit and preparation; tests/build/CI/device profiling remain blocked pending explicit user authorization.
+1. Workstreams 9 and 10 are active: settings/UI hardening and source-only release-readiness audit; tests/build/CI/device profiling remain blocked pending explicit user authorization.
 2. Physics source review and corrections (Workstream 1).
-3. Source-level correctness improvements in traffic, navigation, weather, career and settings (Workstreams 2, 3, 6, 8, 9).
+3. Source-level correctness improvements in traffic, navigation, weather and career (Workstreams 2, 3, 6, 8).
 4. Asset/audio/world integration as licensed source assets and decisions become available (Workstreams 4, 5, 7).
 
 ## Counting rule

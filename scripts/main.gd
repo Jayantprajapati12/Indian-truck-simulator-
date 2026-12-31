@@ -65,6 +65,7 @@ var accessory_light_nodes: Dictionary = {}
 var headlight_lenses: Array[MeshInstance3D] = []
 var brake_lamp_materials: Array[StandardMaterial3D] = []
 var reverse_lamp_materials: Array[StandardMaterial3D] = []
+var rear_marker_materials: Array[StandardMaterial3D] = []
 var wiper_pivots: Array[Node3D] = []
 var wiper_elapsed := 0.0
 var collision_cooldown := 0.0
@@ -482,6 +483,43 @@ func _build_vehicle_lights() -> void:
 		truck.add_child(reverse_lamp)
 		reverse_lamp_materials.append(reverse_material)
 
+	# Lamp housings and side markers add layered front/rear lighting details.
+	for side in [-1.0, 1.0]:
+		var rear_housing := MeshInstance3D.new()
+		rear_housing.name = "RearLampHousing_%s" % str(side)
+		var rear_housing_mesh := BoxMesh.new()
+		rear_housing_mesh.size = Vector3(0.31, 0.22, 0.075)
+		rear_housing.mesh = rear_housing_mesh
+		rear_housing.position = Vector3(side * 0.78, 1.08, 2.225)
+		rear_housing.material_override = _mat(Color(0.025, 0.028, 0.03), 0.72)
+		truck.add_child(rear_housing)
+		var rear_marker := MeshInstance3D.new()
+		rear_marker.name = "RearRunningMarker_%s" % str(side)
+		var rear_marker_mesh := BoxMesh.new()
+		rear_marker_mesh.size = Vector3(0.10, 0.055, 0.025)
+		rear_marker.mesh = rear_marker_mesh
+		rear_marker.position = Vector3(side * 0.91, 1.08, 2.17)
+		var rear_marker_material := StandardMaterial3D.new()
+		rear_marker_material.albedo_color = Color(0.22, 0.018, 0.01)
+		rear_marker_material.emission_enabled = true
+		rear_marker_material.emission = Color(0.95, 0.035, 0.012)
+		rear_marker_material.emission_energy_multiplier = 0.25
+		rear_marker.material_override = rear_marker_material
+		truck.add_child(rear_marker)
+		rear_marker_materials.append(rear_marker_material)
+		var front_marker := MeshInstance3D.new()
+		front_marker.name = "FrontSideMarker_%s" % str(side)
+		var front_marker_mesh := BoxMesh.new()
+		front_marker_mesh.size = Vector3(0.12, 0.07, 0.035)
+		front_marker.mesh = front_marker_mesh
+		front_marker.position = Vector3(side * 0.98, 1.02, -1.92)
+		var front_marker_material := StandardMaterial3D.new()
+		front_marker_material.albedo_color = Color(0.18, 0.07, 0.01)
+		front_marker_material.emission_enabled = true
+		front_marker_material.emission = Color(1.0, 0.30, 0.025)
+		front_marker_material.emission_energy_multiplier = 0.35
+		front_marker.material_override = front_marker_material
+		truck.add_child(front_marker)
 	var fog_lamps := SpotLight3D.new()
 	fog_lamps.name = "AccessoryFogLamps"
 	fog_lamps.position = Vector3(0.0, 0.78, -2.18)

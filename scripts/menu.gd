@@ -257,7 +257,7 @@ func _add_menu_button(parent: VBoxContainer, caption: String, hint: String, call
 	button.pressed.connect(callback)
 	parent.add_child(button)
 
-func _clear_content(title_text: String) -> void:
+func _clear_content(title_text: String) -> VBoxContainer:
 	for child in content_box.get_children():
 		child.queue_free()
 	var heading := Label.new()

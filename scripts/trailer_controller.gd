@@ -66,7 +66,7 @@ func _ready() -> void:
 	_update_cargo_visual()
 
 func _physics_process(delta: float) -> void:
-	if delta <= 0.0:
+	if not is_finite(delta) or delta <= 0.0:
 		return
 	_update_independent_axle_suspension()
 	var local_velocity := global_transform.basis.inverse() * linear_velocity
@@ -459,8 +459,10 @@ static func calculate_trailer_brake_force(trailer_mass_kg: float, horizontal_vel
 	var safe_deceleration := maxf(requested_deceleration_mps2, 0.0) if is_finite(requested_deceleration_mps2) else 0.0
 	var safe_friction := maxf(friction_coefficient, 0.0) if is_finite(friction_coefficient) else 0.0
 	var safe_input := clampf(brake_input, 0.0, 1.0) if is_finite(brake_input) else 0.0
+	if not is_finite(horizontal_velocity.x) or not is_finite(horizontal_velocity.z):
+		return Vector3.ZERO
 	var velocity := Vector3(horizontal_velocity.x, 0.0, horizontal_velocity.z)
-	if safe_mass <= 0.0 or velocity.length_squared() <= 0.0001 or safe_input <= 0.0:
+	if safe_mass <= 0.0 or not is_finite(velocity.length_squared()) or velocity.length_squared() <= 0.0001 or safe_input <= 0.0:
 		return Vector3.ZERO
 	var deceleration := minf(safe_deceleration, safe_friction * 9.81) * safe_input
 	return -velocity.normalized() * safe_mass * deceleration

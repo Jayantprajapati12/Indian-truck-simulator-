@@ -52,3 +52,10 @@ This audit consolidates requirements recoverable from project conversations and 
 - `scripts/traffic_vehicle.gd`: `sanitize_travel_direction` now projects input onto the X-Z road plane before normalization. Road grade is handled by the road surface/collision system, not by the traffic lane heading; this keeps the lateral axis unit-length and prevents AI vehicles from receiving unintended vertical travel velocity.
 - `tests/traffic_vehicle_test.gd`: added assertions for a direction containing vertical grade and for a vertical-only invalid heading fallback.
 - Validation status: assertions were added but not executed; no build or CI was run.
+
+
+### Direction-relative traffic recycling
+- `scripts/main.gd`: traffic pool recycling now projects each vehicle's player-relative position onto that vehicle's sanitized travel direction. Recycled vehicles spawn ahead along their own direction with a direction-relative lateral offset, rather than assuming the world Z axis.
+- `scripts/traffic_vehicle.gd`: `should_recycle_traffic` now accepts signed forward-axis distance, rejects non-finite input, and preserves the existing 155 m rear / 920 m forward corridor limits.
+- `tests/traffic_vehicle_test.gd`: added assertions for passed-behind, too-far-ahead, in-corridor and invalid-distance cases.
+- Validation status: assertions were added but not executed; no build or CI was run.

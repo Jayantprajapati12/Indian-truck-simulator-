@@ -1413,7 +1413,8 @@ func _apply_truck_visual_profile(profile: Dictionary) -> void:
 	if chassis != null:
 		chassis.material_override = chassis_paint
 	_rebuild_suspension_hardware()
-	_build_catalogue_specific_details(profile, details)
+	if details != null:
+		_build_catalogue_specific_details(profile, details)
 
 func _build_catalogue_specific_details(profile: Dictionary, details: Node3D) -> void:
 	# Model-family details add actual 3D geometry to the procedural interim fleet.
@@ -1430,6 +1431,7 @@ func _build_catalogue_specific_details(profile: Dictionary, details: Node3D) -> 
 	var root_name := "CatalogueGeometry"
 	var old_root := details.get_node_or_null(root_name)
 	if old_root != null:
+		details.remove_child(old_root)
 		old_root.queue_free()
 	var root := Node3D.new()
 	root.name = root_name

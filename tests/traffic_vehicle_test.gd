@@ -7,6 +7,10 @@ func _initialize() -> void:
 	assert(not traffic_script.is_signal_relevant_to_lane(Vector3.ZERO, Vector3(15.0, 0.0, -20.0), Vector3(0.0, 0.0, -1.0), 30.0, 8.0), "Signal on a distant adjacent road must be ignored")
 	assert(traffic_script.is_signal_relevant_to_lane(Vector3.ZERO, Vector3(20.0, 0.0, 0.0), Vector3(1.0, 0.0, 0.0), 30.0, 8.0), "Signal filtering must work when traffic travels along the X axis")
 	assert(not traffic_script.is_signal_relevant_to_lane(Vector3.ZERO, Vector3(0.0, 0.0, 20.0), Vector3(0.0, 0.0, -1.0), 30.0, 8.0), "Signal behind traffic must be ignored")
+	assert(is_equal_approx(traffic_script.calculate_signal_approach_speed(25.0, 6.0), sqrt(2.0 * 6.0 * 19.5)), "Traffic must calculate a controlled approach speed before the stop line")
+	assert(is_equal_approx(traffic_script.calculate_signal_approach_speed(NAN, 6.0), 0.0), "Invalid signal distance must result in a safe stop")
+	assert(is_equal_approx(traffic_script.calculate_signal_approach_speed(25.0, INF), 0.0), "Invalid signal braking strength must not produce an infinite speed")
+	assert(is_equal_approx(traffic_script.calculate_signal_approach_speed(25.0, 6.0, NAN), sqrt(2.0 * 6.0 * 19.5)), "Invalid stop-line offset must use a safe default")
 
 	assert(traffic_script.sanitize_travel_direction(Vector3.ZERO) == Vector3(0.0, 0.0, -1.0), "Zero direction must use a safe forward default")
 	var traffic_collision: CollisionShape3D = traffic_script.create_collision_shape(Vector3(2.0, 1.5, 4.0), 0.9)

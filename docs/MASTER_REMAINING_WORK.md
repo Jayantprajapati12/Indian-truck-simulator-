@@ -1,13 +1,13 @@
 # Indian Truck Simulator — Master Remaining Work Register
 
-This is the single stable register. There are **3 major workstreams still waiting**. Workstreams 4, 5, 6, 7, 8, 9 and 10 have moved into active execution and are no longer counted as waiting. Small fixes, regression assertions and commits belong inside these workstreams; they do not increase the count. A workstream is complete only when its acceptance criteria are met and the required validation is recorded.
+This is the single stable register. There are **2 major workstreams still waiting**. Workstreams 3, 4, 5, 6, 7, 8, 9 and 10 have moved into active execution and are no longer counted as waiting. Small fixes, regression assertions and commits belong inside these workstreams; they do not increase the count. A workstream is complete only when its acceptance criteria are met and the required validation is recorded.
 
 ## Status key
 - **Source work possible now:** can be implemented and reviewed in repository source without running tests/builds.
 - **External/runtime blocked:** requires licensed assets, recorded audio, user-provided decisions, or authorized runtime/device validation.
 - **Not complete:** a prototype or helper exists, but the acceptance criteria below are not met.
 
-## The 3 remaining workstreams
+## The 2 remaining workstreams
 
 ### 1. Truck, trailer and vehicle physics — highest priority
 **Current state:** Truck dynamics, engine/gearbox, braking/ABS approximations, surface grip, grade response and a four-point raycast trailer suspension prototype exist. Trailer cargo mass/CoM and brake-load logic exist. Recent finite-input and suspension-ray corrections are source changes only; they have not been executed or tuned in-game.
@@ -33,19 +33,15 @@ This is the single stable register. There are **3 major workstreams still waitin
 
 **Acceptance:** AI decisions are route/lane aware, avoid unsafe merges and handle intersections consistently; runtime behaviour still requires validation.
 
-### 3. Connected roads, destinations and GPS navigation
-**Current state:** streamed road segments, seeded junctions, a bounded abstract route graph, shortest-path helper and local junction HUD prompts exist. Named career distances are not a surveyed connected map.
-
-**Remaining tasks**
-- Connect route graph nodes/edges to actual streamed road segments and junction geometry.
-- Add destination/depot coordinates, route selection, turn-by-turn instructions, rerouting and arrival detection.
-- Make mini-map and navigation reflect the same route data as the world.
-- Add connected city streets, village links, bypasses and branch/rejoin roads.
-- Clearly label fictional/compressed route distances rather than implying surveyed GPS accuracy.
-
-**Acceptance:** selecting a destination creates a traversable route; navigation, streamed roads and delivery completion agree.
-
 ## Active work — removed from the remaining count
+### 3. Connected roads, destinations and GPS navigation — IN PROGRESS
+**Current source change:** added finite-safe world-position to streamed-segment mapping, per-segment progress and segment-distance helpers so route graph indexing can share the world's 120 m segment coordinate convention. Regression assertions cover segment boundaries, progress reset, invalid coordinates and route-node mapping. This is a coordinate bridge only; the current branch graph and mini-map are still abstract and are not a connected surveyed GPS network.
+
+**Remaining tasks:** connect branch edges to actual junction geometry; add destination/depot coordinates and selection; derive turn-by-turn route instructions and rerouting from a shared route; make the mini-map draw that route; add arrival detection and connected city/village/bypass roads.
+
+**Acceptance:** selecting a destination creates a traversable route; navigation, streamed roads and delivery completion agree. Runtime validation has not been performed.
+
+
 
 ### 4. Truck, trailer, cargo and environment 3D assets — IN PROGRESS
 **Source inventory audit:** repository asset tree contains UI SVG icons and an asset-license note; no imported production 3D model files or authored texture sets were found. Truck and trailer scenes currently reference primitive BoxMesh/CylinderMesh placeholders. The Indian decorated truck entry in `assets/models/LICENSES.md` is explicitly a candidate source only, not an integrated asset.
@@ -126,7 +122,7 @@ This is the single stable register. There are **3 major workstreams still waitin
 4. World integration as licensed source assets and decisions become available (Workstream 7).
 
 ## Counting rule
-The remaining count is now **3** because Workstreams 4, 5, 6, 7, 8, 9 and 10 have moved to active execution. Active does not mean completed. A new defect is recorded under its relevant workstream, not added as an extra item. Completion is not claimed merely because code or a test assertion was committed.
+The remaining count is now **2** because Workstreams 3, 4, 5, 6, 7, 8, 9 and 10 have moved to active execution. Active does not mean completed. A new defect is recorded under its relevant workstream, not added as an extra item. Completion is not claimed merely because code or a test assertion was committed.
 
 ## Validation and safety constraints
 - Work may continue on the feature branch; do not push to main.

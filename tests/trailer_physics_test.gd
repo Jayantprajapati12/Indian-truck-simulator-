@@ -12,9 +12,12 @@ func _initialize() -> void:
 	assert(upward_damped_support < compressed_support, "Upward suspension velocity must reduce damping support")
 	var banked_ray: Dictionary = trailer_script.calculate_suspension_ray(Vector3(4.0, 2.0, -8.0), Vector3(0.0, 0.8, 0.6), 0.48, 0.28)
 	var expected_axis := Vector3(0.0, 0.8, 0.6).normalized()
-	assert((banked_ray.axis as Vector3).is_equal_approx(expected_axis), "Suspension ray must follow the chassis-up axis on a banked road")
-	assert((banked_ray.start as Vector3).is_equal_approx(Vector3(4.0, 2.0, -8.0) + expected_axis * 0.12), "Suspension ray must begin slightly above the wheel anchor")
-	assert((banked_ray.end as Vector3).is_equal_approx(Vector3(4.0, 2.0, -8.0) - expected_axis * 0.76), "Suspension ray must cover rest length and travel along chassis axis")
+	var banked_axis: Vector3 = banked_ray["axis"]
+	var banked_start: Vector3 = banked_ray["start"]
+	var banked_end: Vector3 = banked_ray["end"]
+	assert(banked_axis.is_equal_approx(expected_axis), "Suspension ray must follow the chassis-up axis on a banked road")
+	assert(banked_start.is_equal_approx(Vector3(4.0, 2.0, -8.0) + expected_axis * 0.12), "Suspension ray must begin slightly above the wheel anchor")
+	assert(banked_end.is_equal_approx(Vector3(4.0, 2.0, -8.0) - expected_axis * 0.76), "Suspension ray must cover rest length and travel along chassis axis")
 	assert(trailer_script.calculate_axle_suspension_force(2500.0, 520000.0, 68000.0, 0.0, 100.0) >= 2500.0 * 9.81 * 0.15, "Suspension support must retain a safe lower bound")
 
 	var brake_force: Vector3 = trailer_script.calculate_trailer_brake_force(12000.0, Vector3(0.0, 0.0, -10.0), 3.8, 0.62, 1.0)

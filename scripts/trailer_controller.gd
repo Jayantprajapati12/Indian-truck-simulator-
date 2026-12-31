@@ -380,11 +380,11 @@ func _update_cargo_visual() -> void:
 		var normalized_type := cargo_type.to_lower()
 		if normalized_type.contains("steel") or normalized_type.contains("coil"):
 			_build_steel_coil_cargo()
-		elif normalized_type.contains("cement") or normalized_type.contains("food") or normalized_type.contains("farm"):
+		elif normalized_type.contains("cement") or normalized_type.contains("food"):
 			_build_bag_cargo(load_ratio)
 		else:
 			_build_box_cargo(load_ratio)
-	var strap_height := 1.72 + load_ratio * 0.58
+	var strap_height := 2.30 if load_ratio > 0.42 else 1.72
 	for strap in cargo_straps:
 		strap.visible = cargo_mass_kg > 0.0
 		strap.position.y = strap_height

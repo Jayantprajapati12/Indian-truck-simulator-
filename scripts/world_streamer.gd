@@ -112,7 +112,7 @@ func _create_segment(index: int) -> Node3D:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = abs(hash("indian-world-%d" % index)) + 1
 
-	var terrain_mesh := _add_box(root, "Terrain", Vector3(0, -0.62, 0), Vector3(WORLD_HALF_WIDTH * 2.0, 0.5, SEGMENT_LENGTH), _material(Color(0.30, 0.36, 0.19)))
+	var terrain_mesh := _add_box(root, "Terrain", Vector3(0, -0.62, 0), Vector3(WORLD_HALF_WIDTH * 2.0, 0.5, SEGMENT_LENGTH), _material(Color(0.30, 0.36, 0.19)), true)
 	var terrain_shader := ShaderMaterial.new()
 	terrain_shader.shader = TERRAIN_SHADER
 	terrain_shader.set_shader_parameter("base_color", Color(0.30, 0.36, 0.19))
@@ -121,7 +121,7 @@ func _create_segment(index: int) -> Node3D:
 	terrain_mesh.material_override = terrain_shader
 	_add_road(root, index)
 	_add_mountain_backdrop(root, index)
-	_add_lane_markings(root)
+	_add_lane_markings(root, index)
 	_add_rain_puddles(root, rng)
 
 	var zone := _zone_for(index)
@@ -278,22 +278,39 @@ func _zone_for(index: int) -> String:
 
 func _add_road(root: Node3D, index: int) -> void:
 	var surface: Dictionary = _surface_for(index)
+	var road_width := get_road_width_for(index)
 	if str(surface["name"]) == "Rough asphalt":
 		_add_rough_road_with_potholes(root, surface, index)
 	else:
 		var road_material := _road_surface_material(surface["color"])
 		road_materials.append(road_material)
-		_add_box(root, "Continuous %s carriageway" % surface["name"], Vector3(0, -0.20, 0), Vector3(ROAD_WIDTH, 0.30, SEGMENT_LENGTH + 0.08), road_material, true)
-	_add_surface_sensor(root, surface)
+		_add_box(root, "Continuous %s carriageway" % surface["name"], Vector3(0, -0.20, 0), Vector3(road_width, 0.30, SEGMENT_LENGTH + 0.08), road_material, true)
+	_add_surface_sensor(root, surface, road_width)
 	_add_surface_detail(root, surface, index)
 	if posmod(index, 9) == 4 or posmod(index, 13) == 7:
 		_add_speed_breaker(root, index)
-	_add_box(root, "Left shoulder", Vector3(-7.1, -0.30, 0), Vector3(2.2, 0.18, SEGMENT_LENGTH), _material(Color(0.34, 0.32, 0.25)), true)
-	_add_box(root, "Right shoulder", Vector3(7.1, -0.30, 0), Vector3(2.2, 0.18, SEGMENT_LENGTH), _material(Color(0.34, 0.32, 0.25)), true)
+	var shoulder_x := road_width * 0.5 + 1.1
+	_add_box(root, "Left shoulder", Vector3(-shoulder_x, -0.30, 0), Vector3(2.2, 0.18, SEGMENT_LENGTH), _material(Color(0.34, 0.32, 0.25)), true)
+	_add_box(root, "Right shoulder", Vector3(shoulder_x, -0.30, 0), Vector3(2.2, 0.18, SEGMENT_LENGTH), _material(Color(0.34, 0.32, 0.25)), true)
 	for side in [-1.0, 1.0]:
-		_add_box(root, "Road edge line", Vector3(side * 5.55, -0.035, 0), Vector3(0.13, 0.035, SEGMENT_LENGTH), _material(Color(0.92, 0.88, 0.72)))
+		_add_box(root, "Road edge line", Vector3(side * (road_width * 0.5 - 0.35), -0.035, 0), Vector3(0.13, 0.035, SEGMENT_LENGTH), _material(Color(0.92, 0.88, 0.72)))
 
-func _add_lane_markings(root: Node3D) -> void:
+static func get_road_width_for(index: int) -> float:
+	var cycle := posmod(index, 18)
+	if cycle == 4 or cycle == 5 or cycle == 6:
+		return 8.5
+	if cycle == 8 or cycle == 9 or cycle == 10:
+		return 7.5
+	if cycle == 11 or cycle == 12 or cycle == 13:
+		return 15.0
+	if cycle == 15:
+		return 9.0
+	return 12.0
+
+func _add_lane_markings(root: Node3D, index: int) -> void:
+	var road_width := get_road_width_for(index)
+	if road_width < 10.0:
+		return
 	for z in range(-54, 60, 14):
 		_add_box(root, "Broken centre line", Vector3(0, -0.035, float(z)), Vector3(0.14, 0.035, 5.5), _material(Color(0.92, 0.90, 0.78)))
 
@@ -850,7 +867,7 @@ func _surface_for(index: int) -> Dictionary:
 		return ROAD_SURFACES[1]
 	return ROAD_SURFACES[0]
 
-func _add_surface_sensor(root: Node3D, surface: Dictionary) -> void:
+func _add_surface_sensor(root: Node3D, surface: Dictionary, road_width: float = ROAD_WIDTH) -> void:
 	var area := Area3D.new()
 	area.name = "RoadSurfaceSensor"
 	area.position = Vector3(0.0, 0.55, 0.0)
@@ -859,7 +876,7 @@ func _add_surface_sensor(root: Node3D, surface: Dictionary) -> void:
 	area.monitoring = true
 	var shape_node := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
-	shape.size = Vector3(ROAD_WIDTH, 4.0, SEGMENT_LENGTH + 0.5)
+	shape.size = Vector3(road_width, 4.0, SEGMENT_LENGTH + 0.5)
 	shape_node.shape = shape
 	area.add_child(shape_node)
 	area.body_entered.connect(_on_surface_body_entered.bind(str(surface["name"]), float(surface["friction"]), float(surface["suspension"])))

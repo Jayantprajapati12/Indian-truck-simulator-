@@ -3,7 +3,8 @@
 This list preserves the six concrete deliverables the user identified on 2026-12-30. It is separate from the broader ten-workstream engineering register. A source change does not mark a deliverable complete unless its acceptance conditions are met.
 
 ## 1. Fifteen distinct high-detail truck models — IN PROGRESS / ASSET-BLOCKED
-- The catalogue contains more than fifteen gameplay profiles, but the current player truck still uses procedural meshes; verified distinct authored truck model assets integrated: 0 of 15.
+- Added deterministic profile-driven cab silhouette variation for the first fifteen catalogue entries; cab mesh resolution increased from 24 to 32 cross-section segments. This improves visible differentiation but remains procedural geometry.
+- Verified distinct authored high-detail truck model assets integrated: 0 of 15. Do not describe these procedural variants as production 3D models.
 - Added docs/TRUCK_MODEL_ASSET_INTEGRATION_PLAN.md with fifteen catalogue-to-model targets, per-asset metadata requirements and import/runtime acceptance gates.
 - Remaining: obtain fifteen distinct model assets with verified redistribution rights; import, optimize, and integrate them; verify wheel pivots, scale, collision proxies, materials and mobile LODs.
 - Do not count profile labels, paint colours or axle variants as fifteen production models.
@@ -12,8 +13,9 @@ This list preserves the six concrete deliverables the user identified on 2026-12
 - Truck paint shader supports an authored PBR set: albedo/base-colour, tangent-space normal and roughness textures, with independent UV tiling and normal strength.
 - Material loading is all-or-nothing: texture mode is enabled only when all three expected files exist and load successfully; otherwise procedural paint remains active.
 - Expected paths: assets/textures/truck/paint_albedo.png, paint_normal.png, and paint_roughness.png.
-- No authored texture image files have been integrated yet. Shader support and procedural micro-detail are not equivalent to delivered HD maps.
-- Remaining: author/source the three maps, confirm truck UV layout and tangent basis, set map resolution and import compression, integrate trailer/environment maps, and verify mobile memory/performance.
+- Added an initial 128×128 truck paint PBR set at the expected paths: albedo, tangent-space normal and roughness PNGs. These are starter maps, not HD production textures.
+- The shader/controller loader now activates the complete set only when all three files exist and load; otherwise it keeps procedural paint.
+- Remaining: author/source genuinely high-resolution maps, validate the normal map and truck UV/tangent basis, set import compression, create trailer/environment map sets, and verify mobile memory/performance.
 
 ## 3. Higher-detail roads, cities, villages and mountain environments — IN PROGRESS
 - Road grade alignment and several streamed-world details have source-level improvements.

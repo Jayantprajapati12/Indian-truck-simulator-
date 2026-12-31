@@ -408,7 +408,10 @@ func _build_truck_detail_meshes() -> void:
 		if wheel != null:
 			_add_wheel_hub(wheel, chrome, dark_metal)
 			_add_tyre_tread_blocks(wheel, rubber)
+			_add_tyre_sidewall_details(wheel, rubber, chrome)
 			var side := -1.0 if wheel.position.x < 0.0 else 1.0
+			if wheel.position.z > 0.0:
+				_add_visual_rear_dual_tyre(wheel, rubber, side)
 			_add_fender_arch(details, "WheelArch_%s" % wheel.name, side, wheel.position.z, dark_metal)
 
 func _build_cabin_interior() -> void:
@@ -570,19 +573,82 @@ func _add_wheel_hub(wheel: VehicleWheel3D, hub_material: Material, inset_materia
 		bolt.material_override = hub_material
 		wheel.add_child(bolt)
 
-func _add_tyre_tread_blocks(wheel: VehicleWheel3D, rubber_material: Material) -> void:
-	# Small tread bars are children of the wheel, so they rotate with suspension/wheel motion.
-	for tread_index in range(16):
-		var angle := float(tread_index) * TAU / 16.0
-		var tread := MeshInstance3D.new()
-		tread.name = "TyreTreadBlock_%d" % tread_index
-		var tread_mesh := BoxMesh.new()
-		tread_mesh.size = Vector3(0.075, 0.105, 0.16)
-		tread.mesh = tread_mesh
-		tread.position = Vector3(0.0, cos(angle) * 0.47, sin(angle) * 0.47)
-		tread.rotation.x = -angle
-		tread.material_override = rubber_material
-		wheel.add_child(tread)
+func _add_tyre_tread_blocks(wheel: VehicleWheel3D, rubber_material: Material, centre_x := 0.0, name_prefix := "TyreTread") -> void:
+	# Three staggered tread rows create a continuous heavy-duty radial pattern.
+	# All blocks remain children of the wheel and follow suspension/rotation.
+	for row_index in range(3):
+		var row_x := centre_x + (float(row_index) - 1.0) * 0.075
+		for tread_index in range(24):
+			var angle := (float(tread_index) + (0.5 if row_index % 2 == 1 else 0.0)) * TAU / 24.0
+			var tread := MeshInstance3D.new()
+			tread.name = "%s_%d_%d" % [name_prefix, row_index, tread_index]
+			var tread_mesh := BoxMesh.new()
+			tread_mesh.size = Vector3(0.068, 0.105, 0.105)
+			tread.mesh = tread_mesh
+			tread.position = Vector3(row_x, cos(angle) * 0.472, sin(angle) * 0.472)
+			tread.rotation.x = -angle
+			tread.material_override = rubber_material
+			wheel.add_child(tread)
+
+func _add_tyre_sidewall_details(wheel: VehicleWheel3D, rubber_material: Material, rim_material: Material) -> void:
+	# Raised bead rings and a recessed rim face give the tyre a readable side profile.
+	for side in [-1.0, 1.0]:
+		var bead := MeshInstance3D.new()
+		bead.name = "TyreBeadRing_%s" % str(side)
+		var bead_mesh := TorusMesh.new()
+		bead_mesh.inner_radius = 0.365
+		bead_mesh.outer_radius = 0.382
+		bead_mesh.rings = 8
+		bead_mesh.ring_segments = 32
+		bead.mesh = bead_mesh
+		bead.rotation.y = PI * 0.5
+		bead.position.x = side * 0.153
+		bead.material_override = rubber_material
+		wheel.add_child(bead)
+		var rim_lip := MeshInstance3D.new()
+		rim_lip.name = "RimOuterLip_%s" % str(side)
+		var rim_mesh := TorusMesh.new()
+		rim_mesh.inner_radius = 0.285
+		rim_mesh.outer_radius = 0.305
+		trim_mesh.rings = 8
+		trim_mesh.ring_segments = 32
+		rim_lip.mesh = rim_mesh
+		rim_lip.rotation.y = PI * 0.5
+		rim_lip.position.x = side * 0.166
+		trim_lip.material_override = rim_material
+		wheel.add_child(trim_lip)
+		for vent_index in range(8):
+			var angle := float(vent_index) * TAU / 8.0
+			var vent := MeshInstance3D.new()
+			vent.name = "RimVent_%s_%d" % [str(side), vent_index]
+			var vent_mesh := CylinderMesh.new()
+			vent_mesh.top_radius = 0.027
+			vent_mesh.bottom_radius = 0.027
+			vent_mesh.height = 0.012
+			vent_mesh.radial_segments = 8
+			vent.mesh = vent_mesh
+			vent.rotation.z = PI * 0.5
+			vent.position = Vector3(side * 0.169, cos(angle) * 0.245, sin(angle) * 0.245)
+			vent.material_override = rubber_material
+			wheel.add_child(vent)
+
+func _add_visual_rear_dual_tyre(wheel: VehicleWheel3D, rubber_material: Material, side: float) -> void:
+	# Rear heavy-truck axles use a second visual tyre on each side.
+	# Physics remains on the existing VehicleWheel3D contact patch.
+	var tyre := MeshInstance3D.new()
+	tyre.name = "OuterDualTyre"
+	var tyre_mesh := CylinderMesh.new()
+	tyre_mesh.top_radius = 0.465
+	tyre_mesh.bottom_radius = 0.465
+	tyre_mesh.height = 0.18
+	tyre_mesh.radial_segments = 48
+	tyre_mesh.rings = 4
+	tyre.mesh = tyre_mesh
+	tyre.rotation.z = PI * 0.5
+	tyre.position.x = side * 0.34
+	tyre.material_override = rubber_material
+	wheel.add_child(tyre)
+	_add_tyre_tread_blocks(wheel, rubber_material, side * 0.34, "OuterDualTread")
 
 func _add_visual_box(parent: Node3D, node_name: String, at: Vector3, dimensions: Vector3, material: Material, angle := Vector3.ZERO) -> MeshInstance3D:
 	var instance := MeshInstance3D.new()
@@ -1060,6 +1126,8 @@ func _apply_truck_visual_profile(profile: Dictionary) -> void:
 				var rubber_material := _visual_material(Color(0.035, 0.038, 0.04), 0.96, 0.0)
 				_add_wheel_hub(wheel, hub_material, inset_material)
 				_add_tyre_tread_blocks(wheel, rubber_material)
+				_add_tyre_sidewall_details(wheel, rubber_material, hub_material)
+				_add_visual_rear_dual_tyre(wheel, rubber_material, side)
 			_extra_axles.append(wheel)
 			_wheel_nodes.append(wheel)
 	var hue := float(absi(str(profile.get("name", "Truck")).hash()) % 1000) / 1000.0

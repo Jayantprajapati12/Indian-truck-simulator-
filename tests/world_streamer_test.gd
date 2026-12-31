@@ -3,6 +3,15 @@ extends SceneTree
 func _initialize() -> void:
 	var world_script = load("res://scripts/world_streamer.gd")
 	assert(world_script != null, "World streamer script must load")
+	var cross_options: Array = world_script.get_junction_route_options(1)
+	assert(cross_options.has("STRAIGHT") and cross_options.has("LEFT") and cross_options.has("RIGHT"), "Crossroads must expose straight and both side choices")
+	var graph: Dictionary = world_script.build_route_graph(0, 18, 0)
+	var graph_nodes: Dictionary = graph.get("nodes", {})
+	var graph_edges: Array = graph.get("edges", [])
+	assert(graph_nodes.has("main_0") and graph_nodes.has("main_18"), "Route graph must include requested main corridor endpoints")
+	assert(graph_edges.any(func(edge: Dictionary) -> bool: return str(edge.get("from", "")) == "main_1" and str(edge.get("choice", "")) in ["LEFT", "RIGHT"]), "Generated crossroads must expose a side branch edge")
+	assert(graph_edges.any(func(edge: Dictionary) -> bool: return str(edge.get("choice", "")) == "REJOIN"), "Prototype side branches must rejoin the streamed corridor graph")
+
 	var world = world_script.new()
 	root.add_child(world)
 	await process_frame

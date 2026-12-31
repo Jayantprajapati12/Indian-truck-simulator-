@@ -2059,19 +2059,33 @@ func _update_garage_info() -> void:
 	if is_instance_valid(garage_info):
 		garage_info.text = "CASH ₹%d\n%s\nClass %s • Freight ₹%d/km\nCapacity %.1f t • Engine %.0f kW\n%s" % [Career.balance, truck.get_maintenance_report(), str(Career.get_selected_truck_profile().get("category", "D")), int(Career.CATEGORY_RATE_PER_KM.get(str(Career.get_selected_truck_profile().get("category", "D")), 0)), Career.get_selected_capacity_kg() / 1000.0, truck.engine_power_kw, Career.get_driver_dispatch_text()]
 
+func _require_workshop_for_service() -> bool:
+	if _is_near_workshop():
+		return true
+	if is_instance_valid(dialogue_label):
+		dialogue_label.text = "सर्विस/अपग्रेड के लिए ट्रक को वर्कशॉप के पास रोकें।"
+	garage_panel.visible = false
+	return false
+
 func _service_oil() -> void:
+	if not _require_workshop_for_service():
+		return
 	if Career.pay_maintenance(5000):
 		truck.change_engine_oil()
 	_update_garage_info()
 	_save_driving_state()
 
 func _service_brakes() -> void:
+	if not _require_workshop_for_service():
+		return
 	if Career.pay_maintenance(7500):
 		truck.service_brakes()
 	_update_garage_info()
 	_save_driving_state()
 
 func _repair_punctures() -> void:
+	if not _require_workshop_for_service():
+		return
 	var count := truck.punctured_wheels.size()
 	if count > 0 and Career.pay_maintenance(count * 2500):
 		truck.repair_punctures()
@@ -2079,12 +2093,16 @@ func _repair_punctures() -> void:
 	_save_driving_state()
 
 func _service_tires() -> void:
+	if not _require_workshop_for_service():
+		return
 	if Career.pay_maintenance(18000):
 		truck.replace_tires()
 	_update_garage_info()
 	_save_driving_state()
 
 func _service_engine() -> void:
+	if not _require_workshop_for_service():
+		return
 	if Career.pay_maintenance(25000):
 		truck.engine_wear = maxf(0.0, truck.engine_wear - 55.0)
 		truck.oil_condition = maxf(truck.oil_condition, 85.0)
@@ -2093,24 +2111,32 @@ func _service_engine() -> void:
 	_save_driving_state()
 
 func _service_transmission() -> void:
+	if not _require_workshop_for_service():
+		return
 	if Career.pay_maintenance(12000):
 		truck.service_transmission()
 	_update_garage_info()
 	_save_driving_state()
 
 func _service_suspension() -> void:
+	if not _require_workshop_for_service():
+		return
 	if Career.pay_maintenance(14000):
 		truck.service_suspension()
 	_update_garage_info()
 	_save_driving_state()
 
 func _install_premium_tires() -> void:
+	if not _require_workshop_for_service():
+		return
 	if Career.install_accessory("premium_tires", 32000):
 		truck.fit_premium_tires()
 	_update_garage_info()
 	_save_driving_state()
 
 func _install_leds() -> void:
+	if not _require_workshop_for_service():
+		return
 	if Career.install_accessory("led_headlights", 12000):
 		for lamp in headlight_nodes:
 			lamp.light_energy = 5.0

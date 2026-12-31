@@ -2803,29 +2803,16 @@ static func next_camera_mode(current_mode: int) -> int:
 	return (current_mode + 1) % 3
 
 func _get_next_road_instruction() -> String:
-	# Read the same seeded profile rules used by the streamed world so the HUD
-	# never announces a junction on a segment that has no generated junction.
 	if not is_instance_valid(truck) or not is_instance_valid(world_streamer):
 		return "ROAD: awaiting vehicle position"
 	var travelled_m := maxf(0.0, -truck.global_position.z)
-	var current_segment := int(floor(travelled_m / IndianWorldStreamer.SEGMENT_LENGTH))
+	var remaining_m := 1440.0
+	if not Career.active_trip.is_empty():
+		var route_total := maxf(0.0, float(Career.active_trip.get("distance_km", 0.0)))
+		var route_progress := maxf(0.0, float(Career.active_trip.get("progress_km", 0.0)))
+		remaining_m = maxf(0.0, route_total - route_progress) * 1000.0
 	var route_offset := int(world_streamer.get("_route_profile_offset"))
-	for look_ahead in range(0, 13):
-		var segment_index := current_segment + look_ahead
-		var profile_index := IndianWorldStreamer.get_route_profile_index(segment_index, route_offset)
-		var junction_kind := IndianWorldStreamer.get_junction_kind(profile_index)
-		if junction_kind == "NONE":
-			continue
-		var junction_distance := float(segment_index) * IndianWorldStreamer.SEGMENT_LENGTH + IndianWorldStreamer.SEGMENT_LENGTH * 0.5 - travelled_m
-		if junction_distance < -2.0:
-			continue
-		var options := IndianWorldStreamer.get_junction_route_options(profile_index)
-		var option_text := " / ".join(PackedStringArray(options))
-		if junction_kind == "CROSSROAD":
-			return "ROAD: CROSSROAD IN %.0f m — %s" % [maxf(0.0, junction_distance), option_text]
-		return "ROAD: T-JUNCTION IN %.0f m — %s" % [maxf(0.0, junction_distance), option_text]
-	return "ROAD: CONTINUE — NO JUNCTION IN NEXT 1.5 KM"
-
+	return IndianWorldStreamer.get_next_junction_guidance(travelled_m, route_offset, remaining_m)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_FOCUS_OUT:

@@ -11,6 +11,7 @@ class_name TrafficVehicle
 @export var lane_return_rate := 1.4
 
 var current_speed_mps := 0.0
+var weather_speed_factor := 1.0
 var braking_for_traffic := false
 var _base_lane_x := 0.0
 var _avoidance_offset := 0.0
@@ -127,7 +128,7 @@ func _build_traffic_lighting() -> void:
 		traffic_rear_lamps.append(material)
 
 func _physics_process(delta: float) -> void:
-	var desired_speed := maxf(0.0, speed_kmh / 3.6)
+	var desired_speed := maxf(0.0, speed_kmh / 3.6) * clampf(weather_speed_factor, 0.55, 1.0)
 	_horn_yield_timer = maxf(0.0, _horn_yield_timer - delta)
 	if _horn_yield_timer <= 0.0:
 		_horn_yield_requested = false
@@ -285,6 +286,14 @@ static func create_collision_shape(body_size: Vector3, body_height: float) -> Co
 	collision.shape = shape
 	collision.position = Vector3(0.0, body_height, 0.0)
 	return collision
+
+static func calculate_visibility_speed_factor(fog_density: float) -> float:
+	var safe_fog := sanitize_traffic_value(fog_density, 0.0018, 0.0018, 0.010)
+	var fog_progress := clampf((safe_fog - 0.0018) / 0.0082, 0.0, 1.0)
+	return clampf(1.0 - fog_progress * 0.38, 0.62, 1.0)
+
+func set_weather_fog_density(fog_density: float) -> void:
+	weather_speed_factor = calculate_visibility_speed_factor(fog_density)
 
 static func calculate_following_gap(speed_mps: float) -> float:
 	var safe_speed := sanitize_traffic_value(speed_mps, 0.0, 0.0, 45.0)

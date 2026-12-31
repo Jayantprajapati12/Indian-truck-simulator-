@@ -88,9 +88,18 @@ func _initialize() -> void:
 	var graded_road := road_segment.get_node("Continuous Asphalt carriageway") as MeshInstance3D
 	var graded_collision := road_segment.get_node("Continuous Asphalt carriagewayCollision") as StaticBody3D
 	var graded_sensor := road_segment.get_node("RoadSurfaceSensor") as Area3D
+	world._apply_segment_grade(road_segment, 0, world_script.get_road_width_for(0))
 	assert(is_equal_approx(graded_road.rotation.x, deg_to_rad(7.0)), "Steep road visual must use its grade angle")
 	assert(is_equal_approx(graded_collision.rotation.x, graded_road.rotation.x), "Road collision must follow the visible slope")
 	assert(is_equal_approx(graded_sensor.rotation.x, graded_road.rotation.x), "Road grip sensor must follow the slope")
+	var graded_left_shoulder := road_segment.get_node("Left shoulder") as MeshInstance3D
+	var graded_left_shoulder_collision := road_segment.get_node("Left shoulderCollision") as StaticBody3D
+	assert(is_equal_approx(graded_left_shoulder.rotation.x, graded_road.rotation.x), "Road shoulder visual must follow the road grade")
+	assert(is_equal_approx(graded_left_shoulder_collision.rotation.x, graded_road.rotation.x), "Road shoulder collision must follow the road grade")
+	assert(world_script.is_grade_aligned_road_node("Broken centre line"), "Lane markings must be included in road-grade alignment")
+	assert(not world_script.is_grade_aligned_road_node("Village house walls"), "Buildings must not be tilted with the road deck")
+	var transformed_marking := world_script.apply_grade_transform(Vector3(0.0, 0.0, -50.0), Basis.IDENTITY, Vector2(7.0, 0.0))
+	assert(transformed_marking.origin.y > 0.0, "Road details away from the segment centre must follow the longitudinal grade")
 
 	var narrow_breaker_segment := Node3D.new()
 	world.add_child(narrow_breaker_segment)

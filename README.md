@@ -88,3 +88,8 @@ No new Godot validation, regression-test execution, Android export, APK build or
 - Mud accumulated on the truck persists as tyre contamination and progressively reduces available tyre grip until rain/clean-road exposure removes it.
 - Wheel passes on dirt and mud now leave shallow cross-section rut meshes, creating a visible deformable-ground approximation. The rut marks are visual only and do not deform collision terrain.
 - Full fluid simulation, wheel-by-wheel mud displacement, runtime terrain collision deformation, authored high-detail GLB assets and image-based PBR texture maps remain outstanding; current effects are not a full fluid/deformable-terrain solver.
+
+
+## Trailer suspension update
+- The four-point raycast suspension now includes static sprung-load support at rest, bump-compression resistance and damping, applies force along the trailer chassis-up axis, and rejects steep side contacts.
+- This remains a simplified raycast model. Per-wheel tyre contact, brake balance and suspension rates still need runtime calibration on the target Android device.

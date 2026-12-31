@@ -20,6 +20,12 @@ func _initialize() -> void:
 	assert(not save._is_supported_save_version(save.SAVE_VERSION + 1), "Future save versions must be rejected")
 	assert(not save._is_supported_save_version(0), "Invalid save versions must be rejected")
 	assert(not save._is_supported_save_version("3"), "Non-integer save versions must be rejected")
+	assert(save._safe_integer(25, 7, 0, 100) == 25, "Valid integer values must be preserved")
+	assert(save._safe_integer("25", 7, 0, 100) == 7, "String values must not be coerced into integers")
+	assert(save._safe_integer(250, 7, 0, 100) == 100, "Integer values must be clamped")
+	assert(save._safe_boolean(true, false), "Valid boolean values must be preserved")
+	assert(not save._safe_boolean("true", false), "String values must not be coerced into booleans")
+	assert(save._safe_boolean(1, true), "Malformed boolean values must use their fallback")
 
 	var save_config := ConfigFile.new()
 	save_config.set_value("meta", "save_version", save.SAVE_VERSION + 1)

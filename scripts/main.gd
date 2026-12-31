@@ -28,6 +28,8 @@ var job_button: Button
 var job_board_panel: PanelContainer
 var job_board_list: VBoxContainer
 var trailer: CargoTrailer
+var trailer_hitch: PinJoint3D
+var trailer_attached := false
 var truck_audio: TruckAudio
 var last_audio_gear := 1
 var world_streamer: IndianWorldStreamer
@@ -741,17 +743,60 @@ func _update_weather_transition(delta: float) -> void:
 
 func _spawn_trailer() -> void:
 	trailer = TRAILER_SCENE.instantiate() as CargoTrailer
-	trailer.position = truck.position + Vector3(0, 0.8, 7.0)
+	trailer.position = truck.position + Vector3(0.0, 0.8, 7.0)
 	add_child(trailer)
-	var hitch := PinJoint3D.new()
-	hitch.name = "TrailerHitch"
-	add_child(hitch)
-	hitch.global_position = truck.global_position + Vector3(0, 1.0, 2.5)
-	hitch.node_a = truck.get_path()
-	hitch.node_b = trailer.get_path()
 	var saved_load := float(Career.active_trip.get("weight_kg", 0.0)) if not Career.active_trip.is_empty() else 0.0
 	trailer.load_cargo(saved_load)
+	truck.set_towed_mass(0.0)
+	# A new free-roam session starts with a physically separate empty trailer.
+	# A saved active delivery restores its coupled trailer automatically.
+	if not Career.active_trip.is_empty():
+		_attach_trailer(true)
+
+func _attach_trailer(automatic: bool = false) -> bool:
+	if not is_instance_valid(truck) or not is_instance_valid(trailer) or trailer_attached:
+		return false
+	if absf(truck.current_speed_kmh) > 1.0:
+		if not automatic:
+			dialogue_label.text = "ट्रेलर जोड़ने से पहले ट्रक पूरी तरह रोकें।"
+		return false
+	if truck.global_position.distance_to(trailer.global_position) > 6.5:
+		if not automatic:
+			dialogue_label.text = "ट्रेलर के कपलिंग पॉइंट के पास ट्रक पीछे लेकर आएँ।"
+		return false
+	trailer_hitch = PinJoint3D.new()
+	trailer_hitch.name = "TrailerHitch"
+	add_child(trailer_hitch)
+	trailer_hitch.global_position = truck.global_position + truck.global_transform.basis * Vector3(0.0, 1.0, 2.5)
+	trailer_hitch.node_a = truck.get_path()
+	trailer_hitch.node_b = trailer.get_path()
+	trailer_attached = true
 	truck.set_towed_mass(trailer.mass)
+	if not automatic:
+		dialogue_label.text = "ट्रेलर लॉक हो गया। कपलिंग जाँच पूरी।"
+	return true
+
+func _detach_trailer() -> bool:
+	if not trailer_attached or not is_instance_valid(trailer_hitch) or absf(truck.current_speed_kmh) > 1.0:
+		return false
+	trailer_hitch.queue_free()
+	trailer_hitch = null
+	trailer_attached = false
+	truck.set_towed_mass(0.0)
+	dialogue_label.text = "ट्रेलर सुरक्षित रूप से अलग किया गया।"
+	return true
+
+func _try_trailer_coupling() -> bool:
+	if not is_instance_valid(trailer):
+		return false
+	if trailer_attached:
+		if absf(truck.current_speed_kmh) > 1.0:
+			dialogue_label.text = "ट्रेलर अलग करने से पहले ट्रक रोकें।"
+			return true
+		_detach_trailer()
+		return true
+	_attach_trailer(false)
+	return true
 
 
 func _build_exhaust_effect() -> void:
@@ -1707,6 +1752,9 @@ func _show_job_board() -> void:
 	job_board_panel.visible = true
 
 func _accept_selected_job(job_id: String) -> void:
+	if not trailer_attached:
+		dialogue_label.text = "डिलीवरी लेने से पहले खाली ट्रेलर जोड़ें। ट्रक रोककर E दबाएँ।"
+		return
 	if not Career.accept_job(job_id):
 		dialogue_label.text = "यह contract अब उपलब्ध नहीं है।"
 		_show_job_board()
@@ -2308,7 +2356,8 @@ func _process(delta: float) -> void:
 		if Input.is_action_just_pressed("brake") and absf(truck.current_speed_kmh) > 8.0:
 			truck_audio.play_air_brake()
 		if Input.is_action_just_pressed("interact"):
-			_try_dhaba_meal()
+			if not _try_trailer_coupling():
+				_try_dhaba_meal()
 		if Input.is_action_just_pressed("refuel"):
 			_try_refuel()
 		if Input.is_action_just_pressed("engine_toggle"):

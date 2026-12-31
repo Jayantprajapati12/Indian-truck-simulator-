@@ -2998,7 +2998,7 @@ func _spawn_local_guide() -> void:
 	var marker := Label3D.new()
 	marker.text = "गाँव वाला"
 	marker.position.y = 2.45
-	marker.font_size = 28
+	marker.font_size = UI_THEME.FONT_WORLD_MARKER
 	local_guide.add_child(marker)
 	add_child(local_guide)
 

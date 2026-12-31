@@ -220,7 +220,8 @@ func _trailer_material(color: Color, roughness: float, metallic: float) -> Stand
 
 func _update_independent_axle_suspension() -> void:
 	var space := get_world_3d().direct_space_state
-	for anchor in wheel_anchors:
+	for axle_index in range(wheel_anchors.size()):
+		var anchor: Vector3 = wheel_anchors[axle_index]
 		var world_anchor := global_transform * anchor
 		var ray_start := world_anchor + Vector3.UP * 0.12
 		var ray_end := world_anchor - Vector3.UP * (suspension_rest_length + suspension_travel)
@@ -229,6 +230,8 @@ func _update_independent_axle_suspension() -> void:
 		query.collision_mask = 1
 		var hit := space.intersect_ray(query)
 		if hit.is_empty():
+			if axle_index < wheel_visuals.size():
+				wheel_visuals[axle_index].position.y = anchor.y - 0.04
 			continue
 		var hit_position: Vector3 = hit.position
 		var current_length := ray_start.distance_to(hit_position) - 0.12
@@ -238,6 +241,9 @@ func _update_independent_axle_suspension() -> void:
 		var spring_force := compression * suspension_stiffness
 		var force_y := clampf(spring_force + damping_force, 0.0, 95000.0)
 		apply_force(Vector3.UP * force_y, world_anchor - global_position)
+		# Keep the visible axle wheels in sync with each independent spring.
+		if axle_index < wheel_visuals.size():
+			wheel_visuals[axle_index].position.y = anchor.y - 0.04 + compression
 
 func _build_cargo_straps() -> void:
 	for strap_index in range(2):

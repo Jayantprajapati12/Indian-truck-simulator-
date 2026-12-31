@@ -77,3 +77,9 @@ This audit consolidates requirements recoverable from project conversations and 
 - `scripts/main.gd`: rain, snow and near-field fog emitters now stop when their transition has fully faded, while remaining active during fade-out. This avoids continuously running weather particle emitters when the selected/current weather has no corresponding effect.
 - Dust emission now excludes `Wet mud`; wet-mud splash is selected through a dedicated surface predicate so muddy spray is not mixed with dry dust.
 - Validation status: source changes committed; no tests, build, CI or device validation were run.
+
+
+### Surface-dependent mud pickup
+- `scripts/main.gd`: mud accumulation now uses separate pickup rates for wet mud, dry dirt/farm tracks, loose gravel and flooded/river surfaces. Speed and delta inputs are finite-checked and bounded; rain washes accumulated mud away on non-dirty surfaces.
+- `tests/weather_horn_test.gd`: added regression assertions for relative pickup rates, rain wash-off and invalid numeric inputs.
+- Validation status: assertions were added but not executed; no build, CI or device validation was run.

@@ -467,6 +467,12 @@ func _physics_process(delta: float) -> void:
 		_update_manual_rpm(absf(signed_speed))
 	engine_force = 0.0
 	brake = 0.0
+	# Diesel engine braking: lower gears provide stronger retarding force when the throttle is released.
+	if engine_running and throttle <= 0.01 and absf(signed_speed) > 1.0 and not reverse_selected:
+		var engine_brake_ratio := gear_ratios[current_gear - 1] * final_drive_ratio
+		var engine_brake_force := minf(peak_torque_nm * 0.16 * engine_brake_ratio * drivetrain_efficiency / wheel_radius_m, mass * 1.0)
+		var travel_direction := -global_transform.basis.z * signf(signed_speed)
+		apply_central_force(-travel_direction * engine_brake_force)
 
 	_update_puncture_risk(delta, absf(signed_speed))
 	if brake_input > 0.0:

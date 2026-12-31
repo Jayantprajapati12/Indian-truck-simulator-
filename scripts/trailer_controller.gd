@@ -8,8 +8,8 @@ class_name CargoTrailer
 @export var cargo_shift_strength := 0.000018
 @export var roll_stability := 3.8
 @export var yaw_damping := 1.6
-@export var suspension_stiffness := 52000.0
-@export var suspension_damping := 7800.0
+@export var suspension_stiffness := 520000.0
+@export var suspension_damping := 68000.0
 @export var suspension_rest_length := 0.48
 @export var suspension_travel := 0.28
 
@@ -35,8 +35,8 @@ func _ready() -> void:
 	cargo_shift_strength = sanitize_trailer_value(cargo_shift_strength, 0.000018, 0.0, 0.001)
 	roll_stability = sanitize_trailer_value(roll_stability, 3.8, 0.0, 20.0)
 	yaw_damping = sanitize_trailer_value(yaw_damping, 1.6, 0.0, 20.0)
-	suspension_stiffness = sanitize_trailer_value(suspension_stiffness, 52000.0, 1000.0, 200000.0)
-	suspension_damping = sanitize_trailer_value(suspension_damping, 7800.0, 100.0, 50000.0)
+	suspension_stiffness = sanitize_trailer_value(suspension_stiffness, 520000.0, 10000.0, 1500000.0)
+	suspension_damping = sanitize_trailer_value(suspension_damping, 68000.0, 1000.0, 250000.0)
 	suspension_rest_length = sanitize_trailer_value(suspension_rest_length, 0.48, 0.1, 1.5)
 	suspension_travel = sanitize_trailer_value(suspension_travel, 0.28, 0.05, 0.8)
 	mass = empty_mass_kg + cargo_mass_kg
@@ -237,9 +237,15 @@ func _update_independent_axle_suspension() -> void:
 		var current_length := ray_start.distance_to(hit_position) - 0.12
 		var compression := clampf(suspension_rest_length - current_length, 0.0, suspension_travel)
 		var point_velocity := linear_velocity + angular_velocity.cross(hit_position - global_position)
-		var damping_force := -point_velocity.dot(Vector3.UP) * suspension_damping
-		var spring_force := compression * suspension_stiffness
-		var force_y := clampf(spring_force + damping_force, 0.0, 95000.0)
+		var vertical_velocity := point_velocity.dot(Vector3.UP)
+		var sprung_mass_per_wheel := mass / maxf(float(wheel_anchors.size()), 1.0)
+		var force_y := calculate_axle_suspension_force(
+			sprung_mass_per_wheel,
+			suspension_stiffness,
+			suspension_damping,
+			compression,
+			vertical_velocity
+		)
 		apply_force(Vector3.UP * force_y, world_anchor - global_position)
 		# Keep the visible axle wheels in sync with each independent spring.
 		if axle_index < wheel_visuals.size():
@@ -279,6 +285,16 @@ func _update_cargo_visual() -> void:
 		strap.visible = cargo_mass_kg > 0.0
 		strap.position.y = strap_height
 
+
+static func calculate_axle_suspension_force(sprung_mass_kg: float, spring_rate_n_m: float, damping_n_s_m: float, compression_m: float, vertical_velocity_m_s: float) -> float:
+	var safe_mass := maxf(sprung_mass_kg, 0.0) if is_finite(sprung_mass_kg) else 0.0
+	var safe_rate := maxf(spring_rate_n_m, 0.0) if is_finite(spring_rate_n_m) else 0.0
+	var safe_damping := maxf(damping_n_s_m, 0.0) if is_finite(damping_n_s_m) else 0.0
+	var safe_compression := maxf(compression_m, 0.0) if is_finite(compression_m) else 0.0
+	var safe_velocity := vertical_velocity_m_s if is_finite(vertical_velocity_m_s) else 0.0
+	var static_wheel_load := safe_mass * 9.81
+	var damping_force := -safe_velocity * safe_damping
+	return clampf(safe_compression * safe_rate + damping_force, 0.0, static_wheel_load * 2.5)
 
 static func sanitize_trailer_value(value: float, fallback: float, minimum: float, maximum: float) -> float:
 	if not is_finite(value):

@@ -1330,6 +1330,10 @@ func _check_rollover(delta: float) -> void:
 func _recover_truck_with_crane() -> void:
 	if recovery_in_progress or rollover_elapsed < 1.0:
 		return
+	const RECOVERY_FEE := 5000
+	if Career.balance < RECOVERY_FEE:
+		dialogue_label.text = "क्रेन रिकवरी के लिए ₹5,000 चाहिए। पहले कमाई करें या सर्विस शुल्क जुटाएँ।"
+		return
 	recovery_in_progress = true
 	truck.controls_enabled = false
 	truck.freeze = true
@@ -1391,7 +1395,7 @@ func _recover_truck_with_crane() -> void:
 	truck.freeze = false
 	truck.controls_enabled = true
 	truck.sleeping = false
-	Career.balance = maxi(0, Career.balance - 5000)
+	Career.balance -= RECOVERY_FEE
 	Career.save_career()
 	GameSave.resume_position = truck.global_position
 	GameSave.resume_rotation = truck.global_rotation

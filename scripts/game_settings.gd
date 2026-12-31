@@ -3,16 +3,20 @@ extends Node
 const SETTINGS_PATH := "user://indian_truck_settings.cfg"
 var graphics_quality := "HIGH"
 var target_fps := 60
+var master_volume := 0.8
 
 func _ready() -> void:
 	var config := ConfigFile.new()
 	if config.load(SETTINGS_PATH) == OK:
 		graphics_quality = str(config.get_value("graphics", "quality", graphics_quality)).strip_edges().to_upper()
 		target_fps = int(config.get_value("performance", "target_fps", target_fps))
+		master_volume = float(config.get_value("audio", "master_volume", master_volume))
 	if graphics_quality not in ["LOW", "MEDIUM", "HIGH", "ULTRA"]:
 		graphics_quality = "HIGH"
 	if target_fps not in [30, 60]:
 		target_fps = 60
+	master_volume = clampf(master_volume, 0.0, 1.0)
+	_apply_master_volume()
 	Engine.max_fps = target_fps
 
 func set_graphics_quality(value: String) -> void:
@@ -28,6 +32,19 @@ func set_target_fps(value: int) -> void:
 	target_fps = value
 	Engine.max_fps = target_fps
 	_save()
+
+func set_master_volume(value: float) -> void:
+	if not is_finite(value):
+		return
+	master_volume = clampf(value, 0.0, 1.0)
+	_apply_master_volume()
+	_save()
+
+func _apply_master_volume() -> void:
+	var master_bus := AudioServer.get_bus_index("Master")
+	if master_bus >= 0:
+		AudioServer.set_bus_volume_db(master_bus, linear_to_db(maxf(master_volume, 0.001)))
+		AudioServer.set_bus_mute(master_bus, master_volume <= 0.001)
 
 func quality_int(low_value: int, medium_value: int, high_value: int, ultra_value: int) -> int:
 	match graphics_quality:
@@ -92,4 +109,5 @@ func _save() -> void:
 	var config := ConfigFile.new()
 	config.set_value("graphics", "quality", graphics_quality)
 	config.set_value("performance", "target_fps", target_fps)
+	config.set_value("audio", "master_volume", master_volume)
 	config.save(SETTINGS_PATH)

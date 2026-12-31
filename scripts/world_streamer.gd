@@ -311,6 +311,7 @@ func _create_segment(index: int) -> Node3D:
 		_add_rock_tunnel(root, profile_index)
 	_add_mountain_backdrop(root, profile_index)
 	_add_lane_markings(root, profile_index)
+	_add_roadside_safety_details(root, profile_index)
 	_apply_segment_grade(root, profile_index, get_road_width_for(profile_index))
 	_add_mp_region_sign(root, profile_index)
 	_add_rain_puddles(root, rng)
@@ -629,6 +630,23 @@ func _add_road(root: Node3D, index: int) -> void:
 	for side in [-1.0, 1.0]:
 		_add_box(root, "Road edge line", Vector3(side * (road_width * 0.5 - 0.35), -0.035, 0), Vector3(0.13, 0.035, SEGMENT_LENGTH), _material(Color(0.92, 0.88, 0.72)))
 
+func _add_roadside_safety_details(root: Node3D, index: int) -> void:
+	var grade := get_segment_grade_degrees(index)
+	if absf(grade.x) < 5.0 and absf(grade.y) < 4.0:
+		return
+	var road_width := get_road_width_for(index)
+	var rail_material := _material(Color(0.68, 0.70, 0.67))
+	var reflector_material := _material(Color(0.92, 0.78, 0.28))
+	for side in [-1.0, 1.0]:
+		var rail_x := side * (road_width * 0.5 + 1.45)
+		_add_box(root, "Ghat roadside guardrail", Vector3(rail_x, 0.72, 0.0), Vector3(0.16, 0.18, 82.0), rail_material)
+		for post_index in range(9):
+			var z := -48.0 + float(post_index) * 12.0
+			_add_box(root, "Ghat guardrail support", Vector3(rail_x, 0.38, z), Vector3(0.12, 0.72, 0.16), rail_material)
+			var reflector := _add_box(root, "Ghat road reflector", Vector3(rail_x - side * 0.10, 0.88, z), Vector3(0.06, 0.16, 0.22), reflector_material)
+			reflector.add_to_group("night_lights")
+			reflector.visible = night_mode
+
 static func get_road_width_for(index: int) -> float:
 	var cycle := posmod(index, 18)
 	if cycle == 4 or cycle == 5 or cycle == 6:
@@ -834,6 +852,24 @@ func _add_village(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
 	_add_parked_car(root, Vector3(22.0, 0.0, 34.0), rng, Color(0.68, 0.22, 0.12))
 	_add_parked_car(root, Vector3(-25.0, 0.0, -18.0), rng, Color(0.16, 0.34, 0.58))
 	_add_village_road_network(root, index)
+	_add_village_public_details(root, index)
+
+func _add_village_public_details(root: Node3D, index: int) -> void:
+	var side := -1.0 if posmod(index, 2) == 0 else 1.0
+	for pump_index in range(2):
+		var z := 8.0 + float(pump_index) * 24.0
+		var x := side * (15.0 + float(pump_index) * 4.0)
+		_add_box(root, "Village hand pump plinth", Vector3(x, 0.16, z), Vector3(1.25, 0.32, 1.15), _material(Color(0.47, 0.43, 0.34)))
+		_add_cylinder(root, "Village hand pump column", Vector3(x, 1.0, z), 0.09, 1.65, _material(Color(0.22, 0.28, 0.29)))
+		_add_box(root, "Village hand pump handle", Vector3(x - side * 0.28, 1.72, z), Vector3(0.72, 0.09, 0.12), _material(Color(0.25, 0.29, 0.30)))
+		_add_cylinder(root, "Village hand pump spout", Vector3(x + side * 0.22, 1.30, z - 0.18), 0.055, 0.48, _material(Color(0.27, 0.32, 0.33)))
+		_add_box(root, "Village water trough", Vector3(x + side * 1.15, 0.30, z + 0.45), Vector3(1.8, 0.48, 1.0), _material(Color(0.40, 0.43, 0.41)))
+	_add_box(root, "Village bus stop bench seat", Vector3(-10.0, 0.72, 28.0), Vector3(2.8, 0.14, 0.62), _material(Color(0.35, 0.23, 0.14)))
+	for leg_x in [-1.1, 1.1]:
+		_add_box(root, "Village bus stop bench leg", Vector3(-10.0 + leg_x, 0.36, 28.0), Vector3(0.12, 0.72, 0.12), _material(Color(0.20, 0.21, 0.21)))
+	_add_box(root, "Village roadside drain", Vector3(side * 11.0, -0.12, 0.0), Vector3(0.42, 0.20, 76.0), _material(Color(0.24, 0.26, 0.25)))
+	for cover_index in range(6):
+		_add_box(root, "Village drain cover", Vector3(side * 11.0, 0.02, -32.0 + float(cover_index) * 12.0), Vector3(0.55, 0.08, 1.2), _material(Color(0.48, 0.47, 0.42)))
 
 func _add_village_road_network(root: Node3D, index: int) -> void:
 	# Long village bypass loop: two main connectors joined by a winding rural lane.

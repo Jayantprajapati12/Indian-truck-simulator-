@@ -147,14 +147,14 @@ func _initialize() -> void:
 	same_truck_dispatch["driver_name"] = "Other Driver"
 	var same_driver_dispatch := valid_dispatch.duplicate(true)
 	same_driver_dispatch["truck_id"] = "ashok_8x4"
-	manager.driver_dispatches = [duplicate_dispatch, same_truck_dispatch, same_driver_dispatch]
+	manager.driver_dispatches = [duplicate_dispatch, same_truck_dispatch, same_driver_dispatch] as Array[Dictionary]
 	manager._sanitize_driver_dispatches()
 	assert(manager.driver_dispatches.size() == 1, "Saved dispatches must not assign one truck or driver more than once")
 	manager.hired_drivers = [
 		{"name":"Test Driver", "salary_per_trip":1800, "status":"available", "owned":true},
 		{"name":"Orphan Driver", "salary_per_trip":1800, "status":"on trip", "owned":true}
 	] as Array[Dictionary]
-	manager.driver_dispatches = [valid_dispatch.duplicate(true)]
+	manager.driver_dispatches = [valid_dispatch.duplicate(true)] as Array[Dictionary]
 	manager._sanitize_driver_dispatches()
 	assert(str(manager.hired_drivers[0].get("status", "")) == "on trip", "A driver with a valid remote dispatch must remain busy")
 	assert(str(manager.hired_drivers[1].get("status", "")) == "available", "A driver without an active trip must not remain stuck on trip")

@@ -27,5 +27,20 @@ func _initialize() -> void:
 	assert(absf(slow_brake.length() / 40000.0 - 3.8) < 0.001, "Trailer braking force must equal mass times requested deceleration")
 	assert(trailer_script.calculate_trailer_brake_force(40000.0, Vector3.ZERO, 3.8, 0.62, 1.0) == Vector3.ZERO, "Trailer brakes must not generate force at rest")
 	assert(trailer_script.calculate_trailer_brake_force(40000.0, Vector3(0.0, 0.0, -10.0), 8.0, 0.3, 1.0).length() <= 40000.0 * 0.3 * 9.81 + 1.0, "Trailer braking must respect tyre friction limit")
+	var trailer_scene: PackedScene = load("res://scenes/trailer.tscn")
+	assert(trailer_scene != null, "Trailer scene must load")
+	var trailer = trailer_scene.instantiate()
+	root.add_child(trailer)
+	await process_frame
+	trailer.load_cargo(8000.0, "Steel coils")
+	assert(trailer.cargo_type == "Steel coils", "Trailer must retain the selected cargo type")
+	assert(trailer.cargo_visual_root.get_child_count() == 3, "Steel coil cargo must render as three separate coils")
+	trailer.load_cargo(6000.0, "Cement bags")
+	await process_frame
+	assert(trailer.cargo_visual_root.get_child_count() > 0, "Bag cargo must render individual visible sacks")
+	trailer.load_cargo(0.0)
+	await process_frame
+	assert(trailer.cargo_visual_root.get_child_count() == 0, "Unloading must clear all cargo visuals")
+	trailer.queue_free()
 	print("TRAILER_CONTROLLER_TESTS_PASSED: cargo bounds and brake input resolution")
 	quit(0)

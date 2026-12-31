@@ -574,21 +574,28 @@ func _add_wheel_hub(wheel: VehicleWheel3D, hub_material: Material, inset_materia
 		wheel.add_child(bolt)
 
 func _add_tyre_tread_blocks(wheel: VehicleWheel3D, rubber_material: Material, centre_x := 0.0, name_prefix := "TyreTread") -> void:
-	# Three staggered tread rows create a continuous heavy-duty radial pattern.
-	# All blocks remain children of the wheel and follow suspension/rotation.
+	# Three staggered tread rows are batched into one MultiMesh per tyre to
+	# retain radial detail without hundreds of individual mobile draw calls.
+	var tread_mesh := BoxMesh.new()
+	tread_mesh.size = Vector3(0.068, 0.105, 0.105)
+	var tread_batch := MultiMesh.new()
+	tread_batch.transform_format = MultiMesh.TRANSFORM_3D
+	tread_batch.mesh = tread_mesh
+	tread_batch.instance_count = 72
+	var instance_index := 0
 	for row_index in range(3):
 		var row_x := centre_x + (float(row_index) - 1.0) * 0.075
 		for tread_index in range(24):
 			var angle := (float(tread_index) + (0.5 if row_index % 2 == 1 else 0.0)) * TAU / 24.0
-			var tread := MeshInstance3D.new()
-			tread.name = "%s_%d_%d" % [name_prefix, row_index, tread_index]
-			var tread_mesh := BoxMesh.new()
-			tread_mesh.size = Vector3(0.068, 0.105, 0.105)
-			tread.mesh = tread_mesh
-			tread.position = Vector3(row_x, cos(angle) * 0.472, sin(angle) * 0.472)
-			tread.rotation.x = -angle
-			tread.material_override = rubber_material
-			wheel.add_child(tread)
+			var at := Vector3(row_x, cos(angle) * 0.472, sin(angle) * 0.472)
+			var tread_transform := Transform3D(Basis(Vector3.RIGHT, -angle), at)
+			tread_batch.set_instance_transform(instance_index, tread_transform)
+			instance_index += 1
+	var tread_instance := MultiMeshInstance3D.new()
+	tread_instance.name = "%s_Batched" % name_prefix
+	tread_instance.multimesh = tread_batch
+	tread_instance.material_override = rubber_material
+	wheel.add_child(tread_instance)
 
 func _add_tyre_sidewall_details(wheel: VehicleWheel3D, rubber_material: Material, rim_material: Material) -> void:
 	# Raised bead rings and a recessed rim face give the tyre a readable side profile.

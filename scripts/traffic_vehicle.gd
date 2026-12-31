@@ -23,6 +23,8 @@ var indicator_elapsed := 0.0
 var indicator_lit := false
 var _lane_change_cooldown := 0.0
 var _last_obstacle_side := 0.0
+var _horn_yield_requested := false
+var _horn_yield_timer := 0.0
 
 func _ready() -> void:
 	travel_direction = sanitize_travel_direction(travel_direction)
@@ -43,12 +45,22 @@ func _ready() -> void:
 	_build_traffic_indicators()
 	_build_traffic_lighting()
 
+func request_yield_to_player_horn(player_position: Vector3) -> void:
+	var to_player := player_position - global_position
+	var behind_distance := -to_player.dot(travel_direction)
+	var lateral_distance := absf(to_player.x)
+	if behind_distance >= 0.0 and behind_distance <= 38.0 and lateral_distance <= 5.5:
+		_horn_yield_requested = true
+		_horn_yield_timer = 3.5
+
 func reset_traffic_lane(new_lane_x: float) -> void:
 	var safe_lane := sanitize_traffic_value(new_lane_x, 2.4, -12.0, 12.0)
 	lane_center_x = safe_lane
 	_base_lane_x = safe_lane
 	_avoidance_offset = 0.0
 	_lane_change_cooldown = 0.0
+	_horn_yield_requested = false
+	_horn_yield_timer = 0.0
 	global_position.x = safe_lane
 
 func _build_traffic_indicators() -> void:
@@ -116,6 +128,9 @@ func _build_traffic_lighting() -> void:
 
 func _physics_process(delta: float) -> void:
 	var desired_speed := maxf(0.0, speed_kmh / 3.6)
+	_horn_yield_timer = maxf(0.0, _horn_yield_timer - delta)
+	if _horn_yield_timer <= 0.0:
+		_horn_yield_requested = false
 	_lane_change_cooldown = maxf(0.0, _lane_change_cooldown - delta)
 	braking_for_traffic = false
 	var space := get_world_3d().direct_space_state
@@ -129,13 +144,14 @@ func _physics_process(delta: float) -> void:
 		var gap := origin.distance_to(hit.position)
 		var obstacle := hit.get("collider") as Node
 		if is_instance_valid(obstacle):
-			var stopping_gap := maxf(0.0, gap - safe_following_gap_m)
+			var dynamic_gap := calculate_following_gap(current_speed_mps)
+			var stopping_gap := maxf(0.0, gap - dynamic_gap)
 			var safe_speed := sqrt(2.0 * braking_mps2 * stopping_gap)
 			desired_speed = minf(desired_speed, safe_speed)
 			braking_for_traffic = true
 			if obstacle.is_in_group("traffic"):
 				# Follow slower traffic while moving toward the outer shoulder, never into the opposing lane.
-				desired_speed = minf(desired_speed, maxf(0.0, (gap - safe_following_gap_m) * 0.55))
+				desired_speed = minf(desired_speed, maxf(0.0, (gap - dynamic_gap) * 0.55))
 				if gap < detection_distance_m * 0.72 and _lane_change_cooldown <= 0.0:
 					var side_sign := signf(_base_lane_x)
 					var side_origin := global_position + Vector3(side_sign * 1.1, 0.8, 0.0)
@@ -153,6 +169,24 @@ func _physics_process(delta: float) -> void:
 					if lateral_hit.is_empty() and side_hit.is_empty():
 						_avoidance_offset = side_sign * 0.72
 						_lane_change_cooldown = 2.8
+
+	# A short horn from a vehicle following behind requests a gradual shoulder yield.
+	# The vehicle never jumps lanes: both the side strip and forward shoulder must be clear.
+	if _horn_yield_requested and _lane_change_cooldown <= 0.0 and absf(_avoidance_offset) < 0.12:
+		var shoulder_sign := signf(_base_lane_x)
+		var side_origin := global_position + Vector3(shoulder_sign * 1.25, 0.8, 0.0)
+		var lateral_query := PhysicsRayQueryParameters3D.create(origin, side_origin)
+		lateral_query.exclude = [get_rid()]
+		lateral_query.collision_mask = 1
+		var lateral_hit := space.intersect_ray(lateral_query)
+		var forward_query := PhysicsRayQueryParameters3D.create(side_origin, side_origin + forward * 16.0)
+		forward_query.exclude = [get_rid()]
+		forward_query.collision_mask = 1
+		var forward_hit := space.intersect_ray(forward_query)
+		if lateral_hit.is_empty() and forward_hit.is_empty():
+			_avoidance_offset = shoulder_sign * 0.82
+			_lane_change_cooldown = 3.8
+			_horn_yield_requested = false
 
 	# Obey the nearest signal that controls this vehicle's direction and lane.
 	for signal_node in get_tree().get_nodes_in_group("traffic_signals"):
@@ -211,6 +245,10 @@ func _physics_process(delta: float) -> void:
 	elif _avoidance_offset != 0.0 and _lane_change_cooldown <= 0.0:
 		_avoidance_offset = move_toward(_avoidance_offset, 0.0, lane_return_rate * delta)
 
+
+static func calculate_following_gap(speed_mps: float) -> float:
+	var safe_speed := sanitize_traffic_value(speed_mps, 0.0, 0.0, 45.0)
+	return clampf(maxf(7.0, safe_speed * 1.8), 7.0, 28.0)
 
 static func calculate_lateral_velocity(current_x: float, target_x: float, response: float, maximum_speed: float = 2.8) -> float:
 	if not is_finite(current_x) or not is_finite(target_x):

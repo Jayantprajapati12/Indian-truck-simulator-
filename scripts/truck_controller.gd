@@ -78,6 +78,18 @@ const TRUCK_PAINT_ALBEDO := preload("res://assets/textures/truck/paint_albedo.sv
 const TRUCK_PAINT_NORMAL := preload("res://assets/textures/truck/paint_normal.svg")
 const TRUCK_PAINT_ROUGHNESS := preload("res://assets/textures/truck/paint_roughness.svg")
 
+const TRUCK_MODEL_NAMES := [
+	"Tata 4018 Haulage", "BharatBenz 4228T", "Ashok Leyland 4825",
+	"Eicher Pro 6048", "Volvo FH16 750", "Scania S770", "MAN TGX 18.640",
+	"Mercedes-Benz Actros", "DAF XF 530", "Iveco S-Way", "Tata Signa 5530.S",
+	"Eicher Pro 6035", "Tata Prima 5530.S", "Tata LPT 1918", "Ashok Leyland 3520",
+	"Ashok Leyland 5525", "BharatBenz 5528TT", "Mahindra Blazo X 49",
+	"Mercedes-Benz Arocs", "MAN TGS TGX 6x4"
+]
+
+static func get_catalogue_model_style_index(profile_name: String) -> int:
+	return TRUCK_MODEL_NAMES.find(profile_name)
+
 func _ready() -> void:
 	gear_ratios = sanitize_gear_ratios(gear_ratios)
 	current_gear = clamp_gear_index(current_gear, gear_ratios.size())
@@ -218,21 +230,15 @@ func _make_tapered_cab_mesh(profile: Dictionary = {}) -> ArrayMesh:
 		]
 	# Each catalogue entry receives a repeatable cab proportion signature.
 	# These are procedural visual variants, not substitutes for authored OEM models.
-	var model_names := [
-		"Tata 4018 Haulage", "BharatBenz 4228T", "Ashok Leyland 4825",
-		"Eicher Pro 6048", "Volvo FH16 750", "Scania S770", "MAN TGX 18.640",
-		"Mercedes-Benz Actros", "DAF XF 530", "Iveco S-Way", "Tata Signa 5530.S",
-		"Eicher Pro 6035", "Tata Prima 5530.S", "Tata LPT 1918", "Ashok Leyland 3520"
-	]
-	var style_index := model_names.find(str(profile.get("name", "")))
+	var style_index := get_catalogue_model_style_index(str(profile.get("name", "")))
 	if style_index < 0:
 		style_index = 0
 	# Distinct proportion sets give each catalogue entry a visibly different
 	# cab width, roof height and nose/rear taper instead of a tiny hash offset.
 	# These are still procedural variants; authored OEM meshes remain a separate task.
-	var width_scales := [0.96, 1.02, 1.00, 0.94, 1.04, 1.03, 1.01, 1.02, 0.99, 1.00, 1.05, 0.95, 1.04, 0.92, 0.98]
-	var height_scales := [0.94, 0.98, 0.96, 0.92, 1.04, 1.06, 1.02, 1.00, 0.99, 1.01, 0.97, 0.93, 1.03, 0.90, 0.95]
-	var nose_scales := [0.82, 0.96, 0.90, 0.84, 1.00, 1.02, 0.98, 0.97, 0.95, 0.99, 0.88, 0.86, 0.91, 0.80, 0.87]
+	var width_scales := [0.96, 1.02, 1.00, 0.94, 1.04, 1.03, 1.01, 1.02, 0.99, 1.00, 1.05, 0.95, 1.04, 0.92, 0.98, 1.03, 1.01, 1.05, 1.04, 1.02]
+	var height_scales := [0.94, 0.98, 0.96, 0.92, 1.04, 1.06, 1.02, 1.00, 0.99, 1.01, 0.97, 0.93, 1.03, 0.90, 0.95, 0.99, 0.96, 1.00, 1.03, 1.01]
+	var nose_scales := [0.82, 0.96, 0.90, 0.84, 1.00, 1.02, 0.98, 0.97, 0.95, 0.99, 0.88, 0.86, 0.91, 0.80, 0.87, 0.93, 0.89, 0.96, 1.01, 0.98]
 	var style_phase := float(style_index) / 14.0
 	var width_scale: float = width_scales[style_index]
 	var height_scale: float = height_scales[style_index]
@@ -1456,12 +1462,7 @@ func _build_catalogue_specific_details(profile: Dictionary, details: Node3D) -> 
 	# Model-family details add actual 3D geometry to the procedural interim fleet.
 	# These remain catalogue-specific procedural variants, not authored OEM assets.
 	var model_name := str(profile.get("name", ""))
-	var style_index := [
-		"Tata 4018 Haulage", "BharatBenz 4228T", "Ashok Leyland 4825",
-		"Eicher Pro 6048", "Volvo FH16 750", "Scania S770", "MAN TGX 18.640",
-		"Mercedes-Benz Actros", "DAF XF 530", "Iveco S-Way", "Tata Signa 5530.S",
-		"Eicher Pro 6035", "Tata Prima 5530.S", "Tata LPT 1918", "Ashok Leyland 3520"
-	].find(model_name)
+	var style_index := get_catalogue_model_style_index(model_name)
 	if style_index < 0:
 		return
 	var root_name := "CatalogueGeometry"

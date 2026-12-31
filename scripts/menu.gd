@@ -340,41 +340,105 @@ func _open_garage() -> void:
 
 func _add_garage_horn_section(parent: VBoxContainer) -> void:
 	var heading := Label.new()
-	heading.text = "INDIAN HORN COLLECTION • 5 FREE + 20 PREMIUM"
+	heading.text = "HORN GARAGE • LOADOUT & COLLECTION"
 	heading.add_theme_font_size_override("font_size", 20)
 	parent.add_child(heading)
-	var selected_horn_name := str(Career.selected_horn_id)
-	for horn_item in TRUCK_AUDIO_SCRIPT.get_horn_catalog():
-		if str(horn_item.id) == Career.selected_horn_id:
-			selected_horn_name = str(horn_item.name)
-			break
-	var selected := Label.new()
-	selected.text = "FITTED HORN: " + selected_horn_name
-	selected.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	parent.add_child(selected)
-	for item in TRUCK_AUDIO_SCRIPT.get_horn_catalog():
+
+	var loadout_title := Label.new()
+	loadout_title.text = "EDIT HORN LOADOUT • 5 FITTED SLOTS"
+	parent.add_child(loadout_title)
+	var catalog: Array[Dictionary] = TRUCK_AUDIO_SCRIPT.get_horn_catalog()
+	var owned_ids := Career.get_owned_horn_ids()
+	var owned_count := owned_ids.size()
+	var bucket_title := Label.new()
+	bucket_title.text = "MY HORN BUCKET • %d OWNED" % owned_count
+	parent.add_child(bucket_title)
+
+	for slot_index in range(5):
+		var row := HBoxContainer.new()
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var slot_label := Label.new()
+		slot_label.text = "HORN SLOT %d" % (slot_index + 1)
+		slot_label.custom_minimum_size.x = 105.0
+		row.add_child(slot_label)
+		var picker := OptionButton.new()
+		picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		picker.add_item("EMPTY / SELECT HORN", 0)
+		var selected_item := 0
+		for horn_id in owned_ids:
+			var display_name := horn_id
+			for horn in catalog:
+				if str(horn.id) == horn_id:
+					display_name = str(horn.name)
+					break
+			picker.add_item(display_name, picker.item_count)
+			picker.set_item_metadata(picker.item_count - 1, horn_id)
+			if slot_index < Career.equipped_horn_ids.size() and Career.equipped_horn_ids[slot_index] == horn_id:
+				selected_item = picker.item_count - 1
+		picker.select(selected_item)
+		picker.item_selected.connect(_edit_horn_slot.bind(slot_index, picker))
+		row.add_child(picker)
+		var active := Button.new()
+		active.text = "ACTIVE" if Career.active_horn_slot == slot_index else "USE"
+		active.disabled = slot_index >= Career.equipped_horn_ids.size() or Career.equipped_horn_ids[slot_index].is_empty() or Career.active_horn_slot == slot_index
+		active.pressed.connect(_set_active_horn_slot.bind(slot_index))
+		row.add_child(active)
+		parent.add_child(row)
+
+	var bucket_heading := Label.new()
+	bucket_heading.text = "OWNED HORN BUCKET • ALL PURCHASED & FREE HORNS"
+	parent.add_child(bucket_heading)
+	for horn_id in owned_ids:
+		var display_name := horn_id
+		for horn in catalog:
+			if str(horn.id) == horn_id:
+				display_name = str(horn.name)
+				break
+		var is_fitted := Career.equipped_horn_ids.has(horn_id)
+		var owned_label := Label.new()
+		owned_label.text = "✓ %s%s" % [display_name, " • FITTED" if is_fitted else " • IN BUCKET"]
+		parent.add_child(owned_label)
+
+	var shop_heading := Label.new()
+	shop_heading.text = "HORN SHOP • 20 PREMIUM HORNS"
+	parent.add_child(shop_heading)
+	for item in catalog:
 		var horn_id := str(item.id)
 		var price := int(item.price)
-		var free := price == 0
-		var owned := free or Career.owned_accessories.has("horn_" + horn_id)
+		if price <= 0 or Career.is_horn_owned(horn_id):
+			continue
 		var button := Button.new()
-		var state := " • FITTED" if Career.selected_horn_id == horn_id else " • OWNED" if owned else ""
-		button.text = "%s  •  %s%s" % [str(item.name), "FREE" if free else "₹%d" % price, state]
-		button.custom_minimum_size.y = 56.0
-		button.disabled = Career.selected_horn_id == horn_id
+		button.text = "%s  •  ₹%d" % [str(item.name), price]
+		button.custom_minimum_size.y = 54.0
 		button.pressed.connect(_purchase_or_fit_horn.bind(horn_id, price))
 		parent.add_child(button)
 
-func _purchase_or_fit_horn(horn_id: String, price: int) -> void:
-	if price > 0 and not Career.owned_accessories.has("horn_" + horn_id):
-		if not Career.buy_horn(horn_id, price):
-			status_label.text = "Horn purchase failed: insufficient cash."
-			_open_garage()
-			return
-	if Career.select_horn(horn_id):
-		status_label.text = "Fitted horn: %s" % horn_id
+func _edit_horn_slot(slot_index: int, picker: OptionButton, selected_index: int) -> void:
+	if selected_index <= 0:
+		status_label.text = "Five horn slots must each contain an owned horn."
+		_open_garage()
+		return
+	var horn_id := str(picker.get_item_metadata(selected_index))
+	if not Career.equip_horn_to_slot(slot_index, horn_id):
+		status_label.text = "That horn is already fitted in another slot."
 	else:
-		status_label.text = "Horn could not be fitted."
+		status_label.text = "Horn slot %d updated." % (slot_index + 1)
+	_open_garage()
+
+func _set_active_horn_slot(slot_index: int) -> void:
+	if Career.set_active_horn_slot(slot_index):
+		status_label.text = "Active horn: slot %d." % (slot_index + 1)
+	else:
+		status_label.text = "This horn slot is empty."
+	_open_garage()
+
+func _purchase_or_fit_horn(horn_id: String, price: int) -> void:
+	if Career.is_horn_owned(horn_id):
+		status_label.text = "Horn already exists in your bucket."
+	elif Career.buy_horn(horn_id, price):
+		status_label.text = "Purchased %s. Edit a loadout slot to fit it." % horn_id
+	else:
+		status_label.text = "Horn purchase failed: insufficient cash or invalid price."
 	_open_garage()
 
 func _add_garage_accessory_section(parent: VBoxContainer) -> void:

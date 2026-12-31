@@ -41,5 +41,5 @@ This audit consolidates requirements recoverable from project conversations and 
 - Do not push changes to main; keep work on the feature branch.
 
 ## Latest source-only improvements
-- Added bounded breadth-first route search (`find_route_path`) over the existing abstract junction graph, with missing-node and malformed-graph guards. It is not connected to destination selection, real road geometry or GPS.
+- Added bounded breadth-first route search (`find_route_path`) over the abstract junction graph using an adjacency index, with missing-node and malformed-graph guards. Four-way crossroads now expose both left and right branch nodes and rejoin edges. It is not connected to destination selection, real road geometry or GPS.
 - Added rear-approach clearance checks to all three AI shoulder-yield paths (player obstruction, slower traffic and horn request), plus helper-level regression assertions. Assertions have not been executed.

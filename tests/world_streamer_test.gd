@@ -25,6 +25,10 @@ func _initialize() -> void:
 	world._add_road(road_segment, 0)
 	assert(road_segment.get_node_or_null("Left shoulderCollision") != null, "Left shoulder must have collision")
 	assert(road_segment.get_node_or_null("Right shoulderCollision") != null, "Right shoulder must have collision")
+	assert(is_equal_approx(world_script.get_road_width_for(0), 12.0), "Rural highway must be standard two-lane width")
+	assert(is_equal_approx(world_script.get_road_width_for(4), 8.5), "Village road must narrow to single-lane width")
+	assert(is_equal_approx(world_script.get_road_width_for(8), 7.5), "Kachha road must be narrow")
+	assert(is_equal_approx(world_script.get_road_width_for(11), 15.0), "City arterial must widen for multiple lanes")
 	assert(get_nodes_in_group("traffic_signals").size() >= 2, "T-junction must create both traffic signals")
 	for signal_node in segment.get_children():
 		if signal_node.is_in_group("traffic_signals"):

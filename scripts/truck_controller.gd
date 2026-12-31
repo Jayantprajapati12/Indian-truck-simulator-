@@ -657,7 +657,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		_update_manual_rpm(absf(signed_speed))
 	# Incline increases engine load and fuel demand; downhill engine braking is stronger.
-	var grade_load_factor := calculate_grade_load_factor(uphill_grade, towed_mass_kg / maxf(base_mass_kg, 1.0))
+	var grade_load_factor := calculate_grade_load_factor(uphill_grade, (cargo_mass_kg + towed_mass_kg) / maxf(base_mass_kg, 1.0))
 	engine_force = 0.0
 	brake = 0.0
 	# Diesel engine braking: lower gears provide stronger retarding force when the throttle is released.

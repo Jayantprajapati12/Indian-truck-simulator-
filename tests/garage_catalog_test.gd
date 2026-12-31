@@ -33,8 +33,13 @@ func _initialize() -> void:
 	assert(profiles.size() == 25, "Fleet must include 25 detailed truck profiles")
 	var india_count := 0
 	var europe_count := 0
+	var default_horns := {}
+	var career_horn_ids: Dictionary = career_script.HORN_PRICES
 	for profile in profiles.values():
-		assert(not str(profile.get("default_horn_id", "")).is_empty(), "Every truck must define a cabin horn")
+		var default_horn := str(profile.get("default_horn_id", ""))
+		assert(not default_horn.is_empty() and career_horn_ids.has(default_horn), "Every truck must define a valid cabin horn")
+		assert(not default_horns.has(default_horn), "Every truck must have a distinct default horn")
+		default_horns[default_horn] = true
 		if str(profile.get("region", "")) == "India":
 			india_count += 1
 		elif str(profile.get("region", "")) == "Europe":

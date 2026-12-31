@@ -2006,7 +2006,10 @@ func _apply_owned_accessories() -> void:
 		"side_steps":"MetalSideSteps",
 		"air_horns_mount":"ChromeHornMount",
 		"rear_guard":"RearUnderrunGuard",
-		"decorative_roof_lights":"DecorativeRoofLamps"
+		"decorative_roof_lights":"DecorativeRoofLamps",
+		"side_marker_lights":"SideMarkerLights",
+		"cabin_interior_lights":"CabinInteriorLights",
+		"wheel_hub_caps":"ChromeWheelHubCaps"
 	}
 	for accessory_id in visual_upgrades:
 		if Career.owned_accessories.has(accessory_id):
@@ -2014,6 +2017,47 @@ func _apply_owned_accessories() -> void:
 
 func _create_accessory_visual(node_name: String, accessory_id: String) -> void:
 	if truck.get_node_or_null(node_name) != null:
+		return
+	if accessory_id == "wheel_hub_caps":
+		for wheel in truck.get_children():
+			if wheel is VehicleWheel3D:
+				var cap := MeshInstance3D.new()
+				cap.name = "ChromeHubCap"
+				var cap_mesh := CylinderMesh.new()
+				cap_mesh.top_radius = 0.22
+				cap_mesh.bottom_radius = 0.22
+				cap_mesh.height = 0.08
+				cap.mesh = cap_mesh
+				cap.rotation.z = PI * 0.5
+				cap.position.x = -0.18 if wheel.position.x < 0.0 else 0.18
+				cap.material_override = _mat(Color(0.72, 0.76, 0.80))
+				wheel.add_child(cap)
+		return
+	if accessory_id == "cabin_interior_lights":
+		var cabin_light := OmniLight3D.new()
+		cabin_light.name = "CabinInteriorGlow"
+		cabin_light.position = Vector3(0.0, 2.35, -1.0)
+		cabin_light.light_color = Color(1.0, 0.76, 0.46)
+		cabin_light.light_energy = 0.7
+		cabin_light.omni_range = 4.0
+		cabin_light.visible = night_mode
+		truck.add_child(cabin_light)
+		return
+	if accessory_id == "side_marker_lights":
+		for side in [-1.0, 1.0]:
+			var marker := MeshInstance3D.new()
+			marker.name = "SideMarkerLamp"
+			var marker_mesh := BoxMesh.new()
+			marker_mesh.size = Vector3(0.06, 0.12, 0.22)
+			marker.mesh = marker_mesh
+			marker.position = Vector3(side * 1.08, 1.0, 0.15)
+			var marker_material := StandardMaterial3D.new()
+			marker_material.albedo_color = Color(1.0, 0.48, 0.08)
+			marker_material.emission_enabled = true
+			marker_material.emission = Color(1.0, 0.28, 0.02)
+			marker_material.emission_energy_multiplier = 1.0
+			marker.material_override = marker_material
+			truck.add_child(marker)
 		return
 	var dimensions := Vector3(1.6, 0.2, 0.12)
 	var at := Vector3.ZERO
@@ -2060,6 +2104,11 @@ func _create_accessory_visual(node_name: String, accessory_id: String) -> void:
 		material.emission_energy_multiplier = 1.4
 	visual.material_override = material
 	truck.add_child(visual)
+	if accessory_id == "side_steps":
+		var opposite := visual.duplicate() as MeshInstance3D
+		opposite.name = "MetalSideStepsOpposite"
+		opposite.position.x = -at.x
+		truck.add_child(opposite)
 
 func _install_bullbar() -> void:
 	if Career.install_accessory("front_bullbar", 8000):

@@ -228,5 +228,17 @@ func _initialize() -> void:
 	assert(not active_text.to_lower().contains("gross"), "Active job must not reveal gross payout")
 	assert(not active_text.to_lower().contains("fuel budget"), "Active job must not reveal fuel budget")
 
+		manager.driver_dispatches.clear()
+	manager.owned_trucks = ["starter_truck", "bharat_6x2"] as Array[String]
+	manager.selected_truck = "starter_truck"
+	manager.balance = 10000
+	var resale_value := manager.sell_truck("bharat_6x2")
+	assert(resale_value == 357500, "Truck resale must return 55 percent of catalogue price")
+	assert(not manager.owned_trucks.has("bharat_6x2"), "Sold truck must be removed from ownership")
+	assert(manager.balance == 367500, "Truck resale proceeds must be credited")
+	assert(manager.sell_truck("starter_truck") == 0, "Starter truck cannot be sold")
+	manager.owned_trucks = ["starter_truck"] as Array[String]
+	manager.balance = 250000
+
 	print("CAREER_TESTS_PASSED: 25 trucks, balanced classes, 100+ templates, eight selectable capacity-matched offers, hidden pre-delivery finances")
 	quit(0)

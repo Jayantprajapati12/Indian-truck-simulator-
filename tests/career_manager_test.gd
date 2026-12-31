@@ -141,6 +141,7 @@ func _initialize() -> void:
 	manager._sanitize_career_state()
 	assert(manager.active_trip.is_empty(), "Unknown active-trip truck categories must be cleared")
 
+	manager.owned_trucks.append("bharat_6x2")
 	manager.owned_trucks.append("ashok_8x4")
 	var duplicate_dispatch := valid_dispatch.duplicate(true)
 	var same_truck_dispatch := valid_dispatch.duplicate(true)

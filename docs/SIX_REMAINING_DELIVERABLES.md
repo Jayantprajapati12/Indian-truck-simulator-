@@ -30,10 +30,11 @@ This list preserves the six concrete deliverables the user identified on 2026-12
 ## 4. Trailer suspension and loaded-trailer physics — IN PROGRESS
 - Corrected suspension ray geometry: the ray begins above the wheel anchor, so its origin offset must be subtracted from measured hit distance to recover anchor-to-contact length.
 - Updated regression assertions for full bounded compression, zero compression at rest length, and invalid settings. These assertions have not been executed.
-- Added longitudinal cargo centre-of-mass support and static axle-load transfer: rearward payload centres increase rear axle share, forward centres increase front axle share; per-wheel sprung mass now follows axle share.
+- Added longitudinal cargo centre-of-mass support and static axle-load transfer: rearward payload centres increase rear axle share, forward centres increase front axle share; per-wheel sprung mass follows axle share.
+- Added dynamic axle-load transfer based on measured longitudinal deceleration and centre-of-mass height: braking transfers normal load forward; acceleration transfers it rearward. The per-wheel suspension support calculation uses the dynamic axle share.
 - Capped terrain-normal amplification of suspension support force to three times static per-wheel load to prevent steep-contact force spikes.
-- Added regression assertions for centred/rearward/forward cargo axle-load distribution and safe bounds. These assertions have not been executed.
-- Remaining: validate loaded/empty ride height, multi-axle braking, uneven/banked roads, downhill braking, articulation and rollover behaviour. Runtime tuning is still required.
+- Added regression assertions for centred/rearward/forward static cargo load distribution and braking/acceleration dynamic transfer. These assertions have not been executed.
+- Remaining: validate loaded/empty ride height, per-wheel brake-force distribution, uneven/banked roads, downhill braking, articulation and rollover behaviour. Runtime tuning is still required.
 
 ## 5. Crash, rollover and recovery system — IN PROGRESS
 - Existing collision damage and crane rollover recovery were present.

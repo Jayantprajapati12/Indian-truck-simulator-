@@ -1186,19 +1186,26 @@ static func calculate_wheel_spring_rate_n_per_mm(vehicle_mass_kg: float, axle_lo
 	var safe_compression := maxf(target_static_compression_m, 0.04) if is_finite(target_static_compression_m) else 0.14
 	return safe_mass * 9.81 * safe_fraction / (float(safe_count) * safe_compression * 1000.0)
 
+static func sanitize_surface_parameter(value: float, fallback: float, minimum: float, maximum: float) -> float:
+	if not is_finite(value):
+		return fallback
+	return clampf(value, minimum, maximum)
+
 func set_road_surface(surface_name: String, friction: float, suspension_scale: float) -> void:
-	road_surface_name = surface_name
-	target_friction_slip = clampf(friction, 0.55, 3.5)
-	target_suspension_scale = clampf(suspension_scale, 0.35, 1.15)
+	var safe_name := surface_name.strip_edges()
+	road_surface_name = safe_name if not safe_name.is_empty() else "Asphalt"
+	target_friction_slip = sanitize_surface_parameter(friction, 2.8, 0.55, 3.5)
+	target_suspension_scale = sanitize_surface_parameter(suspension_scale, 1.0, 0.35, 1.15)
 
 func enter_surface_contact(contact_id: int, surface_name: String, friction: float, suspension_scale: float) -> void:
-	if contact_id < 0 or surface_name.strip_edges().is_empty():
+	var safe_name := surface_name.strip_edges()
+	if contact_id < 0 or safe_name.is_empty():
 		return
 	_surface_contact_sequence += 1
 	_active_surface_contacts[contact_id] = {
-		"name":surface_name,
-		"friction":friction,
-		"suspension":suspension_scale,
+		"name":safe_name,
+		"friction":sanitize_surface_parameter(friction, 2.8, 0.55, 3.5),
+		"suspension":sanitize_surface_parameter(suspension_scale, 1.0, 0.35, 1.15),
 		"sequence":_surface_contact_sequence
 	}
 	_refresh_surface_contact()
@@ -1223,7 +1230,7 @@ func _refresh_surface_contact() -> void:
 		set_road_surface(str(selected.get("name", "Asphalt")), float(selected.get("friction", 2.8)), float(selected.get("suspension", 1.0)))
 
 func set_mud_contamination(amount: float) -> void:
-	mud_contamination = clampf(amount, 0.0, 1.0) if is_finite(amount) else 0.0
+	mud_contamination = sanitize_surface_parameter(amount, 0.0, 0.0, 1.0)
 
 func set_weather_condition(wetness: float) -> void:
 	weather_friction_multiplier = calculate_weather_friction_multiplier(wetness)

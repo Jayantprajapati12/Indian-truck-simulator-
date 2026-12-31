@@ -44,6 +44,7 @@ This list preserves the six concrete deliverables the user identified on 2026-12
 - Recovery now refuses to start while a trailer is attached, avoiding a crane lift that would fight the live hitch joint; the player is told to detach it first.
 - Recovery entry conditions are centralized in a pure guard covering fee, confirmed rollover, trailer detachment and duplicate recovery; regression assertions were added but not executed.
 - Recovery now persists the full driving state after the lift rather than only position and rotation.
+- Added a finite-safe, bounded crane recovery pose calculation that preserves heading, applies a controlled lift height and rejects invalid coordinates before the truck is repositioned; regression assertions cover valid, bounded and invalid poses. Tests have not been executed.
 - Corrected the severe collision engine-start lockout threshold: the previous 85% threshold was unreachable because collision damage is capped at 25%.
 - Collision damage now rejects non-finite impact-speed telemetry before calculating or saving damage; regression assertions cover NaN and infinite impact speeds. Tests have not been executed.
 - Remaining: validate crash severity/damage progression, recovery placement and save-state consistency in runtime.

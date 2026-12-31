@@ -207,24 +207,31 @@ func _physics_process(delta: float) -> void:
 			_lane_change_cooldown = 3.8
 			_horn_yield_requested = false
 
-	# Obey the nearest signal that controls this vehicle's direction and lane.
+	# Select only the nearest signal aligned with this lane. A farther red
+	# signal must not override a nearer green signal at another junction.
+	var nearest_signal: Node3D = null
+	var nearest_signal_distance := INF
 	for signal_node in get_tree().get_nodes_in_group("traffic_signals"):
 		if not is_instance_valid(signal_node) or not (signal_node is Node3D):
 			continue
-		var signal_direction: Vector3 = signal_node.get("controlled_direction")
+		var signal_direction_value = signal_node.get("controlled_direction")
+		if not (signal_direction_value is Vector3):
+			continue
+		var signal_direction: Vector3 = signal_direction_value
 		if signal_direction.length_squared() < 0.5 or forward.dot(signal_direction.normalized()) < 0.85:
 			continue
 		var to_signal: Vector3 = signal_node.global_position - global_position
 		var signal_distance := to_signal.dot(forward)
-		if signal_distance <= 0.0 or signal_distance > detection_distance_m:
+		if signal_distance <= 0.0 or signal_distance > detection_distance_m or absf(to_signal.x) > 8.0:
 			continue
-		if absf(to_signal.x) > 8.0:
-			continue
-		var signal_state := str(signal_node.get("state"))
+		if signal_distance < nearest_signal_distance:
+			nearest_signal_distance = signal_distance
+			nearest_signal = signal_node
+	if nearest_signal != null:
+		var signal_state := str(nearest_signal.get("state"))
 		if signal_state == "RED" or signal_state == "AMBER":
-			# Hold before the stop line. The braking envelope reaches zero speed
-			# at 5.5 m, avoiding the previous tendency to creep through a red light.
-			var signal_safe_speed := calculate_signal_approach_speed(signal_distance, braking_mps2)
+			# Hold before the stop line with a bounded braking envelope.
+			var signal_safe_speed := calculate_signal_approach_speed(nearest_signal_distance, braking_mps2)
 			desired_speed = minf(desired_speed, signal_safe_speed)
 			braking_for_traffic = true
 

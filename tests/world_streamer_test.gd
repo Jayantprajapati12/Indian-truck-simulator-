@@ -1,0 +1,19 @@
+extends SceneTree
+
+func _initialize() -> void:
+	var world_script = load("res://scripts/world_streamer.gd")
+	assert(world_script != null, "World streamer script must load")
+	var world = world_script.new()
+	root.add_child(world)
+	var segment := Node3D.new()
+	segment.name = "JunctionTestSegment"
+	world.add_child(segment)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 71
+	world._add_t_junction(segment, rng, 7)
+	assert(segment.get_node_or_null("Village junction branch") != null, "T-junction branch road must be created")
+	assert(segment.get_node_or_null("Junction merge apron") != null, "T-junction merge apron must be created")
+	assert(segment.get_node_or_null("Junction stop line") != null, "T-junction stop line must be created")
+	assert(segment.get_tree().get_nodes_in_group("traffic_signals").size() >= 2, "T-junction must create both traffic signals")
+	print("WORLD_STREAMER_TESTS_PASSED: T-junction geometry and signal generation")
+	quit(0)

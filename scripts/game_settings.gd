@@ -65,7 +65,7 @@ func reset_all_settings() -> void:
 func _sanitize_quality(value: Variant) -> String:
 	if not value is String:
 		return "HIGH"
-	var normalized := value.strip_edges().to_upper()
+	var normalized: String = value.strip_edges().to_upper()
 	return normalized if normalized in VALID_QUALITY_PRESETS else "HIGH"
 
 func _sanitize_fps(value: Variant) -> int:

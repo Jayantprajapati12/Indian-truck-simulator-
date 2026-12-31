@@ -1247,6 +1247,11 @@ func _build_pause_and_minimap_ui() -> void:
 	save_exit.custom_minimum_size.y = 44.0
 	save_exit.pressed.connect(_save_and_exit_game)
 	menu.add_child(save_exit)
+	var return_menu := Button.new()
+	return_menu.text = "SAVE & MAIN MENU"
+	return_menu.custom_minimum_size.y = 44.0
+	return_menu.pressed.connect(_save_and_return_to_main_menu)
+	menu.add_child(return_menu)
 	var cancel := Button.new()
 	cancel.text = "CLOSE MENU"
 	cancel.pressed.connect(_resume_game)
@@ -1266,6 +1271,12 @@ func _resume_game() -> void:
 	pause_panel.visible = false
 	resume_corner_button.visible = false
 	get_tree().paused = false
+
+func _save_and_return_to_main_menu() -> void:
+	_save_driving_state()
+	get_tree().paused = false
+	game_paused = false
+	get_tree().change_scene_to_file("res://scenes/menu.tscn")
 
 func _save_and_exit_game() -> void:
 	_save_driving_state()

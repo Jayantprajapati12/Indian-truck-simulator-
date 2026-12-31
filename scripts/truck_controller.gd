@@ -180,10 +180,51 @@ func _make_rounded_box_mesh(box_size: Vector3, bevel_radius: float, subdivisions
 	var rounded_mesh := surface.commit() as ArrayMesh
 	return rounded_mesh
 
+func _make_tapered_cab_mesh() -> ArrayMesh:
+	# Super-elliptic cross sections soften the cab silhouette and taper the nose.
+	# This remains procedural geometry; it is not a substitute for an authored truck model.
+	var rings: Array[Dictionary] = [
+		{"z": -0.875, "width": 0.76, "bottom": -0.76, "top": 0.48},
+		{"z": -0.72, "width": 0.91, "bottom": -0.76, "top": 0.70},
+		{"z": -0.48, "width": 0.98, "bottom": -0.76, "top": 0.775},
+		{"z": 0.62, "width": 0.98, "bottom": -0.76, "top": 0.775},
+		{"z": 0.875, "width": 0.90, "bottom": -0.76, "top": 0.68}
+	]
+	const SEGMENTS := 24
+	const EXPONENT := 3.2
+	var vertices := PackedVector3Array()
+	var indices := PackedInt32Array()
+	for ring in rings:
+		var half_height := (float(ring.top) - float(ring.bottom)) * 0.5
+		var centre_y := (float(ring.top) + float(ring.bottom)) * 0.5
+		for segment in range(SEGMENTS):
+			var angle := TAU * float(segment) / float(SEGMENTS)
+			var cosine := cos(angle)
+			var sine := sin(angle)
+			var x := signf(cosine) * pow(absf(cosine), 2.0 / EXPONENT) * float(ring.width)
+			var y := centre_y + signf(sine) * pow(absf(sine), 2.0 / EXPONENT) * half_height
+			vertices.append(Vector3(x, y, float(ring.z)))
+	for ring_index in range(rings.size() - 1):
+		for segment in range(SEGMENTS):
+			var next_segment := (segment + 1) % SEGMENTS
+			var a := ring_index * SEGMENTS + segment
+			var b := ring_index * SEGMENTS + next_segment
+			var c := (ring_index + 1) * SEGMENTS + next_segment
+			var d := (ring_index + 1) * SEGMENTS + segment
+			indices.append_array(PackedInt32Array([a, b, c, a, c, d]))
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for index in indices:
+		surface.add_vertex(vertices[index])
+	var mesh := surface.commit() as ArrayMesh
+	if mesh != null:
+		mesh.regenerate_normals()
+	return mesh
+
 func _apply_rounded_body_meshes() -> void:
 	var cabin := get_node_or_null("Cabin") as MeshInstance3D
 	if cabin != null:
-		cabin.mesh = _make_rounded_box_mesh(Vector3(2.0, 1.55, 1.75), 0.12, 10)
+		cabin.mesh = _make_tapered_cab_mesh()
 	var chassis := get_node_or_null("Chassis") as MeshInstance3D
 	if chassis != null:
 		chassis.mesh = _make_rounded_box_mesh(Vector3(2.15, 0.65, 4.5), 0.055, 6)

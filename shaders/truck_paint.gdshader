@@ -27,6 +27,7 @@ void fragment() {
     vec3 base = paint_color.rgb;
     if (use_texture_maps) {
         vec4 sampled_albedo = texture(albedo_texture, material_uv);
+        vec3 sampled_normal = texture(normal_texture, material_uv).rgb;
         float sampled_roughness = texture(roughness_texture, material_uv).r;
         // The albedo map is a neutral coating-detail mask. Multiplying it by the
         // per-truck paint tint preserves catalogue colour variants and surface grain.

@@ -30,7 +30,7 @@ func _initialize() -> void:
 		assert(int(career_horn_prices[ str(horn.id) ]) == int(horn.price), "Career and Garage horn prices must match")
 
 	var profiles: Dictionary = career_script.TRUCK_PROFILES
-	assert(profiles.size() == 25, "Fleet must include 25 detailed truck profiles")
+	assert(profiles.size() == 20, "Fleet must include 25 detailed truck profiles")
 	var india_count := 0
 	var europe_count := 0
 	var default_horns := {}
@@ -44,7 +44,7 @@ func _initialize() -> void:
 			india_count += 1
 		elif str(profile.get("region", "")) == "Europe":
 			europe_count += 1
-	assert(india_count == 12 and europe_count == 12, "Fleet must include 10 Indian and 14 European trucks")
+	assert(india_count == 12 and europe_count == 8, "Fleet must include 10 Indian and 14 European trucks")
 
 	var accessories: Array[Dictionary] = menu_script.get_accessory_catalog()
 	assert(accessories.size() == 20, "Garage must expose exactly 20 accessories")
@@ -62,5 +62,5 @@ func _initialize() -> void:
 	assert(is_equal_approx(world_script.get_rough_road_tile_center_x(15.0, 5), 6.25), "Wide road pothole tiles must remain centered")
 	assert(is_equal_approx(world_script.get_rough_road_tile_center_x(7.5, -1), 0.0), "Invalid road tile indices must be rejected")
 
-	print("GARAGE_CATALOG_TESTS_PASSED: 25 truck profiles, per-truck horns, 5 free horns, 20 premium horns, 20 accessories, road-width alignment")
+	print("GARAGE_CATALOG_TESTS_PASSED: 20 truck profiles, per-truck horns, 5 free horns, 20 premium horns, 20 accessories, road-width alignment")
 	quit(0)

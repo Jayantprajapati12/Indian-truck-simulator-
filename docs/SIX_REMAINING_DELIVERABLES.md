@@ -45,6 +45,7 @@ This list preserves the six concrete deliverables the user identified on 2026-12
 - Recovery entry conditions are centralized in a pure guard covering fee, confirmed rollover, trailer detachment and duplicate recovery; regression assertions were added but not executed.
 - Recovery now persists the full driving state after the lift rather than only position and rotation.
 - Corrected the severe collision engine-start lockout threshold: the previous 85% threshold was unreachable because collision damage is capped at 25%.
+- Collision damage now rejects non-finite impact-speed telemetry before calculating or saving damage; regression assertions cover NaN and infinite impact speeds. Tests have not been executed.
 - Remaining: validate crash severity/damage progression, recovery placement and save-state consistency in runtime.
 
 ## 6. Real-phone FPS and temperature testing — BLOCKED / AUTHORIZATION REQUIRED

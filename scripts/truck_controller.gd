@@ -39,6 +39,7 @@ var current_gear := 1
 var fuel_used_litres := 0.0
 var engine_wear := 0.0
 var brake_wear := 0.0
+var brake_temperature_c := 35.0
 var tyre_wear := 0.0
 var tyre_quality_multiplier := 1.0
 var oil_condition := 100.0
@@ -899,11 +900,12 @@ func _physics_process(delta: float) -> void:
 		apply_central_force(-travel_direction * engine_brake_force)
 
 	_update_puncture_risk(delta, absf(signed_speed))
+	brake_temperature_c = update_brake_temperature(brake_temperature_c, brake_input, absf(signed_speed), delta)
 	if brake_input > 0.0:
 		var abs_scale := 1.0
 		if abs_enabled and not (controls_enabled and Input.is_action_pressed("handbrake")) and absf(signed_speed) > 2.0:
 			abs_scale = calculate_abs_brake_scale(_get_worst_wheel_skid_info())
-		brake = service_brake_power * (1.0 - brake_wear * 0.004) * brake_input * abs_scale
+		brake = service_brake_power * (1.0 - brake_wear * 0.004) * calculate_brake_fade_factor(brake_temperature_c) * brake_input * abs_scale
 		if absf(current_speed_kmh) > 5.0:
 			brake_wear = minf(100.0, brake_wear + delta * 0.002 * brake_input)
 	elif engine_running and fuel_litres > 0.0 and throttle > 0.0:
@@ -947,6 +949,22 @@ func _physics_process(delta: float) -> void:
 		fuel_used_litres += consumed
 		if fuel_litres <= 0.0:
 			engine_running = false
+
+static func calculate_brake_fade_factor(temperature_c: float) -> float:
+	var safe_temperature := clampf(temperature_c, -40.0, 900.0) if is_finite(temperature_c) else 35.0
+	if safe_temperature <= 260.0:
+		return 1.0
+	return lerpf(1.0, 0.55, clampf((safe_temperature - 260.0) / 390.0, 0.0, 1.0))
+
+static func update_brake_temperature(temperature_c: float, brake_input: float, speed_mps: float, delta: float, ambient_c: float = 25.0) -> float:
+	var safe_delta := clampf(delta, 0.0, 0.25) if is_finite(delta) else 0.0
+	var safe_temperature := clampf(temperature_c, -40.0, 900.0) if is_finite(temperature_c) else 35.0
+	var safe_input := clampf(brake_input, 0.0, 1.0) if is_finite(brake_input) else 0.0
+	var safe_speed := clampf(absf(speed_mps), 0.0, 80.0) if is_finite(speed_mps) else 0.0
+	var safe_ambient := clampf(ambient_c, -30.0, 55.0) if is_finite(ambient_c) else 25.0
+	var heat_gain := safe_input * safe_speed * 0.045
+	var airflow_cooling := (safe_temperature - safe_ambient) * (0.006 + safe_speed * 0.00012)
+	return clampf(safe_temperature + (heat_gain - airflow_cooling) * safe_delta, safe_ambient, 900.0)
 
 func _get_worst_wheel_skid_info() -> float:
 	var worst_skid_info := 1.0
@@ -1397,6 +1415,7 @@ func change_engine_oil() -> void:
 
 func service_brakes() -> void:
 	brake_wear = 0.0
+	brake_temperature_c = 35.0
 
 func service_transmission() -> void:
 	transmission_condition = 100.0

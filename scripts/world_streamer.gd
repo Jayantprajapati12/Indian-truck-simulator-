@@ -360,8 +360,9 @@ func _add_shortcut_surface_sensor(root: Node3D, side: float, kind: String) -> vo
 	var friction := 1.2 if kind == "dirt" else 1.45 if kind == "gravel" else 1.65
 	var suspension := 0.66 if kind == "dirt" else 0.72 if kind == "gravel" else 0.78
 	var surface_name := "Kachha " + kind
-	area.body_entered.connect(_on_surface_body_entered.bind(surface_name, friction, suspension))
-	area.body_exited.connect(_on_surface_body_exited.bind(surface_name))
+	var contact_id := area.get_instance_id()
+	area.body_entered.connect(_on_surface_body_entered.bind(surface_name, friction, suspension, contact_id))
+	area.body_exited.connect(_on_surface_body_exited.bind(contact_id))
 	root.add_child(area)
 
 func _add_village(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
@@ -886,19 +887,18 @@ func _add_surface_sensor(root: Node3D, surface: Dictionary, road_width: float = 
 	shape.size = Vector3(road_width, 4.0, SEGMENT_LENGTH + 0.5)
 	shape_node.shape = shape
 	area.add_child(shape_node)
-	area.body_entered.connect(_on_surface_body_entered.bind(str(surface["name"]), float(surface["friction"]), float(surface["suspension"])))
-	area.body_exited.connect(_on_surface_body_exited.bind(str(surface["name"])))
+	var contact_id := area.get_instance_id()
+	area.body_entered.connect(_on_surface_body_entered.bind(str(surface["name"]), float(surface["friction"]), float(surface["suspension"]), contact_id))
+	area.body_exited.connect(_on_surface_body_exited.bind(contact_id))
 	root.add_child(area)
 
-func _on_surface_body_entered(body: Node3D, surface_name: String, friction: float, suspension_scale: float) -> void:
+func _on_surface_body_entered(body: Node3D, surface_name: String, friction: float, suspension_scale: float, contact_id: int) -> void:
 	if body is TruckController:
-		(body as TruckController).set_road_surface(surface_name, friction, suspension_scale)
+		(body as TruckController).enter_surface_contact(contact_id, surface_name, friction, suspension_scale)
 
-func _on_surface_body_exited(body: Node3D, surface_name: String) -> void:
+func _on_surface_body_exited(body: Node3D, contact_id: int) -> void:
 	if body is TruckController:
-		var truck := body as TruckController
-		if truck.road_surface_name == surface_name:
-			truck.set_road_surface("Asphalt", 2.8, 1.0)
+		(body as TruckController).exit_surface_contact(contact_id)
 
 func _add_surface_detail(root: Node3D, surface: Dictionary, index: int) -> void:
 	var surface_name := str(surface["name"])
@@ -973,13 +973,14 @@ func _add_pothole_sensor(root: Node3D, pit: Vector2, base_surface: Dictionary) -
 	shape.size = Vector3(3.2, 2.8, 4.3)
 	collision.shape = shape
 	area.add_child(collision)
+	var contact_id := area.get_instance_id()
 	area.body_entered.connect(func(body: Node3D) -> void:
 		if body is TruckController:
-			(body as TruckController).set_road_surface("Pothole", 0.72, 0.42)
+			(body as TruckController).enter_surface_contact(contact_id, "Pothole", 0.72, 0.42)
 	)
 	area.body_exited.connect(func(body: Node3D) -> void:
 		if body is TruckController:
-			(body as TruckController).set_road_surface(str(base_surface["name"]), float(base_surface["friction"]), float(base_surface["suspension"]))
+			(body as TruckController).exit_surface_contact(contact_id)
 	)
 	root.add_child(area)
 

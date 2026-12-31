@@ -49,6 +49,9 @@
 - [x] Per-trip seeded starting weather and automatic weather rotation every approximately 3–5 active minutes with gradual transitions
 - [x] Distinct procedural road-width classes for single-lane village roads, narrow kachha/gravel lanes, two-lane highways, four-lane arterials and six-lane expressways, with width-matched lane markings
 - [x] Procedural four-way crossroads alongside T-junctions, village alleys, rough and unpaved shortcuts, and larger village homes (visual prototypes; not surveyed real-world road geometry)
+- [x] Procedural steep uphill/downhill ghat grades and banked road sections with matching rotated road collision, plus rocky roadside markers on selected unsealed climbs
+- [x] Temporary farm-access tracks with deep wheel ruts and a low-grip dirt contact sensor
+- [x] Shallow river-ford crossing prototype with submerged stone bed, approach ramps and water-surface grip/suspension contact response
 - [x] Mixed 3D traffic prototypes with cars, buses and light goods vehicles
 - [x] Rollover detection with an on-screen crane recovery action, visible crane prototype and recovery fee
 

@@ -16,12 +16,14 @@ func _ready() -> void:
 		for action_name in config.get_section_keys("controls"):
 			if not InputMap.has_action(action_name):
 				continue
-			var event_data = config.get_value("controls", action_name, {})
-			if event_data is Dictionary and not event_data.is_empty():
-				var restored_event := InputEvent.from_dict(event_data)
-				if restored_event != null:
-					InputMap.action_erase_events(action_name)
-					InputMap.action_add_event(action_name, restored_event)
+			var event_data = config.get_value("controls", action_name, [])
+			if event_data is Array:
+				InputMap.action_erase_events(action_name)
+				for item in event_data:
+					if item is Dictionary and not item.is_empty():
+						var restored_event := InputEvent.from_dict(item)
+						if restored_event != null:
+							InputMap.action_add_event(action_name, restored_event)
 	if graphics_quality not in ["LOW", "MEDIUM", "HIGH", "ULTRA"]:
 		graphics_quality = "HIGH"
 	if target_fps not in [30, 60]:
@@ -71,13 +73,9 @@ func set_input_binding(action_name: String, event: InputEvent) -> bool:
 	_save()
 	return true
 
-func reset_input_binding(action_name: String) -> bool:
-	var action := action_name.strip_edges()
-	if action.is_empty() or not InputMap.has_action(action):
-		return false
-	InputMap.action_erase_events(action)
+func reset_all_input_bindings() -> void:
+	InputMap.load_from_project_settings()
 	_save()
-	return true
 
 func _apply_master_volume() -> void:
 	var master_bus := AudioServer.get_bus_index("Master")
@@ -152,6 +150,9 @@ func _save() -> void:
 	config.set_value("accessibility", "ui_scale", ui_scale)
 	for action_name in InputMap.get_actions():
 		var events := InputMap.action_get_events(action_name)
-		if not events.is_empty():
-			config.set_value("controls", action_name, events[0].to_dict())
+		var event_data: Array[Dictionary] = []
+		for event in events:
+			event_data.append(event.to_dict())
+		if not event_data.is_empty():
+			config.set_value("controls", action_name, event_data)
 	config.save(SETTINGS_PATH)

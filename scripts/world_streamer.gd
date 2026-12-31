@@ -195,6 +195,18 @@ static func find_route_path(graph: Dictionary, start_id: String, destination_id:
 		return []
 	if start_id == destination_id:
 		return [start_id]
+	var adjacency: Dictionary = {}
+	for edge_value in edges_value:
+		if not (edge_value is Dictionary):
+			continue
+		var edge: Dictionary = edge_value
+		var from_id := str(edge.get("from", ""))
+		var to_id := str(edge.get("to", ""))
+		if from_id.is_empty() or to_id.is_empty() or not nodes.has(from_id) or not nodes.has(to_id):
+			continue
+		if not adjacency.has(from_id):
+			adjacency[from_id] = []
+		adjacency[from_id].append(to_id)
 	var queue: Array[String] = [start_id]
 	var visited: Dictionary = {start_id: true}
 	var parents: Dictionary = {}
@@ -202,14 +214,10 @@ static func find_route_path(graph: Dictionary, start_id: String, destination_id:
 	while cursor < queue.size() and cursor < 20000:
 		var current_id := queue[cursor]
 		cursor += 1
-		for edge_value in edges_value:
-			if not (edge_value is Dictionary):
-				continue
-			var edge: Dictionary = edge_value
-			if str(edge.get("from", "")) != current_id:
-				continue
-			var next_id := str(edge.get("to", ""))
-			if next_id.is_empty() or not nodes.has(next_id) or visited.has(next_id):
+		var neighbours: Array = adjacency.get(current_id, [])
+		for next_value in neighbours:
+			var next_id := str(next_value)
+			if visited.has(next_id):
 				continue
 			visited[next_id] = true
 			parents[next_id] = current_id

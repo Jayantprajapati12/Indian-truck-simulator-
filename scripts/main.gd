@@ -1202,12 +1202,17 @@ static func calculate_mud_accumulation(current: float, delta: float, speed_kmh: 
 		return maxf(0.0, safe_current - safe_delta * 0.035)
 	return safe_current
 
+static func calculate_mud_visual_alpha(accumulation: float, coverage: float) -> float:
+	var safe_accumulation := clampf(accumulation if is_finite(accumulation) else 0.0, 0.0, 1.0)
+	var safe_coverage := clampf(coverage if is_finite(coverage) else 0.0, 0.0, 1.0)
+	return safe_accumulation * safe_coverage
+
 func _update_mud_accumulation(delta: float) -> void:
 	mud_accumulation = calculate_mud_accumulation(mud_accumulation, delta, truck.current_speed_kmh, truck.road_surface_name, weather_state == "RAIN")
-	var body_mud_alpha := mud_accumulation * 0.46
+	var body_mud_alpha := calculate_mud_visual_alpha(mud_accumulation, 0.46)
 	for material in mud_body_overlay_materials:
 		material.albedo_color = Color(0.18, 0.105, 0.045, body_mud_alpha)
-	var tyre_mud_alpha := mud_accumulation * 0.78
+	var tyre_mud_alpha := calculate_mud_visual_alpha(mud_accumulation, 0.78)
 	for material in mud_tyre_overlay_materials:
 		material.albedo_color = Color(0.16, 0.095, 0.045, tyre_mud_alpha)
 	truck.set_mud_contamination(mud_accumulation)

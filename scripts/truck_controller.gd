@@ -411,7 +411,7 @@ func _build_truck_detail_meshes() -> void:
 			_add_tyre_sidewall_details(wheel, rubber, chrome)
 			var side := -1.0 if wheel.position.x < 0.0 else 1.0
 			if wheel.position.z > 0.0:
-				_add_visual_rear_dual_tyre(wheel, rubber, side)
+				_add_visual_rear_dual_tyre(wheel, rubber, chrome, side)
 			_add_fender_arch(details, "WheelArch_%s" % wheel.name, side, wheel.position.z, dark_metal)
 
 func _build_cabin_interior() -> void:
@@ -639,7 +639,7 @@ func _add_tyre_sidewall_details(wheel: VehicleWheel3D, rubber_material: Material
 			vent.material_override = rubber_material
 			wheel.add_child(vent)
 
-func _add_visual_rear_dual_tyre(wheel: VehicleWheel3D, rubber_material: Material, side: float) -> void:
+func _add_visual_rear_dual_tyre(wheel: VehicleWheel3D, rubber_material: Material, rim_material: Material, side: float) -> void:
 	# Rear heavy-truck axles use a second visual tyre on each side.
 	# Physics remains on the existing VehicleWheel3D contact patch.
 	var tyre := MeshInstance3D.new()
@@ -656,6 +656,42 @@ func _add_visual_rear_dual_tyre(wheel: VehicleWheel3D, rubber_material: Material
 	tyre.material_override = rubber_material
 	wheel.add_child(tyre)
 	_add_tyre_tread_blocks(wheel, rubber_material, side * 0.34, "OuterDualTread")
+	var rim := MeshInstance3D.new()
+	rim.name = "OuterDualRim"
+	var rim_mesh := CylinderMesh.new()
+	rim_mesh.top_radius = 0.265
+	rim_mesh.bottom_radius = 0.265
+	rim_mesh.height = 0.045
+	rim_mesh.radial_segments = 32
+	rim.mesh = rim_mesh
+	rim.rotation.z = PI * 0.5
+	rim.position.x = side * 0.445
+	rim.material_override = rim_material
+	wheel.add_child(rim)
+	var rim_ring := MeshInstance3D.new()
+	rim_ring.name = "OuterDualRimRing"
+	var ring_mesh := TorusMesh.new()
+	ring_mesh.inner_radius = 0.245
+	ring_mesh.outer_radius = 0.265
+	ring_mesh.rings = 8
+	ring_mesh.ring_segments = 32
+	rim_ring.mesh = ring_mesh
+	rim_ring.rotation.y = PI * 0.5
+	rim_ring.position.x = side * 0.47
+	rim_ring.material_override = rim_material
+	wheel.add_child(rim_ring)
+	for bolt_index in range(8):
+		var angle := float(bolt_index) * TAU / 8.0
+		var bolt := MeshInstance3D.new()
+		bolt.name = "OuterDualLug_%d" % bolt_index
+		var bolt_mesh := SphereMesh.new()
+		bolt_mesh.radius = 0.024
+		bolt_mesh.height = 0.048
+		bolt_mesh.radial_segments = 8
+		bolt.mesh = bolt_mesh
+		bolt.position = Vector3(side * 0.475, cos(angle) * 0.205, sin(angle) * 0.205)
+		bolt.material_override = rim_material
+		wheel.add_child(bolt)
 
 func _add_visual_box(parent: Node3D, node_name: String, at: Vector3, dimensions: Vector3, material: Material, angle := Vector3.ZERO) -> MeshInstance3D:
 	var instance := MeshInstance3D.new()
@@ -1134,7 +1170,7 @@ func _apply_truck_visual_profile(profile: Dictionary) -> void:
 				_add_wheel_hub(wheel, hub_material, inset_material)
 				_add_tyre_tread_blocks(wheel, rubber_material)
 				_add_tyre_sidewall_details(wheel, rubber_material, hub_material)
-				_add_visual_rear_dual_tyre(wheel, rubber_material, side)
+				_add_visual_rear_dual_tyre(wheel, rubber_material, hub_material, side)
 			_extra_axles.append(wheel)
 			_wheel_nodes.append(wheel)
 	var hue := float(absi(str(profile.get("name", "Truck")).hash()) % 1000) / 1000.0

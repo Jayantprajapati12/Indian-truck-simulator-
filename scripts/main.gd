@@ -1988,6 +1988,11 @@ func _apply_owned_accessories() -> void:
 			(right_mirror as Node3D).visible = true
 	if "premium_tires" in Career.owned_accessories:
 		truck.tyre_quality_multiplier = 1.12
+		for wheel in truck.get_children():
+			if wheel is VehicleWheel3D:
+				var tyre_visual := wheel.get_node_or_null("WheelVisual") as MeshInstance3D
+				if tyre_visual != null:
+					tyre_visual.scale = Vector3(1.05, 1.04, 1.05)
 	if "led_headlights" in Career.owned_accessories:
 		for lamp in headlight_nodes:
 			lamp.light_energy = 5.0
@@ -2008,6 +2013,7 @@ func _apply_owned_accessories() -> void:
 		"rear_guard":"RearUnderrunGuard",
 		"decorative_roof_lights":"DecorativeRoofLamps",
 		"side_marker_lights":"SideMarkerLights",
+		"mirror_upgrade":"ChromeMirrorUpgrade",
 		"cabin_interior_lights":"CabinInteriorLights",
 		"wheel_hub_caps":"ChromeWheelHubCaps"
 	}
@@ -2044,6 +2050,29 @@ func _create_accessory_visual(node_name: String, accessory_id: String) -> void:
 		cabin_light.add_to_group("night_lights")
 		truck.add_child(cabin_light)
 		return
+	if accessory_id == "mirror_upgrade":
+		for side in [-1.0, 1.0]:
+			var mirror_shell := MeshInstance3D.new()
+			mirror_shell.name = "ChromeMirrorShell"
+			var shell_mesh := BoxMesh.new()
+			shell_mesh.size = Vector3(0.22, 0.46, 0.30)
+			mirror_shell.mesh = shell_mesh
+			mirror_shell.position = Vector3(side * 1.30, 2.05, -1.65)
+			mirror_shell.material_override = _mat(Color(0.56, 0.61, 0.66))
+			truck.add_child(mirror_shell)
+			var mirror_glass := MeshInstance3D.new()
+			mirror_glass.name = "ChromeMirrorReflector"
+			var glass_mesh := BoxMesh.new()
+			glass_mesh.size = Vector3(0.025, 0.30, 0.21)
+			mirror_glass.mesh = glass_mesh
+			mirror_glass.position = Vector3(side * 1.42, 2.05, -1.65)
+			var glass_material := StandardMaterial3D.new()
+			glass_material.albedo_color = Color(0.20, 0.29, 0.34)
+			glass_material.metallic = 0.82
+			glass_material.roughness = 0.16
+			mirror_glass.material_override = glass_material
+			truck.add_child(mirror_glass)
+		return
 	if accessory_id == "side_marker_lights":
 		for side in [-1.0, 1.0]:
 			var marker := MeshInstance3D.new()
@@ -2058,6 +2087,7 @@ func _create_accessory_visual(node_name: String, accessory_id: String) -> void:
 			marker_material.emission = Color(1.0, 0.28, 0.02)
 			marker_material.emission_energy_multiplier = 1.0
 			marker.material_override = marker_material
+			marker.add_to_group("night_lights")
 			truck.add_child(marker)
 		return
 	var dimensions := Vector3(1.6, 0.2, 0.12)

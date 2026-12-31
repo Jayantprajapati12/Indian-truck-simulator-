@@ -1161,7 +1161,7 @@ func _update_traffic_stream() -> void:
 			var lane := -2.4 if traffic_rng.randf() < 0.5 else 2.4
 			var direction := Vector3(0.0, 0.0, -1.0) if lane < 0.0 else Vector3(0.0, 0.0, 1.0)
 			vehicle.travel_direction = direction
-			vehicle.lane_center_x = lane
+			vehicle.reset_traffic_lane(lane)
 			vehicle.global_position = Vector3(lane, 0.0, truck.global_position.z - traffic_rng.randf_range(260.0, 720.0))
 			vehicle.global_rotation = Vector3(0.0, PI if direction.z > 0.0 else 0.0, 0.0)
 			vehicle.current_speed_mps = traffic_rng.randf_range(24.0, 62.0) / 3.6

@@ -281,7 +281,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	var wheel_rotation := current_speed_mps / 0.34 * step_delta
 	for wheel in wheel_visuals:
-		wheel.rotate_object_local(Vector3.UP, wheel_rotation)
+		wheel.rotate_object_local(Vector3.RIGHT, wheel_rotation)
 	for lamp in brake_lamps:
 		var lamp_material := lamp.material_override as StandardMaterial3D
 		if lamp_material != null:

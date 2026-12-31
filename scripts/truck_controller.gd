@@ -233,6 +233,7 @@ func _make_tapered_cab_mesh(profile: Dictionary = {}) -> ArrayMesh:
 func _rebuild_suspension_hardware() -> void:
 	var previous := get_node_or_null("SuspensionHardware")
 	if previous != null:
+		previous.name = "RetiredSuspensionHardware"
 		previous.queue_free()
 	var hardware := Node3D.new()
 	hardware.name = "SuspensionHardware"

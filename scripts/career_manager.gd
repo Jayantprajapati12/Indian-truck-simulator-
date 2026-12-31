@@ -190,6 +190,27 @@ func can_complete_trip() -> bool:
 static func is_delivery_stop_ready(speed_kmh: float, max_unload_speed_kmh: float = 2.0) -> bool:
 	return absf(speed_kmh) <= maxf(max_unload_speed_kmh, 0.0)
 
+static func calculate_ledger_result(current_balance: int, current_revenue: int, current_expenses: int, gross_revenue: int, expenses: int) -> Dictionary:
+	const LEDGER_LIMIT := 2000000000
+	var safe_balance := clampi(current_balance, -LEDGER_LIMIT, LEDGER_LIMIT)
+	var safe_revenue := clampi(current_revenue, 0, LEDGER_LIMIT)
+	var safe_expenses := clampi(current_expenses, 0, LEDGER_LIMIT)
+	var safe_gross := clampi(gross_revenue, 0, LEDGER_LIMIT)
+	var safe_costs := clampi(expenses, 0, LEDGER_LIMIT)
+	var net := safe_gross - safe_costs
+	return {
+		"balance": clampi(safe_balance + net, -LEDGER_LIMIT, LEDGER_LIMIT),
+		"total_revenue": mini(LEDGER_LIMIT, safe_revenue + safe_gross),
+		"total_expenses": mini(LEDGER_LIMIT, safe_expenses + safe_costs),
+		"net": net
+	}
+
+func _apply_ledger_entry(gross_revenue: int, expenses: int) -> void:
+	var result := calculate_ledger_result(balance, total_revenue, total_expenses, gross_revenue, expenses)
+	balance = int(result.balance)
+	total_revenue = int(result.total_revenue)
+	total_expenses = int(result.total_expenses)
+
 func complete_trip() -> Dictionary:
 	if active_trip.is_empty():
 		return {"ok":false,"message":"No active delivery"}
@@ -198,10 +219,9 @@ func complete_trip() -> Dictionary:
 	var gross := int(active_trip.payout)
 	var fuel_cost := int(active_trip.fuel_budget)
 	var driver_cost := int(active_trip.get("driver_rent", 0)) if active_trip.has("driver_name") else 0
-	var net := gross - fuel_cost - driver_cost
-	balance += net
-	total_revenue += gross
-	total_expenses += fuel_cost + driver_cost
+	var expenses := fuel_cost + driver_cost
+	var net := gross - expenses
+	_apply_ledger_entry(gross, expenses)
 	if active_trip.has("driver_name") and typeof(rented_driver.get("owned", false)) == TYPE_BOOL and rented_driver.get("owned", false):
 		for i in range(hired_drivers.size()):
 			if str(hired_drivers[i].get("name", "")) == str(active_trip.get("driver_name", "")):
@@ -622,9 +642,7 @@ func settle_driver_dispatches() -> void:
 		var gross := int(dispatch.gross)
 		var fuel_cost := int(dispatch.fuel_cost)
 		var driver_cost := int(dispatch.driver_cost)
-		balance += gross - fuel_cost - driver_cost
-		total_revenue += gross
-		total_expenses += fuel_cost + driver_cost
+		_apply_ledger_entry(gross, fuel_cost + driver_cost)
 		completed_trips += 1
 		var driver_name := str(dispatch.get("driver_name", ""))
 		for d in range(hired_drivers.size()):

@@ -304,7 +304,15 @@ func _update_independent_axle_suspension() -> void:
 		var point_velocity := linear_velocity + angular_velocity.cross(hit_position - global_position)
 		var suspension_velocity := point_velocity.dot(suspension_axis)
 		var is_front_axle := axle_index < 2
-		var axle_fraction := calculate_axle_load_fraction(center_of_mass.z, wheel_anchors[0].z, wheel_anchors[2].z, is_front_axle)
+		var local_velocity := global_transform.basis.inverse() * linear_velocity
+		var local_acceleration := global_transform.basis.inverse() * ((linear_velocity - _previous_velocity) / maxf(get_physics_process_delta_time(), 0.0001))
+		var longitudinal_deceleration := 0.0
+		if local_velocity.length_squared() > 0.04:
+			longitudinal_deceleration = -local_acceleration.dot(local_velocity.normalized())
+		var axle_fraction := calculate_dynamic_axle_load_fraction(
+			center_of_mass.z, wheel_anchors[0].z, wheel_anchors[2].z,
+			longitudinal_deceleration, center_of_mass.y, is_front_axle
+		)
 		var sprung_mass_per_wheel := mass * axle_fraction / 2.0
 		var support_force := calculate_axle_suspension_force(
 			sprung_mass_per_wheel,
@@ -495,6 +503,21 @@ static func calculate_axle_load_fraction(center_z: float, front_axle_z: float, r
 		return 0.5
 	var front_fraction := clampf((safe_rear - safe_center) / wheelbase, 0.1, 0.9)
 	return front_fraction if front_axle else 1.0 - front_fraction
+
+static func calculate_dynamic_axle_load_fraction(center_z: float, front_axle_z: float, rear_axle_z: float, longitudinal_deceleration_mps2: float, center_of_mass_height_m: float, front_axle: bool) -> float:
+	var static_front_fraction := calculate_axle_load_fraction(center_z, front_axle_z, rear_axle_z, true)
+	var safe_front := front_axle_z if is_finite(front_axle_z) else -2.0
+	var safe_rear := rear_axle_z if is_finite(rear_axle_z) else 2.0
+	var wheelbase := safe_rear - safe_front
+	if wheelbase <= 0.1:
+		return 0.5
+	var safe_deceleration := clampf(longitudinal_deceleration_mps2, -9.81, 9.81) if is_finite(longitudinal_deceleration_mps2) else 0.0
+	var safe_height := clampf(center_of_mass_height_m, 0.1, 4.0) if is_finite(center_of_mass_height_m) else 0.78
+	# Positive deceleration means braking while moving forward and transfers
+	# normal load to the front axle; acceleration transfers it rearward.
+	var transfer_fraction := safe_deceleration * safe_height / (wheelbase * 9.81)
+	var dynamic_front_fraction := clampf(static_front_fraction + transfer_fraction, 0.1, 0.9)
+	return dynamic_front_fraction if front_axle else 1.0 - dynamic_front_fraction
 
 func _update_cargo_visual() -> void:
 	if not is_instance_valid(cargo_visual_root):

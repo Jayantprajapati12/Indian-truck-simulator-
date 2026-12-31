@@ -137,3 +137,9 @@
 - Mud contamination is retained on tyres and reduces grip progressively; clean-road/rain exposure gradually washes it away.
 - Dirt/mud tyre paths use shallow rut-profile meshes as a visible deformation prototype. These are not runtime collision-mesh deformation.
 - Full fluid dynamics, deformable collision terrain, authored high-detail vehicle/world GLB assets, image-based PBR maps and calibrated real-vehicle physics/audio still require production assets and measured tuning.
+
+
+## Brake thermal behaviour follow-up
+- Service-brake temperature now rises with braking input and vehicle speed, and cools toward ambient temperature with additional airflow cooling while moving.
+- Brake torque begins fading above 260°C and is bounded to retain at least 55% of nominal service-brake force at the upper temperature cap. Brake service resets wear and the simulated brake temperature.
+- This is a gameplay thermal approximation, not a measured brake-disc thermal model; no temperature sensor UI or wheel-by-wheel brake temperature is implemented. Regression assertions were added but not executed.

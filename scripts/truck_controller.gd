@@ -610,7 +610,7 @@ func _build_cabin_interior() -> void:
 	# Door pulls and manual window crank details.
 	for side in [-1.0, 1.0]:
 		_add_visual_box(interior, "InteriorDoorPull_%s" % str(side), Vector3(side * 0.90, 1.39, -0.50), Vector3(0.06, 0.045, 0.28), trim_material)
-		_add_visual_box(interior, "WindowCrankArm_%s" % str(side), Vector3(side * 0.88, 1.25, -0.32), Vector3(0.025, 0.16, 0.025), chrome)
+		_add_visual_box(interior, "WindowCrankArm_%s" % str(side), Vector3(side * 0.88, 1.25, -0.32), Vector3(0.025, 0.16, 0.025), trim_material)
 		_add_visual_box(interior, "WindowCrankHandle_%s" % str(side), Vector3(side * 0.88, 1.34, -0.32), Vector3(0.10, 0.025, 0.035), trim_material)
 	# Gauge needles and small warning lamps add scale to the instrument binnacle.
 	for gauge_index in range(3):

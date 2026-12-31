@@ -5,6 +5,7 @@ var graphics_quality := "HIGH"
 var target_fps := 60
 var master_volume := 0.8
 var ui_scale := 1.0
+var saved_control_actions: Dictionary = {}
 
 func _ready() -> void:
 	var config := ConfigFile.new()
@@ -15,7 +16,8 @@ func _ready() -> void:
 		ui_scale = float(config.get_value("accessibility", "ui_scale", ui_scale))
 		for action_name in config.get_section_keys("controls"):
 			if not InputMap.has_action(action_name):
-				continue
+				InputMap.add_action(action_name)
+			saved_control_actions[action_name] = true
 			var event_data = config.get_value("controls", action_name, [])
 			if event_data is Array:
 				InputMap.action_erase_events(action_name)
@@ -76,6 +78,9 @@ func set_input_binding(action_name: String, event: InputEvent) -> bool:
 func reset_all_input_bindings() -> void:
 	InputMap.load_from_project_settings()
 	_save()
+
+func has_saved_input_binding(action_name: String) -> bool:
+	return saved_control_actions.has(action_name)
 
 func _apply_master_volume() -> void:
 	var master_bus := AudioServer.get_bus_index("Master")

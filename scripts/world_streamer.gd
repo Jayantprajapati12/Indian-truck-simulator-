@@ -452,7 +452,7 @@ func _apply_segment_grade(root: Node3D, index: int, road_width: float) -> void:
 				slab_collision.rotation = road_rotation
 	var sensor := root.get_node_or_null("RoadSurfaceSensor") as Area3D
 	if sensor != null:
-		sensor.rotation = road.rotation
+		sensor.rotation = road_rotation
 	if absf(grade.x) >= 6.0 and str(_surface_for(index)["name"]) in ["Stone road", "Loose gravel", "Kachha dirt"]:
 		for side in [-1.0, 1.0]:
 			for marker_index in range(5):

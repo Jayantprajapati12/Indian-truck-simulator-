@@ -148,9 +148,7 @@ func _physics_process(delta: float) -> void:
 			if obstacle.is_in_group("player_truck"):
 				# The player truck receives the largest safety envelope. Traffic
 				# brakes first and only uses the outer shoulder after two clear rays.
-				var player_safe_gap := maxf(12.0, dynamic_gap + 4.0)
-				var player_stopping_gap := maxf(0.0, gap - player_safe_gap)
-				desired_speed = minf(desired_speed, sqrt(2.0 * braking_mps2 * player_stopping_gap))
+				desired_speed = minf(desired_speed, calculate_obstacle_safe_speed(gap, braking_mps2, dynamic_gap, 4.0, 12.0))
 				braking_for_traffic = true
 				if gap < detection_distance_m * 0.78 and _lane_change_cooldown <= 0.0 and absf(_avoidance_offset) < 0.12:
 					var shoulder_sign := signf(_base_lane_x)
@@ -270,6 +268,12 @@ func _physics_process(delta: float) -> void:
 static func calculate_following_gap(speed_mps: float) -> float:
 	var safe_speed := sanitize_traffic_value(speed_mps, 0.0, 0.0, 45.0)
 	return clampf(maxf(7.0, safe_speed * 1.8), 7.0, 28.0)
+
+static func calculate_obstacle_safe_speed(gap_m: float, braking_mps2: float, following_gap_m: float, extra_gap_m: float = 0.0, minimum_gap_m: float = 0.0) -> float:
+	var safe_gap := maxf(minimum_gap_m, maxf(0.0, following_gap_m) + maxf(0.0, extra_gap_m))
+	var stopping_distance := maxf(0.0, gap_m - safe_gap)
+	var safe_braking := maxf(0.0, braking_mps2)
+	return sqrt(2.0 * safe_braking * stopping_distance)
 
 static func calculate_lateral_velocity(current_x: float, target_x: float, response: float, maximum_speed: float = 2.8) -> float:
 	if not is_finite(current_x) or not is_finite(target_x):

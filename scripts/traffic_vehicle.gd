@@ -374,8 +374,10 @@ static func sanitize_traffic_value(value: float, fallback: float, minimum: float
 		return fallback
 	return clampf(value, minimum, maximum)
 
-static func should_recycle_traffic(relative_z: float) -> bool:
-	return relative_z > 155.0 or relative_z < -920.0
+static func should_recycle_traffic(relative_forward_distance: float) -> bool:
+	if not is_finite(relative_forward_distance):
+		return false
+	return relative_forward_distance < -155.0 or relative_forward_distance > 920.0
 
 static func is_signal_relevant_to_lane(vehicle_position: Vector3, signal_position: Vector3, direction: Vector3, max_forward_distance_m: float, max_lateral_distance_m: float) -> bool:
 	if not is_finite(vehicle_position.x) or not is_finite(vehicle_position.y) or not is_finite(vehicle_position.z):

@@ -860,8 +860,8 @@ func _update_weather_transition(delta: float) -> void:
 	var env := world_environment.environment
 	env.fog_density = current_weather_fog
 	for traffic_node in get_tree().get_nodes_in_group("traffic"):
-		if is_instance_valid(traffic_node) and traffic_node.has_method("set_weather_fog_density"):
-			traffic_node.set_weather_fog_density(current_weather_fog)
+		if is_instance_valid(traffic_node) and traffic_node.has_method("set_weather_conditions"):
+			traffic_node.set_weather_conditions(current_weather_fog, current_weather_wetness)
 	env.ambient_light_color = current_weather_ambient
 	rain_particles.amount_ratio = current_weather_wetness
 	snow_particles.amount_ratio = current_weather_snow

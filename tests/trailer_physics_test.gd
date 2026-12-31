@@ -23,6 +23,11 @@ func _initialize() -> void:
 	var brake_force: Vector3 = trailer_script.calculate_trailer_brake_force(12000.0, Vector3(0.0, 0.0, -10.0), 3.8, 0.62, 1.0)
 	assert(brake_force.z > 0.0, "Trailer service brakes must oppose forward travel")
 	assert(trailer_script.calculate_trailer_brake_force(12000.0, Vector3.ZERO, 3.8, 0.62, 1.0) == Vector3.ZERO, "Stationary trailer must not receive rolling brake force")
+	var light_trailer_bias := trailer_script.calculate_trailer_brake_load_bias(8000.0, 12000.0)
+	var heavy_trailer_bias := trailer_script.calculate_trailer_brake_load_bias(24000.0, 12000.0)
+	assert(heavy_trailer_bias > light_trailer_bias, "Heavier trailer combinations must receive a stronger proportional trailer brake command")
+	assert(light_trailer_bias >= 0.88 and heavy_trailer_bias <= 1.18, "Trailer brake load bias must remain within stable tuning limits")
+	assert(trailer_script.calculate_trailer_brake_load_bias(24000.0, 0.0) <= 1.18, "Invalid tractor mass must use a safe bounded brake bias")
 
 	var empty_com := trailer_script.calculate_loaded_center_of_mass_y(5200.0, 0.0)
 	var loaded_com := trailer_script.calculate_loaded_center_of_mass_y(5200.0, 30000.0)

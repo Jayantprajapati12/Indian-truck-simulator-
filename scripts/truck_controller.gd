@@ -314,6 +314,50 @@ func _build_cabin_interior() -> void:
 	steering_wheel.position = Vector3(-0.48, 1.48, -0.96)
 	steering_wheel.material_override = trim_material
 	interior.add_child(steering_wheel)
+	for spoke_index in range(3):
+		var spoke_angle := TAU * float(spoke_index) / 3.0 - PI * 0.5
+		var spoke := MeshInstance3D.new()
+		spoke.name = "SteeringWheelSpoke_%d" % spoke_index
+		var spoke_mesh := BoxMesh.new()
+		spoke_mesh.size = Vector3(0.045, 0.245, 0.055)
+		spoke.mesh = spoke_mesh
+		spoke.position = Vector3(cos(spoke_angle) * 0.125, sin(spoke_angle) * 0.125, 0.0)
+		spoke.rotation.z = spoke_angle + PI * 0.5
+		spoke.material_override = trim_material
+		steering_wheel.add_child(spoke)
+	var wheel_hub := MeshInstance3D.new()
+	wheel_hub.name = "SteeringWheelCentreHub"
+	var wheel_hub_mesh := CylinderMesh.new()
+	wheel_hub_mesh.top_radius = 0.075
+	wheel_hub_mesh.bottom_radius = 0.075
+	wheel_hub_mesh.height = 0.07
+	wheel_hub.mesh = wheel_hub_mesh
+	wheel_hub.rotation.x = PI * 0.5
+	wheel_hub.material_override = dash_material
+	steering_wheel.add_child(wheel_hub)
+	# Separate analogue dials give the driver a readable instrument cluster.
+	for gauge_index in range(3):
+		var gauge := MeshInstance3D.new()
+		gauge.name = "InstrumentGauge_%d" % gauge_index
+		var gauge_mesh := CylinderMesh.new()
+		gauge_mesh.top_radius = 0.105 if gauge_index < 2 else 0.075
+		gauge_mesh.bottom_radius = gauge_mesh.top_radius
+		gauge_mesh.height = 0.025
+		gauge_mesh.radial_segments = 24
+		gauge.mesh = gauge_mesh
+		gauge.position = Vector3(-0.78 + float(gauge_index) * 0.30, 1.52, -1.095)
+		gauge.rotation.x = PI * 0.5
+		gauge.material_override = display_material
+		interior.add_child(gauge)
+		var gauge_ring := MeshInstance3D.new()
+		gauge_ring.name = "InstrumentGaugeRing_%d" % gauge_index
+		var ring_mesh := TorusMesh.new()
+		ring_mesh.inner_radius = 0.09 if gauge_index < 2 else 0.06
+		ring_mesh.outer_radius = 0.115 if gauge_index < 2 else 0.085
+		gauge_ring.mesh = ring_mesh
+		gauge_ring.position = gauge.position + Vector3(0.0, 0.0, 0.018)
+		gauge_ring.material_override = trim_material
+		interior.add_child(gauge_ring)
 	var steering_column := MeshInstance3D.new()
 	steering_column.name = "SteeringColumn"
 	var column_mesh := CylinderMesh.new()

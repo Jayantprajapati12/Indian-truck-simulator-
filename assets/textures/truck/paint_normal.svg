@@ -1,1 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="2048" viewBox="0 0 2048 2048"><defs><pattern id="n" width="64" height="64" patternUnits="userSpaceOnUse"><rect width="64" height="64" fill="#8080ff"/><path d="M0 12Q16 5 32 12T64 12M0 32Q16 25 32 32T64 32M0 52Q16 45 32 52T64 52" fill="none" stroke="#8980f1" stroke-width="3"/><path d="M0 22Q16 29 32 22T64 22M0 42Q16 49 32 42T64 42" fill="none" stroke="#777ff0" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="#8b80ee"/><circle cx="44" cy="38" r="2" fill="#757ff0"/><circle cx="28" cy="56" r="1.5" fill="#8980f2"/></pattern></defs><rect width="2048" height="2048" fill="url(#n)"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="2048" viewBox="0 0 2048 2048">
+<defs>
+ <pattern id="base" width="128" height="128" patternUnits="userSpaceOnUse">
+  <rect width="128" height="128" fill="#8080ff"/>
+  <path d="M0 18Q32 9 64 18T128 18M0 50Q32 41 64 50T128 50M0 82Q32 73 64 82T128 82M0 114Q32 105 64 114T128 114" fill="none" stroke="#8580f8" stroke-width="2"/>
+  <path d="M0 34Q32 43 64 34T128 34M0 98Q32 107 64 98T128 98" fill="none" stroke="#7b80f4" stroke-width="1.6"/>
+  <circle cx="18" cy="22" r="2" fill="#8880f2"/><circle cx="86" cy="70" r="1.6" fill="#777ff0"/><circle cx="53" cy="112" r="1.4" fill="#8980f2"/>
+ </pattern>
+ <pattern id="micro" width="32" height="32" patternUnits="userSpaceOnUse">
+  <path d="M2 7q5-3 9 0t9 0M12 24q4-2 8 0t8 0" fill="none" stroke="#8880f5" stroke-width="1.1"/>
+  <circle cx="25" cy="9" r="1.2" fill="#777ff0"/><circle cx="5" cy="27" r="1" fill="#8980f5"/>
+ </pattern>
+</defs>
+<rect width="2048" height="2048" fill="url(#base)"/>
+<rect width="2048" height="2048" fill="url(#micro)" opacity=".65"/>
+</svg>

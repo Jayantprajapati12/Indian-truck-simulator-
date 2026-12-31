@@ -117,3 +117,10 @@
 - Remote dispatch can send an available hired driver on another owned truck. Each dispatch stores the truck, route, class, estimated duration and costs; completion is settled against real elapsed time and remains saved while the game is closed.
 - Saved remote-driver dispatch records are validated on load: invalid truck references, missing fields, non-finite or negative values and unreasonable financial values are discarded before settlement. Duplicate truck or driver assignments are also removed, preserving one active dispatch per owned truck and driver. Dispatch distance, duration, future schedule and driver-cost values also have explicit bounds. Career saves also sanitize balances, totals, owned truck IDs, hired-driver records, accessories, rental-driver data and active-trip fields before writing or after loading.
 - These are gameplay/economy prototypes. Remote driver dispatches use estimated travel-time calculations rather than a simulated second 3D vehicle on the road. Accessory geometry and vehicle profiles still need richer model assets and on-device visual testing.
+
+
+## Traffic protection and terrain deformation follow-up
+- Player truck is a protected traffic obstacle: AI vehicles brake early and may move toward the outer shoulder only after side and forward clearance checks.
+- Mud contamination is retained on tyres and reduces grip progressively; clean-road/rain exposure gradually washes it away.
+- Dirt/mud tyre paths use shallow rut-profile meshes as a visible deformation prototype. These are not runtime collision-mesh deformation.
+- Full fluid dynamics, deformable collision terrain, authored high-detail vehicle/world GLB assets, image-based PBR maps and calibrated real-vehicle physics/audio still require production assets and measured tuning.

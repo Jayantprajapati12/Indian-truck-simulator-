@@ -33,9 +33,9 @@ void fragment() {
         // per-truck paint tint preserves catalogue colour variants and surface grain.
         ALBEDO = sampled_albedo.rgb * paint_color.rgb;
         METALLIC = metallic;
-        ROUGHNESS = clamp(sampled_roughness, 0.08, 1.0);
+        ROUGHNESS = clamp(sampled_roughness, 0.18, 0.92);
         NORMAL_MAP = sampled_normal;
-        NORMAL_MAP_DEPTH = normal_map_strength;\n        // Keep the sampled micro-normal in tangent space; strength is controlled per vehicle.
+        NORMAL_MAP_DEPTH = normal_map_strength;
         SPECULAR = 0.62;
         CLEARCOAT = clearcoat;
     } else {

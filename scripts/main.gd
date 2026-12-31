@@ -1785,7 +1785,7 @@ func _accept_selected_job(job_id: String) -> void:
 		_show_job_board()
 		return
 	job_board_panel.visible = false
-	trailer.load_cargo(float(Career.active_trip.get("weight_kg", 0.0)))
+	trailer.load_cargo(float(Career.active_trip.get("weight_kg", 0.0)), str(Career.active_trip.get("cargo", "General cargo")))
 	truck.set_towed_mass(trailer.mass)
 	job_label.text = Career.get_board_text()
 	job_button.text = "DELIVERY IN PROGRESS"

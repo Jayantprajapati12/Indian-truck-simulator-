@@ -235,9 +235,9 @@ func _physics_process(delta: float) -> void:
 		if signal_direction.length_squared() < 0.5 or forward.dot(signal_direction.normalized()) < 0.85:
 			continue
 		var to_signal: Vector3 = signal_node.global_position - global_position
-		var signal_distance := to_signal.dot(forward)
-		if signal_distance <= 0.0 or signal_distance > detection_distance_m or absf(to_signal.x) > 8.0:
+		if not is_signal_relevant_to_lane(global_position, signal_node.global_position, forward, detection_distance_m, 8.0):
 			continue
+		var signal_distance := to_signal.dot(forward)
 		if signal_distance < nearest_signal_distance:
 			nearest_signal_distance = signal_distance
 			nearest_signal = signal_node
@@ -355,6 +355,20 @@ static func sanitize_traffic_value(value: float, fallback: float, minimum: float
 
 static func should_recycle_traffic(relative_z: float) -> bool:
 	return relative_z > 155.0 or relative_z < -920.0
+
+static func is_signal_relevant_to_lane(vehicle_position: Vector3, signal_position: Vector3, direction: Vector3, max_forward_distance_m: float, max_lateral_distance_m: float) -> bool:
+	if not is_finite(vehicle_position.x) or not is_finite(vehicle_position.y) or not is_finite(vehicle_position.z):
+		return false
+	if not is_finite(signal_position.x) or not is_finite(signal_position.y) or not is_finite(signal_position.z):
+		return false
+	var forward := sanitize_travel_direction(direction)
+	var to_signal := signal_position - vehicle_position
+	var forward_distance := to_signal.dot(forward)
+	var lateral_axis := Vector3(-forward.z, 0.0, forward.x)
+	var lateral_distance := absf(to_signal.dot(lateral_axis))
+	var safe_forward := sanitize_traffic_value(max_forward_distance_m, 30.0, 0.0, 150.0)
+	var safe_lateral := sanitize_traffic_value(max_lateral_distance_m, 8.0, 0.0, 30.0)
+	return forward_distance > 0.0 and forward_distance <= safe_forward and lateral_distance <= safe_lateral
 
 static func calculate_signal_approach_speed(signal_distance_m: float, braking_mps2: float, stop_line_offset_m: float = 5.5) -> float:
 	var stopping_gap := signal_distance_m - stop_line_offset_m

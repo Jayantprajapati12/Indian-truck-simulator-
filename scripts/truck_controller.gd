@@ -85,7 +85,7 @@ func _ready() -> void:
 	contact_monitor = true
 	max_contacts_reported = 8
 	_puncture_rng.randomize()
-	mass = base_mass_kg + cargo_mass_kg
+	mass = calculate_vehicle_mass_kg(base_mass_kg, cargo_mass_kg)
 	for wheel_path in ["FrontLeftWheel", "FrontRightWheel", "RearLeftWheel", "RearRightWheel"]:
 		var wheel := get_node_or_null(NodePath(wheel_path)) as VehicleWheel3D
 		if wheel != null:
@@ -1129,9 +1129,20 @@ static func diesel_torque_multiplier(normalized_rpm: float) -> float:
 func set_towed_mass(value_kg: float) -> void:
 	towed_mass_kg = clampf(value_kg, 0.0, 100000.0) if is_finite(value_kg) else 0.0
 
+static func sanitize_vehicle_mass(base_value_kg: float, cargo_value_kg: float) -> Vector2:
+	var safe_base := clampf(base_value_kg, 2500.0, 30000.0) if is_finite(base_value_kg) else 7200.0
+	var safe_cargo := clampf(cargo_value_kg, 0.0, 40000.0) if is_finite(cargo_value_kg) else 0.0
+	return Vector2(safe_base, safe_cargo)
+
+static func calculate_vehicle_mass_kg(base_value_kg: float, cargo_value_kg: float) -> float:
+	var safe_mass := sanitize_vehicle_mass(base_value_kg, cargo_value_kg)
+	return safe_mass.x + safe_mass.y
+
 func set_cargo_mass(value_kg: float) -> void:
-	cargo_mass_kg = clampf(value_kg, 0.0, 40000.0)
-	mass = base_mass_kg + cargo_mass_kg
+	var safe_mass := sanitize_vehicle_mass(base_mass_kg, value_kg)
+	base_mass_kg = safe_mass.x
+	cargo_mass_kg = safe_mass.y
+	mass = safe_mass.x + safe_mass.y
 	center_of_mass = Vector3(0.0, -0.18 if cargo_mass_kg > 0.0 else 0.0, 0.0)
 
 func refuel(litres: float) -> float:

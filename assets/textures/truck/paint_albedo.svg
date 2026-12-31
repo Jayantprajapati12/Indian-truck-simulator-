@@ -1,1 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="2048" viewBox="0 0 2048 2048"><defs><linearGradient id="coat" x2="0" y2="1"><stop stop-color="#f4f5f6"/><stop offset=".48" stop-color="#e8eaec"/><stop offset="1" stop-color="#d9dde0"/></linearGradient><pattern id="flake" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="4" cy="7" r="1.2" fill="#ffffff" opacity=".62"/><circle cx="19" cy="23" r=".8" fill="#aeb5bb" opacity=".36"/><path d="M11 2l2 1M26 12l2 1M6 28l2-1" stroke="#ffffff" stroke-width=".7" opacity=".48"/></pattern><pattern id="micro" width="128" height="128" patternUnits="userSpaceOnUse"><path d="M0 0H128M0 64H128" stroke="#fff" stroke-opacity=".055"/><path d="M32 0V128M96 0V128" stroke="#68727a" stroke-opacity=".045"/></pattern></defs><rect width="2048" height="2048" fill="url(#coat)"/><rect width="2048" height="2048" fill="url(#flake)"/><rect width="2048" height="2048" fill="url(#micro)"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="2048" viewBox="0 0 2048 2048">
+<defs>
+ <linearGradient id="coat" x1="0" y1="0" x2="0.12" y2="1"><stop stop-color="#eeeeee"/><stop offset=".22" stop-color="#e5e5e5"/><stop offset=".68" stop-color="#e9e9e9"/><stop offset="1" stop-color="#dedede"/></linearGradient>
+ <pattern id="flake" width="48" height="48" patternUnits="userSpaceOnUse">
+  <circle cx="5" cy="8" r="1.1" fill="#fff" opacity=".7"/><circle cx="29" cy="33" r=".85" fill="#9da3a8" opacity=".34"/><circle cx="42" cy="13" r=".65" fill="#fff" opacity=".58"/><path d="M14 21l3 1M36 44l2-1M8 42l2-2" stroke="#fff" stroke-width=".8" opacity=".55"/>
+ </pattern>
+ <pattern id="orange_peel" width="96" height="96" patternUnits="userSpaceOnUse">
+  <path d="M7 13q8-5 14 1t14 0M52 31q7-6 14 0t14 0M16 72q8-5 15 1t14 0M63 83q7-5 13 0" fill="none" stroke="#777" stroke-opacity=".035" stroke-width="2"/>
+  <circle cx="28" cy="42" r="5" fill="#fff" opacity=".09"/><circle cx="80" cy="8" r="3" fill="#777" opacity=".035"/><circle cx="47" cy="61" r="2" fill="#fff" opacity=".1"/>
+ </pattern>
+ <pattern id="fine_lines" width="256" height="256" patternUnits="userSpaceOnUse">
+  <path d="M0 0H256M0 128H256M64 0V256M192 0V256" stroke="#fff" stroke-opacity=".028" stroke-width="1"/>
+  <path d="M32 0V256M224 0V256M0 64H256M0 192H256" stroke="#59616a" stroke-opacity=".018" stroke-width="1"/>
+ </pattern>
+</defs>
+<rect width="2048" height="2048" fill="url(#coat)"/>
+<rect width="2048" height="2048" fill="url(#flake)"/>
+<rect width="2048" height="2048" fill="url(#orange_peel)"/>
+<rect width="2048" height="2048" fill="url(#fine_lines)"/>
+</svg>

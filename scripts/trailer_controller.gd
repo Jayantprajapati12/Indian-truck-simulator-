@@ -4,7 +4,8 @@ class_name CargoTrailer
 @export var empty_mass_kg := 5200.0
 @export var cargo_mass_kg := 0.0
 @export var max_cargo_mass_kg := 35000.0
-@export var brake_strength := 2.4
+@export var brake_strength := 3.8
+@export var brake_friction_coefficient := 0.62
 @export var cargo_shift_strength := 0.000018
 @export var roll_stability := 3.8
 @export var yaw_damping := 1.6
@@ -31,7 +32,8 @@ func _ready() -> void:
 	empty_mass_kg = sanitize_trailer_value(empty_mass_kg, 5200.0, 100.0, 100000.0)
 	max_cargo_mass_kg = sanitize_trailer_value(max_cargo_mass_kg, 35000.0, 0.0, 100000.0)
 	cargo_mass_kg = sanitize_trailer_value(cargo_mass_kg, 0.0, 0.0, max_cargo_mass_kg)
-	brake_strength = sanitize_trailer_value(brake_strength, 2.4, 0.0, 12.0)
+	brake_strength = sanitize_trailer_value(brake_strength, 3.8, 0.0, 12.0)
+	brake_friction_coefficient = sanitize_trailer_value(brake_friction_coefficient, 0.62, 0.05, 1.2)
 	cargo_shift_strength = sanitize_trailer_value(cargo_shift_strength, 0.000018, 0.0, 0.001)
 	roll_stability = sanitize_trailer_value(roll_stability, 3.8, 0.0, 20.0)
 	yaw_damping = sanitize_trailer_value(yaw_damping, 1.6, 0.0, 20.0)
@@ -68,7 +70,7 @@ func _physics_process(delta: float) -> void:
 	_brake_input = 0.0
 	if active_brake_input > 0.0:
 		var horizontal_velocity := Vector3(linear_velocity.x, 0.0, linear_velocity.z)
-		apply_central_force(-horizontal_velocity * mass * brake_strength * active_brake_input)
+		apply_central_force(calculate_trailer_brake_force(mass, horizontal_velocity, brake_strength, brake_friction_coefficient, active_brake_input))
 	for lamp_material in trailer_lamp_materials:
 		lamp_material.emission_energy_multiplier = 2.0 if active_brake_input > 0.05 else 0.22
 
@@ -298,6 +300,17 @@ func _update_cargo_visual() -> void:
 		strap.visible = cargo_mass_kg > 0.0
 		strap.position.y = strap_height
 
+
+static func calculate_trailer_brake_force(trailer_mass_kg: float, horizontal_velocity: Vector3, requested_deceleration_mps2: float, friction_coefficient: float, brake_input: float) -> Vector3:
+	var safe_mass := maxf(trailer_mass_kg, 0.0) if is_finite(trailer_mass_kg) else 0.0
+	var safe_deceleration := maxf(requested_deceleration_mps2, 0.0) if is_finite(requested_deceleration_mps2) else 0.0
+	var safe_friction := maxf(friction_coefficient, 0.0) if is_finite(friction_coefficient) else 0.0
+	var safe_input := clampf(brake_input, 0.0, 1.0) if is_finite(brake_input) else 0.0
+	var velocity := Vector3(horizontal_velocity.x, 0.0, horizontal_velocity.z)
+	if safe_mass <= 0.0 or velocity.length_squared() <= 0.0001 or safe_input <= 0.0:
+		return Vector3.ZERO
+	var deceleration := minf(safe_deceleration, safe_friction * 9.81) * safe_input
+	return -velocity.normalized() * safe_mass * deceleration
 
 static func calculate_axle_suspension_force(sprung_mass_kg: float, spring_rate_n_m: float, damping_n_s_m: float, compression_m: float, vertical_velocity_m_s: float) -> float:
 	var safe_mass := maxf(sprung_mass_kg, 0.0) if is_finite(sprung_mass_kg) else 0.0

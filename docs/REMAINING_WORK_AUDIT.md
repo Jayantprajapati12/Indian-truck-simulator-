@@ -65,3 +65,9 @@ This audit consolidates requirements recoverable from project conversations and 
 - `scripts/truck_controller.gd`: road-surface friction and suspension values are now finite-checked and clamped at both direct surface assignment and overlapping sensor-contact entry. Empty surface names fall back to Asphalt; invalid mud-contamination input falls back safely instead of propagating NaN into tyre-grip calculations.
 - `tests/surface_contact_test.gd`: added regression assertions for non-finite friction/suspension values, out-of-range suspension values and malformed sensor contact inputs.
 - Validation status: assertions were added but not executed; no build or CI was run.
+
+
+### Trailer cargo and brake input hardening
+- `scripts/trailer_controller.gd`: runtime brake input now rejects non-finite values; cargo loading revalidates chassis/capacity bounds before mass and centre-of-mass updates; invalid centre-of-mass reference heights use safe defaults; trailer brake-load gain is sanitized at initialization.
+- `tests/trailer_controller_test.gd`: added assertions for malformed centre-of-mass heights and non-finite runtime brake input.
+- Validation status: test assertions added but not executed; no build or CI was run.

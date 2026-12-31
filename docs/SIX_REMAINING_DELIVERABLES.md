@@ -8,9 +8,11 @@ This list preserves the six concrete deliverables the user identified on 2026-12
 - Do not count profile labels, paint colours or axle variants as fifteen production models.
 
 ## 2. HD textures, normal maps and roughness maps — IN PROGRESS / ASSET-BLOCKED
-- Current truck paint uses a procedural shader; no authored texture-map set was found in the audited asset tree.
-- Remaining: create or obtain compatible albedo/base-colour, normal and roughness maps; verify UVs, texture resolution, compression and mobile memory use; integrate them into the actual vehicle/environment materials.
-- Procedural shader parameters are not authored HD texture maps.
+- Truck paint shader supports an authored PBR set: albedo/base-colour, tangent-space normal and roughness textures, with independent UV tiling and normal strength.
+- Material loading is all-or-nothing: texture mode is enabled only when all three expected files exist and load successfully; otherwise procedural paint remains active.
+- Expected paths: assets/textures/truck/paint_albedo.png, paint_normal.png, and paint_roughness.png.
+- No authored texture image files have been integrated yet. Shader support and procedural micro-detail are not equivalent to delivered HD maps.
+- Remaining: author/source the three maps, confirm truck UV layout and tangent basis, set map resolution and import compression, integrate trailer/environment maps, and verify mobile memory/performance.
 
 ## 3. Higher-detail roads, cities, villages and mountain environments — IN PROGRESS
 - Road grade alignment and several streamed-world details have source-level improvements.

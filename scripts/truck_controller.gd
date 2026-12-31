@@ -62,6 +62,8 @@ var _extra_axles: Array[VehicleWheel3D] = []
 var engine_power_kw := 210.0
 var punctured_wheels: Array[String] = []
 var _rough_surface_distance_m := 0.0
+var _active_surface_contacts: Dictionary = {}
+var _surface_contact_sequence := 0
 var collision_damage := 0.0
 var traffic_signal_brake_input := 0.0
 var cruise_control_enabled := false
@@ -784,6 +786,37 @@ func set_road_surface(surface_name: String, friction: float, suspension_scale: f
 	road_surface_name = surface_name
 	target_friction_slip = clampf(friction, 0.8, 3.5)
 	target_suspension_scale = clampf(suspension_scale, 0.65, 1.15)
+
+func enter_surface_contact(contact_id: int, surface_name: String, friction: float, suspension_scale: float) -> void:
+	if contact_id < 0 or surface_name.strip_edges().is_empty():
+		return
+	_surface_contact_sequence += 1
+	_active_surface_contacts[contact_id] = {
+		"name":surface_name,
+		"friction":friction,
+		"suspension":suspension_scale,
+		"sequence":_surface_contact_sequence
+	}
+	_refresh_surface_contact()
+
+func exit_surface_contact(contact_id: int) -> void:
+	if not _active_surface_contacts.has(contact_id):
+		return
+	_active_surface_contacts.erase(contact_id)
+	_refresh_surface_contact()
+
+func _refresh_surface_contact() -> void:
+	var selected: Dictionary = {}
+	var latest_sequence := -1
+	for value in _active_surface_contacts.values():
+		var sequence := int(value.get("sequence", -1))
+		if sequence > latest_sequence:
+			latest_sequence = sequence
+			selected = value
+	if selected.is_empty():
+		set_road_surface("Asphalt", 2.8, 1.0)
+	else:
+		set_road_surface(str(selected.get("name", "Asphalt")), float(selected.get("friction", 2.8)), float(selected.get("suspension", 1.0)))
 
 func set_weather_condition(wetness: float) -> void:
 	weather_friction_multiplier = clampf(1.0 - wetness * 0.22, 0.72, 1.0)

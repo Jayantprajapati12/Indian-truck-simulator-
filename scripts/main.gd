@@ -122,7 +122,7 @@ func _ready() -> void:
 	_build_hud()
 	if not Career.active_trip.is_empty():
 		trailer.load_cargo(float(Career.active_trip.get("weight_kg", 0.0)))
-			job_label.text = Career.get_board_text()
+		job_label.text = Career.get_board_text()
 		job_button.text = "DELIVERY IN PROGRESS"
 		job_button.disabled = true
 	last_position = truck.global_position

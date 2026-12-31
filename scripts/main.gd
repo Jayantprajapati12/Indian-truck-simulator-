@@ -178,6 +178,11 @@ func _setup_input() -> void:
 	_add_key("toggle_hazards", KEY_J)
 
 func _add_key(action: String, key: Key) -> void:
+	# Saved user bindings are restored by GameSettings before the scene enters.
+	# Do not append project defaults afterwards, or a remapped key would still
+	# leave the old WASD/arrow controls active.
+	if GameSettings.has_saved_input_binding(action):
+		return
 	if not InputMap.has_action(action):
 		InputMap.add_action(action)
 	var event := InputEventKey.new()

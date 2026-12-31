@@ -13,6 +13,8 @@ func _initialize() -> void:
 	assert(is_equal_approx(traffic_script.calculate_lateral_velocity(2.4, 3.1, 1.4), 0.98), "Lane correction must use a bounded lateral velocity")
 	assert(is_equal_approx(traffic_script.calculate_lateral_velocity(2.4, 20.0, 1.4), 2.8), "Lane correction must cap lateral speed")
 	assert(is_equal_approx(traffic_script.calculate_lateral_velocity(2.4, 3.1, NAN), 0.98), "Invalid response must use a safe fallback")
+	assert(is_equal_approx(traffic_script.calculate_following_gap(2.0), 7.0), "Low speed following gap must retain a safe minimum")
+	assert(is_equal_approx(traffic_script.calculate_following_gap(20.0), 28.0), "High speed following gap must increase with speed")
 	var recycled_vehicle = traffic_script.new()
 	recycled_vehicle._avoidance_offset = 0.72
 	recycled_vehicle._lane_change_cooldown = 1.4

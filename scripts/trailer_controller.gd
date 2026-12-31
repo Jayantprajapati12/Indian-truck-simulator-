@@ -91,6 +91,8 @@ func _physics_process(delta: float) -> void:
 		clampf(local_acceleration.z * cargo_shift_strength * cargo_mass_kg, -0.48, 0.48)
 	)
 	_cargo_offset = _cargo_offset.lerp(target_offset, clampf(delta * (1.2 + load_ratio), 0.0, 1.0))
+	if is_instance_valid(cargo_visual_root):
+		cargo_visual_root.position = _cargo_offset
 	var shifted_force := global_transform.basis * Vector3(
 		-local_acceleration.x * cargo_mass_kg * 0.10,
 		0.0,

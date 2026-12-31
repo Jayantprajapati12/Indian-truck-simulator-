@@ -346,7 +346,7 @@ func _first_empty_horn_slot() -> int:
 	return active_horn_slot
 
 func buy_horn(horn_id: String, cost: int) -> bool:
-	if not HORN_PRICES.has(horn_id) or cost != int(HORN_PRICES[horn_id]) or cost <= 0:
+	if not HORN_PRICES.has(horn_id) or cost != int(HORN_PRICES[horn_id]) or cost <= 0 or is_horn_owned(horn_id):
 		return false
 	return install_accessory("horn_" + horn_id, cost)
 
@@ -360,6 +360,8 @@ func _default_horn_slots_for_truck(truck_id: String) -> Array[String]:
 	for horn_id in free_ids:
 		if not result.has(horn_id):
 			result.append(horn_id)
+		if result.size() >= 5:
+			break
 	return result
 
 func _store_selected_truck_horn_loadout() -> void:

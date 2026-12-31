@@ -28,6 +28,7 @@ class_name TruckController
 @export_group("Mass and condition")
 @export var base_mass_kg := 7200.0
 @export var cargo_mass_kg := 0.0
+var towed_mass_kg := 0.0
 @export var fuel_litres := 280.0
 @export var tank_capacity_litres := 280.0
 
@@ -558,7 +559,7 @@ func _physics_process(delta: float) -> void:
 	if throttle > 0.75 and engine_rpm > upshift_rpm:
 		engine_wear = minf(100.0, engine_wear + delta * 0.0008)
 	if throttle > 0.0 and fuel_litres > 0.0:
-		var load_factor := 1.0 + cargo_mass_kg / maxf(base_mass_kg, 1.0)
+		var load_factor := 1.0 + (cargo_mass_kg + towed_mass_kg) / maxf(base_mass_kg, 1.0)
 		var maintenance_penalty := 1.0 + engine_wear * 0.006 + (100.0 - oil_condition) * 0.004 + tyre_wear * 0.004
 		var litres_per_second := 0.00042 * throttle * load_factor * (0.7 + engine_rpm / redline_rpm) * maintenance_penalty
 		var consumed := litres_per_second * delta
@@ -652,8 +653,15 @@ static func sanitize_gear_ratios(values: Array[float]) -> Array[float]:
 
 func _torque_at_rpm(rpm: float) -> float:
 	var normalized := clampf((rpm - idle_rpm) / maxf(redline_rpm - idle_rpm, 1.0), 0.0, 1.0)
-	var curve := 0.72 + 0.28 * sin(normalized * PI)
+	var curve := diesel_torque_multiplier(normalized)
 	return peak_torque_nm * curve * (1.0 - engine_wear * 0.003) * (0.75 + oil_condition * 0.0025)
+
+static func diesel_torque_multiplier(normalized_rpm: float) -> float:
+	var rpm_fraction := clampf(normalized_rpm, 0.0, 1.0) if is_finite(normalized_rpm) else 0.0
+	return 0.72 + 0.28 * smoothstep(0.0, 0.22, rpm_fraction) - 0.22 * smoothstep(0.62, 1.0, rpm_fraction)
+
+func set_towed_mass(value_kg: float) -> void:
+	towed_mass_kg = clampf(value_kg, 0.0, 100000.0) if is_finite(value_kg) else 0.0
 
 func set_cargo_mass(value_kg: float) -> void:
 	cargo_mass_kg = clampf(value_kg, 0.0, 40000.0)
@@ -906,7 +914,7 @@ func service_suspension() -> void:
 
 func get_estimated_average_km_per_litre() -> float:
 	var maintenance_penalty := 1.0 + engine_wear * 0.006 + (100.0 - oil_condition) * 0.004 + tyre_wear * 0.004
-	var load_penalty := 1.0 + cargo_mass_kg / maxf(base_mass_kg, 1.0) * 0.22
+	var load_penalty := 1.0 + (cargo_mass_kg + towed_mass_kg) / maxf(base_mass_kg, 1.0) * 0.22
 	return 3.6 / maxf(maintenance_penalty * load_penalty, 0.1)
 
 func _update_puncture_risk(delta: float, speed_mps: float) -> void:

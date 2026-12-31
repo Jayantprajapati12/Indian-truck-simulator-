@@ -272,8 +272,9 @@ func _update_independent_axle_suspension() -> void:
 	for axle_index in range(wheel_anchors.size()):
 		var anchor: Vector3 = wheel_anchors[axle_index]
 		var world_anchor := global_transform * anchor
-		var ray_start := world_anchor + Vector3.UP * 0.12
-		var ray_end := world_anchor - Vector3.UP * (suspension_rest_length + suspension_travel)
+		var suspension_axis := global_transform.basis.y.normalized()
+		var ray_start := world_anchor + suspension_axis * 0.12
+		var ray_end := world_anchor - suspension_axis * (suspension_rest_length + suspension_travel)
 		var query := PhysicsRayQueryParameters3D.create(ray_start, ray_end)
 		query.exclude = [get_rid()]
 		query.collision_mask = 1
@@ -288,7 +289,6 @@ func _update_independent_axle_suspension() -> void:
 		var current_length := ray_start.distance_to(hit_position) - 0.12
 		var compression := clampf(suspension_rest_length - current_length, 0.0, suspension_travel)
 		var hit_normal: Vector3 = hit.get("normal", Vector3.UP).normalized()
-		var suspension_axis := global_transform.basis.y.normalized()
 		var support_alignment := maxf(hit_normal.dot(suspension_axis), 0.35)
 		var point_velocity := linear_velocity + angular_velocity.cross(hit_position - global_position)
 		var suspension_velocity := point_velocity.dot(suspension_axis)

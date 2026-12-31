@@ -179,6 +179,10 @@ func _create_segment(index: int) -> Node3D:
 		_add_water_feature(root, rng, true)
 	elif profile_index % 6 == 2:
 		_add_water_feature(root, rng, false)
+	if posmod(profile_index, 18) == 10:
+		_add_river_ford(root, profile_index)
+	if posmod(profile_index, 18) == 8 or posmod(profile_index, 18) == 9:
+		_add_field_track(root, -1.0 if posmod(profile_index, 2) == 0 else 1.0)
 	if posmod(profile_index, 18) == 1 or posmod(profile_index, 18) == 16:
 		_add_crossroad_junction(root, rng, profile_index)
 	elif posmod(profile_index, 10) == 7:
@@ -377,6 +381,7 @@ func _add_road(root: Node3D, index: int) -> void:
 		var road_material := _road_surface_material(surface["color"])
 		road_materials.append(road_material)
 		_add_box(root, "Continuous %s carriageway" % surface["name"], Vector3(0, -0.20, 0), Vector3(road_width, 0.30, SEGMENT_LENGTH + 0.08), road_material, true)
+	_apply_segment_grade(root, index, road_width)
 	_add_surface_sensor(root, surface, road_width)
 	_add_surface_detail(root, surface, index)
 	if posmod(index, 9) == 4 or posmod(index, 13) == 7:
@@ -402,6 +407,94 @@ static func get_road_width_for(index: int) -> float:
 	if cycle == 15:
 		return 8.5
 	return 12.0
+
+static func get_segment_grade_degrees(index: int) -> Vector2:
+	var cycle := posmod(index, 18)
+	if cycle == 0:
+		return Vector2(7.0, 0.0)
+	if cycle == 1:
+		return Vector2(9.0, 0.0)
+	if cycle == 3:
+		return Vector2(-6.0, 0.0)
+	if cycle == 6:
+		return Vector2(3.0, 4.0)
+	if cycle == 7:
+		return Vector2(1.5, -5.0)
+	if cycle == 8:
+		return Vector2(0.0, 6.0)
+	if cycle == 9:
+		return Vector2(0.0, -6.0)
+	if cycle == 14:
+		return Vector2(8.0, 0.0)
+	if cycle == 16:
+		return Vector2(-7.0, 3.0)
+	return Vector2.ZERO
+
+func _apply_segment_grade(root: Node3D, index: int, road_width: float) -> void:
+	var grade := get_segment_grade_degrees(index)
+	if grade == Vector2.ZERO:
+		return
+	var road := root.get_node_or_null("Continuous %s carriageway" % str(_surface_for(index)["name"])) as MeshInstance3D
+	if road == null:
+		return
+	road.rotation = Vector3(deg_to_rad(grade.x), 0.0, deg_to_rad(grade.y))
+	var collision := root.get_node_or_null("Continuous %s carriagewayCollision" % str(_surface_for(index)["name"])) as StaticBody3D
+	if collision != null:
+		collision.rotation = road.rotation
+	var sensor := root.get_node_or_null("RoadSurfaceSensor") as Area3D
+	if sensor != null:
+		sensor.rotation = road.rotation
+	if absf(grade.x) >= 6.0 and str(_surface_for(index)["name"]) in ["Stone road", "Loose gravel", "Kachha dirt"]:
+		for side in [-1.0, 1.0]:
+			for marker_index in range(5):
+				var z := -48.0 + float(marker_index) * 24.0
+				var rock := _add_box(root, "Steep rocky ghat boulder", Vector3(side * (road_width * 0.5 + 1.0), 0.20, z), Vector3(0.7, 0.45, 1.0), _material(Color(0.30, 0.29, 0.26)), true)
+				rock.rotation.y = float(marker_index) * 0.31
+
+func _add_field_track(root: Node3D, side: float) -> void:
+	var track := _add_box(root, "Temporary farm access track", Vector3(side * 25.0, -0.27, 0.0), Vector3(6.0, 0.20, SEGMENT_LENGTH), _material(Color(0.34, 0.25, 0.15)), true)
+	track.rotation.y = deg_to_rad(side * 3.0)
+	for rut_index in range(9):
+		var z := -52.0 + float(rut_index) * 13.0
+		for rut_side in [-1.0, 1.0]:
+			_add_box(root, "Temporary farm track deep rut", Vector3(side * 25.0 + rut_side * 1.25, -0.12, z), Vector3(0.30, 0.12, 7.0), _material(Color(0.17, 0.13, 0.09)), true)
+	var sensor := Area3D.new()
+	sensor.name = "TemporaryFarmTrackSurfaceSensor"
+	sensor.position = Vector3(side * 25.0, 0.55, 0.0)
+	sensor.collision_layer = 0
+	sensor.collision_mask = 1
+	var shape_node := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(6.5, 3.5, SEGMENT_LENGTH)
+	shape_node.shape = shape
+	sensor.add_child(shape_node)
+	var contact_id := sensor.get_instance_id()
+	sensor.body_entered.connect(_on_surface_body_entered.bind("Temporary farm dirt", 0.82, 0.48, contact_id))
+	sensor.body_exited.connect(_on_surface_body_exited.bind(contact_id))
+	root.add_child(sensor)
+
+func _add_river_ford(root: Node3D, index: int) -> void:
+	var width := get_road_width_for(index)
+	_add_box(root, "River ford submerged stone bed", Vector3(0.0, -0.48, 0.0), Vector3(width + 1.0, 0.18, 34.0), _material(Color(0.31, 0.32, 0.29)), true)
+	var water := _add_box(root, "Shallow river crossing water", Vector3(0.0, -0.22, 0.0), Vector3(width + 8.0, 0.025, 46.0), _material(Color(0.10, 0.29, 0.36, 0.62)))
+	water.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_add_box(root, "River ford approach ramp north", Vector3(0.0, -0.25, -24.0), Vector3(width, 0.35, 14.0), _material(Color(0.36, 0.32, 0.25)), true)
+	_add_box(root, "River ford approach ramp south", Vector3(0.0, -0.25, 24.0), Vector3(width, 0.35, 14.0), _material(Color(0.36, 0.32, 0.25)), true)
+	var sensor := Area3D.new()
+	sensor.name = "RiverFordWaterSurfaceSensor"
+	sensor.position = Vector3(0.0, 0.55, 0.0)
+	sensor.collision_layer = 0
+	sensor.collision_mask = 1
+	var shape_node := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(width + 1.0, 2.0, 38.0)
+	shape_node.shape = shape
+	sensor.add_child(shape_node)
+	var contact_id := sensor.get_instance_id()
+	sensor.body_entered.connect(_on_surface_body_entered.bind("River ford water", 0.72, 0.42, contact_id))
+	sensor.body_exited.connect(_on_surface_body_exited.bind(contact_id))
+	root.add_child(sensor)
+	_add_sign(root, "नदी पार • पानी में धीरे चलें", Vector3(width * 0.5 + 4.0, 2.0, -31.0))
 
 func _add_lane_markings(root: Node3D, index: int) -> void:
 	var road_width := get_road_width_for(index)

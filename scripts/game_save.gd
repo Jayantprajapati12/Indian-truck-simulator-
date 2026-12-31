@@ -197,7 +197,7 @@ func _sanitize_owned_trucks(value: Variant) -> Array[String]:
 	if value is Array:
 		for item in value:
 			if item is String:
-				var truck_id := item.strip_edges()
+				var truck_id: String = item.strip_edges()
 				if not truck_id.is_empty() and truck_id.length() <= 64 and not clean.has(truck_id):
 					clean.append(truck_id)
 	if clean.is_empty():

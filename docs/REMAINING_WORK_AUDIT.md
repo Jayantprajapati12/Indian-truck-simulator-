@@ -59,3 +59,9 @@ This audit consolidates requirements recoverable from project conversations and 
 - `scripts/traffic_vehicle.gd`: `should_recycle_traffic` now accepts signed forward-axis distance, rejects non-finite input, and preserves the existing 155 m rear / 920 m forward corridor limits.
 - `tests/traffic_vehicle_test.gd`: added assertions for passed-behind, too-far-ahead, in-corridor and invalid-distance cases.
 - Validation status: assertions were added but not executed; no build or CI was run.
+
+
+### Surface-contact physics input hardening
+- `scripts/truck_controller.gd`: road-surface friction and suspension values are now finite-checked and clamped at both direct surface assignment and overlapping sensor-contact entry. Empty surface names fall back to Asphalt; invalid mud-contamination input falls back safely instead of propagating NaN into tyre-grip calculations.
+- `tests/surface_contact_test.gd`: added regression assertions for non-finite friction/suspension values, out-of-range suspension values and malformed sensor contact inputs.
+- Validation status: assertions were added but not executed; no build or CI was run.

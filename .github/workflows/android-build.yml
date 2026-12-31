@@ -1,0 +1,76 @@
+name: Android APK build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  android-debug:
+    name: Android debug APK
+    runs-on: ubuntu-24.04
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Set up Godot export templates and Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.local/share/godot/export_templates" "$HOME/.config/godot"
+          if [ -d /root/.config/godot ]; then
+            cp -a /root/.config/godot/. "$HOME/.config/godot/"
+          fi
+          if [ ! -d /root/.local/share/godot/export_templates/4.3.stable ]; then
+            echo "Godot 4.3 export templates are missing from the build image."
+            exit 1
+          fi
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
+          cp -a /root/.local/share/godot/export_templates/4.3.stable/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
+
+      - name: Import and parse project
+        run: godot --headless --editor --path . --quit
+
+      - name: Start main scene headlessly
+        run: godot --headless --path . --quit-after 3
+
+      - name: Run regression tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          for test_file in \
+            tests/career_manager_test.gd \
+            tests/game_save_test.gd \
+            tests/game_settings_test.gd \
+            tests/truck_damage_test.gd \
+            tests/transmission_test.gd \
+            tests/traffic_signal_test.gd \
+            tests/traffic_vehicle_test.gd \
+            tests/trailer_controller_test.gd \
+            tests/world_streamer_test.gd \
+            tests/turn_indicator_test.gd \
+            tests/hazard_light_test.gd \
+            tests/player_signal_braking_test.gd \
+            tests/traffic_phase_test.gd \
+            tests/weather_horn_test.gd \
+            tests/delivery_unload_test.gd \
+            tests/water_physics_test.gd; do
+            echo "Running $test_file"
+            godot --headless --path . --script "$test_file"
+          done
+
+      - name: Export Android debug APK
+        run: |
+          mkdir -p build/android
+          godot --headless --verbose --path . --export-debug "Android Debug" build/android/IndianTruckSimulator-debug.apk
+          test -s build/android/IndianTruckSimulator-debug.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: IndianTruckSimulator-Android-debug
+          path: build/android/IndianTruckSimulator-debug.apk
+          if-no-files-found: error
+          retention-days: 14

@@ -1,6 +1,17 @@
 name: Android APK build
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'project.godot'
+      - 'export_presets.cfg'
+      - 'scenes/**'
+      - 'scripts/**'
+      - 'assets/**'
+      - 'tests/**'
+      - '.github/workflows/android-build.yml'
   workflow_dispatch:
 
 jobs:
@@ -15,20 +26,10 @@ jobs:
         with:
           lfs: true
 
-      - name: Set up Godot export templates and Android SDK
-        shell: bash
+      - name: Verify Godot Android export tools
         run: |
-          set -euo pipefail
-          mkdir -p "$HOME/.local/share/godot/export_templates" "$HOME/.config/godot"
-          if [ -d /root/.config/godot ]; then
-            cp -a /root/.config/godot/. "$HOME/.config/godot/"
-          fi
-          if [ ! -d /root/.local/share/godot/export_templates/4.3.stable ]; then
-            echo "Godot 4.3 export templates are missing from the build image."
-            exit 1
-          fi
-          mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
-          cp -a /root/.local/share/godot/export_templates/4.3.stable/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
+          godot --version
+          test -d /root/.local/share/godot/export_templates/4.3.stable || test -d "$HOME/.local/share/godot/export_templates/4.3.stable"
 
       - name: Import and parse project
         run: godot --headless --editor --path . --quit

@@ -189,13 +189,13 @@ func _build_menu_ui() -> void:
 	var title := Label.new()
 	title.text = "INDIAN TRUCK SIMULATOR"
 	title.position = Vector2(66.0, 54.0)
-	title.add_theme_font_size_override("font_size", UI_THEME.FONT_DISPLAY)
+	title.add_theme_type_variation("DisplayLabel")
 	title.add_theme_color_override("font_color", Color(0.96, 0.95, 0.88))
 	overlay.add_child(title)
 	var subtitle := Label.new()
 	subtitle.text = "HIGHWAYS • MOUNTAINS • FREIGHT • YOUR JOURNEY"
 	subtitle.position = Vector2(70.0, 108.0)
-	subtitle.add_theme_font_size_override("font_size", UI_THEME.FONT_BODY)
+	subtitle.add_theme_type_variation("CaptionLabel")
 	subtitle.add_theme_color_override("font_color", Color(0.78, 0.84, 0.88))
 	overlay.add_child(subtitle)
 
@@ -262,7 +262,7 @@ func _clear_content(title_text: String) -> void:
 		child.queue_free()
 	var heading := Label.new()
 	heading.text = title_text
-	heading.add_theme_font_size_override("font_size", UI_THEME.FONT_SECTION)
+	heading.add_theme_type_variation("SectionLabel")
 	content_box.add_child(heading)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL

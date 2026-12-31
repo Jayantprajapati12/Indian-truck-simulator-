@@ -4,6 +4,33 @@ const GAME_SCENE := "res://scenes/main.tscn"
 const TRUCK_SCENE := preload("res://scenes/truck.tscn")
 const TRUCK_AUDIO_SCRIPT := preload("res://scripts/truck_audio.gd")
 
+const ACCESSORY_CATALOG := [
+	{"id":"led_headlights","name":"LED Headlight Upgrade • brighter low beam","price":12000},
+	{"id":"high_beam_upgrade","name":"High Beam Projectors • longer throw","price":18000},
+	{"id":"fog_lamps","name":"Front Fog Lamps","price":9000},
+	{"id":"roof_led_bar","name":"Roof LED Light Bar","price":16000},
+	{"id":"side_marker_lights","name":"Side Marker Lights","price":6500},
+	{"id":"rear_work_lamps","name":"Rear Work Lights","price":7500},
+	{"id":"premium_tires","name":"Premium Tyres","price":32000},
+	{"id":"front_bullbar","name":"Front Bull Bar","price":8000},
+	{"id":"roof_accessory_bar","name":"Roof Accessory Bar","price":6000},
+	{"id":"mirror_upgrade","name":"Mirror Upgrade","price":4000},
+	{"id":"mud_flaps","name":"Decorative Mud Flaps","price":3500},
+	{"id":"sun_visor","name":"Cabin Sun Visor","price":4500},
+	{"id":"chrome_grille","name":"Chrome Front Grille","price":7000},
+	{"id":"cab_spotlights","name":"Cab Roof Spotlights","price":11000},
+	{"id":"side_steps","name":"Metal Side Steps","price":5500},
+	{"id":"air_horns_mount","name":"Chrome Horn Mount","price":5000},
+	{"id":"wheel_hub_caps","name":"Chrome Wheel Hub Caps","price":6000},
+	{"id":"rear_guard","name":"Rear Underrun Guard","price":8500},
+	{"id":"cabin_interior_lights","name":"Cabin Interior Lighting","price":3000},
+	{"id":"decorative_roof_lights","name":"Decorative Roof Lamps","price":8000}
+]
+
+static func get_accessory_catalog() -> Array[Dictionary]:
+	return ACCESSORY_CATALOG.duplicate(true)
+
+
 var overlay: Control
 var content_panel: PanelContainer
 var content_box: VBoxContainer
@@ -350,36 +377,14 @@ func _add_garage_accessory_section(parent: VBoxContainer) -> void:
 	heading.text = "TRUCK ACCESSORIES & LIGHTING"
 	heading.add_theme_font_size_override("font_size", 20)
 	parent.add_child(heading)
-	var items := [
-		["led_headlights", "LED Headlight Upgrade • brighter low beam", 12000],
-		["high_beam_upgrade", "High Beam Projectors • longer throw", 18000],
-		["fog_lamps", "Front Fog Lamps", 9000],
-		["roof_led_bar", "Roof LED Light Bar", 16000],
-		["side_marker_lights", "Side Marker Lights", 6500],
-		["rear_work_lamps", "Rear Work Lights", 7500],
-		["premium_tires", "Premium Tyres", 32000],
-		["front_bullbar", "Front Bull Bar", 8000],
-		["roof_accessory_bar", "Roof Accessory Bar", 6000],
-		["mirror_upgrade", "Mirror Upgrade", 4000],
-		["mud_flaps", "Decorative Mud Flaps", 3500],
-		["sun_visor", "Cabin Sun Visor", 4500],
-		["chrome_grille", "Chrome Front Grille", 7000],
-		["cab_spotlights", "Cab Roof Spotlights", 11000],
-		["side_steps", "Metal Side Steps", 5500],
-		["air_horns_mount", "Chrome Horn Mount", 5000],
-		["wheel_hub_caps", "Chrome Wheel Hub Caps", 6000],
-		["rear_guard", "Rear Underrun Guard", 8500],
-		["cabin_interior_lights", "Cabin Interior Lighting", 3000],
-		["decorative_roof_lights", "Decorative Roof Lamps", 8000]
-	]
-	for item in items:
-		var accessory_id := str(item[0])
+	for item in ACCESSORY_CATALOG:
+		var accessory_id := str(item.id)
 		var owned := Career.owned_accessories.has(accessory_id)
 		var button := Button.new()
-		button.text = "%s  •  ₹%d%s" % [str(item[1]), int(item[2]), " • INSTALLED" if owned else ""]
+		button.text = "%s  •  ₹%d%s" % [str(item.name), int(item.price), " • INSTALLED" if owned else ""]
 		button.disabled = owned
 		button.custom_minimum_size.y = 56.0
-		button.pressed.connect(_purchase_accessory.bind(accessory_id, int(item[2]), true))
+		button.pressed.connect(_purchase_accessory.bind(accessory_id, int(item.price), true))
 		parent.add_child(button)
 
 func _add_service_button(parent: VBoxContainer, caption: String, service_id: String, cost: int) -> void:

@@ -80,6 +80,8 @@ var save_info: Label
 var settings_panel: PanelContainer
 var settings_quality: OptionButton
 var settings_fps: OptionButton
+var settings_volume: HSlider
+var settings_volume_label: Label
 var steering_pad: PanelContainer
 var steering_touch_id := -1
 var steering_touch_last_angle := 0.0
@@ -2420,12 +2422,30 @@ func _build_settings_panel(layer: CanvasLayer) -> void:
 	settings_fps.select(1 if GameSettings.target_fps >= 60 else 0)
 	settings_fps.item_selected.connect(_on_fps_selected)
 	box.add_child(settings_fps)
+	var volume_title := Label.new()
+	volume_title.text = "Master volume"
+	box.add_child(volume_title)
+	settings_volume = HSlider.new()
+	settings_volume.min_value = 0.0
+	settings_volume.max_value = 1.0
+	settings_volume.step = 0.05
+	settings_volume.value = GameSettings.master_volume
+	settings_volume.value_changed.connect(_on_master_volume_changed)
+	box.add_child(settings_volume)
+	settings_volume_label = Label.new()
+	settings_volume_label.text = "%d%%" % int(GameSettings.master_volume * 100.0)
+	box.add_child(settings_volume_label)
 	var note := Label.new()
 	note.text = "Actual FPS depends on device load and scene complexity."
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(note)
 	_add_garage_button(box, "CLOSE", _toggle_settings_panel)
 	_apply_runtime_graphics_settings()
+
+func _on_master_volume_changed(value: float) -> void:
+	GameSettings.set_master_volume(value)
+	if is_instance_valid(settings_volume_label):
+		settings_volume_label.text = "%d%%" % int(value * 100.0)
 
 func _toggle_settings_panel() -> void:
 	settings_panel.visible = not settings_panel.visible

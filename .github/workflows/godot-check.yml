@@ -46,6 +46,8 @@ jobs:
         run: godot --headless --path . --script tests/traffic_phase_test.gd
       - name: Run weather and horn regression tests
         run: godot --headless --path . --script tests/weather_horn_test.gd
+      - name: Run garage catalog regression tests
+        run: godot --headless --path . --script tests/garage_catalog_test.gd
       - name: Run delivery unload regression tests
         run: godot --headless --path . --script tests/delivery_unload_test.gd
       - name: Run water physics regression tests

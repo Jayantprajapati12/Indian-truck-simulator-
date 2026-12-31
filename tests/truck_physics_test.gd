@@ -3,6 +3,9 @@ extends SceneTree
 func _initialize() -> void:
 	var truck_script = load("res://scripts/truck_controller.gd")
 	assert(truck_script != null, "Truck controller script must load")
+	assert(is_equal_approx(truck_script.calculate_weather_friction_multiplier(0.0), 1.0), "Dry weather must preserve baseline friction")
+	assert(is_equal_approx(truck_script.calculate_weather_friction_multiplier(0.5), 0.89), "Half wetness must apply proportional weather friction reduction")
+	assert(is_equal_approx(truck_script.calculate_weather_friction_multiplier(1.0), 0.78), "Full wetness must remain within the configured friction floor")
 	assert(is_equal_approx(truck_script.calculate_speed_scaled_steering_limit(0.42, 0.0, 0.42), 0.42), "Full steering authority must remain available at parking speed")
 	assert(is_equal_approx(truck_script.calculate_speed_scaled_steering_limit(0.42, 27.78, 0.42), 0.1764), "Steering angle must reduce at 100 km/h")
 	assert(is_equal_approx(truck_script.calculate_speed_scaled_steering_limit(0.42, -27.78, 0.42), 0.1764), "Steering fade must use absolute vehicle speed")

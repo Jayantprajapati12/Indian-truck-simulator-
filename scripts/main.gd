@@ -62,6 +62,8 @@ var wiper_elapsed := 0.0
 var collision_cooldown := 0.0
 var headlights_on := false
 var weather_state := "CLEAR"
+var weather_auto_elapsed := 0.0
+var weather_auto_interval := 300.0
 var target_weather_wetness := 0.0
 var current_weather_wetness := 0.0
 var target_weather_snow := 0.0
@@ -2062,6 +2064,12 @@ func _process(delta: float) -> void:
 	collision_cooldown = maxf(0.0, collision_cooldown - delta)
 	_update_traffic_stream()
 	_update_weather_transition(delta)
+	if not game_paused:
+		weather_auto_elapsed += delta
+		if weather_auto_elapsed >= weather_auto_interval:
+			weather_auto_elapsed = 0.0
+			weather_auto_interval = traffic_rng.randf_range(240.0, 480.0)
+			_cycle_weather()
 	autosave_elapsed += delta
 	driver_update_elapsed += delta
 	if driver_update_elapsed >= 1.0:
@@ -2426,6 +2434,7 @@ func _toggle_day_night() -> void:
 	_update_world_lights()
 	if is_instance_valid(world_streamer):
 		world_streamer.set_night_mode(night_mode)
+	_apply_weather()
 
 func _build_settings_panel(layer: CanvasLayer) -> void:
 	settings_panel = PanelContainer.new()

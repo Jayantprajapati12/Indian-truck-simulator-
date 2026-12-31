@@ -83,3 +83,9 @@ This audit consolidates requirements recoverable from project conversations and 
 - `scripts/main.gd`: mud accumulation now uses separate pickup rates for wet mud, dry dirt/farm tracks, loose gravel and flooded/river surfaces. Speed and delta inputs are finite-checked and bounded; rain washes accumulated mud away on non-dirty surfaces.
 - `tests/weather_horn_test.gd`: added regression assertions for relative pickup rates, rain wash-off and invalid numeric inputs.
 - Validation status: assertions were added but not executed; no build, CI or device validation was run.
+
+
+### Wetness-aware off-road dust
+- `scripts/main.gd`: off-road dust strength now scales with vehicle speed, surface type and current weather wetness (including weather fade transitions), instead of switching solely on the weather state label. Dry dirt produces a stronger trail than loose gravel; wet conditions suppress dust smoothly.
+- `tests/weather_horn_test.gd`: added assertions for surface-relative dust strength, wet-weather suppression, low-speed cutoff and invalid numeric inputs.
+- Validation status: assertions were added but not executed; no build, CI or device validation was run.

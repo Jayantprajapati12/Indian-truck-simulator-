@@ -15,6 +15,7 @@ var sun: DirectionalLight3D
 var night_mode := false
 var camera: Camera3D
 var cabin_camera := false
+var camera_mode := 0 # 0 chase, 1 cabin, 2 bonnet
 var rpm_label: Label
 var fuel_label: Label
 var trip_label: Label
@@ -2117,15 +2118,27 @@ func _process(delta: float) -> void:
 func _toggle_camera_view() -> void:
 	if not is_instance_valid(camera) or not is_instance_valid(truck):
 		return
-	cabin_camera = not cabin_camera
-	camera.position = Vector3(0, 2.1, -0.35) if cabin_camera else Vector3(0, 5.2, 10.5)
-	camera.rotation_degrees = Vector3(-2, 0, 0) if cabin_camera else Vector3(-19, 0, 0)
+	camera_mode = next_camera_mode(camera_mode)
+	cabin_camera = camera_mode == 1
+	match camera_mode:
+		0:
+			camera.position = Vector3(0.0, 5.2, 10.5)
+			camera.rotation_degrees = Vector3(-19.0, 0.0, 0.0)
+		1:
+			camera.position = Vector3(0.0, 2.1, -0.35)
+			camera.rotation_degrees = Vector3(-2.0, 0.0, 0.0)
+		2:
+			camera.position = Vector3(0.0, 1.95, -2.15)
+			camera.rotation_degrees = Vector3(-3.0, 0.0, 0.0)
 	var cabin_shell := truck.get_node_or_null("Cabin") as MeshInstance3D
 	var cabin_interior := truck.get_node_or_null("CabinInterior") as Node3D
 	if cabin_shell != null:
 		cabin_shell.visible = not cabin_camera
 	if cabin_interior != null:
 		cabin_interior.visible = cabin_camera
+
+static func next_camera_mode(current_mode: int) -> int:
+	return (current_mode + 1) % 3
 
 func _get_next_road_instruction() -> String:
 	# The streamed prototype contains a repeating T-junction pattern every ten

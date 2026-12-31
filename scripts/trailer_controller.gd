@@ -574,13 +574,19 @@ static func calculate_trailer_brake_force(trailer_mass_kg: float, horizontal_vel
 	return -velocity.normalized() * safe_mass * deceleration
 
 static func calculate_suspension_ray(anchor_world: Vector3, chassis_up: Vector3, rest_length: float, travel: float) -> Dictionary:
-	var axis := chassis_up.normalized() if chassis_up.length_squared() > 0.0001 else Vector3.UP
+	var safe_anchor := anchor_world
+	if not is_finite(anchor_world.x) or not is_finite(anchor_world.y) or not is_finite(anchor_world.z):
+		safe_anchor = Vector3.ZERO
+	var safe_up := chassis_up
+	if not is_finite(chassis_up.x) or not is_finite(chassis_up.y) or not is_finite(chassis_up.z):
+		safe_up = Vector3.UP
+	var axis := safe_up.normalized() if safe_up.length_squared() > 0.0001 else Vector3.UP
 	var safe_rest := maxf(rest_length, 0.0) if is_finite(rest_length) else 0.0
 	var safe_travel := maxf(travel, 0.0) if is_finite(travel) else 0.0
 	return {
 		"axis": axis,
-		"start": anchor_world + axis * 0.12,
-		"end": anchor_world - axis * (safe_rest + safe_travel)
+		"start": safe_anchor + axis * 0.12,
+		"end": safe_anchor - axis * (safe_rest + safe_travel)
 	}
 
 

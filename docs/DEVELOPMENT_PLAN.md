@@ -17,7 +17,7 @@
 - [x] Light drizzle, fog and cold mist, snowfall particles, light roadside snow cover, reflective rain puddles, wet/snow-tinted road materials, wet-weather grip response, animated wipers and speed-responsive tyre spray (prototype)
 - [x] Offline ConfigFile save foundation
 - [x] Cargo trailer with four wheel visuals, braking response, pin-joint hitch, visible cargo restraint straps and restoring force to limit cargo shift
-- [x] Trailer suspension prototype now includes static sprung-load support at rest, compression/damping response, chassis-up force direction and rejection of steep side contacts; per-wheel ground contact and real-world tuning still require runtime validation
+- [x] Trailer suspension prototype now includes static sprung-load support at rest, compression/damping response, chassis-aligned raycasts on banked/graded roads, chassis-up force direction and rejection of steep side contacts; per-wheel ground contact and real-world tuning still require runtime validation
 - [x] RPM, fuel, load, road surface, weather and career HUD indicators
 - [x] Offline contract board and career accounting foundation, including delivery progress, payouts, hired-driver roster and truck ownership data
 - [x] Basic on-foot exit/return mode with a local villager conversation prompt

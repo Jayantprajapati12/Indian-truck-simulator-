@@ -64,6 +64,7 @@
 - Procedural diesel engine, horn, air-brake and gear-change sound effects (placeholder synthesis, not recorded vehicle audio)
 - Roadside diesel station props and paid refuelling interaction; city weighbridges with cargo-capacity checks; toll plaza props with one-time ₹150 crossing fee; dhaba meal purchase and driver energy
 
+- [x] Wet-weather traction now sanitizes non-finite wetness input and exposes a bounded friction multiplier helper with dry/half/full-wet regression assertions; this remains a gameplay grip approximation, not measured tyre-water physics.
 - [x] Career save files now carry an explicit schema version; legacy unversioned saves are treated as version 1 and normalized through existing ID migrations, while unknown future versions are protected from overwrite.
 - [x] Career truck resale API: blocks sale of the selected/starter truck and trucks assigned to remote dispatch; returns 55% of catalogue price and persists the updated fleet/balance; garage sale UI includes confirmation and disables invalid sale states
 

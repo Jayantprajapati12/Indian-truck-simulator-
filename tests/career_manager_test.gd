@@ -11,13 +11,13 @@ func _initialize() -> void:
 	assert(not manager.is_supported_career_save_version(0), "Invalid career save version must be rejected")
 	manager._build_job_templates()
 
-	var ledger_limit_case := manager.calculate_ledger_result(1999999990, 1999999990, 1999999990, 500, 100)
+	var ledger_limit_case: Dictionary = manager.calculate_ledger_result(1999999990, 1999999990, 1999999990, 500, 100)
 	assert(ledger_limit_case.balance == 2000000000, "Ledger balance must saturate instead of overflowing")
 	assert(ledger_limit_case.total_revenue == 2000000000, "Ledger revenue must saturate instead of overflowing")
 	assert(ledger_limit_case.total_expenses == 2000000000, "Ledger expenses must saturate instead of overflowing")
-	var negative_net_case := manager.calculate_ledger_result(1000, 500, 200, 100, 450)
+	var negative_net_case: Dictionary = manager.calculate_ledger_result(1000, 500, 200, 100, 450)
 	assert(negative_net_case.balance == 650 and negative_net_case.net == -350, "Operating losses must be reflected consistently in balance")
-	var negative_balance_case := manager.calculate_ledger_result(100, 0, 0, 0, 250)
+	var negative_balance_case: Dictionary = manager.calculate_ledger_result(100, 0, 0, 0, 250)
 	assert(negative_balance_case.balance == -150, "Ledger must preserve a legitimate negative operating balance")
 
 	var profiles: Dictionary = manager.TRUCK_PROFILES
@@ -32,8 +32,8 @@ func _initialize() -> void:
 	assert(manager.MIN_TRIP_DURATION_SECONDS == 900.0, "Every delivery must require at least 15 minutes")
 	assert(not manager.is_trip_duration_met(899.9), "A delivery must not finish before 15 minutes")
 	assert(manager.is_trip_duration_met(900.0), "A short delivery may finish once 15 minutes have elapsed")
-	var short_duration := manager.calculate_trip_duration_seconds(34.0, 6500)
-	var long_duration := manager.calculate_trip_duration_seconds(70.0, 18000)
+	var short_duration: float = manager.calculate_trip_duration_seconds(34.0, 6500)
+	var long_duration: float = manager.calculate_trip_duration_seconds(70.0, 18000)
 	assert(short_duration >= 900.0 and long_duration > short_duration, "Longer, higher-paying deliveries must require more active driving time")
 	for template in manager.job_templates:
 		assert(float(template.get("distance_km", 0.0)) >= 32.0, "Each generated gameplay route must have a meaningful minimum distance")
@@ -246,7 +246,7 @@ func _initialize() -> void:
 	manager.owned_trucks = ["starter_truck", "bharat_6x2"] as Array[String]
 	manager.selected_truck = "starter_truck"
 	manager.balance = 10000
-	var resale_value := manager.sell_truck("bharat_6x2")
+	var resale_value: int = manager.sell_truck("bharat_6x2")
 	assert(resale_value == 357500, "Truck resale must return 55 percent of catalogue price")
 	assert(not manager.owned_trucks.has("bharat_6x2"), "Sold truck must be removed from ownership")
 	assert(manager.balance == 367500, "Truck resale proceeds must be credited")

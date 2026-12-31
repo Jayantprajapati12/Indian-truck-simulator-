@@ -545,6 +545,96 @@ func _build_cabin_interior() -> void:
 	_add_visual_box(interior, "DoorTrimLeft", Vector3(-0.94, 1.25, -0.65), Vector3(0.10, 0.48, 1.25), dash_material)
 	_add_visual_box(interior, "DoorTrimRight", Vector3(0.94, 1.25, -0.65), Vector3(0.10, 0.48, 1.25), dash_material)
 
+	# Driver controls: pedal faces, stalks, handbrake and a detailed gear knob.
+	var pedal_material := _visual_material(Color(0.12, 0.13, 0.14), 0.52, 0.35)
+	for pedal_index in range(3):
+		var pedal := MeshInstance3D.new()
+		pedal.name = "DriverPedal_%d" % pedal_index
+		var pedal_mesh := BoxMesh.new()
+		pedal_mesh.size = Vector3(0.12 if pedal_index == 1 else 0.10, 0.20, 0.035)
+		pedal.mesh = pedal_mesh
+		pedal.position = Vector3(-0.88 + float(pedal_index) * 0.18, 0.91, -1.12)
+		pedal.rotation.x = deg_to_rad(-18.0)
+		pedal.material_override = pedal_material
+		interior.add_child(pedal)
+		_add_visual_box(interior, "PedalGrip_%d" % pedal_index, pedal.position + Vector3(0.0, 0.0, -0.022), Vector3(0.075, 0.025, 0.012), trim_material)
+	var gear_knob := MeshInstance3D.new()
+	gear_knob.name = "GearLeverKnob"
+	var knob_mesh := SphereMesh.new()
+	knob_mesh.radius = 0.075
+	knob_mesh.height = 0.14
+	knob_mesh.radial_segments = 16
+	gear_knob.mesh = knob_mesh
+	gear_knob.position = Vector3(0.35, 1.47, -0.55)
+	gear_knob.material_override = seat_material
+	interior.add_child(gear_knob)
+	var handbrake := MeshInstance3D.new()
+	handbrake.name = "ParkingBrakeLever"
+	var handbrake_mesh := CylinderMesh.new()
+	handbrake_mesh.top_radius = 0.025
+	handbrake_mesh.bottom_radius = 0.035
+	handbrake_mesh.height = 0.32
+	handbrake.mesh = handbrake_mesh
+	handbrake.position = Vector3(0.05, 1.20, -0.48)
+	handbrake.rotation.z = deg_to_rad(-18.0)
+	handbrake.material_override = trim_material
+	interior.add_child(handbrake)
+	# HVAC vents, rotary knobs and switch banks on the centre dashboard.
+	for vent_index in range(3):
+		var vent_x := 0.18 + float(vent_index) * 0.22
+		_add_visual_box(interior, "DashboardAirVent_%d" % vent_index, Vector3(vent_x, 1.49, -1.215), Vector3(0.15, 0.075, 0.025), trim_material)
+		for slat_index in range(3):
+			_add_visual_box(interior, "DashboardVentSlat_%d_%d" % [vent_index, slat_index], Vector3(vent_x, 1.465 + float(slat_index) * 0.022, -1.232), Vector3(0.12, 0.008, 0.008), dash_material)
+	for knob_index in range(3):
+		var control_knob := MeshInstance3D.new()
+		control_knob.name = "DashboardControlKnob_%d" % knob_index
+		var control_mesh := CylinderMesh.new()
+		control_mesh.top_radius = 0.035
+		control_mesh.bottom_radius = 0.035
+		control_mesh.height = 0.035
+		control_mesh.radial_segments = 12
+		control_knob.mesh = control_mesh
+		control_knob.rotation.x = PI * 0.5
+		control_knob.position = Vector3(0.30 + float(knob_index) * 0.16, 1.30, -1.235)
+		control_knob.material_override = trim_material
+		interior.add_child(control_knob)
+	for switch_index in range(5):
+		_add_visual_box(interior, "DashboardSwitch_%d" % switch_index, Vector3(0.18 + float(switch_index) * 0.12, 1.20, -1.235), Vector3(0.065, 0.045, 0.025), trim_material)
+	# Seat headrests and side bolsters make the two cab seats less block-like.
+	for seat_side in [-1.0, 1.0]:
+		var seat_x: float = seat_side * 0.52
+		_add_visual_box(interior, "SeatHeadrest_%s" % str(seat_side), Vector3(seat_x, 1.78, 0.32), Vector3(0.34, 0.22, 0.15), seat_material)
+		_add_visual_box(interior, "SeatLeftBolster_%s" % str(seat_side), Vector3(seat_x - 0.25, 1.36, 0.28), Vector3(0.09, 0.52, 0.20), seat_material, Vector3(-0.12, 0.0, 0.0))
+		_add_visual_box(interior, "SeatRightBolster_%s" % str(seat_side), Vector3(seat_x + 0.25, 1.36, 0.28), Vector3(0.09, 0.52, 0.20), seat_material, Vector3(-0.12, 0.0, 0.0))
+		_add_visual_box(interior, "SeatBelt_%s" % str(seat_side), Vector3(seat_x + 0.18, 1.35, 0.15), Vector3(0.035, 0.58, 0.025), trim_material, Vector3(-0.10, 0.0, 0.0))
+	# Door pulls and manual window crank details.
+	for side in [-1.0, 1.0]:
+		_add_visual_box(interior, "InteriorDoorPull_%s" % str(side), Vector3(side * 0.90, 1.39, -0.50), Vector3(0.06, 0.045, 0.28), trim_material)
+		_add_visual_box(interior, "WindowCrankArm_%s" % str(side), Vector3(side * 0.88, 1.25, -0.32), Vector3(0.025, 0.16, 0.025), chrome)
+		_add_visual_box(interior, "WindowCrankHandle_%s" % str(side), Vector3(side * 0.88, 1.34, -0.32), Vector3(0.10, 0.025, 0.035), trim_material)
+	# Gauge needles and small warning lamps add scale to the instrument binnacle.
+	for gauge_index in range(3):
+		var needle := MeshInstance3D.new()
+		needle.name = "InstrumentGaugeNeedle_%d" % gauge_index
+		var needle_mesh := BoxMesh.new()
+		needle_mesh.size = Vector3(0.012, 0.075, 0.012)
+		needle.mesh = needle_mesh
+		needle.position = Vector3(-0.78 + float(gauge_index) * 0.30, 1.52, -1.075)
+		needle.rotation.z = deg_to_rad(-28.0 + float(gauge_index) * 18.0)
+		needle.material_override = trim_material
+		interior.add_child(needle)
+	for warning_index in range(4):
+		var warning_lamp := MeshInstance3D.new()
+		warning_lamp.name = "InstrumentWarningLamp_%d" % warning_index
+		var warning_mesh := SphereMesh.new()
+		warning_mesh.radius = 0.018
+		warning_mesh.height = 0.036
+		warning_mesh.radial_segments = 8
+		warning_lamp.mesh = warning_mesh
+		warning_lamp.position = Vector3(-0.66 + float(warning_index) * 0.12, 1.42, -1.075)
+		warning_lamp.material_override = display_material
+		interior.add_child(warning_lamp)
+
 func _add_wheel_hub(wheel: VehicleWheel3D, hub_material: Material, inset_material: Material) -> void:
 	var hub := MeshInstance3D.new()
 	hub.name = "MetalWheelHub"

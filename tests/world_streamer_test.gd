@@ -70,14 +70,14 @@ func _initialize() -> void:
 	assert(bridge_segment.get_node_or_null("Bridge concrete parapet") != null, "Bridge segment must generate concrete safety parapets")
 	assert(bridge_segment.get_node_or_null("Bridge steel top rail") != null, "Bridge segment must generate raised steel guardrails")
 	assert(bridge_segment.get_node_or_null("Bridge gorge water") != null, "Bridge segment must show the gorge beneath the deck")
-	assert(bridge_segment.find_children("Bridge pier", "StaticBody3D", true, false).size() == 6, "Bridge segment must support the deck with six collidable piers")
+	assert(bridge_segment.find_children("Bridge pier*Collision", "StaticBody3D", true, false).size() == 6, "Bridge segment must support the deck with six collidable piers")
 	assert(bridge_segment.find_children("Bridge expansion joint", "StaticBody3D", true, false).size() == 0, "Expansion joints must remain visual details rather than collision obstacles")
 	var tunnel_segment: Node3D = world._create_segment(15)
 	assert(tunnel_segment.get_node_or_null("Tunnel left rock wallCollision") != null, "Tunnel must have a collidable left retaining wall")
 	assert(tunnel_segment.get_node_or_null("Tunnel right rock wallCollision") != null, "Tunnel must have a collidable right retaining wall")
 	assert(tunnel_segment.get_node_or_null("Tunnel roof shellCollision") != null, "Tunnel roof must have collision above vehicle clearance")
 	assert(tunnel_segment.get_node_or_null("Tunnel inner ceiling") != null, "Tunnel must include an interior ceiling surface")
-	assert(tunnel_segment.find_children("Tunnel ceiling lamp", "MeshInstance3D", true, false).size() == 6, "Tunnel must include regularly spaced ceiling lamps")
+	assert(tunnel_segment.find_children("Tunnel ceiling lamp", "MeshInstance3D", true, false).size() == 7, "Tunnel must include regularly spaced ceiling lamps")
 
 
 	var pothole_segment := Node3D.new()

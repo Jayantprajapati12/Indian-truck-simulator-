@@ -1,0 +1,400 @@
+extends Node3D
+
+const GAME_SCENE := "res://scenes/main.tscn"
+const TRUCK_SCENE := preload("res://scenes/truck.tscn")
+
+var overlay: Control
+var content_panel: PanelContainer
+var content_box: VBoxContainer
+var status_label: Label
+var master_volume_slider: HSlider
+var master_volume_label: Label
+
+func _ready() -> void:
+	_build_preview_world()
+	_build_menu_ui()
+
+func _build_preview_world() -> void:
+	var environment_node := WorldEnvironment.new()
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_SKY
+	var sky := Sky.new()
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color(0.055, 0.12, 0.23)
+	sky_material.sky_horizon_color = Color(0.74, 0.58, 0.39)
+	sky_material.ground_bottom_color = Color(0.11, 0.14, 0.13)
+	sky_material.ground_horizon_color = Color(0.48, 0.43, 0.34)
+	sky.sky_material = sky_material
+	environment.sky = sky
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.62, 0.68, 0.76)
+	environment.ambient_light_energy = 0.8
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.fog_enabled = true
+	environment.fog_light_color = Color(0.64, 0.69, 0.73)
+	environment.fog_density = 0.0024
+	environment_node.environment = environment
+	add_child(environment_node)
+
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-28.0, -32.0, 0.0)
+	sun.light_energy = 1.35
+	sun.shadow_enabled = true
+	add_child(sun)
+
+	var camera := Camera3D.new()
+	camera.name = "MenuCinematicCamera"
+	camera.position = Vector3(12.0, 8.5, 19.0)
+	camera.rotation_degrees = Vector3(-14.0, 27.0, 0.0)
+	camera.fov = 58.0
+	camera.current = true
+	add_child(camera)
+
+	_add_menu_mountains()
+	_add_menu_road()
+	var truck := TRUCK_SCENE.instantiate() as TruckController
+	truck.name = "MenuTruckPreview"
+	truck.position = Vector3(1.4, 0.0, -2.5)
+	truck.rotation_degrees.y = 18.0
+	add_child(truck)
+	truck.freeze = true
+	truck.gravity_scale = 0.0
+	truck.linear_velocity = Vector3.ZERO
+	truck.angular_velocity = Vector3.ZERO
+	truck.set_process(false)
+	truck.set_physics_process(false)
+
+func _add_menu_mountains() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 18618
+	for ridge in range(3):
+		var mesh := ArrayMesh.new()
+		var vertices := PackedVector3Array()
+		var indices := PackedInt32Array()
+		var base_x := -105.0 - float(ridge) * 18.0
+		var steps := 34
+		for i in range(steps):
+			var z := 68.0 - float(i) * 4.2
+			var peak := 17.0 + rng.randf_range(4.0, 23.0) + (8.0 if i % 7 == 0 else 0.0)
+			vertices.append(Vector3(base_x, -0.7, z))
+			vertices.append(Vector3(base_x, peak, z))
+			if i < steps - 1:
+				var p := i * 2
+				indices.append_array(PackedInt32Array([p, p + 1, p + 3, p, p + 3, p + 2]))
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = vertices
+		arrays[Mesh.ARRAY_INDEX] = indices
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		var mountain := MeshInstance3D.new()
+		mountain.name = "MenuMountainRidge_%d" % ridge
+		mountain.mesh = mesh
+		mountain.position.x = -float(ridge) * 2.0
+		var material := StandardMaterial3D.new()
+		material.albedo_color = [Color(0.18, 0.25, 0.25), Color(0.25, 0.31, 0.30), Color(0.36, 0.39, 0.37)][ridge]
+		material.roughness = 1.0
+		material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mountain.material_override = material
+		mountain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mountain)
+	var ground := MeshInstance3D.new()
+	var ground_mesh := PlaneMesh.new()
+	ground_mesh.size = Vector2(420.0, 420.0)
+	ground.mesh = ground_mesh
+	ground.rotation_degrees.x = -90.0
+	ground.position = Vector3(0.0, -0.72, -10.0)
+	var ground_material := StandardMaterial3D.new()
+	ground_material.albedo_color = Color(0.20, 0.25, 0.17)
+	ground_material.roughness = 1.0
+	ground.material_override = ground_material
+	add_child(ground)
+
+func _add_menu_road() -> void:
+	var road := MeshInstance3D.new()
+	var road_mesh := BoxMesh.new()
+	road_mesh.size = Vector3(12.0, 0.22, 260.0)
+	road.mesh = road_mesh
+	road.position = Vector3(0.0, -0.56, -68.0)
+	var road_material := StandardMaterial3D.new()
+	road_material.albedo_color = Color(0.095, 0.105, 0.12)
+	road_material.roughness = 0.92
+	road.material_override = road_material
+	add_child(road)
+	for z in range(30, -205, -18):
+		var line := MeshInstance3D.new()
+		var line_mesh := BoxMesh.new()
+		line_mesh.size = Vector3(0.16, 0.035, 7.0)
+		line.mesh = line_mesh
+		line.position = Vector3(0.0, -0.425, float(z))
+		line.material_override = _simple_material(Color(0.9, 0.86, 0.7))
+		add_child(line)
+
+func _simple_material(color: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.9
+	return material
+
+func _build_menu_ui() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	overlay = Control.new()
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_PASS
+	layer.add_child(overlay)
+
+	var shade := ColorRect.new()
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.color = Color(0.015, 0.025, 0.04, 0.38)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(shade)
+
+	var title := Label.new()
+	title.text = "INDIAN TRUCK SIMULATOR"
+	title.position = Vector2(66.0, 54.0)
+	title.add_theme_font_size_override("font_size", 42)
+	title.add_theme_color_override("font_color", Color(0.96, 0.95, 0.88))
+	overlay.add_child(title)
+	var subtitle := Label.new()
+	subtitle.text = "HIGHWAYS • MOUNTAINS • FREIGHT • YOUR JOURNEY"
+	subtitle.position = Vector2(70.0, 108.0)
+	subtitle.add_theme_font_size_override("font_size", 17)
+	subtitle.add_theme_color_override("font_color", Color(0.78, 0.84, 0.88))
+	overlay.add_child(subtitle)
+
+	var menu_panel := PanelContainer.new()
+	menu_panel.position = Vector2(66.0, 190.0)
+	menu_panel.custom_minimum_size = Vector2(430.0, 570.0)
+	menu_panel.add_theme_stylebox_override("panel", _panel_style())
+	overlay.add_child(menu_panel)
+	var menu_box := VBoxContainer.new()
+	menu_box.add_theme_constant_override("separation", 16)
+	menu_box.add_theme_constant_override("margin_left", 24)
+	menu_box.add_theme_constant_override("margin_right", 24)
+	menu_box.add_theme_constant_override("margin_top", 24)
+	menu_box.add_theme_constant_override("margin_bottom", 24)
+	menu_panel.add_child(menu_box)
+	_add_menu_button(menu_box, "PLAY", "RESUME YOUR JOURNEY", _open_play)
+	_add_menu_button(menu_box, "GARAGE", "YOUR TRUCKS & FLEET", _open_garage)
+	_add_menu_button(menu_box, "SHOP", "TRUCKS & ACCESSORIES", _open_shop)
+	_add_menu_button(menu_box, "SETTINGS", "GRAPHICS & PERFORMANCE", _open_settings)
+	status_label = Label.new()
+	status_label.text = "OFFLINE CAREER  •  ₹%d" % Career.balance
+	status_label.add_theme_font_size_override("font_size", 17)
+	status_label.add_theme_color_override("font_color", Color(0.9, 0.85, 0.68))
+	menu_box.add_child(status_label)
+
+	content_panel = PanelContainer.new()
+	content_panel.anchor_left = 1.0
+	content_panel.anchor_right = 1.0
+	content_panel.anchor_top = 0.0
+	content_panel.anchor_bottom = 1.0
+	content_panel.offset_left = -650.0
+	content_panel.offset_right = -44.0
+	content_panel.offset_top = 160.0
+	content_panel.offset_bottom = -72.0
+	content_panel.add_theme_stylebox_override("panel", _panel_style())
+	content_panel.visible = false
+	overlay.add_child(content_panel)
+	content_box = VBoxContainer.new()
+	content_box.add_theme_constant_override("separation", 10)
+	content_panel.add_child(content_box)
+
+func _panel_style() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.025, 0.045, 0.065, 0.94)
+	style.border_color = Color(0.58, 0.42, 0.20, 0.9)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(12)
+	style.content_margin_left = 18.0
+	style.content_margin_right = 18.0
+	style.content_margin_top = 16.0
+	style.content_margin_bottom = 16.0
+	return style
+
+func _add_menu_button(parent: VBoxContainer, caption: String, hint: String, callback: Callable) -> void:
+	var button := Button.new()
+	button.custom_minimum_size = Vector2(370.0, 92.0)
+	button.text = caption + "\n" + hint
+	button.add_theme_font_size_override("font_size", 24)
+	button.pressed.connect(callback)
+	parent.add_child(button)
+
+func _clear_content(title_text: String) -> void:
+	for child in content_box.get_children():
+		child.queue_free()
+	var heading := Label.new()
+	heading.text = title_text
+	heading.add_theme_font_size_override("font_size", 27)
+	content_box.add_child(heading)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content_box.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 8)
+	scroll.add_child(list)
+	content_panel.visible = true
+	_add_menu_button(content_box, "BACK", "RETURN TO MAIN MENU", _close_content)
+	return list
+
+func _close_content() -> void:
+	content_panel.visible = false
+	status_label.text = "OFFLINE CAREER  •  ₹%d" % Career.balance
+
+func _open_play() -> void:
+	var list := _clear_content("PLAY • YOUR JOURNEY")
+	var has_save := GameSave.resume_valid or not Career.active_trip.is_empty()
+	var info := Label.new()
+	info.text = "Saved checkpoint found. Your truck, career, delivery, fuel, condition and weather are stored locally." if has_save else "No driving checkpoint yet. Start your first journey. Your career is saved offline."
+	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	list.add_child(info)
+	var play_button := Button.new()
+	play_button.text = "RESUME SAVED GAME" if has_save else "START DRIVING"
+	play_button.custom_minimum_size.y = 78.0
+	play_button.pressed.connect(_start_game.bind(false))
+	list.add_child(play_button)
+	if has_save:
+		var fresh_button := Button.new()
+		fresh_button.text = "START FROM BEGINNING OF ROAD"
+		fresh_button.custom_minimum_size.y = 66.0
+		fresh_button.pressed.connect(_start_game.bind(true))
+		list.add_child(fresh_button)
+
+func _start_game(reset_checkpoint: bool) -> void:
+	if reset_checkpoint and Career.active_trip.is_empty():
+		GameSave.resume_valid = false
+		GameSave.resume_position = Vector3.ZERO
+		GameSave.resume_rotation = Vector3.ZERO
+		GameSave.save_game()
+	get_tree().change_scene_to_file(GAME_SCENE)
+
+func _open_garage() -> void:
+	var list := _clear_content("GARAGE • OWNED FLEET")
+	var info := Label.new()
+	info.text = "Select one of your owned trucks. New vehicles are purchased in SHOP. Cash: ₹%d" % Career.balance
+	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	list.add_child(info)
+	for truck_id in Career.owned_trucks:
+		if not Career.TRUCK_PROFILES.has(truck_id):
+			continue
+		var profile: Dictionary = Career.TRUCK_PROFILES[truck_id]
+		var button := Button.new()
+		button.text = "%s\n%s class • %.1f t capacity • %d kW%s" % [str(profile.get("name", truck_id)), str(profile.get("category", "D")), float(profile.get("capacity_kg", 0.0)) / 1000.0, int(profile.get("power_kw", 0)), "  •  SELECTED" if truck_id == Career.selected_truck else ""]
+		button.custom_minimum_size.y = 76.0
+		button.pressed.connect(_select_owned_truck.bind(truck_id))
+		list.add_child(button)
+	var selected := Career.get_selected_truck_profile()
+	var selected_info := Label.new()
+	selected_info.text = "CURRENT TRUCK\n%s\nTop speed: %d km/h • Torque: %d Nm\nAccessories: %s" % [str(selected.get("name", "Truck")), int(selected.get("max_speed_kmh", 0)), int(selected.get("torque_nm", 0)), ", ".join(Career.owned_accessories) if not Career.owned_accessories.is_empty() else "None"]
+	selected_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	list.add_child(selected_info)
+
+func _select_owned_truck(truck_id: String) -> void:
+	if not Career.active_trip.is_empty():
+		status_label.text = "Finish the active delivery before changing trucks."
+		return
+	if Career.select_truck(truck_id):
+		status_label.text = "Selected: %s" % str(Career.get_selected_truck_profile().get("name", truck_id))
+		_open_garage()
+
+func _open_shop() -> void:
+	var list := _clear_content("SHOP • TRUCKS & ACCESSORIES")
+	var balance := Label.new()
+	balance.text = "AVAILABLE CASH: ₹%d" % Career.balance
+	list.add_child(balance)
+	var heading := Label.new()
+	heading.text = "TRUCK DEALERSHIP"
+	heading.add_theme_font_size_override("font_size", 20)
+	list.add_child(heading)
+	for truck_id in Career.TRUCK_PROFILES.keys():
+		if truck_id in Career.owned_trucks:
+			continue
+		var profile: Dictionary = Career.TRUCK_PROFILES[truck_id]
+		var button := Button.new()
+		button.text = "%s  •  ₹%d\nClass %s • %.1f t • %d kW • %d km/h" % [str(profile.get("name", truck_id)), int(profile.get("price", 0)), str(profile.get("category", "D")), float(profile.get("capacity_kg", 0.0)) / 1000.0, int(profile.get("power_kw", 0)), int(profile.get("max_speed_kmh", 0))]
+		button.custom_minimum_size.y = 74.0
+		button.pressed.connect(_purchase_truck.bind(truck_id))
+		list.add_child(button)
+	var accessories_heading := Label.new()
+	accessories_heading.text = "ACCESSORIES"
+	accessories_heading.add_theme_font_size_override("font_size", 20)
+	list.add_child(accessories_heading)
+	var accessories := [
+		["premium_tires", "Premium tyres", 32000],
+		["led_headlights", "LED headlights", 12000],
+		["front_bullbar", "Front bull bar", 8000],
+		["roof_accessory_bar", "Roof accessory bar", 6000],
+		["mirror_upgrade", "Mirror upgrade", 4000]
+	]
+	for item in accessories:
+		var accessory_id := str(item[0])
+		var button := Button.new()
+		button.text = "%s  •  ₹%d%s" % [str(item[1]), int(item[2]), "  •  OWNED" if accessory_id in Career.owned_accessories else ""]
+		button.disabled = accessory_id in Career.owned_accessories
+		button.custom_minimum_size.y = 62.0
+		button.pressed.connect(_purchase_accessory.bind(accessory_id, int(item[2])))
+		list.add_child(button)
+
+func _purchase_truck(truck_id: String) -> void:
+	if not Career.active_trip.is_empty():
+		status_label.text = "Complete the current delivery before buying/selecting another truck."
+		return
+	var profile: Dictionary = Career.TRUCK_PROFILES.get(truck_id, {})
+	var price := int(profile.get("price", -1))
+	if profile.is_empty() or not Career.buy_truck(truck_id, price):
+		status_label.text = "Purchase failed: check cash or ownership."
+	else:
+		status_label.text = "Purchased %s." % str(profile.get("name", truck_id))
+		_open_shop()
+
+func _purchase_accessory(accessory_id: String, price: int) -> void:
+	if Career.install_accessory(accessory_id, price):
+		status_label.text = "Accessory purchased: %s." % accessory_id
+	else:
+		status_label.text = "Purchase failed: check cash or ownership."
+	_open_shop()
+
+func _open_settings() -> void:
+	var list := _clear_content("SETTINGS")
+	var quality_label := Label.new()
+	quality_label.text = "GRAPHICS QUALITY"
+	list.add_child(quality_label)
+	var quality := OptionButton.new()
+	for value in ["LOW", "MEDIUM", "HIGH", "ULTRA"]:
+		quality.add_item(value)
+	quality.select(maxi(0, ["LOW", "MEDIUM", "HIGH", "ULTRA"].find(GameSettings.graphics_quality)))
+	quality.item_selected.connect(func(index: int) -> void: GameSettings.set_graphics_quality(["LOW", "MEDIUM", "HIGH", "ULTRA"][index]))
+	list.add_child(quality)
+	var fps_label := Label.new()
+	fps_label.text = "FRAME RATE LIMIT"
+	list.add_child(fps_label)
+	var fps := OptionButton.new()
+	fps.add_item("30 FPS")
+	fps.add_item("60 FPS")
+	fps.select(1 if GameSettings.target_fps >= 60 else 0)
+	fps.item_selected.connect(func(index: int) -> void: GameSettings.set_target_fps(60 if index == 1 else 30))
+	list.add_child(fps)
+	var volume_title := Label.new()
+	volume_title.text = "MASTER VOLUME"
+	list.add_child(volume_title)
+	master_volume_slider = HSlider.new()
+	master_volume_slider.min_value = 0.0
+	master_volume_slider.max_value = 1.0
+	master_volume_slider.step = 0.05
+	master_volume_slider.value = GameSettings.master_volume
+	master_volume_slider.value_changed.connect(_on_volume_changed)
+	list.add_child(master_volume_slider)
+	master_volume_label = Label.new()
+	master_volume_label.text = "%d%%" % int(GameSettings.master_volume * 100.0)
+	list.add_child(master_volume_label)
+	var note := Label.new()
+	note.text = "Changes are saved locally. Graphics presets adjust 3D render scale, shadows, effects and anti-aliasing."
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	list.add_child(note)
+
+func _on_volume_changed(value: float) -> void:
+	GameSettings.set_master_volume(value)
+	if is_instance_valid(master_volume_label):
+		master_volume_label.text = "%d%%" % int(value * 100.0)

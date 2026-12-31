@@ -2,6 +2,7 @@ extends Node3D
 
 const GAME_SCENE := "res://scenes/main.tscn"
 const TRUCK_SCENE := preload("res://scenes/truck.tscn")
+const TRUCK_AUDIO_SCRIPT := preload("res://scripts/truck_audio.gd")
 
 var overlay: Control
 var content_panel: PanelContainer
@@ -293,6 +294,8 @@ func _open_garage() -> void:
 	selected_info.text = "CURRENT TRUCK\n%s\nTop speed: %d km/h • Torque: %d Nm\nAccessories: %s" % [str(selected.get("name", "Truck")), int(selected.get("max_speed_kmh", 0)), int(selected.get("torque_nm", 0)), ", ".join(Career.owned_accessories) if not Career.owned_accessories.is_empty() else "None"]
 	selected_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	list.add_child(selected_info)
+	_add_garage_horn_section(list)
+	_add_garage_accessory_section(list)
 	var condition := Label.new()
 	condition.text = "VEHICLE CONDITION\nEngine %.0f%% • Oil %.0f%%\nBrakes %.0f%% • Tyres %.0f%%\nGearbox %.0f%% • Suspension %.0f%%" % [100.0 - GameSave.engine_wear, GameSave.oil_condition, 100.0 - GameSave.brake_wear, 100.0 - GameSave.tyre_wear, GameSave.transmission_condition, GameSave.suspension_condition]
 	list.add_child(condition)
@@ -306,6 +309,78 @@ func _open_garage() -> void:
 	_add_service_button(list, "FULL ENGINE SERVICE • ₹25,000", "engine", 25000)
 	_add_service_button(list, "GEARBOX SERVICE • ₹12,000", "gearbox", 12000)
 	_add_service_button(list, "SUSPENSION SERVICE • ₹14,000", "suspension", 14000)
+
+
+func _add_garage_horn_section(parent: VBoxContainer) -> void:
+	var heading := Label.new()
+	heading.text = "INDIAN HORN COLLECTION • 5 FREE + 20 PREMIUM"
+	heading.add_theme_font_size_override("font_size", 20)
+	parent.add_child(heading)
+	var selected := Label.new()
+	selected.text = "FITTED HORN: " + str(Career.selected_horn_id)
+	selected.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	parent.add_child(selected)
+	for item in TRUCK_AUDIO_SCRIPT.get_horn_catalog():
+		var horn_id := str(item.id)
+		var price := int(item.price)
+		var free := price == 0
+		var owned := free or Career.owned_accessories.has("horn_" + horn_id)
+		var button := Button.new()
+		var state := " • FITTED" if Career.selected_horn_id == horn_id else " • OWNED" if owned else ""
+		button.text = "%s  •  %s%s" % [str(item.name), "FREE" if free else "₹%d" % price, state]
+		button.custom_minimum_size.y = 56.0
+		button.disabled = Career.selected_horn_id == horn_id
+		button.pressed.connect(_purchase_or_fit_horn.bind(horn_id, price))
+		parent.add_child(button)
+
+func _purchase_or_fit_horn(horn_id: String, price: int) -> void:
+	if price > 0 and not Career.owned_accessories.has("horn_" + horn_id):
+		if not Career.buy_horn(horn_id, price):
+			status_label.text = "Horn purchase failed: insufficient cash."
+			_open_garage()
+			return
+	if Career.select_horn(horn_id):
+		status_label.text = "Fitted horn: %s" % horn_id
+	else:
+		status_label.text = "Horn could not be fitted."
+	_open_garage()
+
+func _add_garage_accessory_section(parent: VBoxContainer) -> void:
+	var heading := Label.new()
+	heading.text = "TRUCK ACCESSORIES & LIGHTING"
+	heading.add_theme_font_size_override("font_size", 20)
+	parent.add_child(heading)
+	var items := [
+		["led_headlights", "LED Headlight Upgrade • brighter low beam", 12000],
+		["high_beam_upgrade", "High Beam Projectors • longer throw", 18000],
+		["fog_lamps", "Front Fog Lamps", 9000],
+		["roof_led_bar", "Roof LED Light Bar", 16000],
+		["side_marker_lights", "Side Marker Lights", 6500],
+		["rear_work_lamps", "Rear Work Lights", 7500],
+		["premium_tires", "Premium Tyres", 32000],
+		["front_bullbar", "Front Bull Bar", 8000],
+		["roof_accessory_bar", "Roof Accessory Bar", 6000],
+		["mirror_upgrade", "Mirror Upgrade", 4000],
+		["mud_flaps", "Decorative Mud Flaps", 3500],
+		["sun_visor", "Cabin Sun Visor", 4500],
+		["chrome_grille", "Chrome Front Grille", 7000],
+		["cab_spotlights", "Cab Roof Spotlights", 11000],
+		["side_steps", "Metal Side Steps", 5500],
+		["air_horns_mount", "Chrome Horn Mount", 5000],
+		["wheel_hub_caps", "Chrome Wheel Hub Caps", 6000],
+		["rear_guard", "Rear Underrun Guard", 8500],
+		["cabin_interior_lights", "Cabin Interior Lighting", 3000],
+		["decorative_roof_lights", "Decorative Roof Lamps", 8000]
+	]
+	for item in items:
+		var accessory_id := str(item[0])
+		var owned := Career.owned_accessories.has(accessory_id)
+		var button := Button.new()
+		button.text = "%s  •  ₹%d%s" % [str(item[1]), int(item[2]), " • INSTALLED" if owned else ""]
+		button.disabled = owned
+		button.custom_minimum_size.y = 56.0
+		button.pressed.connect(_purchase_accessory.bind(accessory_id, int(item[2])))
+		parent.add_child(button)
 
 func _add_service_button(parent: VBoxContainer, caption: String, service_id: String, cost: int) -> void:
 	var button := Button.new()

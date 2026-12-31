@@ -1280,9 +1280,15 @@ func _update_vehicle_effects(delta: float) -> void:
 			splash_process.initial_velocity_min = lerpf(0.5, 2.0, spray_strength)
 			splash_process.initial_velocity_max = lerpf(1.4, 5.2, spray_strength)
 	if is_instance_valid(mud_splash_particles):
-		var mud_strength := calculate_water_spray_strength(absf(truck.current_speed_kmh), 1.0, 0.65) if is_mud_splash_surface(truck.road_surface_name) else 0.0
-		mud_splash_particles.emitting = mud_strength > 0.04
-		mud_splash_particles.amount = int(round(lerpf(4.0, float(GameSettings.quality_int(6, 12, 20, 30)), mud_strength)))
+		var mud_wetness := maxf(current_weather_wetness, mud_accumulation * 0.75)
+		var mud_strength := calculate_water_spray_strength(absf(truck.current_speed_kmh), mud_wetness, get_water_spray_surface_factor(truck.road_surface_name))
+		mud_splash_particles.emitting = mud_strength > 0.04 and mud_accumulation > 0.015
+		mud_splash_particles.amount = int(round(lerpf(3.0, float(GameSettings.quality_int(6, 12, 20, 30)), mud_strength)))
+		var mud_process := mud_splash_particles.process_material as ParticleProcessMaterial
+		if mud_process != null:
+			mud_process.initial_velocity_min = lerpf(0.35, 1.15, mud_strength)
+			mud_process.initial_velocity_max = lerpf(1.1, 3.8, mud_strength)
+			mud_process.spread = lerpf(42.0, 68.0, mud_strength)
 	var spray_limit := GameSettings.quality_int(16, 28, 40, 52)
 	for spray in tyre_spray_particles:
 		spray.emitting = spray_active

@@ -38,6 +38,8 @@ var status_label: Label
 var master_volume_slider: HSlider
 var master_volume_label: Label
 var pending_sale_truck_id := ""
+var listening_action := ""
+var binding_capture_label: Label
 
 func _ready() -> void:
 	_build_preview_world()
@@ -644,10 +646,77 @@ func _open_settings() -> void:
 	master_volume_label = Label.new()
 	master_volume_label.text = "%d%%" % int(GameSettings.master_volume * 100.0)
 	list.add_child(master_volume_label)
+	var controls_title := Label.new()
+	controls_title.text = "CONTROL REMAPPING"
+	controls_title.add_theme_font_size_override("font_size", 20)
+	list.add_child(controls_title)
+	var actions := OptionButton.new()
+	var action_names: Array[String] = []
+	for action_variant in InputMap.get_actions():
+		var action_name := str(action_variant)
+		if action_name.begins_with("ui_"):
+			continue
+		if InputMap.action_get_events(action_name).is_empty():
+			continue
+		action_names.append(action_name)
+	action_names.sort()
+	for action_name in action_names:
+		actions.add_item(action_name)
+	list.add_child(actions)
+	var capture_button := Button.new()
+	capture_button.text = "CHANGE SELECTED KEY"
+	capture_button.pressed.connect(func() -> void:
+		if actions.item_count <= 0:
+			return
+		listening_action = actions.get_item_text(actions.selected)
+		binding_capture_label.text = "Press a key for: %s (Esc cancels)" % listening_action
+	)
+	list.add_child(capture_button)
+	binding_capture_label = Label.new()
+	binding_capture_label.text = "Select an action, then choose CHANGE SELECTED KEY."
+	binding_capture_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	list.add_child(binding_capture_label)
+	var reset_controls := Button.new()
+	reset_controls.text = "RESET ALL CONTROLS TO DEFAULT"
+	reset_controls.pressed.connect(func() -> void:
+		listening_action = ""
+		GameSettings.reset_all_input_bindings()
+		binding_capture_label.text = "Default project controls restored."
+	)
+	list.add_child(reset_controls)
 	var note := Label.new()
 	note.text = "Changes are saved locally. Graphics presets adjust 3D render scale, shadows, effects and anti-aliasing."
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	list.add_child(note)
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if listening_action.is_empty() or not event is InputEventKey:
+		return
+	var key_event := event as InputEventKey
+	if not key_event.pressed or key_event.echo:
+		return
+	if key_event.keycode == KEY_ESCAPE:
+		listening_action = ""
+		if is_instance_valid(binding_capture_label):
+			binding_capture_label.text = "Key change cancelled."
+		get_viewport().set_input_as_handled()
+		return
+	var replacement := InputEventKey.new()
+	replacement.keycode = key_event.keycode
+	replacement.physical_keycode = key_event.physical_keycode
+	replacement.shift_pressed = key_event.shift_pressed
+	replacement.alt_pressed = key_event.alt_pressed
+	replacement.ctrl_pressed = key_event.ctrl_pressed
+	replacement.meta_pressed = key_event.meta_pressed
+	var action := listening_action
+	listening_action = ""
+	if GameSettings.set_input_binding(action, replacement):
+		if is_instance_valid(binding_capture_label):
+			binding_capture_label.text = "%s updated. Saved locally." % action
+	else:
+		if is_instance_valid(binding_capture_label):
+			binding_capture_label.text = "Could not update %s." % action
+	get_viewport().set_input_as_handled()
 
 func _on_volume_changed(value: float) -> void:
 	GameSettings.set_master_volume(value)

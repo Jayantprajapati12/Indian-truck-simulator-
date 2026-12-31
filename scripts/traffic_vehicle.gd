@@ -145,8 +145,8 @@ static func sanitize_physics_delta(delta: float) -> float:
 		return 0.0
 	return minf(delta, 0.1)
 
-func _physics_process(step_delta: float) -> void:
-	var step_delta := sanitize_physics_delta(step_delta)
+func _physics_process(delta: float) -> void:
+	var step_delta := sanitize_physics_delta(delta)
 	if step_delta <= 0.0:
 		return
 	var desired_speed := maxf(0.0, speed_kmh / 3.6) * clampf(weather_speed_factor * wet_road_speed_factor, 0.50, 1.0)

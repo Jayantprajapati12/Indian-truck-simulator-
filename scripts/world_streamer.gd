@@ -779,12 +779,16 @@ func _add_village_road_network(root: Node3D, index: int) -> void:
 	_add_sign(root, "लंबा गाँव मार्ग / LONG VILLAGE LOOP", Vector3(side * 9.0, 2.0, 42.0))
 	_add_sign(root, "छोटी गली / NARROW LANE", Vector3(side * 18.0, 1.8, 10.0))
 
+static func calculate_road_curve_point(start: Vector3, control: Vector3, finish: Vector3, progress: float) -> Vector3:
+	var t := clampf(progress, 0.0, 1.0)
+	var inverse := 1.0 - t
+	return start * inverse * inverse + control * (2.0 * inverse * t) + finish * t * t
+
 func _add_village_road_link(root: Node3D, start: Vector3, finish: Vector3, width: float, surface_kind: String, road_label: String) -> void:
 	var delta := finish - start
 	var length := Vector2(delta.x, delta.z).length()
 	if length < 0.5:
 		return
-	var centre := (start + finish) * 0.5
 	var road_color := Color(0.44, 0.40, 0.31)
 	var friction := 1.35
 	var suspension := 0.70
@@ -796,22 +800,41 @@ func _add_village_road_link(root: Node3D, start: Vector3, finish: Vector3, width
 		road_color = Color(0.34, 0.34, 0.31)
 		friction = 1.45
 		suspension = 0.72
-	var road := _add_box(root, road_label, centre + Vector3(0.0, -0.01, 0.0), Vector3(width, 0.22, length + 0.8), _material(road_color), true)
-	road.rotation.y = atan2(delta.x, delta.z)
-	var sensor := Area3D.new()
-	sensor.name = "VillageLaneSurfaceSensor"
-	sensor.position = centre + Vector3(0.0, 1.1, 0.0)
-	sensor.rotation.y = road.rotation.y
-	sensor.collision_layer = 0
-	sensor.collision_mask = 1
-	var shape_node := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(width + 0.4, 3.0, length + 1.0)
-	shape_node.shape = shape
-	sensor.add_child(shape_node)
-	sensor.body_entered.connect(_on_surface_body_entered.bind("Kachha " + surface_kind, friction, suspension))
-	sensor.body_exited.connect(_on_surface_body_exited.bind("Kachha " + surface_kind))
-	root.add_child(sensor)
+	# A shallow quadratic bend gives rural links a non-grid layout while
+	# keeping both ends exactly connected to their neighbouring road links.
+	var direction := Vector3(delta.x, 0.0, delta.z).normalized()
+	var perpendicular := Vector3(-direction.z, 0.0, direction.x)
+	var bend_sign := -1.0 if posmod(abs(hash("%s-%.1f-%.1f" % [road_label, start.x, start.z])), 2) == 0 else 1.0
+	var bend_amount := minf(3.5, maxf(1.0, length * 0.10)) * bend_sign
+	var control := (start + finish) * 0.5 + perpendicular * bend_amount
+	var subdivisions := clampi(int(ceil(length / 5.0)), 4, 10)
+	for segment in range(subdivisions):
+		var t0 := float(segment) / float(subdivisions)
+		var t1 := float(segment + 1) / float(subdivisions)
+		var point_a := calculate_road_curve_point(start, control, finish, t0)
+		var point_b := calculate_road_curve_point(start, control, finish, t1)
+		var segment_delta := point_b - point_a
+		var segment_length := Vector2(segment_delta.x, segment_delta.z).length()
+		if segment_length < 0.1:
+			continue
+		var centre := (point_a + point_b) * 0.5
+		var yaw := atan2(segment_delta.x, segment_delta.z)
+		var road := _add_box(root, road_label, centre + Vector3(0.0, -0.01, 0.0), Vector3(width, 0.22, segment_length + 0.16), _material(road_color), true)
+		road.rotation.y = yaw
+		var sensor := Area3D.new()
+		sensor.name = "VillageLaneSurfaceSensor"
+		sensor.position = centre + Vector3(0.0, 1.1, 0.0)
+		sensor.rotation.y = yaw
+		sensor.collision_layer = 0
+		sensor.collision_mask = 1
+		var shape_node := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = Vector3(width + 0.4, 3.0, segment_length + 0.4)
+		shape_node.shape = shape
+		sensor.add_child(shape_node)
+		sensor.body_entered.connect(_on_surface_body_entered.bind("Kachha " + surface_kind, friction, suspension))
+		sensor.body_exited.connect(_on_surface_body_exited.bind("Kachha " + surface_kind))
+		root.add_child(sensor)
 
 func _add_city(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
 	_add_sign(root, "शहर में आपका स्वागत है / CITY", Vector3(0, 3.0, -51.0))

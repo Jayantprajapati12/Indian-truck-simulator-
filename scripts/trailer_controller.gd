@@ -287,17 +287,24 @@ func _update_independent_axle_suspension() -> void:
 		var hit_position: Vector3 = hit.position
 		var current_length := ray_start.distance_to(hit_position) - 0.12
 		var compression := clampf(suspension_rest_length - current_length, 0.0, suspension_travel)
+		var hit_normal: Vector3 = hit.get("normal", Vector3.UP).normalized()
+		var suspension_axis := global_transform.basis.y.normalized()
+		var support_alignment := maxf(hit_normal.dot(suspension_axis), 0.35)
 		var point_velocity := linear_velocity + angular_velocity.cross(hit_position - global_position)
-		var vertical_velocity := point_velocity.dot(Vector3.UP)
+		var suspension_velocity := point_velocity.dot(suspension_axis)
 		var sprung_mass_per_wheel := mass / maxf(float(wheel_anchors.size()), 1.0)
-		var force_y := calculate_axle_suspension_force(
+		var support_force := calculate_axle_suspension_force(
 			sprung_mass_per_wheel,
 			suspension_stiffness,
 			suspension_damping,
 			compression,
-			vertical_velocity
-		)
-		apply_force(Vector3.UP * force_y, world_anchor - global_position)
+			suspension_velocity
+		) / support_alignment
+		# Apply suspension load along the actual chassis-up axis. The ray hit
+		# normal is used to reject steep/side contacts rather than pushing the
+		# trailer sideways from a wall or rock.
+		if hit_normal.dot(suspension_axis) > 0.35:
+			apply_force(suspension_axis * support_force, world_anchor - global_position)
 		# Keep the visible axle wheels in sync with each independent spring.
 		if axle_index < wheel_visuals.size():
 			wheel_visuals[axle_index].position.y = anchor.y - 0.04 + compression
@@ -451,7 +458,10 @@ static func calculate_axle_suspension_force(sprung_mass_kg: float, spring_rate_n
 	var safe_velocity := vertical_velocity_m_s if is_finite(vertical_velocity_m_s) else 0.0
 	var static_wheel_load := safe_mass * 9.81
 	var damping_force := -safe_velocity * safe_damping
-	return clampf(safe_compression * safe_rate + damping_force, 0.0, static_wheel_load * 2.5)
+	# Include the static sprung load so the suspension supports the trailer
+	# before a bump compresses the spring. Compression adds bump resistance;
+	# damping opposes vertical movement without allowing negative support.
+	return clampf(static_wheel_load + safe_compression * safe_rate + damping_force, static_wheel_load * 0.15, static_wheel_load * 2.5)
 
 static func sanitize_trailer_value(value: float, fallback: float, minimum: float, maximum: float) -> float:
 	if not is_finite(value):

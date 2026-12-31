@@ -18,6 +18,7 @@ var cabin_camera := false
 var rpm_label: Label
 var fuel_label: Label
 var trip_label: Label
+var navigation_label: Label
 var last_position := Vector3.ZERO
 var distance_since_save := 0.0
 var career_label: Label
@@ -721,7 +722,7 @@ func _update_terrain_tracks() -> void:
 		terrain_track_marks.append(mark)
 	var track_limit := GameSettings.quality_int(24, 56, 96, 128)
 	while terrain_track_marks.size() > track_limit:
-		var oldest := terrain_track_marks.pop_front()
+		var oldest: MeshInstance3D = terrain_track_marks.pop_front()
 		if is_instance_valid(oldest):
 			oldest.queue_free()
 

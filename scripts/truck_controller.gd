@@ -703,9 +703,7 @@ func _apply_truck_visual_profile(profile: Dictionary) -> void:
 	var collision := get_node_or_null("BodyCollision") as CollisionShape3D
 	var chassis_length := 4.5 + float(extra_count) * 1.15
 	if chassis != null:
-		var chassis_mesh := BoxMesh.new()
-		chassis_mesh.size = Vector3(2.15, 0.65, chassis_length)
-		chassis.mesh = chassis_mesh
+		chassis.mesh = _make_rounded_box_mesh(Vector3(2.15, 0.65, chassis_length), 0.055, 8)
 	if collision != null:
 		var body_shape := BoxShape3D.new()
 		body_shape.size = Vector3(2.1, 1.15, chassis_length + 0.3)
@@ -737,22 +735,28 @@ func _apply_truck_visual_profile(profile: Dictionary) -> void:
 				visual.mesh = wheel_visual_source.mesh
 				visual.rotation = wheel_visual_source.rotation
 				wheel.add_child(visual)
+				var hub_material := _visual_material(Color(0.52, 0.57, 0.60), 0.24, 0.82)
+				var inset_material := _visual_material(Color(0.075, 0.085, 0.09), 0.72, 0.72)
+				var rubber_material := _visual_material(Color(0.035, 0.038, 0.04), 0.96, 0.0)
+				_add_wheel_hub(wheel, hub_material, inset_material)
+				_add_tyre_tread_blocks(wheel, rubber_material)
 			_extra_axles.append(wheel)
 			_wheel_nodes.append(wheel)
 	var hue := float(absi(str(profile.get("name", "Truck")).hash()) % 1000) / 1000.0
-	var paint := StandardMaterial3D.new()
-	paint.albedo_color = Color.from_hsv(hue, 0.58, 0.78)
-	paint.roughness = 0.36
-	paint.metallic = 0.32
-	paint.clearcoat_enabled = true
-	paint.clearcoat = 0.72
-	paint.clearcoat_roughness = 0.22
+	var paint := ShaderMaterial.new()
+	paint.shader = TRUCK_PAINT_SHADER
+	paint.set_shader_parameter("paint_color", Color.from_hsv(hue, 0.58, 0.78, 1.0))
+	paint.set_shader_parameter("metallic", 0.58)
+	paint.set_shader_parameter("roughness", 0.32)
+	paint.set_shader_parameter("clearcoat", 0.68)
+	paint.set_shader_parameter("flake_scale", 180.0)
+	paint.set_shader_parameter("flake_strength", 0.035)
+	paint.set_shader_parameter("dirt_amount", 0.075)
+	paint.set_shader_parameter("dirt_scale", 13.0)
 	var cabin := get_node_or_null("Cabin") as MeshInstance3D
 	if cabin != null:
 		cabin.material_override = paint
-	var chassis_paint := StandardMaterial3D.new()
-	chassis_paint.albedo_color = Color.from_hsv(hue, 0.42, 0.30)
-	chassis_paint.roughness = 0.82
+	var chassis_paint := _visual_material(Color.from_hsv(hue, 0.42, 0.30), 0.82, 0.42)
 	if chassis != null:
 		chassis.material_override = chassis_paint
 

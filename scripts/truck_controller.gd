@@ -74,6 +74,9 @@ var _puncture_rng := RandomNumberGenerator.new()
 var cabin_steering_wheel: MeshInstance3D
 
 const TRUCK_PAINT_SHADER := preload("res://shaders/truck_paint.gdshader")
+const TRUCK_PAINT_ALBEDO := preload("res://assets/textures/truck/paint_albedo.svg")
+const TRUCK_PAINT_NORMAL := preload("res://assets/textures/truck/paint_normal.svg")
+const TRUCK_PAINT_ROUGHNESS := preload("res://assets/textures/truck/paint_roughness.svg")
 
 func _ready() -> void:
 	gear_ratios = sanitize_gear_ratios(gear_ratios)
@@ -114,20 +117,12 @@ func _apply_procedural_pbr_paint() -> void:
 	paint.set_shader_parameter("dirt_amount", 0.06)
 	paint.set_shader_parameter("dirt_scale", 13.0)
 	# Load authored PBR maps only as a complete set.
-	var albedo_path := "res://assets/textures/truck/paint_albedo.svg"
-	var normal_path := "res://assets/textures/truck/paint_normal.svg"
-	var roughness_path := "res://assets/textures/truck/paint_roughness.svg"
-	if ResourceLoader.exists(albedo_path) and ResourceLoader.exists(normal_path) and ResourceLoader.exists(roughness_path):
-		var albedo_map := load(albedo_path) as Texture2D
-		var normal_map := load(normal_path) as Texture2D
-		var roughness_map := load(roughness_path) as Texture2D
-		if albedo_map != null and normal_map != null and roughness_map != null:
-			paint.set_shader_parameter("albedo_texture", albedo_map)
-			paint.set_shader_parameter("normal_texture", normal_map)
-			paint.set_shader_parameter("roughness_texture", roughness_map)
-			paint.set_shader_parameter("texture_uv_scale", Vector2(3.0, 2.0))
-			paint.set_shader_parameter("normal_map_strength", 0.72)
-			paint.set_shader_parameter("use_texture_maps", true)
+	paint.set_shader_parameter("albedo_texture", TRUCK_PAINT_ALBEDO)
+	paint.set_shader_parameter("normal_texture", TRUCK_PAINT_NORMAL)
+	paint.set_shader_parameter("roughness_texture", TRUCK_PAINT_ROUGHNESS)
+	paint.set_shader_parameter("texture_uv_scale", Vector2(3.0, 2.0))
+	paint.set_shader_parameter("normal_map_strength", 0.72)
+	paint.set_shader_parameter("use_texture_maps", true)
 	for node_path in ["Cabin", "Chassis"]:
 		var panel := get_node_or_null(NodePath(node_path)) as MeshInstance3D
 		if panel != null:
@@ -1400,20 +1395,12 @@ func _apply_truck_visual_profile(profile: Dictionary) -> void:
 	paint.set_shader_parameter("dirt_amount", 0.075)
 	paint.set_shader_parameter("dirt_scale", 13.0)
 	# Catalogue paint overrides must retain the same PBR map set as the base truck.
-	var albedo_path := "res://assets/textures/truck/paint_albedo.svg"
-	var normal_path := "res://assets/textures/truck/paint_normal.svg"
-	var roughness_path := "res://assets/textures/truck/paint_roughness.svg"
-	if ResourceLoader.exists(albedo_path) and ResourceLoader.exists(normal_path) and ResourceLoader.exists(roughness_path):
-		var albedo_map := load(albedo_path) as Texture2D
-		var normal_map := load(normal_path) as Texture2D
-		var roughness_map := load(roughness_path) as Texture2D
-		if albedo_map != null and normal_map != null and roughness_map != null:
-			paint.set_shader_parameter("albedo_texture", albedo_map)
-			paint.set_shader_parameter("normal_texture", normal_map)
-			paint.set_shader_parameter("roughness_texture", roughness_map)
-			paint.set_shader_parameter("texture_uv_scale", Vector2(3.0, 2.0))
-			paint.set_shader_parameter("normal_map_strength", 0.72)
-			paint.set_shader_parameter("use_texture_maps", true)
+	paint.set_shader_parameter("albedo_texture", TRUCK_PAINT_ALBEDO)
+	paint.set_shader_parameter("normal_texture", TRUCK_PAINT_NORMAL)
+	paint.set_shader_parameter("roughness_texture", TRUCK_PAINT_ROUGHNESS)
+	paint.set_shader_parameter("texture_uv_scale", Vector2(3.0, 2.0))
+	paint.set_shader_parameter("normal_map_strength", 0.72)
+	paint.set_shader_parameter("use_texture_maps", true)
 	var cabin := get_node_or_null("Cabin") as MeshInstance3D
 	if cabin != null:
 		cabin.mesh = _make_tapered_cab_mesh(profile)

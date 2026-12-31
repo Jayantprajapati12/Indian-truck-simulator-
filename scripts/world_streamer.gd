@@ -357,33 +357,42 @@ static func calculate_mountain_peak_height(global_point: int, side_index: int, r
 	return height * 0.78 if ridge == 0 else height
 
 func _add_mountain_backdrop(root: Node3D, segment_index: int) -> void:
+	# Build a shallow triangular mountain cross-section instead of a flat
+	# vertical curtain. Two sloped faces per ridge provide visible depth.
 	for side_index in range(2):
 		var side := -1.0 if side_index == 0 else 1.0
 		for ridge in range(2):
 			var surface := SurfaceTool.new()
 			surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-			var base_x := side * (66.0 + float(ridge) * 23.0)
+			var ridge_x := side * (66.0 + float(ridge) * 23.0)
+			var inner_x := ridge_x - side * 19.0
+			var outer_x := ridge_x + side * 19.0
 			for point_index in range(16):
 				var global_point := segment_index * 16 + point_index
 				var z0 := 60.0 - float(point_index) * 7.5
 				var z1 := z0 - 7.5
-				var height0 := calculate_mountain_peak_height(global_point, side_index, ridge)
-				var height1 := calculate_mountain_peak_height(global_point + 1, side_index, ridge)
-				var bottom0 := Vector3(base_x, -0.58, z0)
-				var top0 := Vector3(base_x, height0, z0)
-				var bottom1 := Vector3(base_x, -0.58, z1)
-				var top1 := Vector3(base_x, height1, z1)
-				surface.add_vertex(bottom0)
-				surface.add_vertex(top0)
-				surface.add_vertex(top1)
-				surface.add_vertex(bottom0)
-				surface.add_vertex(top1)
-				surface.add_vertex(bottom1)
+				var peak0 := Vector3(ridge_x, calculate_mountain_peak_height(global_point, side_index, ridge), z0)
+				var peak1 := Vector3(ridge_x, calculate_mountain_peak_height(global_point + 1, side_index, ridge), z1)
+				var inner0 := Vector3(inner_x, -0.58, z0)
+				var inner1 := Vector3(inner_x, -0.58, z1)
+				var outer0 := Vector3(outer_x, -0.58, z0)
+				var outer1 := Vector3(outer_x, -0.58, z1)
+				surface.add_vertex(inner0)
+				surface.add_vertex(peak0)
+				surface.add_vertex(peak1)
+				surface.add_vertex(inner0)
+				surface.add_vertex(peak1)
+				surface.add_vertex(inner1)
+				surface.add_vertex(peak0)
+				surface.add_vertex(outer0)
+				surface.add_vertex(outer1)
+				surface.add_vertex(peak0)
+				surface.add_vertex(outer1)
+				surface.add_vertex(peak1)
 			surface.generate_normals()
-			var mountain_mesh := surface.commit()
 			var mountain := MeshInstance3D.new()
 			mountain.name = "DistantMountainRange_%d_%d" % [side_index, ridge]
-			mountain.mesh = mountain_mesh
+			mountain.mesh = surface.commit()
 			var material := StandardMaterial3D.new()
 			material.albedo_color = Color(0.19, 0.25, 0.25) if ridge == 0 else Color(0.28, 0.32, 0.31)
 			material.roughness = 1.0
@@ -936,8 +945,24 @@ func _add_city(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
 	_add_fuel_station(root, Vector3(16.0, 0.0, -12.0))
 	_add_service_garage(root, Vector3(-39.0, 0.0, 17.0))
 	_add_weighbridge(root, Vector3(0.0, 0.0, 35.0))
+	_add_city_roadside_details(root, rng, index)
 	if posmod(index, 4) == 0:
 		_add_toll_plaza(root, Vector3(0.0, 0.0, -31.0))
+
+func _add_city_roadside_details(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
+	# Small, low-cost street props break up the repeated building silhouettes.
+	for side in [-1.0, 1.0]:
+		for lamp_index in range(4):
+			var z := -42.0 + float(lamp_index) * 27.0
+			var x := side * rng.randf_range(10.2, 12.0)
+			_add_box(root, "City curb block", Vector3(x, 0.04, z), Vector3(0.32, 0.18, 3.8), _material(Color(0.66, 0.64, 0.57)))
+			if posmod(index + lamp_index + int(side), 3) == 0:
+				_add_cylinder(root, "City roadside bollard", Vector3(x - side * 0.35, 0.62, z), 0.10, 1.15, _material(Color(0.82, 0.78, 0.62)))
+		for planter_index in range(3):
+			var planter_z := -30.0 + float(planter_index) * 30.0
+			var planter_x := side * rng.randf_range(13.0, 16.0)
+			_add_box(root, "City tree planter", Vector3(planter_x, 0.18, planter_z), Vector3(2.0, 0.36, 2.2), _material(Color(0.39, 0.36, 0.29)))
+			_add_tree(root, Vector3(planter_x, 0.36, planter_z), rng)
 
 func _add_weighbridge(root: Node3D, position: Vector3) -> void:
 	_add_box(root, "Weighbridge scale", position + Vector3(0.0, -0.12, 0.0), Vector3(11.0, 0.20, 7.0), _material(Color(0.24, 0.27, 0.29)), true)

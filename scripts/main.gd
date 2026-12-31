@@ -807,6 +807,26 @@ static func get_next_weather_state(current_state: String) -> String:
 	var current_index := states.find(current_state)
 	return states[(current_index + 1) % states.size()]
 
+static func get_water_spray_surface_factor(surface_name: String) -> float:
+	match surface_name:
+		"Flooded road":
+			return 1.0
+		"River ford water":
+			return 1.0
+		"Puddle water":
+			return 0.55
+		"Wet mud":
+			return 0.65
+		_:
+			return 0.0
+
+static func calculate_water_spray_strength(speed_kmh: float, wetness: float, surface_factor: float) -> float:
+	var safe_speed := maxf(speed_kmh, 0.0) if is_finite(speed_kmh) else 0.0
+	var speed_factor := clampf((safe_speed - 4.0) / 42.0, 0.0, 1.0)
+	var safe_wetness := clampf(wetness, 0.0, 1.0) if is_finite(wetness) else 0.0
+	var safe_surface := clampf(surface_factor, 0.0, 1.0) if is_finite(surface_factor) else 0.0
+	return clampf(speed_factor * safe_wetness * safe_surface, 0.0, 1.0)
+
 static func weather_transition_step(current: float, target: float, delta: float, duration: float) -> float:
 	var safe_duration := maxf(duration, 0.001)
 	return move_toward(current, target, maxf(delta, 0.0) / safe_duration)
@@ -1195,18 +1215,30 @@ func _update_vehicle_effects(delta: float) -> void:
 		dust_particles.emitting = dusty_surface and weather_state != "RAIN" and absf(truck.current_speed_kmh) > 3.0
 		dust_particles.amount = clampi(int(absf(truck.current_speed_kmh) * 0.7), GameSettings.quality_int(8, 14, 20, 28), GameSettings.quality_int(16, 30, 46, 64))
 	_update_mud_accumulation(delta)
-	var spray_active := weather_state == "RAIN" and absf(truck.current_speed_kmh) > 12.0
-	var water_surface := truck.road_surface_name in ["Flooded road", "Wet mud", "River ford water", "Puddle water"]
+	var surface_spray_factor := get_water_spray_surface_factor(truck.road_surface_name)
+	var rain_factor := current_weather_wetness if weather_state == "RAIN" else 0.0
+	var spray_strength := calculate_water_spray_strength(absf(truck.current_speed_kmh), rain_factor, surface_spray_factor)
+	var spray_active := spray_strength > 0.04
 	if is_instance_valid(water_splash_particles):
-		water_splash_particles.emitting = water_surface and absf(truck.current_speed_kmh) > 9.0
-		water_splash_particles.amount = GameSettings.quality_int(8, 16, 24, 36)
+		water_splash_particles.emitting = spray_active
+		water_splash_particles.amount = int(round(lerpf(float(GameSettings.quality_int(8, 16, 24, 36)) * 0.35, float(GameSettings.quality_int(8, 16, 24, 36)), spray_strength)))
+		var splash_process := water_splash_particles.process_material as ParticleProcessMaterial
+		if splash_process != null:
+			splash_process.initial_velocity_min = lerpf(0.5, 2.0, spray_strength)
+			splash_process.initial_velocity_max = lerpf(1.4, 5.2, spray_strength)
 	if is_instance_valid(mud_splash_particles):
-		mud_splash_particles.emitting = truck.road_surface_name == "Wet mud" and absf(truck.current_speed_kmh) > 5.0
-		mud_splash_particles.amount = GameSettings.quality_int(6, 12, 20, 30)
+		var mud_strength := calculate_water_spray_strength(absf(truck.current_speed_kmh), 1.0, 0.65) if truck.road_surface_name == "Wet mud" else 0.0
+		mud_splash_particles.emitting = mud_strength > 0.04
+		mud_splash_particles.amount = int(round(lerpf(4.0, float(GameSettings.quality_int(6, 12, 20, 30)), mud_strength)))
 	var spray_limit := GameSettings.quality_int(16, 28, 40, 52)
 	for spray in tyre_spray_particles:
 		spray.emitting = spray_active
-		spray.amount = clampi(int(absf(truck.current_speed_kmh) * 0.45), 8, spray_limit)
+		spray.amount = clampi(int(round(lerpf(4.0, float(spray_limit), spray_strength))), 4, spray_limit)
+		var spray_process := spray.process_material as ParticleProcessMaterial
+		if spray_process != null:
+			spray_process.initial_velocity_min = lerpf(0.45, 2.0, spray_strength)
+			spray_process.initial_velocity_max = lerpf(1.0, 4.8, spray_strength)
+			spray_process.spread = lerpf(24.0, 52.0, spray_strength)
 
 func _check_rollover(delta: float) -> void:
 	if recovery_in_progress or not is_instance_valid(truck):

@@ -75,6 +75,7 @@ jobs:
             tests/game_settings_test.gd \
             tests/truck_damage_test.gd \
             tests/transmission_test.gd \
+            tests/truck_physics_test.gd \
             tests/traffic_signal_test.gd \
             tests/traffic_vehicle_test.gd \
             tests/trailer_controller_test.gd \

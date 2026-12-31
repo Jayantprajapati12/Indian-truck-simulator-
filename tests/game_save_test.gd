@@ -41,6 +41,22 @@ func _initialize() -> void:
 	assert(save.load_game(), "Legacy saves without version metadata must remain readable")
 	assert(save.money == 12345, "Legacy save values must be loaded")
 
+	var malformed_config := ConfigFile.new()
+	malformed_config.set_value("meta", "save_version", save.SAVE_VERSION)
+	malformed_config.set_value("career", "money", "not-a-number")
+	malformed_config.set_value("resume", "valid", "yes")
+	malformed_config.set_value("vehicle", "engine_running", 1)
+	malformed_config.set_value("vehicle", "saved_gear", "six")
+	assert(malformed_config.save(save.SAVE_PATH) == OK, "Malformed-value fixture must be writable")
+	save.money = 777
+	save.engine_running = false
+	save.saved_gear = 4
+	assert(save.load_game(), "Supported save with malformed fields should still load safely")
+	assert(save.money == 777, "Malformed money must preserve the current safe fallback")
+	assert(not save.resume_valid, "Malformed resume flag must use false fallback")
+	assert(not save.engine_running, "Malformed engine flag must preserve the current safe fallback")
+	assert(save.saved_gear == 4, "Malformed saved gear must preserve the current safe fallback")
+
 	var trucks: Array[String] = save._sanitize_owned_trucks(["starter_truck", "", "starter_truck", "heavy_truck", 12])
 	assert(trucks == ["starter_truck", "heavy_truck"], "Owned truck IDs must be cleaned and de-duplicated")
 	assert(save._sanitize_owned_trucks([]) == ["starter_truck"], "The starter truck must remain available")

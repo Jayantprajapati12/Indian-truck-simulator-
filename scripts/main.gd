@@ -2438,7 +2438,9 @@ func _process(delta: float) -> void:
 			var route_hint := _get_next_road_instruction()
 			var elapsed_seconds := int(Career.active_trip.get("elapsed_seconds", 0.0))
 			var elapsed_text := "%02d:%02d" % [elapsed_seconds / 60, elapsed_seconds % 60]
-			navigation_label.text = "NAV → %s | %.1f / %.1f km | %.1f km left | TIME %s / 22:00+\n%s" % [str(Career.active_trip.get("to", "Destination")), route_progress, route_total, route_remaining, elapsed_text, route_hint]
+			var required_seconds := int(Career.active_trip.get("minimum_duration_seconds", Career.MIN_TRIP_DURATION_SECONDS))
+			var required_text := "%02d:%02d" % [required_seconds / 60, required_seconds % 60]
+			navigation_label.text = "NAV → %s | %.1f / %.1f km | %.1f km left | TIME %s / %s\n%s" % [str(Career.active_trip.get("to", "Destination")), route_progress, route_total, route_remaining, elapsed_text, required_text, route_hint]
 		career_label.text = "CASH: ₹%d | TRIPS: %d" % [Career.balance, Career.completed_trips]
 		job_label.text = Career.get_board_text()
 		if Career.active_trip.is_empty():

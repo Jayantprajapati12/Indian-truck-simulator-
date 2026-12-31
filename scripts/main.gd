@@ -2367,7 +2367,7 @@ func _process(delta: float) -> void:
 		weather_auto_elapsed += delta
 		if weather_auto_elapsed >= weather_auto_interval:
 			weather_auto_elapsed = 0.0
-			weather_auto_interval = traffic_rng.randf_range(240.0, 480.0)
+			weather_auto_interval = traffic_rng.randf_range(180.0, 300.0)
 			_cycle_weather()
 	autosave_elapsed += delta
 	driver_update_elapsed += delta

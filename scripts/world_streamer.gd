@@ -280,6 +280,7 @@ func _create_segment(index: int) -> Node3D:
 	_add_road(root, profile_index)
 	_add_mountain_backdrop(root, profile_index)
 	_add_lane_markings(root, profile_index)
+	_apply_segment_grade(root, profile_index, get_road_width_for(profile_index))
 	_add_mp_region_sign(root, profile_index)
 	_add_rain_puddles(root, rng)
 
@@ -515,7 +516,6 @@ func _add_road(root: Node3D, index: int) -> void:
 		road_materials.append(road_material)
 		_add_box(root, "Continuous %s carriageway" % surface["name"], Vector3(0, -0.20, 0), Vector3(road_width, 0.30, SEGMENT_LENGTH + 0.08), road_material, true)
 	_add_surface_sensor(root, surface, road_width)
-	_apply_segment_grade(root, index, road_width)
 	_add_surface_detail(root, surface, index)
 	if posmod(index, 9) == 4 or posmod(index, 13) == 7:
 		_add_speed_breaker(root, index)
@@ -563,29 +563,40 @@ static func get_segment_grade_degrees(index: int) -> Vector2:
 		return Vector2(-7.0, 3.0)
 	return Vector2.ZERO
 
+static func is_grade_aligned_road_node(node_name: String) -> bool:
+	var road_prefixes := [
+		"Continuous ", "Rough road slab", "River ford north approach",
+		"River ford south approach", "Left shoulder", "Right shoulder",
+		"Road edge line", "Broken centre line", "Broken lane divider",
+		"Double centre divider", "Six-lane highway", "Asphalt repair patch",
+		"Rough road repair strip", "Road aggregate", "Mud tyre rut",
+		"Mud puddle", "Shallow flood water", "Raised speed breaker",
+		"Speed breaker reflective stripe"
+	]
+	for prefix in road_prefixes:
+		if node_name.begins_with(prefix):
+			return true
+	return false
+
+static func apply_grade_transform(position: Vector3, basis: Basis, grade_degrees: Vector2) -> Transform3D:
+	var grade_basis := Basis.from_euler(Vector3(deg_to_rad(grade_degrees.x), 0.0, deg_to_rad(grade_degrees.y)))
+	return Transform3D(grade_basis * basis, grade_basis * position)
+
 func _apply_segment_grade(root: Node3D, index: int, road_width: float) -> void:
 	var grade := get_segment_grade_degrees(index)
 	if grade == Vector2.ZERO:
 		return
-	var road := root.get_node_or_null("Continuous %s carriageway" % str(_surface_for(index)["name"])) as MeshInstance3D
 	var road_rotation := Vector3(deg_to_rad(grade.x), 0.0, deg_to_rad(grade.y))
-	if road != null:
-		road.rotation = road_rotation
-		var collision := root.get_node_or_null("Continuous %s carriagewayCollision" % str(_surface_for(index)["name"])) as StaticBody3D
-		if collision != null:
-			collision.rotation = road_rotation
-	else:
-		var rough_slabs := root.find_children("Rough road slab", "MeshInstance3D", true, false)
-		if rough_slabs.is_empty():
-			return
-		for slab in rough_slabs:
-			slab.rotation = road_rotation
-			var slab_collision := root.get_node_or_null("%sCollision" % slab.name) as StaticBody3D
-			if slab_collision != null:
-				slab_collision.rotation = road_rotation
+	for child in root.get_children():
+		if not (child is Node3D):
+			continue
+		var road_node := child as Node3D
+		if not is_grade_aligned_road_node(road_node.name):
+			continue
+		road_node.transform = apply_grade_transform(road_node.position, road_node.basis, grade)
 	var sensor := root.get_node_or_null("RoadSurfaceSensor") as Area3D
 	if sensor != null:
-		sensor.rotation = road_rotation
+		sensor.transform = apply_grade_transform(sensor.position, sensor.basis, grade)
 	if absf(grade.x) >= 6.0 and str(_surface_for(index)["name"]) in ["Stone road", "Loose gravel", "Kachha dirt"]:
 		for side in [-1.0, 1.0]:
 			for marker_index in range(5):

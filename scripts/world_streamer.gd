@@ -255,7 +255,15 @@ func _process(_delta: float) -> void:
 		_update_chunks(false)
 
 func _update_chunks(force: bool) -> void:
-	var current_index := int(floor(-player.global_position.z / SEGMENT_LENGTH))
+	if not is_instance_valid(player):
+		return
+	# Reuse the finite-safe segment conversion shared with route/GPS helpers.
+	# Invalid world coordinates must not reach floor()/integer conversion or
+	# create a chunk under an undefined segment index.
+	var world_position := player.global_position
+	if not is_finite(world_position.x) or not is_finite(world_position.y) or not is_finite(world_position.z):
+		return
+	var current_index := get_segment_index_from_world_position(world_position)
 	if not force and current_index == _last_streamed_index:
 		return
 	_last_streamed_index = current_index

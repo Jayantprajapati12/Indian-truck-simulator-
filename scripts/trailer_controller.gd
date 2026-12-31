@@ -290,8 +290,7 @@ func _update_independent_axle_suspension() -> void:
 				suspension_visuals[axle_index].position.y = 0.0
 			continue
 		var hit_position: Vector3 = hit.position
-		var current_length := ray_start.distance_to(hit_position) - 0.12
-		var compression := clampf(suspension_rest_length - current_length, 0.0, suspension_travel)
+		var compression := calculate_suspension_compression(ray_data.start, hit_position, suspension_rest_length, suspension_travel)
 		var hit_normal: Vector3 = hit.get("normal", Vector3.UP).normalized()
 		var support_alignment := maxf(hit_normal.dot(suspension_axis), 0.35)
 		var point_velocity := linear_velocity + angular_velocity.cross(hit_position - global_position)
@@ -475,6 +474,21 @@ static func calculate_suspension_ray(anchor_world: Vector3, chassis_up: Vector3,
 		"start": anchor_world + axis * 0.12,
 		"end": anchor_world - axis * (safe_rest + safe_travel)
 	}
+
+
+static func calculate_suspension_compression(ray_start: Vector3, hit_position: Vector3, rest_length: float, travel: float, ray_origin_offset: float = 0.12) -> float:
+	if not is_finite(ray_start.x) or not is_finite(ray_start.y) or not is_finite(ray_start.z):
+		return 0.0
+	if not is_finite(hit_position.x) or not is_finite(hit_position.y) or not is_finite(hit_position.z):
+		return 0.0
+	var safe_rest := sanitize_trailer_value(rest_length, 0.48, 0.1, 1.5)
+	var safe_travel := sanitize_trailer_value(travel, 0.28, 0.05, 0.8)
+	var safe_offset := sanitize_trailer_value(ray_origin_offset, 0.12, 0.0, 0.5)
+	var hit_distance := ray_start.distance_to(hit_position)
+	if not is_finite(hit_distance):
+		return 0.0
+	var current_length := maxf(0.0, hit_distance - safe_offset)
+	return clampf(safe_rest - current_length, 0.0, safe_travel)
 
 static func calculate_axle_suspension_force(sprung_mass_kg: float, spring_rate_n_m: float, damping_n_s_m: float, compression_m: float, vertical_velocity_m_s: float) -> float:
 	var safe_mass := maxf(sprung_mass_kg, 0.0) if is_finite(sprung_mass_kg) else 0.0

@@ -467,7 +467,7 @@ static func calculate_trailer_brake_load_bias(trailer_mass_kg: float, tractor_ma
 static func calculate_trailer_brake_force(trailer_mass_kg: float, horizontal_velocity: Vector3, requested_deceleration_mps2: float, friction_coefficient: float, brake_input: float) -> Vector3:
 	var safe_mass := maxf(trailer_mass_kg, 0.0) if is_finite(trailer_mass_kg) else 0.0
 	var safe_deceleration := maxf(requested_deceleration_mps2, 0.0) if is_finite(requested_deceleration_mps2) else 0.0
-	var safe_friction := maxf(friction_coefficient, 0.0) if is_finite(friction_coefficient) else 0.0
+	var safe_friction := clampf(friction_coefficient, 0.0, 2.0) if is_finite(friction_coefficient) else 0.0
 	var safe_input := clampf(brake_input, 0.0, 1.0) if is_finite(brake_input) else 0.0
 	if not is_finite(horizontal_velocity.x) or not is_finite(horizontal_velocity.z):
 		return Vector3.ZERO

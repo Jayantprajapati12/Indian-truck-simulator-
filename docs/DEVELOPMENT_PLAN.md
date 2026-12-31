@@ -37,7 +37,7 @@
 - [x] Speed-triggered water-splash particles on flooded-road and wet-mud surfaces; LOW/MEDIUM/HIGH quality caps for exhaust, dust, splash and tyre-track effects
 - [x] Compact live mini-map with player heading and nearby traffic markers; pause/resume menu and save-before-exit action, with lifecycle autosave on application pause or focus loss
 - [x] Add a 1920×1080 logical viewport, 4× 3D MSAA, FXAA, anisotropic texture filtering and LOW / MEDIUM / HIGH / ULTRA graphics profiles; tune shadows, glow and particle counts by profile
-- [x] Persist master volume, validated UI scale and complete control-event bindings; expose APIs to remap named actions and restore project defaults (settings UI integration and runtime validation remain outstanding)
+- [x] Persist master volume, validated UI scale and complete control-event bindings; the in-game settings panel now exposes a bounded UI-scale slider (runtime visual validation remains outstanding)
 - [x]  Extend the procedural truck exterior with PBR paint, cabin glazing/interior, chassis rails, wheel guards, splash flaps, roof markers and rear towing details
 - [x] Build drivable long winding village loop roads, narrow residential alleys and short connector lanes with surface sensors; render village road layout on mini-map
 - [x] Reduce world-streaming CPU work by updating chunk windows only on segment changes; preload shared shader resources and distance-cull non-road scenery meshes while keeping road/collision geometry available
@@ -63,6 +63,8 @@
 
 - Procedural diesel engine, horn, air-brake and gear-change sound effects (placeholder synthesis, not recorded vehicle audio)
 - Roadside diesel station props and paid refuelling interaction; city weighbridges with cargo-capacity checks; toll plaza props with one-time ₹150 crossing fee; dhaba meal purchase and driver energy
+
+- [x] Career truck resale API: blocks sale of the selected/starter truck and trucks assigned to remote dispatch; returns 55% of catalogue price and persists the updated fleet/balance (garage sale UI remains outstanding)
 
 ## Remaining major work
 1. Validate and tune vehicle/trailer physics on-device; improve trailer brake distribution and stable articulation. Cargo restraint straps and a restoring force now limit load shift, but their parameters still need on-device tuning.

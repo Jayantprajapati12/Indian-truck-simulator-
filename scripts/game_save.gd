@@ -93,16 +93,16 @@ func load_game() -> bool:
 	var stored_version: Variant = config.get_value("meta", "save_version", 1)
 	if not _is_supported_save_version(stored_version):
 		return false
-	money = clampi(int(config.get_value("career", "money", money)), 0, 2000000000)
+	money = _safe_integer(config.get_value("career", "money", money), money, 0, 2000000000)
 	owned_trucks = _sanitize_owned_trucks(config.get_value("career", "owned_trucks", owned_trucks))
-	completed_trips = clampi(int(config.get_value("career", "completed_trips", completed_trips)), 0, 2000000000)
+	completed_trips = _safe_integer(config.get_value("career", "completed_trips", completed_trips), completed_trips, 0, 2000000000)
 	total_distance_km = _safe_number(config.get_value("career", "total_distance_km", total_distance_km), 0.0, 0.0, 1000000000.0)
 	fuel_litres = _safe_number(config.get_value("vehicle", "fuel_litres", fuel_litres), 280.0, 0.0, 280.0)
-	resume_valid = bool(config.get_value("resume", "valid", false))
+	resume_valid = _safe_boolean(config.get_value("resume", "valid", false), false)
 	resume_position = _safe_vector3(config.get_value("resume", "position", resume_position), Vector3.ZERO, 1000000.0)
 	resume_rotation = _safe_vector3(config.get_value("resume", "rotation", resume_rotation), Vector3.ZERO, 1000000.0)
-	resume_was_moving = bool(config.get_value("resume", "was_moving", false))
-	engine_running = bool(config.get_value("vehicle", "engine_running", engine_running))
+	resume_was_moving = _safe_boolean(config.get_value("resume", "was_moving", false), false)
+	engine_running = _safe_boolean(config.get_value("vehicle", "engine_running", engine_running), engine_running)
 	engine_wear = _safe_number(config.get_value("vehicle", "engine_wear", engine_wear), 0.0, 0.0, 100.0)
 	brake_wear = _safe_number(config.get_value("vehicle", "brake_wear", brake_wear), 0.0, 0.0, 100.0)
 	tyre_wear = _safe_number(config.get_value("vehicle", "tyre_wear", tyre_wear), 0.0, 0.0, 100.0)
@@ -112,9 +112,9 @@ func load_game() -> bool:
 	suspension_condition = _safe_number(config.get_value("vehicle", "suspension_condition", suspension_condition), 100.0, 0.0, 100.0)
 	collision_damage = _safe_number(config.get_value("vehicle", "collision_damage", collision_damage), 0.0, 0.0, 25.0)
 	odometer_km = _safe_number(config.get_value("vehicle", "odometer_km", odometer_km), 0.0, 0.0, 1000000000.0)
-	saved_gear = clampi(int(config.get_value("vehicle", "saved_gear", saved_gear)), 1, 12)
-	reverse_selected = bool(config.get_value("vehicle", "reverse_selected", false))
-	manual_transmission = bool(config.get_value("vehicle", "manual_transmission", false))
+	saved_gear = _safe_integer(config.get_value("vehicle", "saved_gear", saved_gear), saved_gear, 1, 12)
+	reverse_selected = _safe_boolean(config.get_value("vehicle", "reverse_selected", false), false)
+	manual_transmission = _safe_boolean(config.get_value("vehicle", "manual_transmission", false), false)
 	saved_weather_state = str(config.get_value("world", "weather_state", saved_weather_state))
 	saved_night_mode = bool(config.get_value("world", "night_mode", saved_night_mode))
 	mud_accumulation = _safe_number(config.get_value("vehicle", "mud_accumulation", mud_accumulation), 0.0, 0.0, 1.0)
@@ -161,6 +161,16 @@ func _is_supported_save_version(value: Variant) -> bool:
 		return false
 	var version := int(value)
 	return version >= 1 and version <= SAVE_VERSION
+
+func _safe_integer(value: Variant, fallback: int, minimum: int, maximum: int) -> int:
+	if typeof(value) != TYPE_INT:
+		return fallback
+	return clampi(int(value), minimum, maximum)
+
+func _safe_boolean(value: Variant, fallback: bool) -> bool:
+	if typeof(value) != TYPE_BOOL:
+		return fallback
+	return value
 
 func _safe_number(value: Variant, fallback: float, minimum: float, maximum: float) -> float:
 	if typeof(value) != TYPE_INT and typeof(value) != TYPE_FLOAT:

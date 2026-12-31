@@ -664,6 +664,7 @@ func _spawn_trailer() -> void:
 	hitch.node_b = trailer.get_path()
 	var saved_load := float(Career.active_trip.get("weight_kg", 0.0)) if not Career.active_trip.is_empty() else 0.0
 	trailer.load_cargo(saved_load)
+	truck.set_towed_mass(trailer.mass)
 
 
 func _build_exhaust_effect() -> void:

@@ -612,9 +612,51 @@ func _add_rural_roadsides(root: Node3D, rng: RandomNumberGenerator, index: int) 
 				_add_tree(root, Vector3(x, 0, z), rng)
 			else:
 				_add_shrub(root, Vector3(x, 0, z), rng)
+	if index % 2 == 0:
+		_add_village_power_line(root, index)
 	if index % 5 == 0:
 		_add_sign(root, "ढाबा 2 km  |  DHABA", Vector3(-9.0, 2.2, -45.0))
 		_add_dhaba(root, Vector3(-24.0, 0.0, 15.0), rng)
+
+func _add_wire_span(root: Node3D, wire_name: String, start: Vector3, finish: Vector3, material: Material) -> void:
+	var direction := finish - start
+	var wire := MeshInstance3D.new()
+	wire.name = wire_name
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = 0.018
+	mesh.bottom_radius = 0.018
+	mesh.height = direction.length()
+	mesh.radial_segments = 6
+	wire.mesh = mesh
+	wire.position = (start + finish) * 0.5
+	wire.quaternion = Quaternion(Vector3.UP, direction.normalized())
+	wire.material_override = material
+	wire.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(wire)
+
+func _add_village_power_line(root: Node3D, index: int) -> void:
+	var side := -1.0 if posmod(index, 4) == 0 else 1.0
+	var pole_x := side * 18.0
+	var pole_a := Vector3(pole_x, 0.0, -52.0)
+	var pole_b := Vector3(pole_x, 0.0, 52.0)
+	var concrete := _material(Color(0.48, 0.47, 0.42))
+	var insulator := _material(Color(0.16, 0.20, 0.22), 0.18, 0.72)
+	for pole_position in [pole_a, pole_b]:
+		_add_cylinder(root, "Rural concrete electric pole", pole_position + Vector3(0.0, 4.8, 0.0), 0.17, 9.6, concrete)
+		_add_box(root, "Power pole cross arm", pole_position + Vector3(0.0, 8.55, 0.0), Vector3(2.25, 0.13, 0.16), concrete)
+		for wire_index in range(3):
+			var wire_x := float(wire_index - 1) * 0.78
+			_add_cylinder(root, "Power line ceramic insulator", pole_position + Vector3(wire_x, 8.72, 0.0), 0.095, 0.22, insulator)
+	for wire_index in range(3):
+		var wire_x := float(wire_index - 1) * 0.78
+		var start := pole_a + Vector3(wire_x, 8.80, 0.0)
+		var finish := pole_b + Vector3(wire_x, 8.80, 0.0)
+		var sag := start.lerp(finish, 0.5) + Vector3(0.0, -0.62, 0.0)
+		_add_wire_span(root, "Overhead rural power wire A", start, sag, _material(Color(0.12, 0.13, 0.14), 0.55, 0.55))
+		_add_wire_span(root, "Overhead rural power wire B", sag, finish, _material(Color(0.12, 0.13, 0.14), 0.55, 0.55))
+	if posmod(index, 6) == 0:
+		_add_box(root, "Distribution transformer tank", pole_a + Vector3(side * -0.82, 7.25, 0.0), Vector3(1.05, 0.85, 1.0), _material(Color(0.22, 0.27, 0.29), 0.35, 0.62))
+		_add_cylinder(root, "Transformer HV bushing", pole_a + Vector3(side * -0.82, 7.90, -0.30), 0.09, 0.38, insulator)
 
 func _add_fuel_station(root: Node3D, position: Vector3) -> void:
 	_add_box(root, "Fuel station shop", position + Vector3(0, 1.8, 0), Vector3(9.0, 3.6, 6.0), _material(Color(0.78, 0.76, 0.67)), true)

@@ -1,0 +1,43 @@
+extends SceneTree
+
+func _initialize() -> void:
+	var audio_script = load("res://scripts/truck_audio.gd")
+	var menu_script = load("res://scripts/menu.gd")
+	var world_script = load("res://scripts/world_streamer.gd")
+	assert(audio_script != null and menu_script != null and world_script != null, "Garage catalog dependencies must load")
+
+	var horns: Array[Dictionary] = audio_script.get_horn_catalog()
+	assert(horns.size() == 25, "Garage must expose exactly 25 horn options")
+	var free_horns := 0
+	var paid_horns := 0
+	var horn_ids := {}
+	for horn in horns:
+		var horn_id := str(horn.get("id", ""))
+		var price := int(horn.get("price", -1))
+		assert(not horn_id.is_empty() and not horn_ids.has(horn_id), "Horn IDs must be unique and non-empty")
+		assert(price >= 0, "Horn prices must not be negative")
+		horn_ids[horn_id] = true
+		if price == 0:
+			free_horns += 1
+		else:
+			paid_horns += 1
+	assert(free_horns == 5 and paid_horns == 20, "Horn collection must contain five free and twenty paid options")
+
+	var accessories: Array[Dictionary] = menu_script.get_accessory_catalog()
+	assert(accessories.size() == 20, "Garage must expose exactly 20 accessories")
+	var accessory_ids := {}
+	for accessory in accessories:
+		var accessory_id := str(accessory.get("id", ""))
+		var price := int(accessory.get("price", -1))
+		assert(not accessory_id.is_empty() and not accessory_ids.has(accessory_id), "Accessory IDs must be unique and non-empty")
+		assert(price > 0, "Every accessory must have a positive purchase price")
+		accessory_ids[accessory_id] = true
+
+	assert(is_equal_approx(world_script.get_rough_road_tile_center_x(7.5, 0), -3.125), "Narrow road pothole tiles must start at the left road edge")
+	assert(is_equal_approx(world_script.get_rough_road_tile_center_x(7.5, 5), 3.125), "Narrow road pothole tiles must end at the right road edge")
+	assert(is_equal_approx(world_script.get_rough_road_tile_center_x(15.0, 0), -6.25), "Wide road pothole tiles must use the full road width")
+	assert(is_equal_approx(world_script.get_rough_road_tile_center_x(15.0, 5), 6.25), "Wide road pothole tiles must remain centered")
+	assert(is_equal_approx(world_script.get_rough_road_tile_center_x(7.5, -1), 0.0), "Invalid road tile indices must be rejected")
+
+	print("GARAGE_CATALOG_TESTS_PASSED: 5 free horns, 20 premium horns, 20 accessories, road-width alignment")
+	quit(0)

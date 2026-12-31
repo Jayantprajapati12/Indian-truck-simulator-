@@ -642,16 +642,28 @@ func _physics_process(delta: float) -> void:
 			throttle = clampf(speed_error * 0.055, 0.0, 0.62)
 			if speed_error < -3.0:
 				brake_input = clampf(-speed_error * 0.035, 0.0, 0.22)
+	var forward_grade := (-global_transform.basis.z).y
+	var uphill_grade := maxf(0.0, forward_grade)
+	var downhill_grade := maxf(0.0, -forward_grade)
 	if not manual_transmission:
 		_update_transmission(absf(signed_speed))
+		# Heavy diesel trucks select a lower gear on sustained climbs. Gravity already
+		# acts on the rigid body; this changes the transmission response, not gravity.
+		if uphill_grade > 0.075 and throttle > 0.32 and current_gear > 1:
+			var climb_load := uphill_grade * (1.0 + (cargo_mass_kg + towed_mass_kg) / maxf(base_mass_kg, 1.0))
+			if climb_load > 0.12 and engine_rpm < upshift_rpm * 0.92:
+				current_gear = maxi(1, current_gear - 1)
+				_update_transmission(absf(signed_speed))
 	else:
 		_update_manual_rpm(absf(signed_speed))
+	# Incline increases engine load and fuel demand; downhill engine braking is stronger.
+	var grade_load_factor := 1.0 + uphill_grade * 2.8 * (1.0 + towed_mass_kg / maxf(base_mass_kg, 1.0))
 	engine_force = 0.0
 	brake = 0.0
 	# Diesel engine braking: lower gears provide stronger retarding force when the throttle is released.
 	if engine_running and throttle <= 0.01 and absf(signed_speed) > 1.0 and not reverse_selected:
 		var engine_brake_ratio := gear_ratios[current_gear - 1] * final_drive_ratio
-		var engine_brake_force := minf(peak_torque_nm * 0.16 * engine_brake_ratio * drivetrain_efficiency / wheel_radius_m, mass * 1.0)
+		var engine_brake_force := minf(peak_torque_nm * (0.16 + downhill_grade * 0.32) * engine_brake_ratio * drivetrain_efficiency / wheel_radius_m, mass * (1.0 + downhill_grade * 1.8))
 		var travel_direction := -global_transform.basis.z * signf(signed_speed)
 		apply_central_force(-travel_direction * engine_brake_force)
 
@@ -676,6 +688,8 @@ func _physics_process(delta: float) -> void:
 			var transmission_factor := 0.65 + transmission_condition * 0.0035
 			var wheel_force := torque * ratio * final_drive_ratio * drivetrain_efficiency * transmission_factor / wheel_radius_m
 			engine_force = wheel_force * throttle * desired_sign
+			if not reverse_selected:
+				engine_force /= grade_load_factor
 
 	# Shallow-water resistance: flooded sections slow the heavy truck progressively.
 	# This is a stable arcade approximation, not a full fluid/ buoyancy solver.

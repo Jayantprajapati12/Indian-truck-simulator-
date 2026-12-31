@@ -54,6 +54,7 @@ var rollover_elapsed := 0.0
 var recovery_button: Button
 var recovery_in_progress := false
 var headlight_nodes: Array[SpotLight3D] = []
+var accessory_light_nodes: Dictionary = {}
 var headlight_lenses: Array[MeshInstance3D] = []
 var brake_lamp_materials: Array[StandardMaterial3D] = []
 var reverse_lamp_materials: Array[StandardMaterial3D] = []
@@ -466,6 +467,51 @@ func _build_vehicle_lights() -> void:
 		truck.add_child(reverse_lamp)
 		reverse_lamp_materials.append(reverse_material)
 
+	var fog_lamps := SpotLight3D.new()
+	fog_lamps.name = "AccessoryFogLamps"
+	fog_lamps.position = Vector3(0.0, 0.78, -2.18)
+	fog_lamps.rotation_degrees = Vector3(-2.0, 0.0, 0.0)
+	fog_lamps.light_color = Color(0.78, 0.86, 1.0)
+	fog_lamps.light_energy = 2.8
+	fog_lamps.spot_range = 30.0
+	fog_lamps.spot_angle = 48.0
+	fog_lamps.visible = false
+	truck.add_child(fog_lamps)
+	accessory_light_nodes["fog_lamps"] = fog_lamps
+
+	var roof_bar := SpotLight3D.new()
+	roof_bar.name = "AccessoryRoofLEDBar"
+	roof_bar.position = Vector3(0.0, 2.55, -0.45)
+	roof_bar.rotation_degrees = Vector3(-5.0, 0.0, 0.0)
+	roof_bar.light_energy = 7.5
+	roof_bar.spot_range = 65.0
+	roof_bar.spot_angle = 54.0
+	roof_bar.visible = false
+	truck.add_child(roof_bar)
+	accessory_light_nodes["roof_led_bar"] = roof_bar
+
+	var cab_spots := SpotLight3D.new()
+	cab_spots.name = "AccessoryCabSpotlights"
+	cab_spots.position = Vector3(0.0, 2.48, -0.32)
+	cab_spots.rotation_degrees = Vector3(-8.0, 0.0, 0.0)
+	cab_spots.light_energy = 4.8
+	cab_spots.spot_range = 52.0
+	cab_spots.spot_angle = 34.0
+	cab_spots.visible = false
+	truck.add_child(cab_spots)
+	accessory_light_nodes["cab_spotlights"] = cab_spots
+
+	var rear_work := SpotLight3D.new()
+	rear_work.name = "AccessoryRearWorkLamps"
+	rear_work.position = Vector3(0.0, 1.95, 2.3)
+	rear_work.rotation_degrees = Vector3(-4.0, 180.0, 0.0)
+	rear_work.light_energy = 4.0
+	rear_work.spot_range = 32.0
+	rear_work.spot_angle = 52.0
+	rear_work.visible = false
+	truck.add_child(rear_work)
+	accessory_light_nodes["rear_work_lamps"] = rear_work
+
 func _build_wipers() -> void:
 	for side in [-1.0, 1.0]:
 		var pivot := Node3D.new()
@@ -497,6 +543,10 @@ func _update_headlights() -> void:
 		lamp.visible = headlights_on or night_mode
 	for lens in headlight_lenses:
 		lens.visible = headlights_on or night_mode
+	for accessory_id in accessory_light_nodes:
+		var lamp := accessory_light_nodes[accessory_id] as SpotLight3D
+		if is_instance_valid(lamp):
+			lamp.visible = (headlights_on or night_mode) and Career.owned_accessories.has(str(accessory_id))
 	_update_world_lights()
 
 func _update_world_lights() -> void:
@@ -1940,6 +1990,14 @@ func _apply_owned_accessories() -> void:
 	if "led_headlights" in Career.owned_accessories:
 		for lamp in headlight_nodes:
 			lamp.light_energy = 5.0
+	if "high_beam_upgrade" in Career.owned_accessories:
+		for lamp in headlight_nodes:
+			lamp.light_energy = 8.0
+			lamp.spot_range = 68.0
+	for accessory_id in accessory_light_nodes:
+		var lamp := accessory_light_nodes[accessory_id] as SpotLight3D
+		if is_instance_valid(lamp):
+			lamp.visible = (headlights_on or night_mode) and Career.owned_accessories.has(str(accessory_id))
 
 func _install_bullbar() -> void:
 	if Career.install_accessory("front_bullbar", 8000):

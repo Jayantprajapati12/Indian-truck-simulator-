@@ -524,7 +524,7 @@ func _sanitize_career_state() -> void:
 			rented_driver = {}
 		else:
 			var rental_owned: Variant = rented_driver.get("owned", false)
-			var rental_status := str(rented_driver.get("status", "assigned" if bool(rental_owned) else "reserved"))
+			var rental_status := str(rented_driver.get("status", "assigned" if typeof(rental_owned) == TYPE_BOOL and rental_owned else "reserved"))
 			if typeof(rental_owned) != TYPE_BOOL or rental_status not in ["reserved", "assigned"]:
 				rented_driver = {}
 			else:

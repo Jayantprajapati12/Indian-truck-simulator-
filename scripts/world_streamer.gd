@@ -926,7 +926,7 @@ func _add_surface_detail(root: Node3D, surface: Dictionary, index: int) -> void:
 				var puddle := _add_box(root, "Mud puddle", Vector3(-4.0 + float(puddle_index) * 2.0, -0.035, -42.0 + float(puddle_index) * 19.0), Vector3(1.5, 0.018, 3.8), _material(Color(0.08, 0.19, 0.22, 0.78)))
 				puddle.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	elif surface_name == "Flooded road":
-		var flood := _add_box(root, "Shallow flood water", Vector3(0.0, -0.035, 0.0), Vector3(ROAD_WIDTH - 0.2, 0.025, SEGMENT_LENGTH - 2.0), _material(Color(0.10, 0.27, 0.32, 0.58)))
+		var flood := _add_box(root, "Shallow flood water", Vector3(0.0, -0.035, 0.0), Vector3(get_road_width_for(index) - 0.2, 0.025, SEGMENT_LENGTH - 2.0), _material(Color(0.10, 0.27, 0.32, 0.58)))
 		flood.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 
 func _add_rough_road_with_potholes(root: Node3D, surface: Dictionary, index: int, road_width: float) -> void:
@@ -937,7 +937,7 @@ func _add_rough_road_with_potholes(root: Node3D, surface: Dictionary, index: int
 	var tile_length := 4.0
 	for column in range(6):
 		for row in range(30):
-			var x := -ROAD_WIDTH * 0.5 + tile_width * (float(column) + 0.5)
+			var x := -road_width * 0.5 + tile_width * (float(column) + 0.5)
 			var z := -SEGMENT_LENGTH * 0.5 + tile_length * (float(row) + 0.5)
 			var inside_pothole := false
 			for pit in pit_centres:
@@ -978,7 +978,10 @@ func _add_pothole_sensor(root: Node3D, pit: Vector2, base_surface: Dictionary) -
 
 func _add_speed_breaker(root: Node3D, index: int) -> void:
 	var z := 18.0 if posmod(index, 2) == 0 else -22.0
+	var road_width := get_road_width_for(index)
 	var bump_material := _material(Color(0.78, 0.68, 0.35))
-	_add_box(root, "Raised speed breaker", Vector3(0.0, 0.015, z), Vector3(ROAD_WIDTH - 0.3, 0.13, 0.62), bump_material, true)
-	for x in [-4.4, -2.2, 0.0, 2.2, 4.4]:
+	_add_box(root, "Raised speed breaker", Vector3(0.0, 0.015, z), Vector3(road_width - 0.3, 0.13, 0.62), bump_material, true)
+	var stripe_count := maxi(2, int(floor((road_width - 1.0) / 2.0)) + 1)
+	for stripe_index in range(stripe_count):
+		var x := -float(stripe_count - 1) * 1.0 + float(stripe_index) * 2.0
 		_add_box(root, "Speed breaker reflective stripe", Vector3(x, 0.085, z), Vector3(0.85, 0.012, 0.64), _material(Color(0.92, 0.88, 0.68)))

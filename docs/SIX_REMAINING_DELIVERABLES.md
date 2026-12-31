@@ -1,0 +1,38 @@
+# Six Remaining Deliverables — Indian Truck Simulator
+
+This list preserves the six concrete deliverables the user identified on 2026-12-30. It is separate from the broader ten-workstream engineering register. A source change does not mark a deliverable complete unless its acceptance conditions are met.
+
+## 1. Fifteen distinct high-detail truck models — IN PROGRESS / ASSET-BLOCKED
+- Current branch has a procedural truck profile system and variable axle layouts, but this is not fifteen integrated, authored high-detail truck models.
+- Remaining: obtain fifteen distinct model assets with verified redistribution rights; import, optimize, and integrate them; verify wheel pivots, scale, collision proxies, materials and mobile LODs.
+- Do not count profile labels, paint colours or axle variants as fifteen production models.
+
+## 2. HD textures, normal maps and roughness maps — IN PROGRESS / ASSET-BLOCKED
+- Current truck paint uses a procedural shader; no authored texture-map set was found in the audited asset tree.
+- Remaining: create or obtain compatible albedo/base-colour, normal and roughness maps; verify UVs, texture resolution, compression and mobile memory use; integrate them into the actual vehicle/environment materials.
+- Procedural shader parameters are not authored HD texture maps.
+
+## 3. Higher-detail roads, cities, villages and mountain environments — IN PROGRESS
+- Road grade alignment and several streamed-world details have source-level improvements.
+- Remaining: improve continuous road curves and banking, junction geometry, bridges/tunnels, regional city/village props and mountain environment assets; ensure visual and collision continuity.
+- Runtime appearance and performance remain unverified.
+
+## 4. Trailer suspension and loaded-trailer physics — IN PROGRESS
+- Corrected suspension ray geometry: the ray begins above the wheel anchor, so its origin offset must be subtracted from measured hit distance to recover anchor-to-contact length.
+- Updated regression assertions for full bounded compression, zero compression at rest length, and invalid settings. These assertions have not been executed.
+- Remaining: validate loaded/empty ride height, axle load distribution, multi-axle braking, uneven/banked roads, downhill braking, articulation and rollover behaviour. Runtime tuning is still required.
+
+## 5. Crash, rollover and recovery system — IN PROGRESS
+- Existing collision damage and crane rollover recovery were present.
+- Added an affordability check so crane recovery cannot proceed without the displayed ₹5,000 fee.
+- Corrected the severe collision engine-start lockout threshold: the previous 85% threshold was unreachable because collision damage is capped at 25%.
+- Remaining: validate crash severity/damage progression, trailer recovery interactions, recovery placement and save-state consistency in runtime.
+
+## 6. Real-phone FPS and temperature testing — BLOCKED / AUTHORIZATION REQUIRED
+- No verified target-phone FPS, frame-time, memory or thermal measurements are available.
+- Requires explicit authorization before running builds, tests, CI or device validation. Do not mark complete without actual measurements on the target phone.
+
+## Validation restrictions
+- Work only on `feature/indian-horns-garage-upgrades`; do not push to `main`.
+- Do not run tests, CI, Godot exports, Android builds or APK generation without explicit user authorization.
+- No runtime/device validation is claimed in this register.

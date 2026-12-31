@@ -32,5 +32,4 @@ void fragment() {
     NORMAL_MAP_DEPTH = 0.22;
     SPECULAR = 0.62;
     CLEARCOAT = clearcoat;
-    CLEARCOAT_GLOSS = 1.0 - clearcoat_roughness;
 }

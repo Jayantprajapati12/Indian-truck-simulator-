@@ -1021,6 +1021,7 @@ func _update_mud_accumulation(delta: float) -> void:
 	for material in mud_overlay_materials:
 		var color := Color(0.18, 0.105, 0.045, mud_accumulation * 0.72)
 		material.albedo_color = color
+	truck.set_mud_contamination(mud_accumulation)
 
 func _build_indicator_lamps() -> void:
 	for side in [-1.0, 1.0]:

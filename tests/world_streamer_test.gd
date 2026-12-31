@@ -17,6 +17,7 @@ func _initialize() -> void:
 	assert(segment.get_tree().get_nodes_in_group("traffic_signals").size() >= 2, "T-junction must create both traffic signals")
 	for signal_node in segment.get_children():
 		if signal_node.is_in_group("traffic_signals"):
-			assert((signal_node.get("_lamps") as Dictionary).size() == 3, "Traffic signal must register all three lamp nodes during initialization")
+			var lamps: Dictionary = signal_node.get("_lamps")
+			assert(lamps.size() == 3, "Traffic signal must register all three lamp nodes during initialization")
 	print("WORLD_STREAMER_TESTS_PASSED: T-junction geometry and signal generation")
 	quit(0)

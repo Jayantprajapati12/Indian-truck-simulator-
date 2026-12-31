@@ -37,7 +37,7 @@
 - [x] Speed-triggered water-splash particles on flooded-road and wet-mud surfaces; LOW/MEDIUM/HIGH quality caps for exhaust, dust, splash and tyre-track effects
 - [x] Compact live mini-map with player heading and nearby traffic markers; pause/resume menu and save-before-exit action, with lifecycle autosave on application pause or focus loss
 - [x] Add a 1920×1080 logical viewport, 4× 3D MSAA, FXAA, anisotropic texture filtering and LOW / MEDIUM / HIGH / ULTRA graphics profiles; tune shadows, glow and particle counts by profile
-- [x] Persist master volume, validated UI scale and complete control-event bindings; the in-game settings panel now exposes a bounded UI-scale slider (runtime visual validation remains outstanding)
+- [x] Persist master volume, validated UI scale and complete control-event bindings; saved remapped actions are restored before gameplay defaults are registered, preventing old keys from being re-added; reset restores project defaults. Menu and in-game settings expose bounded UI-scale sliders (runtime visual validation remains outstanding)
 - [x]  Extend the procedural truck exterior with PBR paint, cabin glazing/interior, chassis rails, wheel guards, splash flaps, roof markers and rear towing details
 - [x] Build drivable long winding village loop roads, narrow residential alleys and short connector lanes with surface sensors; render village road layout on mini-map
 - [x] Reduce world-streaming CPU work by updating chunk windows only on segment changes; preload shared shader resources and distance-cull non-road scenery meshes while keeping road/collision geometry available
@@ -64,7 +64,7 @@
 - Procedural diesel engine, horn, air-brake and gear-change sound effects (placeholder synthesis, not recorded vehicle audio)
 - Roadside diesel station props and paid refuelling interaction; city weighbridges with cargo-capacity checks; toll plaza props with one-time ₹150 crossing fee; dhaba meal purchase and driver energy
 
-- [x] Career truck resale API: blocks sale of the selected/starter truck and trucks assigned to remote dispatch; returns 55% of catalogue price and persists the updated fleet/balance (garage sale UI is now implemented)
+- [x] Career truck resale API: blocks sale of the selected/starter truck and trucks assigned to remote dispatch; returns 55% of catalogue price and persists the updated fleet/balance; garage sale UI includes confirmation and disables invalid sale states
 
 ## Remaining major work
 1. Validate and tune vehicle/trailer physics on-device; improve trailer brake distribution and stable articulation. Cargo restraint straps and a restoring force now limit load shift, but their parameters still need on-device tuning.
@@ -105,7 +105,7 @@
 
 
 ## Persistent driving, fleet and garage systems
-- Added a versioned local save (version 2), value clamping on load, a local autosave snapshot every five seconds and on Android application pause / window close. The snapshot stores truck position, rotation, fuel, engine state and maintenance condition, while career saving retains active delivery progress.
+- Added a versioned local save (version 3), value clamping on load, a local autosave snapshot every five seconds and on Android application pause / window close. The snapshot stores truck position, rotation, fuel, engine state and maintenance condition, while career saving retains active delivery progress.
 - On relaunch, a truck previously moving above the save threshold is restored stopped and offset toward the roadside; a previously stopped truck resumes at its saved location. This is an initial safe-resume approximation and still needs device testing for Android lifecycle behavior and roadside placement.
 - Added 100 generated freight contracts across ten route pairs and ten cargo categories. Contract previews filter loads by the selected truck's rated capacity.
 - Added four engine/capacity profiles, purchase options, a garage service panel, oil/brake/tyre/engine wear, tyre replacement, premium tyre grip and LED headlight upgrades.
@@ -116,7 +116,7 @@
 - Added a dedicated Save / Resume panel separate from the Garage. Manual local save is available, while the five-second checkpoint and application-pause save remain active.
 - Garage is split into Service, Accessories, Fleet A-D and Drivers tabs.
 - Fleet classes and freight rates: A ₹190/km, B ₹155/km, C ₹125/km and D ₹95/km. Current grouping: A = Volvo FH16, Scania S770, MAN TGX; B = BharatBenz 4228T, Ashok Leyland 4825, Mercedes-Benz Actros; C = DAF XF, Iveco S-Way, Renault Trucks T, Volvo FM; D = Tata 4018, Eicher Pro. Contract gross payout is calculated from the selected truck class plus cargo weight.
-- Service options include engine oil, brakes, tyres, engine, gearbox and suspension. Tyre grip, braking force, engine output, gearbox efficiency, suspension response and estimated fuel average are affected by wear. Fuel consumption increases as engine, oil and tyre condition deteriorate.
+- Service options include engine oil, brakes, tyres, engine, gearbox and suspension. Repair and accessory-install actions recheck that the truck is stopped near a workshop at the moment of purchase, not only when the garage panel was opened. Tyre grip, braking force, engine output, gearbox efficiency, suspension response and estimated fuel average are affected by wear. Fuel consumption increases as engine, oil and tyre condition deteriorate.
 - Accessory shop currently includes premium tyres, LED headlights, front bull bar, roof accessory bar and mirror upgrade. Purchased accessory ownership is saved and restored.
 - Driver options include hiring a company driver (₹15,000 hiring fee, ₹1,800 per completed trip), reserving a category-priced rental driver for the player's next delivery (A ₹6,500, B ₹5,200, C ₹4,000, D ₹3,000), and assigning hired drivers to the next player delivery.
 - Remote dispatch can send an available hired driver on another owned truck. Each dispatch stores the truck, route, class, estimated duration and costs; completion is settled against real elapsed time and remains saved while the game is closed.

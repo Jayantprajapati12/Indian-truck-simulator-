@@ -16,6 +16,9 @@ func _initialize() -> void:
 	assert(not trailer_script.is_hitch_alignment_valid(Vector3.ZERO, Vector3(0.0, 0.0, 1.01), 1.0), "Trailer coupling must reject anchors outside the alignment tolerance")
 	assert(not trailer_script.is_hitch_alignment_valid(Vector3(NAN, 0.0, 0.0), Vector3.ZERO, 1.0), "Invalid coupling coordinates must be rejected")
 	assert(trailer_script.calculate_hitch_pivot(Vector3.ZERO, Vector3(0.0, 0.0, 0.8)).is_equal_approx(Vector3(0.0, 0.0, 0.4)), "Pin joint pivot must be placed between the two aligned coupling anchors")
+	assert(is_equal_approx(trailer_script.calculate_articulation_yaw_rate(Vector3(0.0, 0.8, 0.0), Vector3(0.0, 0.3, 0.0), Vector3.UP), 0.5), "Trailer yaw damping must use angular velocity relative to the tractor")
+	assert(is_equal_approx(trailer_script.calculate_articulation_yaw_rate(Vector3(0.0, 0.8, 0.0), Vector3(0.0, 0.8, 0.0), Vector3.UP), 0.0), "A trailer following the tractor's yaw rate must not receive artificial articulation damping")
+	assert(is_equal_approx(trailer_script.calculate_articulation_yaw_rate(Vector3(0.0, 0.8, 0.0), Vector3.ZERO, Vector3.ZERO), 0.0), "Invalid articulation axis must not inject yaw torque")
 	var static_wheel_load := (40200.0 / 4.0) * 9.81
 	var static_compression := static_wheel_load / 520000.0
 	assert(static_compression > 0.0 and static_compression < 0.28, "Fully loaded trailer suspension must have a valid static ride-height compression")

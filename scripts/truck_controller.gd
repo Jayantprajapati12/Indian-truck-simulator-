@@ -180,16 +180,26 @@ func _make_rounded_box_mesh(box_size: Vector3, bevel_radius: float, subdivisions
 	var rounded_mesh := surface.commit() as ArrayMesh
 	return rounded_mesh
 
-func _make_tapered_cab_mesh() -> ArrayMesh:
-	# Super-elliptic cross sections soften the cab silhouette and taper the nose.
-	# This remains procedural geometry; it is not a substitute for an authored truck model.
-	var rings: Array[Dictionary] = [
-		{"z": -0.875, "width": 0.76, "bottom": -0.76, "top": 0.48},
-		{"z": -0.72, "width": 0.91, "bottom": -0.76, "top": 0.70},
-		{"z": -0.48, "width": 0.98, "bottom": -0.76, "top": 0.775},
-		{"z": 0.62, "width": 0.98, "bottom": -0.76, "top": 0.775},
-		{"z": 0.875, "width": 0.90, "bottom": -0.76, "top": 0.68}
-	]
+func _make_tapered_cab_mesh(profile: Dictionary = {}) -> ArrayMesh:
+	# Super-elliptic cross sections provide distinct Indian bonnet-cab and
+	# European flat-front cab silhouettes while remaining mobile-friendly.
+	var rings: Array[Dictionary]
+	if str(profile.get("region", "India")) == "Europe":
+		rings = [
+			{"z": -0.875, "width": 0.94, "bottom": -0.76, "top": 0.72},
+			{"z": -0.72, "width": 0.98, "bottom": -0.76, "top": 0.775},
+			{"z": -0.48, "width": 0.99, "bottom": -0.76, "top": 0.80},
+			{"z": 0.62, "width": 0.99, "bottom": -0.76, "top": 0.80},
+			{"z": 0.875, "width": 0.94, "bottom": -0.76, "top": 0.72}
+		]
+	else:
+		rings = [
+			{"z": -0.875, "width": 0.76, "bottom": -0.76, "top": 0.48},
+			{"z": -0.72, "width": 0.91, "bottom": -0.76, "top": 0.70},
+			{"z": -0.48, "width": 0.98, "bottom": -0.76, "top": 0.775},
+			{"z": 0.62, "width": 0.98, "bottom": -0.76, "top": 0.775},
+			{"z": 0.875, "width": 0.90, "bottom": -0.76, "top": 0.68}
+		]
 	const SEGMENTS := 24
 	const EXPONENT := 3.2
 	var vertices := PackedVector3Array()
@@ -981,7 +991,34 @@ func _apply_truck_visual_profile(profile: Dictionary) -> void:
 	paint.set_shader_parameter("dirt_scale", 13.0)
 	var cabin := get_node_or_null("Cabin") as MeshInstance3D
 	if cabin != null:
+		cabin.mesh = _make_tapered_cab_mesh(profile)
 		cabin.material_override = paint
+	var details := get_node_or_null("VisualDetails") as Node3D
+	if details != null:
+		var old_badge := details.get_node_or_null("ProfileBadge")
+		if old_badge != null:
+			old_badge.queue_free()
+		var badge := Label3D.new()
+		badge.name = "ProfileBadge"
+		badge.text = str(profile.get("name", "TRUCK")).to_upper()
+		badge.font_size = 22
+		badge.pixel_size = 0.003
+		badge.outline_size = 4
+		badge.position = Vector3(0.0, 1.35, -2.075)
+		badge.modulate = Color(0.96, 0.94, 0.82)
+		details.add_child(badge)
+		var european_style := details.get_node_or_null("EuropeanCabStyling") as Node3D
+		if european_style == null:
+			european_style = Node3D.new()
+			european_style.name = "EuropeanCabStyling"
+			details.add_child(european_style)
+			var fairing_material := _visual_material(Color(0.12, 0.14, 0.16), 0.48, 0.52)
+			var deflector := _add_visual_box(european_style, "RoofAirDeflector", Vector3(0.0, 2.68, -0.02), Vector3(1.78, 0.34, 0.16), fairing_material)
+			deflector.rotation.x = -0.12
+			for side in [-1.0, 1.0]:
+				_add_visual_box(european_style, "CabSideFairing_%s" % str(side), Vector3(side * 1.02, 0.83, 0.72), Vector3(0.10, 0.50, 1.15), fairing_material)
+				_add_visual_box(european_style, "CabLowerStep_%s" % str(side), Vector3(side * 1.12, 0.55, -0.30), Vector3(0.22, 0.15, 0.95), fairing_material)
+		european_style.visible = str(profile.get("region", "India")) == "Europe"
 	var chassis_paint := _visual_material(Color.from_hsv(hue, 0.42, 0.30), 0.82, 0.42)
 	if chassis != null:
 		chassis.material_override = chassis_paint

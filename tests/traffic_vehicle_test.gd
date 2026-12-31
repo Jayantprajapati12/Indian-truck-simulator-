@@ -1,12 +1,13 @@
 extends SceneTree
+
+func _initialize() -> void:
+	var traffic_script = load("res://scripts/traffic_vehicle.gd")
+	assert(traffic_script != null, "Traffic vehicle script must load")
 	assert(traffic_script.is_signal_relevant_to_lane(Vector3.ZERO, Vector3(0.0, 0.0, -20.0), Vector3(0.0, 0.0, -1.0), 30.0, 8.0), "Signal ahead in the same lane direction must be considered")
 	assert(not traffic_script.is_signal_relevant_to_lane(Vector3.ZERO, Vector3(15.0, 0.0, -20.0), Vector3(0.0, 0.0, -1.0), 30.0, 8.0), "Signal on a distant adjacent road must be ignored")
 	assert(traffic_script.is_signal_relevant_to_lane(Vector3.ZERO, Vector3(20.0, 0.0, 0.0), Vector3(1.0, 0.0, 0.0), 30.0, 8.0), "Signal filtering must work when traffic travels along the X axis")
 	assert(not traffic_script.is_signal_relevant_to_lane(Vector3.ZERO, Vector3(0.0, 0.0, 20.0), Vector3(0.0, 0.0, -1.0), 30.0, 8.0), "Signal behind traffic must be ignored")
 
-func _initialize() -> void:
-	var traffic_script = load("res://scripts/traffic_vehicle.gd")
-	assert(traffic_script != null, "Traffic vehicle script must load")
 	assert(traffic_script.sanitize_travel_direction(Vector3.ZERO) == Vector3(0.0, 0.0, -1.0), "Zero direction must use a safe forward default")
 	var traffic_collision: CollisionShape3D = traffic_script.create_collision_shape(Vector3(2.0, 1.5, 4.0), 0.9)
 	assert(traffic_collision.shape is BoxShape3D, "AI traffic must have a physical box collision shape")

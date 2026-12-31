@@ -646,6 +646,25 @@ func _open_settings() -> void:
 	master_volume_label = Label.new()
 	master_volume_label.text = "%d%%" % int(GameSettings.master_volume * 100.0)
 	list.add_child(master_volume_label)
+	var ui_scale_title := Label.new()
+	ui_scale_title.text = "UI SIZE"
+	list.add_child(ui_scale_title)
+	var ui_scale := HSlider.new()
+	ui_scale.min_value = 0.85
+	ui_scale.max_value = 1.35
+	ui_scale.step = 0.05
+	ui_scale.value = GameSettings.ui_scale
+	ui_scale.value_changed.connect(func(value: float) -> void:
+		GameSettings.set_ui_scale(value)
+		overlay.scale = Vector2.ONE * value
+	)
+	list.add_child(ui_scale)
+	var ui_scale_value := Label.new()
+	ui_scale_value.text = "%d%%" % int(GameSettings.ui_scale * 100.0)
+	ui_scale.value_changed.connect(func(value: float) -> void:
+		ui_scale_value.text = "%d%%" % int(value * 100.0)
+	)
+	list.add_child(ui_scale_value)
 	var controls_title := Label.new()
 	controls_title.text = "CONTROL REMAPPING"
 	controls_title.add_theme_font_size_override("font_size", 20)

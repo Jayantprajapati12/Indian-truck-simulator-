@@ -215,6 +215,21 @@ func _initialize() -> void:
 	assert(city_detail_segment.find_children("City curb block", "MeshInstance3D", true, false).size() == 8, "City roadsides must include curb blocks along both sides")
 	assert(city_detail_segment.find_children("City tree planter", "MeshInstance3D", true, false).size() == 6, "City roadsides must include landscaped tree planters")
 	assert(city_detail_segment.find_children("City roadside bollard", "MeshInstance3D", true, false).size() >= 2, "Selected city curb sections must include roadside bollards")
+
+	var village_public_segment := Node3D.new()
+	world.add_child(village_public_segment)
+	world._add_village_public_details(village_public_segment, 4)
+	assert(village_public_segment.find_children("Village hand pump column", "MeshInstance3D", true, false).size() == 2, "Village streets must include public hand pumps")
+	assert(village_public_segment.find_children("Village water trough", "MeshInstance3D", true, false).size() == 2, "Village hand pumps must include water troughs")
+	assert(village_public_segment.find_children("Village bus stop bench seat", "MeshInstance3D", true, false).size() == 1, "Village bus stops must include a waiting bench")
+	assert(village_public_segment.find_children("Village drain cover", "MeshInstance3D", true, false).size() == 6, "Village roadside drainage must include spaced covers")
+
+	var ghat_detail_segment := Node3D.new()
+	world.add_child(ghat_detail_segment)
+	world._add_roadside_safety_details(ghat_detail_segment, 1)
+	assert(ghat_detail_segment.find_children("Ghat roadside guardrail", "MeshInstance3D", true, false).size() == 2, "Steep ghat roads must include guardrails on both sides")
+	assert(ghat_detail_segment.find_children("Ghat guardrail support", "MeshInstance3D", true, false).size() == 18, "Ghat guardrails must have regularly spaced supports")
+	assert(ghat_detail_segment.find_children("Ghat road reflector", "MeshInstance3D", true, false).size() == 18, "Ghat roads must include night-visible reflectors")
 	for signal_node in segment.get_children():
 		if signal_node.is_in_group("traffic_signals"):
 			var lamps: Dictionary = signal_node.get("_lamps")

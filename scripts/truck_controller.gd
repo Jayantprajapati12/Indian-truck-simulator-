@@ -1473,6 +1473,39 @@ func _build_catalogue_specific_details(profile: Dictionary, details: Node3D) -> 
 		for side in [-1.0, 1.0]:
 			_add_visual_box(root, "CatalogueRoofLamp_%s" % str(side), Vector3(side * 0.62, 2.73, -1.83), Vector3(0.18, 0.10, 0.10), trim)
 
+	# Fifteen independent fascia signatures: grille proportions, lamp spacing,
+	# bumper width and grille-bar direction vary by catalogue entry.
+	var grille_widths := [0.82, 0.96, 0.88, 1.02, 0.92, 1.04, 0.98, 0.94, 0.90, 1.00, 1.06, 0.86, 1.02, 0.84, 0.92]
+	var grille_heights := [0.38, 0.46, 0.42, 0.50, 0.44, 0.48, 0.52, 0.43, 0.47, 0.51, 0.49, 0.40, 0.46, 0.37, 0.44]
+	var bumper_widths := [2.08, 2.22, 2.16, 2.28, 2.24, 2.30, 2.26, 2.20, 2.18, 2.25, 2.32, 2.12, 2.29, 2.06, 2.16]
+	var lamp_widths := [0.30, 0.36, 0.34, 0.40, 0.38, 0.42, 0.39, 0.37, 0.35, 0.41, 0.43, 0.32, 0.40, 0.31, 0.35]
+	var grille_width: float = grille_widths[style_index]
+	var grille_height: float = grille_heights[style_index]
+	var lamp_width: float = lamp_widths[style_index]
+	_add_visual_box(root, "CatalogueFasciaGrille", Vector3(0.0, 1.10, -2.075), Vector3(grille_width, grille_height, 0.045), dark)
+	if style_index % 3 == 0:
+		for bar in range(4 + style_index % 2):
+			var bar_y := 1.10 - grille_height * 0.38 + float(bar) * grille_height * 0.19
+			_add_visual_box(root, "CatalogueFasciaHorizontal_%02d" % bar, Vector3(0.0, bar_y, -2.108), Vector3(grille_width * 0.94, 0.018, 0.018), chrome)
+	elif style_index % 3 == 1:
+		for bar in range(5):
+			var bar_x := -grille_width * 0.38 + float(bar) * grille_width * 0.19
+			_add_visual_box(root, "CatalogueFasciaVertical_%02d" % bar, Vector3(bar_x, 1.10, -2.108), Vector3(0.018, grille_height * 0.88, 0.018), trim)
+	else:
+		for bar in range(3):
+			var bar_y := 1.10 - grille_height * 0.28 + float(bar) * grille_height * 0.28
+			_add_visual_box(root, "CatalogueFasciaWideSlat_%02d" % bar, Vector3(0.0, bar_y, -2.108), Vector3(grille_width * 0.96, 0.035, 0.022), chrome)
+	var bumper_width: float = bumper_widths[style_index]
+	_add_visual_box(root, "CatalogueBumperCore", Vector3(0.0, 0.70, -2.17), Vector3(bumper_width, 0.18, 0.22), chrome)
+	for side in [-1.0, 1.0]:
+		var lamp_x := side * (0.72 + float(style_index % 3) * 0.035)
+		_add_visual_box(root, "CatalogueLampHousing_%s" % str(side), Vector3(lamp_x, 1.22, -2.105), Vector3(lamp_width + 0.07, 0.25, 0.055), dark)
+		_add_visual_box(root, "CatalogueLampLens_%s" % str(side), Vector3(lamp_x, 1.22, -2.14), Vector3(lamp_width, 0.17 + float(style_index % 2) * 0.025, 0.025), trim)
+		if style_index % 4 == 0:
+			_add_visual_box(root, "CatalogueBumperStep_%s" % str(side), Vector3(side * 0.88, 0.59, -2.19), Vector3(0.34, 0.045, 0.24), dark)
+		else:
+			_add_visual_box(root, "CatalogueBumperCorner_%s" % str(side), Vector3(side * 1.02, 0.72, -2.19), Vector3(0.20, 0.20, 0.23), dark)
+
 func apply_distance_wear(distance_m: float) -> void:
 	if distance_m <= 0.0:
 		return

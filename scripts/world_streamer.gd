@@ -155,6 +155,10 @@ func _create_segment(index: int) -> Node3D:
 
 	return root
 
+static func calculate_mountain_peak_height(global_point: int, side_index: int, ridge: int) -> float:
+	var height := 15.0 + float(posmod(hash("mountain-%d-%d-%d" % [side_index, ridge, global_point]), 2400)) / 100.0
+	return height * 0.78 if ridge == 0 else height
+
 func _add_mountain_backdrop(root: Node3D, segment_index: int) -> void:
 	for side_index in range(2):
 		var side := -1.0 if side_index == 0 else 1.0
@@ -166,11 +170,8 @@ func _add_mountain_backdrop(root: Node3D, segment_index: int) -> void:
 				var global_point := segment_index * 16 + point_index
 				var z0 := 60.0 - float(point_index) * 7.5
 				var z1 := z0 - 7.5
-				var height0 := 15.0 + float(abs(hash("mountain-%d-%d-%d" % [side_index, ridge, global_point])) % 2400) / 100.0
-				var height1 := 15.0 + float(abs(hash("mountain-%d-%d-%d" % [side_index, ridge, global_point + 1])) % 2400) / 100.0
-				if ridge == 0:
-					height0 *= 0.78
-					height1 *= 0.78
+				var height0 := calculate_mountain_peak_height(global_point, side_index, ridge)
+				var height1 := calculate_mountain_peak_height(global_point + 1, side_index, ridge)
 				var bottom0 := Vector3(base_x, -0.58, z0)
 				var top0 := Vector3(base_x, height0, z0)
 				var bottom1 := Vector3(base_x, -0.58, z1)

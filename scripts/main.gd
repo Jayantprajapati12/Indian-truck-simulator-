@@ -1483,7 +1483,6 @@ func _spawn_traffic() -> void:
 		vehicle.name = "TrafficVehicle_%02d" % i
 		vehicle.position = Vector3(lane_x, 0.0, -45.0 - float(i) * 68.0)
 		vehicle.rotation.y = PI if direction.z > 0.0 else 0.0
-		add_child(vehicle)
 		var is_motorcycle := i % 7 == 5
 		var is_tractor := i % 7 == 6
 		var is_bus := not is_motorcycle and not is_tractor and i % 4 == 0
@@ -1561,6 +1560,8 @@ func _spawn_traffic() -> void:
 			brake_material.emission_enabled = true
 			brake_material.emission = Color(0.12, 0.005, 0.002)
 			_add_traffic_box(vehicle, "TrafficBrakeLamp", Vector3(side * 0.68, 0.76, body_size.z * 0.5 + 0.025), Vector3(0.22, 0.16, 0.06), brake_material)
+		# Register visual children before TrafficVehicle._ready scans the vehicle.
+		add_child(vehicle)
 
 func _add_traffic_box(parent: Node3D, node_name: String, at: Vector3, dimensions: Vector3, material: Material) -> void:
 	var mesh_instance := MeshInstance3D.new()

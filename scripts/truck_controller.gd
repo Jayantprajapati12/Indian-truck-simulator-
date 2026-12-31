@@ -772,6 +772,8 @@ static func get_water_drag_factor(surface_name: String) -> float:
 			return 0.72
 		"Wet mud":
 			return 0.28
+		"Puddle water":
+			return 0.44
 		_:
 			return 0.0
 

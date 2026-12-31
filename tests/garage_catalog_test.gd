@@ -4,7 +4,8 @@ func _initialize() -> void:
 	var audio_script = load("res://scripts/truck_audio.gd")
 	var menu_script = load("res://scripts/menu.gd")
 	var world_script = load("res://scripts/world_streamer.gd")
-	assert(audio_script != null and menu_script != null and world_script != null, "Garage catalog dependencies must load")
+	var career_script = load("res://scripts/career_manager.gd")
+	assert(audio_script != null and menu_script != null and world_script != null and career_script != null, "Garage catalog dependencies must load")
 
 	var horns: Array[Dictionary] = audio_script.get_horn_catalog()
 	assert(horns.size() == 25, "Garage must expose exactly 25 horn options")
@@ -22,6 +23,11 @@ func _initialize() -> void:
 		else:
 			paid_horns += 1
 	assert(free_horns == 5 and paid_horns == 20, "Horn collection must contain five free and twenty paid options")
+	var career_horn_prices: Dictionary = career_script.HORN_PRICES
+	assert(career_horn_prices.size() == 25, "Career manager must validate all 25 horn IDs")
+	for horn in horns:
+		assert(career_horn_prices.has(str(horn.id)), "Career manager must recognize every horn in the Garage")
+		assert(int(career_horn_prices[ str(horn.id) ]) == int(horn.price), "Career and Garage horn prices must match")
 
 	var accessories: Array[Dictionary] = menu_script.get_accessory_catalog()
 	assert(accessories.size() == 20, "Garage must expose exactly 20 accessories")

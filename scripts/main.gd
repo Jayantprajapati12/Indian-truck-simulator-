@@ -936,6 +936,7 @@ func _attach_trailer(automatic: bool = false) -> bool:
 	trailer_hitch.node_a = truck.get_path()
 	trailer_hitch.node_b = trailer.get_path()
 	trailer_attached = true
+	trailer.set_tractor_body(truck)
 	truck.set_towed_mass(trailer.mass)
 	if not automatic:
 		dialogue_label.text = "ट्रेलर लॉक हो गया। कपलिंग जाँच पूरी।"
@@ -947,6 +948,7 @@ func _detach_trailer() -> bool:
 	trailer_hitch.queue_free()
 	trailer_hitch = null
 	trailer_attached = false
+	trailer.set_tractor_body(null)
 	truck.set_towed_mass(0.0)
 	dialogue_label.text = "ट्रेलर सुरक्षित रूप से अलग किया गया।"
 	return true

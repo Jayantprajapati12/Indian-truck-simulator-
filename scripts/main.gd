@@ -1561,12 +1561,6 @@ func _spawn_traffic() -> void:
 			brake_material.emission_enabled = true
 			brake_material.emission = Color(0.12, 0.005, 0.002)
 			_add_traffic_box(vehicle, "TrafficBrakeLamp", Vector3(side * 0.68, 0.76, body_size.z * 0.5 + 0.025), Vector3(0.22, 0.16, 0.06), brake_material)
-		var hitbox := CollisionShape3D.new()
-		var hitbox_shape := BoxShape3D.new()
-		hitbox_shape.size = body_size
-		hitbox.position.y = body_y
-		hitbox.shape = hitbox_shape
-		vehicle.add_child(hitbox)
 
 func _add_traffic_box(parent: Node3D, node_name: String, at: Vector3, dimensions: Vector3, material: Material) -> void:
 	var mesh_instance := MeshInstance3D.new()

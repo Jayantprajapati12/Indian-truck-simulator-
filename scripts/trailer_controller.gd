@@ -272,3 +272,16 @@ func _update_cargo_visual() -> void:
 	for strap in cargo_straps:
 		strap.visible = cargo_mass_kg > 0.0
 		strap.position.y = strap_height
+
+
+static func sanitize_trailer_value(value: float, fallback: float, minimum: float, maximum: float) -> float:
+	if not is_finite(value):
+		return fallback
+	return clampf(value, minimum, maximum)
+
+static func resolve_brake_input(external_input: float, service_input: float, handbrake_pressed: bool) -> float:
+	if handbrake_pressed:
+		return 1.0
+	var safe_external := clampf(external_input, 0.0, 1.0) if is_finite(external_input) else 0.0
+	var safe_service := clampf(service_input, 0.0, 1.0) if is_finite(service_input) else 0.0
+	return maxf(safe_external, safe_service)

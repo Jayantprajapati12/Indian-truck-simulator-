@@ -648,6 +648,10 @@ static func get_next_weather_state(current_state: String) -> String:
 	var current_index := states.find(current_state)
 	return states[(current_index + 1) % states.size()]
 
+static func weather_transition_step(current: float, target: float, delta: float, duration: float) -> float:
+	var safe_duration := maxf(duration, 0.001)
+	return move_toward(current, target, maxf(delta, 0.0) / safe_duration)
+
 func _apply_weather() -> void:
 	var is_rain := weather_state == "RAIN"
 	var is_fog := weather_state == "FOG" or weather_state == "COLD"
@@ -669,10 +673,10 @@ func _apply_weather() -> void:
 func _update_weather_transition(delta: float) -> void:
 	var wet_before := current_weather_wetness
 	var snow_before := current_weather_snow
-	current_weather_wetness = move_toward(current_weather_wetness, target_weather_wetness, delta / 42.0)
-	current_weather_snow = move_toward(current_weather_snow, target_weather_snow, delta / 90.0)
+	current_weather_wetness = weather_transition_step(current_weather_wetness, target_weather_wetness, delta, 42.0)
+	current_weather_snow = weather_transition_step(current_weather_snow, target_weather_snow, delta, 90.0)
 	current_weather_fog = move_toward(current_weather_fog, target_weather_fog, delta * 0.00022)
-	current_weather_friction = move_toward(current_weather_friction, target_weather_friction, delta / 42.0)
+	current_weather_friction = weather_transition_step(current_weather_friction, target_weather_friction, delta, 42.0)
 	current_weather_ambient = current_weather_ambient.lerp(target_weather_ambient, clampf(delta / 35.0, 0.0, 1.0))
 	var env := world_environment.environment
 	env.fog_density = current_weather_fog

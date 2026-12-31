@@ -857,8 +857,8 @@ static func calculate_wheel_spring_rate_n_per_mm(vehicle_mass_kg: float, axle_lo
 
 func set_road_surface(surface_name: String, friction: float, suspension_scale: float) -> void:
 	road_surface_name = surface_name
-	target_friction_slip = clampf(friction, 0.8, 3.5)
-	target_suspension_scale = clampf(suspension_scale, 0.65, 1.15)
+	target_friction_slip = clampf(friction, 0.55, 3.5)
+	target_suspension_scale = clampf(suspension_scale, 0.35, 1.15)
 
 func enter_surface_contact(contact_id: int, surface_name: String, friction: float, suspension_scale: float) -> void:
 	if contact_id < 0 or surface_name.strip_edges().is_empty():

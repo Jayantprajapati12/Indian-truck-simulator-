@@ -131,6 +131,7 @@ func _create_segment(index: int) -> Node3D:
 	_add_road(root, index)
 	_add_mountain_backdrop(root, index)
 	_add_lane_markings(root, index)
+	_add_mp_region_sign(root, index)
 	_add_rain_puddles(root, rng)
 
 	var zone := _zone_for(index)
@@ -290,6 +291,34 @@ func _add_roadwork_scene(root: Node3D, detour_side: float) -> void:
 		var cone_x := barrier_x - 2.4 + float(i) * 1.2
 		_add_cylinder(root, "Roadwork cone", Vector3(cone_x, 0.42, -27.0), 0.22, 0.85, _material(Color(0.95, 0.32, 0.06)))
 	_add_box(root, "Excavated road patch", Vector3(0.0, -0.045, -36.0), Vector3(5.2, 0.04, 8.0), _material(Color(0.25, 0.20, 0.14)))
+
+static func get_mp_region_for(index: int) -> String:
+	var cycle := posmod(index, 30)
+	if cycle <= 5:
+		return "MALWA PLATEAU"
+	if cycle <= 10:
+		return "NARMADA VALLEY"
+	if cycle <= 15:
+		return "SATPURA HILLS"
+	if cycle <= 20:
+		return "BUNDELKHAND"
+	if cycle <= 25:
+		return "MAHAKOSHAL"
+	return "CHAMBAL REGION"
+
+func _add_mp_region_sign(root: Node3D, index: int) -> void:
+	if posmod(index, 3) != 0:
+		return
+	var road_width := get_road_width_for(index)
+	var side := -1.0 if posmod(index, 2) == 0 else 1.0
+	var region_name := get_mp_region_for(index)
+	_add_sign(root, "MADHYA PRADESH • %s" % region_name, Vector3(side * (road_width * 0.5 + 3.0), 2.25, -45.0))
+	if region_name == "SATPURA HILLS":
+		_add_sign(root, "सतपुड़ा पर्वतमाला • SATPURA", Vector3(-side * 10.0, 2.0, 42.0))
+	elif region_name == "NARMADA VALLEY":
+		_add_sign(root, "नर्मदा घाटी • NARMADA", Vector3(-side * 10.0, 2.0, 42.0))
+	elif region_name == "MALWA PLATEAU":
+		_add_sign(root, "मालवा पठार • MALWA", Vector3(-side * 10.0, 2.0, 42.0))
 
 func _zone_for(index: int) -> String:
 	var cycle := posmod(index, 18)

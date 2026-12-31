@@ -52,6 +52,9 @@
 - [x] Procedural steep uphill/downhill ghat grades and banked road sections with matching rotated road collision, plus rocky roadside markers on selected unsealed climbs
 - [x] Temporary farm-access tracks with deep wheel ruts and a low-grip dirt contact sensor
 - [x] Shallow river-ford crossing prototype with submerged stone bed, approach ramps and water-surface grip/suspension contact response
+- [x] Throttle-dependent grip reduction on loose surfaces for controlled wheel slip, with separate surface sensor values
+- [x] Loaded uphill grade requests lower automatic gears and increases engine fuel-load demand; downhill grade increases engine braking without double-counting gravity
+- [x] Speed-responsive dust from dirt/gravel/potholes/temporary tracks, water spray from river fords and puddles, and accumulated mud overlays on truck body and detected axle tyres
 - [x] Mixed 3D traffic prototypes with cars, buses and light goods vehicles
 - [x] Rollover detection with an on-screen crane recovery action, visible crane prototype and recovery fee
 

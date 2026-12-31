@@ -306,9 +306,9 @@ func _update_independent_axle_suspension() -> void:
 		var is_front_axle := axle_index < 2
 		var local_velocity := global_transform.basis.inverse() * linear_velocity
 		var local_acceleration := global_transform.basis.inverse() * ((linear_velocity - _previous_velocity) / maxf(get_physics_process_delta_time(), 0.0001))
-		var longitudinal_deceleration := 0.0
-		if local_velocity.length_squared() > 0.04:
-			longitudinal_deceleration = -local_acceleration.dot(local_velocity.normalized())
+		# Keep the signed chassis-longitudinal acceleration: forward braking
+		# loads the front axle, while reverse braking loads the rear axle.
+		var longitudinal_deceleration := local_acceleration.z if local_velocity.length_squared() > 0.04 else 0.0
 		var axle_fraction := calculate_dynamic_axle_load_fraction(
 			center_of_mass.z, wheel_anchors[0].z, wheel_anchors[2].z,
 			longitudinal_deceleration, center_of_mass.y, is_front_axle

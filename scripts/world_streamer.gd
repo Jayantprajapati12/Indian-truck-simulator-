@@ -183,6 +183,47 @@ static func build_route_graph(first_segment: int, last_segment: int, route_offse
 			edges.append({"from":branch_id, "to":"main_%d" % (segment_index + 1), "choice":"REJOIN"})
 	return {"nodes":nodes, "edges":edges}
 
+
+static func find_route_path(graph: Dictionary, start_id: String, destination_id: String) -> Array[String]:
+	var nodes_value = graph.get("nodes", {})
+	var edges_value = graph.get("edges", [])
+	if not (nodes_value is Dictionary) or not (edges_value is Array):
+		return []
+	var nodes: Dictionary = nodes_value
+	if not nodes.has(start_id) or not nodes.has(destination_id):
+		return []
+	if start_id == destination_id:
+		return [start_id]
+	var queue: Array[String] = [start_id]
+	var visited: Dictionary = {start_id: true}
+	var parents: Dictionary = {}
+	var cursor := 0
+	while cursor < queue.size() and cursor < 20000:
+		var current_id := queue[cursor]
+		cursor += 1
+		for edge_value in edges_value:
+			if not (edge_value is Dictionary):
+				continue
+			var edge: Dictionary = edge_value
+			if str(edge.get("from", "")) != current_id:
+				continue
+			var next_id := str(edge.get("to", ""))
+			if next_id.is_empty() or not nodes.has(next_id) or visited.has(next_id):
+				continue
+			visited[next_id] = true
+			parents[next_id] = current_id
+			if next_id == destination_id:
+				var path: Array[String] = [destination_id]
+				var backtrack_id := destination_id
+				while backtrack_id != start_id:
+					backtrack_id = str(parents.get(backtrack_id, ""))
+					if backtrack_id.is_empty():
+						return []
+					path.push_front(backtrack_id)
+				return path
+			queue.append(next_id)
+	return []
+
 func _process(_delta: float) -> void:
 	if is_instance_valid(player):
 		_update_chunks(false)

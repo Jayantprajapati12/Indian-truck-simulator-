@@ -12,6 +12,10 @@ func _initialize() -> void:
 	assert(trailer_script.resolve_brake_input(0.2, 0.1, true) == 1.0, "Handbrake must fully engage trailer brakes")
 	assert(trailer_script.resolve_brake_input(NAN, 0.0, false) == 0.0, "Invalid brake input must not contaminate physics")
 	assert(is_equal_approx(trailer_script.sanitize_trailer_value(35000.0, 0.0, 0.0, 35000.0), 35000.0), "Full trailer payload must remain on the trailer body, not be added again to the tractor")
+	assert(trailer_script.is_hitch_alignment_valid(Vector3.ZERO, Vector3(0.0, 0.0, 0.8), 1.0), "Aligned truck and trailer coupling anchors must be accepted")
+	assert(not trailer_script.is_hitch_alignment_valid(Vector3.ZERO, Vector3(0.0, 0.0, 1.01), 1.0), "Trailer coupling must reject anchors outside the alignment tolerance")
+	assert(not trailer_script.is_hitch_alignment_valid(Vector3(NAN, 0.0, 0.0), Vector3.ZERO, 1.0), "Invalid coupling coordinates must be rejected")
+	assert(trailer_script.calculate_hitch_pivot(Vector3.ZERO, Vector3(0.0, 0.0, 0.8)).is_equal_approx(Vector3(0.0, 0.0, 0.4)), "Pin joint pivot must be placed between the two aligned coupling anchors")
 	var static_wheel_load := (40200.0 / 4.0) * 9.81
 	var static_compression := static_wheel_load / 520000.0
 	assert(static_compression > 0.0 and static_compression < 0.28, "Fully loaded trailer suspension must have a valid static ride-height compression")

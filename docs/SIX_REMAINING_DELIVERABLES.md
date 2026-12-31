@@ -13,10 +13,10 @@ This list preserves the six concrete deliverables the user identified on 2026-12
 ## 2. HD textures, normal maps and roughness maps — IN PROGRESS / ASSET-BLOCKED
 - Truck paint shader supports an authored PBR set: albedo/base-colour, tangent-space normal and roughness textures, with independent UV tiling and normal strength.
 - Material loading is all-or-nothing: texture mode is enabled only when all three expected files exist and load successfully; otherwise procedural paint remains active.
-- Current source paths: assets/textures/truck/paint_albedo.svg, paint_normal.svg, and paint_roughness.svg. Each SVG declares a 1024×1024 canvas and a seamless repeating micro-pattern.
+- Current source paths: assets/textures/truck/paint_albedo.svg, paint_normal.svg, and paint_roughness.svg. Each SVG declares a 2048×2048 canvas and uses repeating layered paint-flake/micrograin patterns; the normal and roughness SVGs also have 2048×2048 canvases.
 - The controller loads the complete SVG PBR set only when all three files exist and load; otherwise it keeps procedural paint. Earlier 128×128 PNG starter maps remain in the folder but are no longer selected by the loader.
-- These are procedural vector-generated starter maps, not scanned/artist-authored HD materials. The normal pattern is deliberately subtle and still requires Godot import, tangent-space, UV and visual validation.
-- Remaining: create physically coherent higher-detail material maps, validate normal-map interpretation and truck UV/tangent basis, set import compression, create trailer/environment map sets, and verify mobile memory/performance.
+- These remain procedural vector-generated maps, not scanned/artist-authored HD materials. The normal SVG pattern is a subtle stylized pattern, not a physically calibrated tangent-space normal bake; roughness is a repeating stylized value pattern. Godot import, tangent-space, UV and visual validation remain outstanding.
+- Remaining: replace the stylized normal/roughness patterns with physically coherent authored maps, validate normal-map interpretation and truck UV/tangent basis, set import compression, create trailer/environment map sets, and verify mobile memory/performance.
 
 ## 3. Higher-detail roads, cities, villages and mountain environments — IN PROGRESS
 - Road grade alignment and several streamed-world details have source-level improvements.

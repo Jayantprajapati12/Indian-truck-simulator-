@@ -82,6 +82,10 @@ func play_horn() -> void:
 	if not selected.playing:
 		selected.play()
 
+func stop_horn() -> void:
+	if horn_mode >= 0 and horn_mode < horn_players.size():
+		horn_players[horn_mode].stop()
+
 func cycle_horn() -> String:
 	var free_ids := ["indian_classic", "punjabi_dual", "desi_air", "temple_bell", "highway_melody"]
 	var available: Array[String] = []
@@ -115,7 +119,7 @@ func _make_indian_horn(frequencies: Array) -> AudioStreamWAV:
 		var second := sin(TAU * frequency * 2.0 * t) * 0.09
 		var third := sin(TAU * frequency * 3.0 * t) * 0.035
 		return (fundamental + second + third) * envelope * pulse
-	, false)
+	, true)
 
 func play_air_brake() -> void:
 	brake_player.play()

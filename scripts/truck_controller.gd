@@ -87,7 +87,7 @@ func _ready() -> void:
 			_wheel_nodes.append(wheel)
 			var wheel_name := str(wheel.name)
 			var puncture_factor := 0.24 if wheel_name in punctured_wheels else 1.0
-			wheel.wheel_friction_slip = road_friction_slip * puncture_factor
+			wheel.wheel_friction_slip = wheel_grip * puncture_factor
 	_apply_rounded_body_meshes()
 	_build_truck_detail_meshes()
 	_apply_procedural_pbr_paint()
@@ -964,10 +964,19 @@ func _refresh_surface_contact() -> void:
 func set_weather_condition(wetness: float) -> void:
 	weather_friction_multiplier = clampf(1.0 - wetness * 0.22, 0.72, 1.0)
 
+static func calculate_surface_traction_slip(surface_grip: float, throttle: float, speed_kmh: float) -> float:
+	var safe_grip := clampf(surface_grip, 0.35, 3.5)
+	var safe_throttle := clampf(throttle, 0.0, 1.0)
+	var low_grip_stress := clampf((2.8 / safe_grip - 1.0) * 0.16, 0.0, 0.34)
+	var launch_stress := safe_throttle * low_grip_stress * (1.0 if absf(speed_kmh) < 55.0 else 0.72)
+	return clampf(safe_grip * (1.0 - launch_stress), 0.35, 3.5)
+
 func _update_surface_response(delta: float) -> void:
 	var blend := clampf(surface_response * delta, 0.0, 1.0)
 	var effective_friction := target_friction_slip * weather_friction_multiplier * tyre_quality_multiplier * (1.0 - tyre_wear * 0.003)
 	road_friction_slip = lerpf(road_friction_slip, effective_friction, blend)
+	var throttle_demand := Input.get_action_strength("accelerate") if controls_enabled else 0.0
+	var wheel_grip := calculate_surface_traction_slip(road_friction_slip, throttle_demand, current_speed_kmh)
 	var front_wheel_count := 0
 	var rear_wheel_count := 0
 	for wheel in _wheel_nodes:

@@ -1489,10 +1489,10 @@ func _build_hud() -> void:
 	panel.add_child(column)
 	var title := Label.new()
 	title.text = "INDIAN TRUCK SIMULATOR"
-	title.add_theme_font_size_override("font_size", UI_THEME.FONT_CAPTION)
+	title.add_theme_type_variation("CaptionLabel")
 	column.add_child(title)
 	speed_label = Label.new()
-	speed_label.add_theme_font_size_override("font_size", UI_THEME.FONT_SECTION)
+	speed_label.add_theme_type_variation("DisplayLabel")
 	column.add_child(speed_label)
 	status_label = Label.new()
 	status_label.text = "GEAR: 1  |  DAY"
@@ -1589,7 +1589,7 @@ func _build_pause_and_minimap_ui() -> void:
 	var heading := Label.new()
 	heading.text = "GAME PAUSED"
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	heading.add_theme_font_size_override("font_size", UI_THEME.FONT_SECTION)
+	heading.add_theme_type_variation("SectionLabel")
 	menu.add_child(heading)
 	var hint := Label.new()
 	hint.text = "आपकी ड्राइविंग स्थिति सुरक्षित की गई है।"
@@ -1939,7 +1939,7 @@ func _build_job_board_panel(layer: CanvasLayer) -> void:
 	job_board_panel.add_child(outer)
 	var heading := Label.new()
 	heading.text = "AVAILABLE DELIVERY CONTRACTS"
-	heading.add_theme_font_size_override("font_size", UI_THEME.FONT_BODY)
+	heading.add_theme_type_variation("SectionLabel")
 	outer.add_child(heading)
 	var note := Label.new()
 	note.text = "Choose one of up to 8 loads within this truck's capacity. Earnings stay hidden until delivery."

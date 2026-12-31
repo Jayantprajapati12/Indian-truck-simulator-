@@ -74,6 +74,7 @@ jobs:
             tests/game_save_test.gd \
             tests/game_settings_test.gd \
             tests/truck_damage_test.gd \
+            tests/truck_mass_safety_test.gd \
             tests/transmission_test.gd \
             tests/truck_physics_test.gd \
             tests/loaded_suspension_test.gd \

@@ -106,3 +106,9 @@ This audit consolidates requirements recoverable from project conversations and 
 - `scripts/main.gd`: added a reusable finite-safe mud visual alpha helper. Contamination and per-surface coverage are clamped to 0–1 before material opacity is calculated, preventing invalid or out-of-range values from producing invalid overlay transparency.
 - `tests/weather_horn_test.gd`: added regression assertions for body/tyre opacity scaling, clamping and invalid numeric inputs. Assertions have not been executed.
 - Validation status: source, test and audit updates committed; no tests, build, CI or device validation were run.
+
+
+### Safe shoulder direction for centered traffic lanes
+- `scripts/traffic_vehicle.gd`: AI shoulder-yield paths now use a finite-safe lane-sign helper. A centered or near-centered lane offset does not guess a shoulder side or start a lane-change cooldown; positive/negative lane offsets retain their existing outer-shoulder direction.
+- `tests/traffic_vehicle_test.gd`: added assertions for positive, negative, centered, near-centered and non-finite lane offsets. Assertions have not been executed.
+- Validation status: source, regression assertions and audit updated; no tests, build, CI or device validation were run.

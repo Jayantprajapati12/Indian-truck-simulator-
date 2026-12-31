@@ -624,7 +624,8 @@ func _add_parked_car(root: Node3D, position: Vector3, rng: RandomNumberGenerator
 		for z in [-1.25, 1.25]:
 			var wheel := _add_cylinder(root, "Parked car tyre", position + Vector3(x, 0.42, z), 0.34, 0.20, trim_mat)
 			wheel.rotation_degrees.z = 90.0
-			_add_cylinder(root, "Car alloy wheel hub", position + Vector3(x * 1.01, 0.42, z), 0.19, 0.215, chrome_mat).rotation_degrees.z = 90.0
+			var hub := _add_cylinder(root, "Car alloy wheel hub", position + Vector3(x * 1.01, 0.42, z), 0.19, 0.215, chrome_mat)
+			hub.rotation_degrees.z = 90.0
 	_add_box(root, "Car front grille", position + Vector3(0, 0.76, -2.045), Vector3(0.72, 0.22, 0.055), trim_mat)
 	_add_box(root, "Car front bumper", position + Vector3(0, 0.42, -2.08), Vector3(1.92, 0.16, 0.14), chrome_mat)
 	_add_box(root, "Car rear bumper", position + Vector3(0, 0.42, 2.08), Vector3(1.92, 0.16, 0.14), chrome_mat)

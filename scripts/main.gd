@@ -62,6 +62,8 @@ var indicator_lit := false
 var rollover_elapsed := 0.0
 var recovery_button: Button
 var recovery_in_progress := false
+var performance_label: Label
+var performance_sample_elapsed := 0.0
 var headlight_nodes: Array[SpotLight3D] = []
 var accessory_light_nodes: Dictionary = {}
 var headlight_lenses: Array[MeshInstance3D] = []
@@ -1661,6 +1663,18 @@ func _build_hud() -> void:
 	settings_button.text = "SETTINGS"
 	settings_button.pressed.connect(_toggle_settings_panel)
 	column.add_child(settings_button)
+	var performance_button := Button.new()
+	performance_button.text = "PERFORMANCE MONITOR"
+	performance_button.pressed.connect(func() -> void:
+		performance_label.visible = not performance_label.visible
+	)
+	column.add_child(performance_button)
+	performance_label = Label.new()
+	performance_label.name = "PerformanceMonitorReadout"
+	performance_label.visible = false
+	performance_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	performance_label.custom_minimum_size = Vector2(250, 52)
+	column.add_child(performance_label)
 	_build_save_panel(layer)
 	_build_garage_panel(layer)
 	_build_settings_panel(layer)
@@ -1668,6 +1682,26 @@ func _build_hud() -> void:
 	dialogue_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dialogue_label.custom_minimum_size = Vector2(250, 50)
 	column.add_child(dialogue_label)
+
+static func format_performance_readout(fps: float, process_ms: float, physics_ms: float, render_objects: float) -> String:
+	var safe_fps := maxf(0.0, fps) if is_finite(fps) else 0.0
+	var safe_process := maxf(0.0, process_ms) if is_finite(process_ms) else 0.0
+	var safe_physics := maxf(0.0, physics_ms) if is_finite(physics_ms) else 0.0
+	var safe_objects := maxf(0.0, render_objects) if is_finite(render_objects) else 0.0
+	return "FPS: %d | FRAME: %.1f ms\nPHYSICS: %.1f ms | DRAW OBJECTS: %d\nPHONE TEMP: Android sensor unavailable" % [roundi(safe_fps), safe_process, safe_physics, roundi(safe_objects)]
+
+func _update_performance_monitor(delta: float) -> void:
+	if not is_instance_valid(performance_label) or not performance_label.visible:
+		return
+	performance_sample_elapsed += maxf(0.0, delta)
+	if performance_sample_elapsed < 0.5:
+		return
+	performance_sample_elapsed = 0.0
+	var fps := float(Engine.get_frames_per_second())
+	var process_ms := float(Performance.get_monitor(Performance.TIME_PROCESS)) * 1000.0
+	var physics_ms := float(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)) * 1000.0
+	var render_objects := float(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME))
+	performance_label.text = format_performance_readout(fps, process_ms, physics_ms, render_objects)
 
 func _build_pause_and_minimap_ui() -> void:
 	var layer := CanvasLayer.new()
@@ -2699,6 +2733,7 @@ func _on_truck_body_entered(body: Node) -> void:
 	_save_driving_state()
 
 func _process(delta: float) -> void:
+	_update_performance_monitor(delta)
 	collision_cooldown = maxf(0.0, collision_cooldown - delta)
 	var active_trip_id := str(Career.active_trip.get("job_id", "")) if not Career.active_trip.is_empty() else ""
 	if active_trip_id != configured_trip_id:

@@ -78,6 +78,7 @@ func _initialize() -> void:
 	assert(tunnel_segment.get_node_or_null("Tunnel roof shellCollision") != null, "Tunnel roof must have collision above vehicle clearance")
 	assert(tunnel_segment.get_node_or_null("Tunnel inner ceiling") != null, "Tunnel must include an interior ceiling surface")
 	assert(tunnel_segment.find_children("Tunnel ceiling lamp", "MeshInstance3D", true, false).size() == 7, "Tunnel must include regularly spaced ceiling lamps")
+	assert(tunnel_segment.find_children("Tunnel ceiling light", "OmniLight3D", true, false).size() == 7, "Tunnel must include one low-cost light source per ceiling fixture")
 
 
 	var pothole_segment := Node3D.new()

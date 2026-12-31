@@ -27,7 +27,6 @@ void fragment() {
     vec3 base = paint_color.rgb;
     if (use_texture_maps) {
         vec4 sampled_albedo = texture(albedo_texture, material_uv);
-        vec3 sampled_normal = texture(normal_texture, material_uv).rgb;
         float sampled_roughness = texture(roughness_texture, material_uv).r;
         // The albedo map is a neutral coating-detail mask. Multiplying it by the
         // per-truck paint tint preserves catalogue colour variants and surface grain.
@@ -35,7 +34,7 @@ void fragment() {
         METALLIC = metallic;
         ROUGHNESS = clamp(sampled_roughness, 0.08, 1.0);
         NORMAL_MAP = sampled_normal;
-        NORMAL_MAP_DEPTH = normal_map_strength;
+        NORMAL_MAP_DEPTH = normal_map_strength;\n        // Keep the sampled micro-normal in tangent space; strength is controlled per vehicle.
         SPECULAR = 0.62;
         CLEARCOAT = clearcoat;
     } else {

@@ -649,7 +649,7 @@ func _physics_process(delta: float) -> void:
 		_update_transmission(absf(signed_speed))
 		# Heavy diesel trucks select a lower gear on sustained climbs. Gravity already
 		# acts on the rigid body; this changes the transmission response, not gravity.
-		if uphill_grade > 0.075 and throttle > 0.32 and current_gear > 1:
+		if should_downshift_for_grade(uphill_grade, throttle, current_gear):
 			var climb_load := uphill_grade * (1.0 + (cargo_mass_kg + towed_mass_kg) / maxf(base_mass_kg, 1.0))
 			if climb_load > 0.12 and engine_rpm < upshift_rpm * 0.92:
 				current_gear = maxi(1, current_gear - 1)
@@ -657,7 +657,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		_update_manual_rpm(absf(signed_speed))
 	# Incline increases engine load and fuel demand; downhill engine braking is stronger.
-	var grade_load_factor := 1.0 + uphill_grade * 2.8 * (1.0 + towed_mass_kg / maxf(base_mass_kg, 1.0))
+	var grade_load_factor := calculate_grade_load_factor(uphill_grade, towed_mass_kg / maxf(base_mass_kg, 1.0))
 	engine_force = 0.0
 	brake = 0.0
 	# Diesel engine braking: lower gears provide stronger retarding force when the throttle is released.
@@ -963,6 +963,14 @@ func _refresh_surface_contact() -> void:
 
 func set_weather_condition(wetness: float) -> void:
 	weather_friction_multiplier = clampf(1.0 - wetness * 0.22, 0.72, 1.0)
+
+static func should_downshift_for_grade(uphill_grade: float, throttle: float, current_gear_index: int) -> bool:
+	return uphill_grade > 0.075 and throttle > 0.32 and current_gear_index > 1
+
+static func calculate_grade_load_factor(uphill_grade: float, gross_mass_ratio: float) -> float:
+	var grade := clampf(uphill_grade, 0.0, 0.5)
+	var load_ratio := clampf(gross_mass_ratio, 0.0, 8.0)
+	return 1.0 + grade * 2.8 * (1.0 + load_ratio)
 
 static func calculate_surface_traction_slip(surface_grip: float, throttle: float, speed_kmh: float) -> float:
 	var safe_grip := clampf(surface_grip, 0.35, 3.5)

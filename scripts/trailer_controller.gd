@@ -73,9 +73,9 @@ func _physics_process(delta: float) -> void:
 		return
 	_update_independent_axle_suspension()
 	var local_velocity := global_transform.basis.inverse() * linear_velocity
-	var wheel_rotation := -local_velocity.z / 0.48 * delta
+	var wheel_rotation := calculate_wheel_rotation(local_velocity.z, delta)
 	for wheel in wheel_visuals:
-		wheel.rotate_object_local(Vector3.UP, wheel_rotation)
+		wheel.rotate_object_local(Vector3.RIGHT, wheel_rotation)
 
 	# Consume the externally supplied brake value once per physics frame.
 	# Keeping the previous frame's value would latch trailer brakes permanently.
@@ -612,6 +612,13 @@ static func calculate_axle_suspension_force(sprung_mass_kg: float, spring_rate_n
 	# before a bump compresses the spring. Compression adds bump resistance;
 	# damping opposes vertical movement without allowing negative support.
 	return clampf(static_wheel_load + safe_compression * safe_rate + damping_force, static_wheel_load * 0.15, static_wheel_load * 2.5)
+
+static func calculate_wheel_rotation(local_forward_speed: float, delta: float, wheel_radius: float = 0.48) -> float:
+	if not is_finite(local_forward_speed) or not is_finite(delta) or not is_finite(wheel_radius):
+		return 0.0
+	if delta <= 0.0 or wheel_radius <= 0.05:
+		return 0.0
+	return -local_forward_speed / wheel_radius * minf(delta, 0.1)
 
 static func sanitize_trailer_value(value: float, fallback: float, minimum: float, maximum: float) -> float:
 	if not is_finite(value):

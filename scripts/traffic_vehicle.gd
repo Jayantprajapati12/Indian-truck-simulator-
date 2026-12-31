@@ -12,6 +12,7 @@ class_name TrafficVehicle
 
 var current_speed_mps := 0.0
 var weather_speed_factor := 1.0
+var wet_road_speed_factor := 1.0
 var braking_for_traffic := false
 var _base_lane_x := 0.0
 var _avoidance_offset := 0.0
@@ -128,7 +129,7 @@ func _build_traffic_lighting() -> void:
 		traffic_rear_lamps.append(material)
 
 func _physics_process(delta: float) -> void:
-	var desired_speed := maxf(0.0, speed_kmh / 3.6) * clampf(weather_speed_factor, 0.55, 1.0)
+	var desired_speed := maxf(0.0, speed_kmh / 3.6) * clampf(weather_speed_factor * wet_road_speed_factor, 0.50, 1.0)
 	_horn_yield_timer = maxf(0.0, _horn_yield_timer - delta)
 	if _horn_yield_timer <= 0.0:
 		_horn_yield_requested = false
@@ -294,6 +295,14 @@ static func calculate_visibility_speed_factor(fog_density: float) -> float:
 
 func set_weather_fog_density(fog_density: float) -> void:
 	weather_speed_factor = calculate_visibility_speed_factor(fog_density)
+
+static func calculate_wet_road_speed_factor(wetness: float) -> float:
+	var safe_wetness := sanitize_traffic_value(wetness, 0.0, 0.0, 1.0)
+	return clampf(1.0 - safe_wetness * 0.18, 0.82, 1.0)
+
+func set_weather_conditions(fog_density: float, wetness: float) -> void:
+	weather_speed_factor = calculate_visibility_speed_factor(fog_density)
+	wet_road_speed_factor = calculate_wet_road_speed_factor(wetness)
 
 static func calculate_following_gap(speed_mps: float) -> float:
 	var safe_speed := sanitize_traffic_value(speed_mps, 0.0, 0.0, 45.0)

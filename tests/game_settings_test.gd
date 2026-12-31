@@ -25,5 +25,10 @@ func _initialize() -> void:
 	assert(settings.target_fps == 30, "30 FPS cap must be accepted")
 	settings.set_target_fps(60)
 	assert(settings.target_fps == 60, "60 FPS cap must be accepted")
+	settings.saved_control_actions["accelerate"] = true
+	assert(settings.has_saved_input_binding("accelerate"), "Saved remapped actions must be detectable before scene input defaults are added")
+	assert(not settings.has_saved_input_binding("brake"), "Actions without saved bindings must still receive project defaults")
+	settings.saved_control_actions.clear()
+	assert(not settings.has_saved_input_binding("accelerate"), "Resetting saved binding state must allow project defaults again")
 	print("GAME_SETTINGS_TESTS_PASSED: quality normalization, invalid preset rejection and FPS cap validation")
 	quit(0)

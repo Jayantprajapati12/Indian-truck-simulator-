@@ -2,6 +2,7 @@ extends Node3D
 
 const GAME_SCENE := "res://scenes/main.tscn"
 const TRUCK_SCENE := preload("res://scenes/truck.tscn")
+const UI_THEME := preload("res://scripts/ui_theme.gd")
 const TRUCK_AUDIO_SCRIPT := preload("res://scripts/truck_audio.gd")
 
 const ACCESSORY_CATALOG := [
@@ -42,6 +43,7 @@ var listening_action := ""
 var binding_capture_label: Label
 
 func _ready() -> void:
+	get_tree().root.theme = UI_THEME.create_theme()
 	_build_preview_world()
 	_build_menu_ui()
 
@@ -187,13 +189,13 @@ func _build_menu_ui() -> void:
 	var title := Label.new()
 	title.text = "INDIAN TRUCK SIMULATOR"
 	title.position = Vector2(66.0, 54.0)
-	title.add_theme_font_size_override("font_size", 42)
+	title.add_theme_font_size_override("font_size", UI_THEME.FONT_DISPLAY)
 	title.add_theme_color_override("font_color", Color(0.96, 0.95, 0.88))
 	overlay.add_child(title)
 	var subtitle := Label.new()
 	subtitle.text = "HIGHWAYS • MOUNTAINS • FREIGHT • YOUR JOURNEY"
 	subtitle.position = Vector2(70.0, 108.0)
-	subtitle.add_theme_font_size_override("font_size", 17)
+	subtitle.add_theme_font_size_override("font_size", UI_THEME.FONT_BODY)
 	subtitle.add_theme_color_override("font_color", Color(0.78, 0.84, 0.88))
 	overlay.add_child(subtitle)
 
@@ -215,7 +217,7 @@ func _build_menu_ui() -> void:
 	_add_menu_button(menu_box, "SETTINGS", "GRAPHICS & PERFORMANCE", _open_settings)
 	status_label = Label.new()
 	status_label.text = "OFFLINE CAREER  •  ₹%d" % Career.balance
-	status_label.add_theme_font_size_override("font_size", 17)
+	status_label.add_theme_font_size_override("font_size", UI_THEME.FONT_BODY)
 	status_label.add_theme_color_override("font_color", Color(0.9, 0.85, 0.68))
 	menu_box.add_child(status_label)
 
@@ -251,7 +253,7 @@ func _add_menu_button(parent: VBoxContainer, caption: String, hint: String, call
 	var button := Button.new()
 	button.custom_minimum_size = Vector2(370.0, 92.0)
 	button.text = caption + "\n" + hint
-	button.add_theme_font_size_override("font_size", 24)
+	button.add_theme_font_size_override("font_size", UI_THEME.FONT_BUTTON)
 	button.pressed.connect(callback)
 	parent.add_child(button)
 
@@ -260,7 +262,7 @@ func _clear_content(title_text: String) -> void:
 		child.queue_free()
 	var heading := Label.new()
 	heading.text = title_text
-	heading.add_theme_font_size_override("font_size", 27)
+	heading.add_theme_font_size_override("font_size", UI_THEME.FONT_SECTION)
 	content_box.add_child(heading)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -346,7 +348,7 @@ func _open_garage() -> void:
 	list.add_child(condition)
 	var service_title := Label.new()
 	service_title.text = "GARAGE SERVICE"
-	service_title.add_theme_font_size_override("font_size", 20)
+	service_title.add_theme_font_size_override("font_size", UI_THEME.FONT_BUTTON)
 	list.add_child(service_title)
 	_add_service_button(list, "CHANGE ENGINE OIL • ₹5,000", "oil", 5000)
 	_add_service_button(list, "BRAKE SERVICE • ₹7,500", "brakes", 7500)
@@ -359,7 +361,7 @@ func _open_garage() -> void:
 func _add_garage_horn_section(parent: VBoxContainer) -> void:
 	var heading := Label.new()
 	heading.text = "HORN GARAGE • LOADOUT & COLLECTION"
-	heading.add_theme_font_size_override("font_size", 20)
+	heading.add_theme_font_size_override("font_size", UI_THEME.FONT_BUTTON)
 	parent.add_child(heading)
 
 	var loadout_title := Label.new()
@@ -468,7 +470,7 @@ func _purchase_or_fit_horn(horn_id: String, price: int) -> void:
 func _add_garage_accessory_section(parent: VBoxContainer) -> void:
 	var heading := Label.new()
 	heading.text = "TRUCK ACCESSORIES & LIGHTING"
-	heading.add_theme_font_size_override("font_size", 20)
+	heading.add_theme_font_size_override("font_size", UI_THEME.FONT_BUTTON)
 	parent.add_child(heading)
 	for item in ACCESSORY_CATALOG:
 		var accessory_id := str(item.id)
@@ -561,7 +563,7 @@ func _open_shop() -> void:
 	list.add_child(balance)
 	var heading := Label.new()
 	heading.text = "TRUCK DEALERSHIP"
-	heading.add_theme_font_size_override("font_size", 20)
+	heading.add_theme_font_size_override("font_size", UI_THEME.FONT_BUTTON)
 	list.add_child(heading)
 	for truck_id in Career.TRUCK_PROFILES.keys():
 		if truck_id in Career.owned_trucks:
@@ -574,7 +576,7 @@ func _open_shop() -> void:
 		list.add_child(button)
 	var accessories_heading := Label.new()
 	accessories_heading.text = "ACCESSORIES"
-	accessories_heading.add_theme_font_size_override("font_size", 20)
+	accessories_heading.add_theme_font_size_override("font_size", UI_THEME.FONT_BUTTON)
 	list.add_child(accessories_heading)
 	var accessories := [
 		["premium_tires", "Premium tyres", 32000],
@@ -668,7 +670,7 @@ func _open_settings() -> void:
 	list.add_child(ui_scale_value)
 	var controls_title := Label.new()
 	controls_title.text = "CONTROL REMAPPING"
-	controls_title.add_theme_font_size_override("font_size", 20)
+	controls_title.add_theme_font_size_override("font_size", UI_THEME.FONT_BUTTON)
 	list.add_child(controls_title)
 	var actions := OptionButton.new()
 	var action_names: Array[String] = []

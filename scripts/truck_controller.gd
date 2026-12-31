@@ -114,9 +114,9 @@ func _apply_procedural_pbr_paint() -> void:
 	paint.set_shader_parameter("dirt_amount", 0.06)
 	paint.set_shader_parameter("dirt_scale", 13.0)
 	# Load authored PBR maps only as a complete set.
-	var albedo_path := "res://assets/textures/truck/paint_albedo.png"
-	var normal_path := "res://assets/textures/truck/paint_normal.png"
-	var roughness_path := "res://assets/textures/truck/paint_roughness.png"
+	var albedo_path := "res://assets/textures/truck/paint_albedo.svg"
+	var normal_path := "res://assets/textures/truck/paint_normal.svg"
+	var roughness_path := "res://assets/textures/truck/paint_roughness.svg"
 	if ResourceLoader.exists(albedo_path) and ResourceLoader.exists(normal_path) and ResourceLoader.exists(roughness_path):
 		var albedo_map := load(albedo_path) as Texture2D
 		var normal_map := load(normal_path) as Texture2D

@@ -84,7 +84,7 @@ var steering_pad: PanelContainer
 var steering_touch_id := -1
 var steering_touch_last_angle := 0.0
 var steering_touch_axis := 0.0
-var steering_wheel_label: Label
+var steering_wheel_label: TextureRect
 var mini_map: TruckMiniMap
 var pause_panel: PanelContainer
 var pause_button: Button
@@ -1435,12 +1435,13 @@ func _build_virtual_steering(root: Control) -> void:
 	steering_pad.size = Vector2(105, 105)
 	steering_pad.add_theme_stylebox_override("panel", _panel_style())
 	steering_pad.mouse_filter = Control.MOUSE_FILTER_STOP
-	steering_wheel_label = Label.new()
-	steering_wheel_label.text = "◉"
+	steering_wheel_label = TextureRect.new()
+	steering_wheel_label.name = "RotarySteeringWheelArtwork"
+	steering_wheel_label.texture = load("res://assets/icons/steering_wheel.svg") as Texture2D
+	steering_wheel_label.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	steering_wheel_label.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	steering_wheel_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	steering_wheel_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	steering_wheel_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	steering_wheel_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	steering_wheel_label.add_theme_font_size_override("font_size", 66)
 	steering_pad.add_child(steering_wheel_label)
 	steering_pad.gui_input.connect(_on_steering_pad_input)
 	root.add_child(steering_pad)

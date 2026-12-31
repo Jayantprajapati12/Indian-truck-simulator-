@@ -375,7 +375,12 @@ func _zone_for(index: int) -> String:
 func _add_road(root: Node3D, index: int) -> void:
 	var surface: Dictionary = _surface_for(index)
 	var road_width := get_road_width_for(index)
-	if str(surface["name"]) == "Rough asphalt":
+	if posmod(index, 18) == 10:
+		var ford_road_material := _road_surface_material(surface["color"])
+		road_materials.append(ford_road_material)
+		_add_box(root, "River ford north approach carriageway", Vector3(0.0, -0.20, -42.0), Vector3(road_width, 0.30, 36.0), ford_road_material, true)
+		_add_box(root, "River ford south approach carriageway", Vector3(0.0, -0.20, 42.0), Vector3(road_width, 0.30, 36.0), ford_road_material, true)
+	elif str(surface["name"]) == "Rough asphalt":
 		_add_rough_road_with_potholes(root, surface, index, road_width)
 	else:
 		var road_material := _road_surface_material(surface["color"])

@@ -40,6 +40,8 @@ func _ready() -> void:
 	suspension_rest_length = sanitize_trailer_value(suspension_rest_length, 0.48, 0.1, 1.5)
 	suspension_travel = sanitize_trailer_value(suspension_travel, 0.28, 0.05, 0.8)
 	mass = empty_mass_kg + cargo_mass_kg
+	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
+	center_of_mass = Vector3(0.0, calculate_loaded_center_of_mass_y(empty_mass_kg, cargo_mass_kg), 0.0)
 	_previous_velocity = linear_velocity
 	cargo_visual = get_node_or_null("CargoVisual") as MeshInstance3D
 	_build_cargo_straps()
@@ -270,8 +272,19 @@ func _build_cargo_straps() -> void:
 func load_cargo(weight_kg: float) -> void:
 	cargo_mass_kg = sanitize_trailer_value(weight_kg, 0.0, 0.0, max_cargo_mass_kg)
 	mass = empty_mass_kg + cargo_mass_kg
+	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
+	center_of_mass = Vector3(0.0, calculate_loaded_center_of_mass_y(empty_mass_kg, cargo_mass_kg), 0.0)
 	_cargo_offset = Vector3.ZERO
+	sleeping = false
 	_update_cargo_visual()
+
+static func calculate_loaded_center_of_mass_y(empty_mass: float, payload_mass: float, empty_center_y: float = 0.78, payload_center_y: float = 1.65) -> float:
+	var safe_empty := maxf(empty_mass, 0.0) if is_finite(empty_mass) else 0.0
+	var safe_payload := maxf(payload_mass, 0.0) if is_finite(payload_mass) else 0.0
+	var total := safe_empty + safe_payload
+	if total <= 0.001:
+		return empty_center_y
+	return (safe_empty * empty_center_y + safe_payload * payload_center_y) / total
 
 func _update_cargo_visual() -> void:
 	if not is_instance_valid(cargo_visual):

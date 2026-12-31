@@ -15,6 +15,8 @@ func _initialize() -> void:
 	assert(is_equal_approx(traffic_script.calculate_lateral_velocity(2.4, 3.1, NAN), 0.98), "Invalid response must use a safe fallback")
 	assert(is_equal_approx(traffic_script.calculate_following_gap(2.0), 7.0), "Low speed following gap must retain a safe minimum")
 	assert(is_equal_approx(traffic_script.calculate_following_gap(20.0), 28.0), "High speed following gap must increase with speed")
+	assert(is_equal_approx(traffic_script.calculate_obstacle_safe_speed(30.0, 6.5, 10.0, 4.0, 12.0), sqrt(2.0 * 6.5 * 16.0)), "Player-truck braking must preserve the larger safety envelope")
+	assert(is_equal_approx(traffic_script.calculate_obstacle_safe_speed(8.0, 6.5, 10.0, 4.0, 12.0), 0.0), "Traffic must stop when already inside the player safety gap")
 	var recycled_vehicle = traffic_script.new()
 	recycled_vehicle._avoidance_offset = 0.72
 	recycled_vehicle._lane_change_cooldown = 1.4

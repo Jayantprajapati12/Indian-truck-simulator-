@@ -65,6 +65,7 @@ var traffic_signal_brake_input := 0.0
 var cruise_control_enabled := false
 var cruise_target_speed_kmh := 0.0
 var _puncture_rng := RandomNumberGenerator.new()
+var cabin_steering_wheel: MeshInstance3D
 
 const TRUCK_PAINT_SHADER := preload("res://shaders/truck_paint.gdshader")
 
@@ -303,6 +304,7 @@ func _build_cabin_interior() -> void:
 	interior.add_child(readout)
 	var steering_wheel := MeshInstance3D.new()
 	steering_wheel.name = "SteeringWheel"
+	cabin_steering_wheel = steering_wheel
 	var steering_ring := TorusMesh.new()
 	steering_ring.inner_radius = 0.235
 	steering_ring.outer_radius = 0.285
@@ -437,6 +439,8 @@ func _physics_process(delta: float) -> void:
 	var signed_speed := linear_velocity.dot(-global_transform.basis.z)
 	var speed_steering_limit := calculate_speed_scaled_steering_limit(max_steering_angle, signed_speed, high_speed_steering_factor)
 	steering = move_toward(steering, steering_input * speed_steering_limit, steering_response * delta)
+	if is_instance_valid(cabin_steering_wheel):
+		cabin_steering_wheel.rotation.z = -steering * 2.6
 	_update_indicator_auto_cancel(delta)
 	current_speed_kmh = signed_speed * 3.6
 
@@ -695,6 +699,13 @@ static func get_water_drag_factor(surface_name: String) -> float:
 		_:
 			return 0.0
 
+static func calculate_wheel_spring_rate_n_per_mm(vehicle_mass_kg: float, axle_load_fraction: float, wheels_on_axle: int, target_static_compression_m: float) -> float:
+	var safe_mass := maxf(vehicle_mass_kg, 0.0) if is_finite(vehicle_mass_kg) else 0.0
+	var safe_fraction := clampf(axle_load_fraction, 0.0, 1.0) if is_finite(axle_load_fraction) else 0.5
+	var safe_count := maxi(wheels_on_axle, 1)
+	var safe_compression := maxf(target_static_compression_m, 0.04) if is_finite(target_static_compression_m) else 0.14
+	return safe_mass * 9.81 * safe_fraction / (float(safe_count) * safe_compression * 1000.0)
+
 func set_road_surface(surface_name: String, friction: float, suspension_scale: float) -> void:
 	road_surface_name = surface_name
 	target_friction_slip = clampf(friction, 0.8, 3.5)
@@ -707,11 +718,23 @@ func _update_surface_response(delta: float) -> void:
 	var blend := clampf(surface_response * delta, 0.0, 1.0)
 	var effective_friction := target_friction_slip * weather_friction_multiplier * tyre_quality_multiplier * (1.0 - tyre_wear * 0.003)
 	road_friction_slip = lerpf(road_friction_slip, effective_friction, blend)
-	for i in range(_wheel_nodes.size()):
-		var wheel := _wheel_nodes[i]
+	var front_wheel_count := 0
+	var rear_wheel_count := 0
+	for wheel in _wheel_nodes:
+		if wheel.position.z < 0.0:
+			front_wheel_count += 1
+		else:
+			rear_wheel_count += 1
+	front_wheel_count = maxi(front_wheel_count, 1)
+	rear_wheel_count = maxi(rear_wheel_count, 1)
+	for wheel in _wheel_nodes:
 		wheel.wheel_friction_slip = road_friction_slip
-		var base_stiffness := 28.0 if i < 2 else 32.0
-		wheel.suspension_stiffness = base_stiffness * target_suspension_scale * (0.65 + suspension_condition * 0.0035)
+		var axle_load_fraction := 0.38 if wheel.position.z < 0.0 else 0.62
+		var axle_wheel_count := front_wheel_count if wheel.position.z < 0.0 else rear_wheel_count
+		var spring_rate := calculate_wheel_spring_rate_n_per_mm(mass, axle_load_fraction, axle_wheel_count, 0.14)
+		wheel.suspension_stiffness = spring_rate * target_suspension_scale * (0.65 + suspension_condition * 0.0035)
+		wheel.damping_compression = 0.28 + 0.22 * (suspension_condition / 100.0)
+		wheel.damping_relaxation = 0.38 + 0.27 * (suspension_condition / 100.0)
 
 func apply_truck_profile(profile: Dictionary) -> void:
 	peak_torque_nm = float(profile.get("torque_nm", peak_torque_nm))

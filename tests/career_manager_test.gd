@@ -242,7 +242,7 @@ func _initialize() -> void:
 	assert(not active_text.to_lower().contains("gross"), "Active job must not reveal gross payout")
 	assert(not active_text.to_lower().contains("fuel budget"), "Active job must not reveal fuel budget")
 
-		manager.driver_dispatches.clear()
+	manager.driver_dispatches.clear()
 	manager.owned_trucks = ["starter_truck", "bharat_6x2"] as Array[String]
 	manager.selected_truck = "starter_truck"
 	manager.balance = 10000

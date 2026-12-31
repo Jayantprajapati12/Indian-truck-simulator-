@@ -1,6 +1,6 @@
 # Indian Truck Simulator — Master Remaining Work Register
 
-This is the single stable register. There are **5 major workstreams still waiting**. Workstreams 5, 6, 7, 8, 9 and 10 have moved into active execution and are no longer counted as waiting. Small fixes, regression assertions and commits belong inside these workstreams; they do not increase the count. A workstream is complete only when its acceptance criteria are met and the required validation is recorded.
+This is the single stable register. There are **4 major workstreams still waiting**. Workstreams 5, 6, 7, 8, 9 and 10 have moved into active execution and are no longer counted as waiting. Small fixes, regression assertions and commits belong inside these workstreams; they do not increase the count. A workstream is complete only when its acceptance criteria are met and the required validation is recorded.
 
 ## Status key
 - **Source work possible now:** can be implemented and reviewed in repository source without running tests/builds.

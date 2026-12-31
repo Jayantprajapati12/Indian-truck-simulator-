@@ -1353,16 +1353,19 @@ func _update_traffic_stream() -> void:
 		var vehicle := item as TrafficVehicle
 		if vehicle == null or not is_instance_valid(vehicle):
 			continue
-		var relative_z := vehicle.global_position.z - truck.global_position.z
-		# Recycle vehicles after they leave the streamed driving corridor so
-		# the road keeps ambient traffic without spawning an ever-growing pool.
-		if TrafficVehicle.should_recycle_traffic(relative_z):
-			var lane := -2.4 if traffic_rng.randf() < 0.5 else 2.4
-			var direction := Vector3(0.0, 0.0, -1.0) if lane < 0.0 else Vector3(0.0, 0.0, 1.0)
+		var direction := TrafficVehicle.sanitize_travel_direction(vehicle.travel_direction)
+		var relative_position := vehicle.global_position - truck.global_position
+		var relative_forward_distance := relative_position.dot(direction)
+		# Recycle against the vehicle's own travel axis. This remains correct
+		# when the driving corridor is rotated away from world Z.
+		if TrafficVehicle.should_recycle_traffic(relative_forward_distance):
+			var lane_offset := -2.4 if traffic_rng.randf() < 0.5 else 2.4
+			var lateral := TrafficVehicle.get_lateral_axis(direction)
+			var spawn_position := truck.global_position + direction * traffic_rng.randf_range(260.0, 720.0) + lateral * lane_offset
 			vehicle.travel_direction = direction
-			vehicle.reset_traffic_lane(lane)
-			vehicle.global_position = Vector3(lane, 0.0, truck.global_position.z - traffic_rng.randf_range(260.0, 720.0))
-			vehicle.global_rotation = Vector3(0.0, PI if direction.z > 0.0 else 0.0, 0.0)
+			vehicle.reset_traffic_lane(spawn_position.dot(lateral))
+			vehicle.global_position = spawn_position
+			vehicle.global_rotation = Vector3(0.0, atan2(-direction.x, -direction.z), 0.0)
 			vehicle.current_speed_mps = traffic_rng.randf_range(24.0, 62.0) / 3.6
 			vehicle.speed_kmh = vehicle.current_speed_mps * 3.6
 			vehicle.braking_for_traffic = false

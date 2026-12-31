@@ -2,6 +2,7 @@ extends SceneTree
 
 func _initialize() -> void:
 	var truck_script = load("res://scripts/truck_controller.gd")
+	var truck = truck_script.new()
 	assert(truck_script != null, "Truck controller script must load")
 	assert(is_equal_approx(truck_script.calculate_weather_friction_multiplier(0.0), 1.0), "Dry weather must preserve baseline friction")
 	assert(is_equal_approx(truck_script.calculate_weather_friction_multiplier(0.5), 0.89), "Half wetness must apply proportional weather friction reduction")
@@ -43,7 +44,6 @@ func _initialize() -> void:
 	assert(visual_wheel.get_node_or_null("OuterDualTread_Batched") != null, "Outer dual tyre tread must also use a batched mesh")
 	assert(visual_wheel.get_node_or_null("OuterDualRim") != null and visual_wheel.get_node_or_null("OuterDualRimRing") != null, "Outer dual tyre must include a metal rim and outer ring")
 	assert(visual_wheel.find_children("OuterDualLug_*", "MeshInstance3D", true, false).size() == 8, "Outer dual rim must include eight lug details")
-	var truck = truck_script.new()
 	var indian_cab: ArrayMesh = truck._make_tapered_cab_mesh({"region":"India"})
 	var european_cab: ArrayMesh = truck._make_tapered_cab_mesh({"region":"Europe"})
 	var indian_vertices: PackedVector3Array = indian_cab.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]

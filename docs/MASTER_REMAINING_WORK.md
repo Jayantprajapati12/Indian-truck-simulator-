@@ -10,7 +10,7 @@ This is the single stable register. There are **no unstarted major workstreams**
 ## No unstarted workstreams
 
 ### 1. Truck, trailer and vehicle physics — highest priority — IN PROGRESS
-**Current source change:** bounded the trailer's acceleration input to cargo inertia/sway calculations (12 m/s² default cap, finite-safe) so abrupt velocity discontinuities cannot inject arbitrarily large cargo forces. Added regression assertions for extreme velocity changes, invalid velocity and invalid delta. Truck dynamics, engine/gearbox, braking/ABS approximations, surface grip, grade response and a four-point raycast trailer suspension prototype exist. These changes are source-only and have not been executed or tuned in-game.
+**Current source change:** bounded the trailer's acceleration input to cargo inertia/sway calculations (12 m/s² default cap, finite-safe) so abrupt velocity discontinuities cannot inject arbitrarily large cargo forces. Trailer brake-force calculation now clamps configured tyre friction to 0–2.0 before applying the μg limit, preventing extreme inspector/configuration values from producing unbounded deceleration. Regression assertions cover abrupt/invalid cargo acceleration and the brake-force upper bound. Truck dynamics, engine/gearbox, braking/ABS approximations, surface grip, grade response and a four-point raycast trailer suspension prototype exist. These changes are source-only and have not been executed or tuned in-game.
 
 **Remaining tasks**
 - Review truck force/torque, braking, steering, tyre grip, suspension and mass calculations for unit consistency, finite-value safety and frame-rate dependence.

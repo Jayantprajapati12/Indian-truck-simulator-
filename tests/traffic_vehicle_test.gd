@@ -1,4 +1,8 @@
 extends SceneTree
+	assert(traffic_script.is_signal_relevant_to_lane(Vector3.ZERO, Vector3(0.0, 0.0, -20.0), Vector3(0.0, 0.0, -1.0), 30.0, 8.0), "Signal ahead in the same lane direction must be considered")
+	assert(not traffic_script.is_signal_relevant_to_lane(Vector3.ZERO, Vector3(15.0, 0.0, -20.0), Vector3(0.0, 0.0, -1.0), 30.0, 8.0), "Signal on a distant adjacent road must be ignored")
+	assert(traffic_script.is_signal_relevant_to_lane(Vector3.ZERO, Vector3(20.0, 0.0, 0.0), Vector3(1.0, 0.0, 0.0), 30.0, 8.0), "Signal filtering must work when traffic travels along the X axis")
+	assert(not traffic_script.is_signal_relevant_to_lane(Vector3.ZERO, Vector3(0.0, 0.0, 20.0), Vector3(0.0, 0.0, -1.0), 30.0, 8.0), "Signal behind traffic must be ignored")
 
 func _initialize() -> void:
 	var traffic_script = load("res://scripts/traffic_vehicle.gd")

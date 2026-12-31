@@ -39,6 +39,13 @@ var rented_driver: Dictionary = {}
 var driver_dispatches: Array[Dictionary] = []
 const CATEGORY_RATE_PER_KM := {"A":190.0,"B":155.0,"C":125.0,"D":95.0}
 const DRIVER_TRIP_RENT := {"A":6500,"B":5200,"C":4000,"D":3000}
+const HORN_PRICES := {
+	"indian_classic":0, "punjabi_dual":0, "desi_air":0, "temple_bell":0, "highway_melody":0,
+	"rajasthani":2500, "haryana":3000, "madhya_pradesh":3500, "maharashtra":4000, "gujarat":4500,
+	"south_india":5000, "bengal":5500, "assam":6000, "himachal":6500, "uttarakhand":7000,
+	"express":7500, "heavy_duty":8500, "royal":9500, "festival":10500, "long_route":11500,
+	"turbo":13000, "premium_dual":15000, "signature":18000, "legend":22000, "maharaja":28000
+}
 
 func _ready() -> void:
 	_build_job_templates()
@@ -258,6 +265,8 @@ func pay_maintenance(cost: int) -> bool:
 	return true
 
 func install_accessory(accessory_id: String, cost: int) -> bool:
+	if accessory_id.strip_edges().is_empty() or cost < 0:
+		return false
 	if accessory_id in owned_accessories:
 		return true
 	if not pay_maintenance(cost):
@@ -267,15 +276,16 @@ func install_accessory(accessory_id: String, cost: int) -> bool:
 	return true
 
 func select_horn(horn_id: String) -> bool:
-	var free_horns := ["indian_classic", "punjabi_dual", "desi_air", "temple_bell", "highway_melody"]
-	if not free_horns.has(horn_id) and not owned_accessories.has("horn_" + horn_id):
+	if not HORN_PRICES.has(horn_id):
+		return false
+	if int(HORN_PRICES[horn_id]) > 0 and not owned_accessories.has("horn_" + horn_id):
 		return false
 	selected_horn_id = horn_id
 	save_career()
 	return true
 
 func buy_horn(horn_id: String, cost: int) -> bool:
-	if cost < 0 or horn_id.strip_edges().is_empty():
+	if not HORN_PRICES.has(horn_id) or cost != int(HORN_PRICES[horn_id]) or cost <= 0:
 		return false
 	return install_accessory("horn_" + horn_id, cost)
 
@@ -550,6 +560,8 @@ func _sanitize_career_state() -> void:
 			if item is String and not item.strip_edges().is_empty() and item.length() <= 64 and not clean_accessories.has(item):
 				clean_accessories.append(item)
 	owned_accessories = clean_accessories
+	if not HORN_PRICES.has(selected_horn_id) or (int(HORN_PRICES[selected_horn_id]) > 0 and not owned_accessories.has("horn_" + selected_horn_id)):
+		selected_horn_id = "indian_classic"
 	if not active_trip is Dictionary:
 		active_trip = {}
 	elif not active_trip.is_empty():

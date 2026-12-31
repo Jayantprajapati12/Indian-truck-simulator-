@@ -103,6 +103,8 @@ var settings_quality: OptionButton
 var settings_fps: OptionButton
 var settings_volume: HSlider
 var settings_volume_label: Label
+var settings_ui_scale: HSlider
+var settings_ui_scale_label: Label
 var steering_pad: PanelContainer
 var steering_touch_id := -1
 var steering_touch_last_angle := 0.0
@@ -2885,7 +2887,7 @@ func _toggle_day_night() -> void:
 func _build_settings_panel(layer: CanvasLayer) -> void:
 	settings_panel = PanelContainer.new()
 	settings_panel.position = Vector2(14, 190)
-	settings_panel.custom_minimum_size = Vector2(300, 220)
+	settings_panel.custom_minimum_size = Vector2(320, 300)
 	settings_panel.add_theme_stylebox_override("panel", _panel_style())
 	settings_panel.visible = false
 	layer.add_child(settings_panel)
@@ -2928,17 +2930,37 @@ func _build_settings_panel(layer: CanvasLayer) -> void:
 	settings_volume_label = Label.new()
 	settings_volume_label.text = "%d%%" % int(GameSettings.master_volume * 100.0)
 	box.add_child(settings_volume_label)
+	var ui_scale_title := Label.new()
+	ui_scale_title.text = "Settings panel size"
+	box.add_child(ui_scale_title)
+	settings_ui_scale = HSlider.new()
+	settings_ui_scale.min_value = 0.85
+	settings_ui_scale.max_value = 1.35
+	settings_ui_scale.step = 0.05
+	settings_ui_scale.value = GameSettings.ui_scale
+	settings_ui_scale.value_changed.connect(_on_ui_scale_changed)
+	box.add_child(settings_ui_scale)
+	settings_ui_scale_label = Label.new()
+	settings_ui_scale_label.text = "%d%%" % int(GameSettings.ui_scale * 100.0)
+	box.add_child(settings_ui_scale_label)
 	var note := Label.new()
 	note.text = "Actual FPS depends on device load and scene complexity."
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(note)
 	_add_garage_button(box, "CLOSE", _toggle_settings_panel)
+	settings_panel.scale = Vector2.ONE * GameSettings.ui_scale
 	_apply_runtime_graphics_settings()
 
 func _on_master_volume_changed(value: float) -> void:
 	GameSettings.set_master_volume(value)
 	if is_instance_valid(settings_volume_label):
 		settings_volume_label.text = "%d%%" % int(value * 100.0)
+
+func _on_ui_scale_changed(value: float) -> void:
+	GameSettings.set_ui_scale(value)
+	settings_panel.scale = Vector2.ONE * value
+	if is_instance_valid(settings_ui_scale_label):
+		settings_ui_scale_label.text = "%d%%" % int(value * 100.0)
 
 func _toggle_settings_panel() -> void:
 	settings_panel.visible = not settings_panel.visible

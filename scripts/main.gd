@@ -925,9 +925,11 @@ func _attach_trailer(automatic: bool = false) -> bool:
 		return false
 	var truck_hitch_anchor := truck.global_transform * Vector3(0.0, 0.95, 2.65)
 	var trailer_hitch_anchor := trailer.global_transform * Vector3(0.0, 0.9, -2.0)
-	if not CargoTrailer.is_hitch_alignment_valid(truck_hitch_anchor, trailer_hitch_anchor, 1.0):
+	var truck_forward := -truck.global_transform.basis.z
+	var trailer_forward := -trailer.global_transform.basis.z
+	if not CargoTrailer.is_hitch_alignment_valid(truck_hitch_anchor, trailer_hitch_anchor, 1.0) or not CargoTrailer.is_hitch_orientation_valid(truck_forward, trailer_forward, 20.0):
 		if not automatic:
-			dialogue_label.text = "ट्रक को ट्रेलर के आगे वाले कपलिंग पॉइंट से ठीक पीछे अलाइन करें।"
+			dialogue_label.text = "ट्रक को ट्रेलर के आगे वाले कपलिंग पॉइंट से सीधा अलाइन करें।"
 		return false
 	trailer_hitch = PinJoint3D.new()
 	trailer_hitch.name = "TrailerHitch"

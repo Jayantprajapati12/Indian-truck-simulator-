@@ -7,6 +7,8 @@ func _initialize() -> void:
 	root.add_child(truck)
 	await process_frame
 
+	truck.enter_surface_contact(1, "Grass shoulder", 1.05, 0.78)
+	assert(truck.road_surface_name == "Grass shoulder", "Off-road terrain must use grass friction")
 	truck.enter_surface_contact(101, "Asphalt", 2.8, 1.0)
 	assert(truck.road_surface_name == "Asphalt", "First road sensor must set the asphalt surface")
 	truck.enter_surface_contact(202, "Pothole", 0.72, 0.42)
@@ -19,14 +21,16 @@ func _initialize() -> void:
 	truck.exit_surface_contact(101)
 	assert(truck.road_surface_name == "Kachha dirt", "Exiting an older overlapping road sensor must not erase the newer dirt surface")
 	truck.exit_surface_contact(303)
-	assert(truck.road_surface_name == "Asphalt", "Leaving the final road sensor must restore default asphalt")
+	assert(truck.road_surface_name == "Grass shoulder", "Leaving all road lanes must restore off-road terrain physics")
 
 	truck.enter_surface_contact(404, "Wet mud", 0.95, 0.7)
 	truck.enter_surface_contact(505, "Pothole", 0.72, 0.42)
 	truck.exit_surface_contact(404)
 	assert(truck.road_surface_name == "Pothole", "Exiting a lower-priority sensor must preserve the active pothole")
 	truck.exit_surface_contact(505)
-	assert(truck.road_surface_name == "Asphalt", "All surface contacts must clear cleanly")
+	assert(truck.road_surface_name == "Grass shoulder", "All road contacts must restore the underlying terrain surface")
+	truck.exit_surface_contact(1)
+	assert(truck.road_surface_name == "Asphalt", "Clearing the final terrain contact must restore the safe default")
 
 	print("SURFACE_CONTACT_TESTS_PASSED: overlapping road, dirt, mud and pothole sensor transitions")
 	quit(0)

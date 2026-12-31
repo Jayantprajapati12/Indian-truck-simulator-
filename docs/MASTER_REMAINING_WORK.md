@@ -93,13 +93,13 @@ This is the single stable register. There are **8 major workstreams still waitin
 **Acceptance:** roads and props connect without obvious geometry/collision discontinuities and support the route/navigation system.
 
 ### 8. Career, economy, garage and service gameplay
-**Current state:** contracts, delivery accounting, fuel, tolls, weighbridges, hired drivers, remote dispatch, truck ownership and resale foundations exist.
+**Current state:** contracts, delivery accounting, fuel, tolls, weighbridges, hired drivers, remote dispatch, truck ownership and resale foundations exist. Career ledger settlement now uses a shared saturating calculation for manual and remote deliveries, with regression assertions covering overflow boundaries and negative net results.
 
 **Remaining tasks**
 - Complete deeper truck/accessory customization with persistent visual and functional effects.
 - Expand cargo selection, loading/unloading, cargo restraints and job variety.
 - Enforce service-centre locations and meaningful repair/maintenance actions.
-- Complete operating expenses, driver costs, progression and economy balancing.
+- [IN PROGRESS] Complete operating expenses, driver costs, progression and economy balancing; centralize delivery ledger settlement and prevent integer overflow.
 - Improve depot, parking, delivery and failure/recovery gameplay loops.
 
 **Acceptance:** career systems form a consistent offline progression loop; costs, ownership, jobs and save data remain consistent.

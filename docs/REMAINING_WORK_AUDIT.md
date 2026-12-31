@@ -71,3 +71,9 @@ This audit consolidates requirements recoverable from project conversations and 
 - `scripts/trailer_controller.gd`: runtime brake input now rejects non-finite values; cargo loading revalidates chassis/capacity bounds before mass and centre-of-mass updates; invalid centre-of-mass reference heights use safe defaults; trailer brake-load gain is sanitized at initialization.
 - `tests/trailer_controller_test.gd`: added assertions for malformed centre-of-mass heights and non-finite runtime brake input.
 - Validation status: test assertions added but not executed; no build or CI was run.
+
+
+### Weather and off-road particle lifecycle
+- `scripts/main.gd`: rain, snow and near-field fog emitters now stop when their transition has fully faded, while remaining active during fade-out. This avoids continuously running weather particle emitters when the selected/current weather has no corresponding effect.
+- Dust emission now excludes `Wet mud`; wet-mud splash is selected through a dedicated surface predicate so muddy spray is not mixed with dry dust.
+- Validation status: source changes committed; no tests, build, CI or device validation were run.

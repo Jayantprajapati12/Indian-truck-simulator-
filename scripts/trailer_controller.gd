@@ -534,7 +534,9 @@ static func calculate_suspension_compression(ray_start: Vector3, hit_position: V
 	var hit_distance := ray_start.distance_to(hit_position)
 	if not is_finite(hit_distance):
 		return 0.0
-	var current_length := hit_distance + safe_offset
+	# The ray starts above the wheel anchor, so the anchor-to-contact distance
+	# is the measured ray distance minus that upward origin offset.
+	var current_length := maxf(0.0, hit_distance - safe_offset)
 	return clampf(safe_rest - current_length, 0.0, safe_travel)
 
 static func calculate_axle_suspension_force(sprung_mass_kg: float, spring_rate_n_m: float, damping_n_s_m: float, compression_m: float, vertical_velocity_m_s: float) -> float:

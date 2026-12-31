@@ -265,6 +265,20 @@ func _physics_process(delta: float) -> void:
 		_avoidance_offset = move_toward(_avoidance_offset, 0.0, lane_return_rate * delta)
 
 
+static func create_collision_shape(body_size: Vector3, body_height: float) -> CollisionShape3D:
+	var safe_size := Vector3(
+		maxf(absf(body_size.x), 0.2),
+		maxf(absf(body_size.y), 0.2),
+		maxf(absf(body_size.z), 0.2)
+	)
+	var collision := CollisionShape3D.new()
+	collision.name = "TrafficCollision"
+	var shape := BoxShape3D.new()
+	shape.size = safe_size * Vector3(0.94, 0.90, 0.94)
+	collision.shape = shape
+	collision.position = Vector3(0.0, body_height, 0.0)
+	return collision
+
 static func calculate_following_gap(speed_mps: float) -> float:
 	var safe_speed := sanitize_traffic_value(speed_mps, 0.0, 0.0, 45.0)
 	return clampf(maxf(7.0, safe_speed * 1.8), 7.0, 28.0)

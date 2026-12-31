@@ -19,33 +19,13 @@ func _ready() -> void:
 		target_fps = _sanitize_fps(config.get_value("performance", "target_fps", target_fps))
 		master_volume = _sanitize_float(config.get_value("audio", "master_volume", master_volume), 0.8, 0.0, 1.0)
 		ui_scale = _sanitize_float(config.get_value("accessibility", "ui_scale", ui_scale), 1.0, 0.85, 1.35)
-		for action_name in config.get_section_keys("controls"):
-			if not InputMap.has_action(action_name):
-				continue
-			var event_data: Variant = config.get_value("controls", action_name, [])
-			if not event_data is Array:
-				continue
-			var restored_count := 0
-			var valid_events: Array[InputEvent] = []
-			for item in event_data:
-				if restored_count >= MAX_RESTORED_BINDINGS_PER_ACTION:
-					break
-				if not item is Dictionary or item.is_empty():
-					continue
-				var restored_event := InputEvent.from_dict(item)
-				if _is_supported_binding_event(restored_event):
-					valid_events.append(restored_event)
-					restored_count += 1
-			if not valid_events.is_empty():
-				InputMap.action_erase_events(action_name)
-				for restored_event in valid_events:
-					InputMap.action_add_event(action_name, restored_event)
-				saved_control_actions[action_name] = true
+		# InputEvent dictionaries are not deserialized by Godot 4.3's InputEvent API.
+		# Keep project defaults on load; live remapping still works for this session.
 	_apply_master_volume()
 	Engine.max_fps = target_fps
 
 func set_graphics_quality(value: String) -> void:
-	var normalized := value.strip_edges().to_upper()
+	var normalized: String = value.strip_edges().to_upper()
 	if normalized not in ["LOW", "MEDIUM", "HIGH", "ULTRA"]:
 		return
 	graphics_quality = normalized

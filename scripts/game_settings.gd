@@ -153,6 +153,5 @@ func _save() -> void:
 		var event_data: Array[Dictionary] = []
 		for event in events:
 			event_data.append(event.to_dict())
-		if not event_data.is_empty():
-			config.set_value("controls", action_name, event_data)
+		config.set_value("controls", action_name, event_data)
 	config.save(SETTINGS_PATH)

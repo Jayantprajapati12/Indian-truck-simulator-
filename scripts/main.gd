@@ -871,10 +871,8 @@ func _update_terrain_tracks() -> void:
 	track_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	for side in [-1.0, 1.0]:
 		var mark := MeshInstance3D.new()
-		mark.name = "DynamicTyreTrack"
-		var mesh := BoxMesh.new()
-		mesh.size = Vector3(0.28, 0.018, 1.65)
-		mark.mesh = mesh
+		mark.name = "DynamicDeformedTyreRut"
+		mark.mesh = _make_deformed_rut_mesh(0.34, 1.65, 0.075)
 		mark.material_override = track_material
 		mark.global_position = truck.to_global(Vector3(side * 0.94, -0.46, 1.0))
 		mark.global_position.y = side_y
@@ -886,6 +884,35 @@ func _update_terrain_tracks() -> void:
 		var oldest: MeshInstance3D = terrain_track_marks.pop_front()
 		if is_instance_valid(oldest):
 			oldest.queue_free()
+
+func _make_deformed_rut_mesh(width: float, length: float, depth: float) -> ArrayMesh:
+	# A shallow cross-section trough gives each wheel pass a visible rut profile.
+	# This is persistent visual deformation, not a deforming physics collision mesh.
+	var half_width := maxf(width, 0.08) * 0.5
+	var half_length := maxf(length, 0.2) * 0.5
+	var rut_depth := clampf(depth, 0.01, 0.18)
+	var x_positions := [-half_width, -half_width * 0.5, 0.0, half_width * 0.5, half_width]
+	var y_positions := [0.0, -rut_depth * 0.58, -rut_depth, -rut_depth * 0.58, 0.0]
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for row in range(2):
+		var z := -half_length if row == 0 else half_length
+		for column in range(5):
+			surface.set_uv(Vector2(float(column) / 4.0, float(row)))
+			surface.add_vertex(Vector3(x_positions[column], y_positions[column], z))
+	for column in range(4):
+		var a := column
+		var b := column + 1
+		var c := column + 6
+		var d := column + 5
+		surface.add_index(a)
+		surface.add_index(b)
+		surface.add_index(c)
+		surface.add_index(a)
+		surface.add_index(c)
+		surface.add_index(d)
+	surface.generate_normals()
+	return surface.commit()
 
 func _build_dust_effects() -> void:
 	dust_particles = GPUParticles3D.new()

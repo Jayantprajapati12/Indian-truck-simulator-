@@ -1999,6 +1999,67 @@ func _apply_owned_accessories() -> void:
 		var lamp := accessory_light_nodes[accessory_id] as SpotLight3D
 		if is_instance_valid(lamp):
 			lamp.visible = (headlights_on or night_mode) and Career.owned_accessories.has(str(accessory_id))
+	var visual_upgrades := {
+		"mud_flaps":"MudFlaps",
+		"sun_visor":"CabSunVisor",
+		"chrome_grille":"ChromeFrontGrille",
+		"side_steps":"MetalSideSteps",
+		"air_horns_mount":"ChromeHornMount",
+		"rear_guard":"RearUnderrunGuard",
+		"decorative_roof_lights":"DecorativeRoofLamps"
+	}
+	for accessory_id in visual_upgrades:
+		if Career.owned_accessories.has(accessory_id):
+			_create_accessory_visual(str(visual_upgrades[accessory_id]), accessory_id)
+
+func _create_accessory_visual(node_name: String, accessory_id: String) -> void:
+	if truck.get_node_or_null(node_name) != null:
+		return
+	var dimensions := Vector3(1.6, 0.2, 0.12)
+	var at := Vector3.ZERO
+	var color := Color(0.62, 0.65, 0.68)
+	match accessory_id:
+		"mud_flaps":
+			dimensions = Vector3(1.9, 0.55, 0.07)
+			at = Vector3(0.0, 0.58, 2.36)
+			color = Color(0.025, 0.03, 0.035)
+		"sun_visor":
+			dimensions = Vector3(2.1, 0.12, 0.42)
+			at = Vector3(0.0, 2.63, -1.92)
+			color = Color(0.08, 0.09, 0.10)
+		"chrome_grille":
+			dimensions = Vector3(1.38, 0.42, 0.08)
+			at = Vector3(0.0, 1.34, -2.02)
+		"side_steps":
+			dimensions = Vector3(0.16, 0.18, 2.5)
+			at = Vector3(1.12, 0.48, 0.12)
+		"air_horns_mount":
+			dimensions = Vector3(1.0, 0.12, 0.18)
+			at = Vector3(0.0, 2.72, -0.72)
+		"rear_guard":
+			dimensions = Vector3(2.12, 0.22, 0.18)
+			at = Vector3(0.0, 0.5, 2.48)
+			color = Color(0.12, 0.13, 0.14)
+		"decorative_roof_lights":
+			dimensions = Vector3(1.35, 0.14, 0.16)
+			at = Vector3(0.0, 2.78, -0.7)
+			color = Color(0.88, 0.72, 0.36)
+	var visual := MeshInstance3D.new()
+	visual.name = node_name
+	var mesh := BoxMesh.new()
+	mesh.size = dimensions
+	visual.mesh = mesh
+	visual.position = at
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.metallic = 0.78 if accessory_id in ["chrome_grille", "air_horns_mount", "side_steps", "rear_guard"] else 0.18
+	material.roughness = 0.32 if material.metallic > 0.5 else 0.72
+	if accessory_id == "decorative_roof_lights":
+		material.emission_enabled = true
+		material.emission = Color(1.0, 0.68, 0.24)
+		material.emission_energy_multiplier = 1.4
+	visual.material_override = material
+	truck.add_child(visual)
 
 func _install_bullbar() -> void:
 	if Career.install_accessory("front_bullbar", 8000):

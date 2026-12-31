@@ -229,16 +229,30 @@ func _make_tapered_cab_mesh(profile: Dictionary = {}) -> ArrayMesh:
 	var style_index := model_names.find(str(profile.get("name", "")))
 	if style_index < 0:
 		style_index = 0
+	# Distinct proportion sets give each catalogue entry a visibly different
+	# cab width, roof height and nose/rear taper instead of a tiny hash offset.
+	# These are still procedural variants; authored OEM meshes remain a separate task.
+	var width_scales := [0.96, 1.02, 1.00, 0.94, 1.04, 1.03, 1.01, 1.02, 0.99, 1.00, 1.05, 0.95, 1.04, 0.92, 0.98]
+	var height_scales := [0.94, 0.98, 0.96, 0.92, 1.04, 1.06, 1.02, 1.00, 0.99, 1.01, 0.97, 0.93, 1.03, 0.90, 0.95]
+	var nose_scales := [0.82, 0.96, 0.90, 0.84, 1.00, 1.02, 0.98, 0.97, 0.95, 0.99, 0.88, 0.86, 0.91, 0.80, 0.87]
 	var style_phase := float(style_index) / 14.0
-	var width_delta := (float((style_index * 7) % 9) - 4.0) * 0.012
-	var roof_delta := (float((style_index * 5) % 7) - 3.0) * 0.018
+	var width_scale: float = width_scales[style_index]
+	var height_scale: float = height_scales[style_index]
+	var nose_scale: float = nose_scales[style_index]
 	for ring_index in range(rings.size()):
 		var ring: Dictionary = rings[ring_index]
-		ring["width"] = clampf(float(ring["width"]) + width_delta, 0.70, 1.02)
-		if ring_index > 1:
-			ring["top"] = float(ring["top"]) + roof_delta
-		if ring_index == 0 or ring_index == rings.size() - 1:
-			ring["width"] = clampf(float(ring["width"]) - style_phase * 0.035, 0.68, 1.02)
+		var end_ring := ring_index == 0 or ring_index == rings.size() - 1
+		var ring_width := float(ring["width"]) * width_scale
+		if end_ring:
+			ring_width *= nose_scale
+		ring["width"] = clampf(ring_width, 0.66, 1.08)
+		var bottom := float(ring["bottom"])
+		var top := float(ring["top"])
+		ring["bottom"] = bottom * height_scale
+		ring["top"] = top * height_scale + (style_phase - 0.5) * 0.035
+		# Selected European entries get a longer, flatter front profile.
+		if str(profile.get("region", "India")) == "Europe" and ring_index == 0:
+			ring["z"] = float(ring["z"]) - 0.04 * nose_scale
 		rings[ring_index] = ring
 	const SEGMENTS := 32
 	const EXPONENT := 3.2

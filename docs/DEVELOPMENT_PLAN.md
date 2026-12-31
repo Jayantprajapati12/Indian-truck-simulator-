@@ -1,3 +1,5 @@
+Traffic signal selection now measures lateral distance relative to each vehicle's travel direction instead of assuming every road runs along the global Z axis; regression assertions cover both travel axes and signals ahead/behind.
+
 # Indian Truck Simulator — implementation roadmap
 
 ## Implemented in source (runtime and physical-device validation outstanding)

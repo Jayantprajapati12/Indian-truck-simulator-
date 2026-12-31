@@ -8,7 +8,7 @@ This audit consolidates requirements recoverable from project conversations and 
 - Procedural roads, streamed scenery, village/city/rural prototypes, weather prototypes and mixed traffic.
 - Basic collision/damage, rollover detection and crane recovery prototype.
 - Garage, fleet, accessories, drivers and remote dispatch economy.
-- Basic route graph/junction options and local HUD junction guidance.
+- Basic route graph/junction options and local HUD guidance bounded by the active delivery distance (not full GPS routing).
 - Mobile graphics presets, controls remapping, mini-map and shared UI theme.
 
 ## Explicitly not complete

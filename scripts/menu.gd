@@ -290,6 +290,51 @@ func _open_garage() -> void:
 	selected_info.text = "CURRENT TRUCK\n%s\nTop speed: %d km/h • Torque: %d Nm\nAccessories: %s" % [str(selected.get("name", "Truck")), int(selected.get("max_speed_kmh", 0)), int(selected.get("torque_nm", 0)), ", ".join(Career.owned_accessories) if not Career.owned_accessories.is_empty() else "None"]
 	selected_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	list.add_child(selected_info)
+	var condition := Label.new()
+	condition.text = "VEHICLE CONDITION\nEngine %.0f%% • Oil %.0f%%\nBrakes %.0f%% • Tyres %.0f%%\nGearbox %.0f%% • Suspension %.0f%%" % [100.0 - GameSave.engine_wear, GameSave.oil_condition, 100.0 - GameSave.brake_wear, 100.0 - GameSave.tyre_wear, GameSave.transmission_condition, GameSave.suspension_condition]
+	list.add_child(condition)
+	var service_title := Label.new()
+	service_title.text = "GARAGE SERVICE"
+	service_title.add_theme_font_size_override("font_size", 20)
+	list.add_child(service_title)
+	_add_service_button(list, "CHANGE ENGINE OIL • ₹5,000", "oil", 5000)
+	_add_service_button(list, "BRAKE SERVICE • ₹7,500", "brakes", 7500)
+	_add_service_button(list, "REPLACE TYRES • ₹18,000", "tyres", 18000)
+	_add_service_button(list, "FULL ENGINE SERVICE • ₹25,000", "engine", 25000)
+	_add_service_button(list, "GEARBOX SERVICE • ₹12,000", "gearbox", 12000)
+	_add_service_button(list, "SUSPENSION SERVICE • ₹14,000", "suspension", 14000)
+
+func _add_service_button(parent: VBoxContainer, caption: String, service_id: String, cost: int) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size.y = 58.0
+	button.pressed.connect(_perform_garage_service.bind(service_id, cost))
+	parent.add_child(button)
+
+func _perform_garage_service(service_id: String, cost: int) -> void:
+	if not Career.pay_maintenance(cost):
+		status_label.text = "Service unavailable: insufficient cash."
+		return
+	match service_id:
+		"oil":
+			GameSave.oil_condition = 100.0
+			GameSave.engine_wear = maxf(0.0, GameSave.engine_wear - 12.0)
+		"brakes":
+			GameSave.brake_wear = 0.0
+		"tyres":
+			GameSave.tyre_wear = 0.0
+		"engine":
+			GameSave.engine_wear = maxf(0.0, GameSave.engine_wear - 55.0)
+			GameSave.oil_condition = 100.0
+			GameSave.collision_damage = 0.0
+		"gearbox":
+			GameSave.transmission_condition = 100.0
+		"suspension":
+			GameSave.suspension_condition = 100.0
+	GameSave.save_game()
+	Career.save_career()
+	status_label.text = "Garage service completed: %s." % service_id
+	_open_garage()
 
 func _select_owned_truck(truck_id: String) -> void:
 	if not Career.active_trip.is_empty():

@@ -299,8 +299,9 @@ func _update_independent_axle_suspension() -> void:
 			continue
 		var hit_position: Vector3 = hit.position
 		var compression := calculate_suspension_compression(ray_data.start, hit_position, suspension_rest_length, suspension_travel)
-		var hit_normal: Vector3 = hit.get("normal", Vector3.UP).normalized()
-		var support_alignment := maxf(hit_normal.dot(suspension_axis), 0.35)
+		var hit_normal: Vector3 = hit.get("normal", Vector3.UP)
+		var normal_alignment := calculate_suspension_support_alignment(hit_normal, suspension_axis)
+		var support_alignment := maxf(normal_alignment, 0.35)
 		var point_velocity := linear_velocity + angular_velocity.cross(hit_position - global_position)
 		var suspension_velocity := point_velocity.dot(suspension_axis)
 		var is_front_axle := axle_index < 2
@@ -327,7 +328,7 @@ func _update_independent_axle_suspension() -> void:
 		# Apply suspension load along the actual chassis-up axis. The ray hit
 		# normal is used to reject steep/side contacts rather than pushing the
 		# trailer sideways from a wall or rock.
-		if hit_normal.dot(suspension_axis) > 0.35:
+		if normal_alignment > 0.35:
 			apply_force(suspension_axis * support_force, world_anchor - global_position)
 		# Keep the visible axle wheels in sync with each independent spring.
 		if axle_index < wheel_visuals.size():
@@ -605,6 +606,18 @@ static func calculate_suspension_compression(ray_start: Vector3, hit_position: V
 	# is the measured ray distance minus that upward origin offset.
 	var current_length := maxf(0.0, hit_distance - safe_offset)
 	return clampf(safe_rest - current_length, 0.0, safe_travel)
+
+static func calculate_suspension_support_alignment(surface_normal: Vector3, suspension_axis: Vector3) -> float:
+	if not is_finite(surface_normal.x) or not is_finite(surface_normal.y) or not is_finite(surface_normal.z):
+		return 0.0
+	if not is_finite(suspension_axis.x) or not is_finite(suspension_axis.y) or not is_finite(suspension_axis.z):
+		return 0.0
+	if surface_normal.length_squared() < 0.000001 or suspension_axis.length_squared() < 0.000001:
+		return 0.0
+	var safe_normal := surface_normal.normalized()
+	var safe_axis := suspension_axis.normalized()
+	var alignment := safe_normal.dot(safe_axis)
+	return clampf(alignment, -1.0, 1.0) if is_finite(alignment) else 0.0
 
 static func calculate_axle_suspension_force(sprung_mass_kg: float, spring_rate_n_m: float, damping_n_s_m: float, compression_m: float, vertical_velocity_m_s: float) -> float:
 	var safe_mass := maxf(sprung_mass_kg, 0.0) if is_finite(sprung_mass_kg) else 0.0

@@ -13,6 +13,8 @@ func _initialize() -> void:
 	assert(is_equal_approx(traffic_script.calculate_signal_approach_speed(25.0, 6.0, NAN), sqrt(2.0 * 6.0 * 19.5)), "Invalid stop-line offset must use a safe default")
 
 	assert(traffic_script.sanitize_travel_direction(Vector3.ZERO) == Vector3(0.0, 0.0, -1.0), "Zero direction must use a safe forward default")
+	assert(traffic_script.get_lateral_axis(Vector3(0.0, 0.0, -1.0)).is_equal_approx(Vector3(1.0, 0.0, 0.0)), "Negative-Z traffic must use world X as its lateral axis")
+	assert(traffic_script.get_lateral_axis(Vector3(1.0, 0.0, 0.0)).is_equal_approx(Vector3(0.0, 0.0, 1.0)), "Positive-X traffic must use world Z as its lateral axis")
 	var traffic_collision: CollisionShape3D = traffic_script.create_collision_shape(Vector3(2.0, 1.5, 4.0), 0.9)
 	assert(traffic_collision.shape is BoxShape3D, "AI traffic must have a physical box collision shape")
 	assert((traffic_collision.shape as BoxShape3D).size.is_equal_approx(Vector3(1.88, 1.35, 3.76)), "Traffic collision shape must fit within the visual body bounds")

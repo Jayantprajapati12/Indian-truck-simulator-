@@ -359,12 +359,15 @@ static func calculate_lateral_velocity(current_x: float, target_x: float, respon
 	return clampf((target_x - current_x) * safe_response, -safe_maximum, safe_maximum)
 
 static func sanitize_travel_direction(direction: Vector3) -> Vector3:
+	# Traffic follows the road plane. Vertical grade belongs to the road
+	# surface/collision, not the lane heading or lateral coordinate system.
 	if not is_finite(direction.x) or not is_finite(direction.y) or not is_finite(direction.z):
 		return Vector3(0.0, 0.0, -1.0)
-	var length_squared := direction.length_squared()
+	var planar_direction := Vector3(direction.x, 0.0, direction.z)
+	var length_squared := planar_direction.length_squared()
 	if not is_finite(length_squared) or length_squared < 0.0001:
 		return Vector3(0.0, 0.0, -1.0)
-	return direction / sqrt(length_squared)
+	return planar_direction / sqrt(length_squared)
 
 static func sanitize_traffic_value(value: float, fallback: float, minimum: float, maximum: float) -> float:
 	if not is_finite(value):

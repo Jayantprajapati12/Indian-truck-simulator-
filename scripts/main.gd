@@ -3167,8 +3167,27 @@ func _build_settings_panel(layer: CanvasLayer) -> void:
 	note.text = "Actual FPS depends on device load and scene complexity."
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(note)
+	_add_garage_button(box, "RESET SETTINGS", _reset_settings_from_ui)
 	_add_garage_button(box, "CLOSE", _toggle_settings_panel)
 	settings_panel.scale = Vector2.ONE * GameSettings.ui_scale
+	_apply_runtime_graphics_settings()
+
+func _reset_settings_from_ui() -> void:
+	GameSettings.reset_all_settings()
+	if is_instance_valid(settings_quality):
+		settings_quality.select(2)
+	if is_instance_valid(settings_fps):
+		settings_fps.select(1)
+	if is_instance_valid(settings_volume):
+		settings_volume.value = GameSettings.master_volume
+	if is_instance_valid(settings_volume_label):
+		settings_volume_label.text = "%d%%" % int(GameSettings.master_volume * 100.0)
+	if is_instance_valid(settings_ui_scale):
+		settings_ui_scale.value = GameSettings.ui_scale
+	if is_instance_valid(settings_ui_scale_label):
+		settings_ui_scale_label.text = "%d%%" % int(GameSettings.ui_scale * 100.0)
+	if is_instance_valid(settings_panel):
+		settings_panel.scale = Vector2.ONE
 	_apply_runtime_graphics_settings()
 
 func _on_master_volume_changed(value: float) -> void:

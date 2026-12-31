@@ -46,7 +46,7 @@ func _initialize() -> void:
 	assert(car_segment.find_child("Car alloy wheel hub", true, false) != null, "Parked car must include wheel hub details")
 	var rural_segment := Node3D.new()
 	world.add_child(rural_segment)
-	world._add_rural_roadsides(rural_segment, rng, 2)
+	world._add_rural_roadsides(rural_segment, rng, 6)
 	assert(rural_segment.find_children("Rural concrete electric pole", "MeshInstance3D", true, false).size() == 2, "Rural MP roadside must include paired concrete power poles")
 	assert(rural_segment.find_children("Overhead rural power wire A", "MeshInstance3D", true, false).size() == 3, "Rural power lines must include three overhead conductors")
 	assert(rural_segment.find_child("Distribution transformer tank", true, false) != null, "Selected rural segments must include a distribution transformer")

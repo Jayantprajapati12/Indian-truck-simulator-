@@ -107,7 +107,7 @@ func _ready() -> void:
 			_wheel_nodes.append(wheel)
 			var wheel_name := str(wheel.name)
 			var puncture_factor := 0.24 if wheel_name in punctured_wheels else 1.0
-			wheel.wheel_friction_slip = wheel_grip * puncture_factor
+			wheel.wheel_friction_slip = road_friction_slip * puncture_factor
 	_apply_rounded_body_meshes()
 	_build_truck_detail_meshes()
 	_apply_procedural_pbr_paint()
@@ -356,8 +356,8 @@ func _add_fender_arch(parent: Node3D, arch_name: String, side: float, wheel_z: f
 	for segment in range(SEGMENTS + 1):
 		var angle := PI * float(segment) / float(SEGMENTS)
 		for radius in [inner_radius, outer_radius]:
-			var y := centre_y + sin(angle) * radius
-			var z := wheel_z + cos(angle) * radius
+			var y: float = centre_y + sin(angle) * radius
+			var z: float = wheel_z + cos(angle) * radius
 			vertices.append(Vector3(side * 1.075, y, z))
 	for segment in range(SEGMENTS):
 		var a := segment * 2
@@ -1529,7 +1529,7 @@ func _build_catalogue_specific_details(profile: Dictionary, details: Node3D) -> 
 	var bumper_width: float = bumper_widths[style_index]
 	_add_visual_box(root, "CatalogueBumperCore", Vector3(0.0, 0.70, -2.17), Vector3(bumper_width, 0.18, 0.22), chrome)
 	for side in [-1.0, 1.0]:
-		var lamp_x := side * (0.72 + float(style_index % 3) * 0.035)
+		var lamp_x: float = side * (0.72 + float(style_index % 3) * 0.035)
 		_add_visual_box(root, "CatalogueLampHousing_%s" % str(side), Vector3(lamp_x, 1.22, -2.105), Vector3(lamp_width + 0.07, 0.25, 0.055), dark)
 		_add_visual_box(root, "CatalogueLampLens_%s" % str(side), Vector3(lamp_x, 1.22, -2.14), Vector3(lamp_width, 0.17 + float(style_index % 2) * 0.025, 0.025), trim)
 		if style_index % 4 == 0:

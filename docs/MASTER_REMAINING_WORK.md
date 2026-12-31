@@ -1,6 +1,6 @@
 # Indian Truck Simulator — Master Remaining Work Register
 
-This is the single stable register. There are **4 major workstreams still waiting**. Workstreams 5, 6, 7, 8, 9 and 10 have moved into active execution and are no longer counted as waiting. Small fixes, regression assertions and commits belong inside these workstreams; they do not increase the count. A workstream is complete only when its acceptance criteria are met and the required validation is recorded.
+This is the single stable register. There are **3 major workstreams still waiting**. Workstreams 4, 5, 6, 7, 8, 9 and 10 have moved into active execution and are no longer counted as waiting. Small fixes, regression assertions and commits belong inside these workstreams; they do not increase the count. A workstream is complete only when its acceptance criteria are met and the required validation is recorded.
 
 ## Status key
 - **Source work possible now:** can be implemented and reviewed in repository source without running tests/builds.
@@ -45,19 +45,15 @@ This is the single stable register. There are **4 major workstreams still waitin
 
 **Acceptance:** selecting a destination creates a traversable route; navigation, streamed roads and delivery completion agree.
 
-### 4. Truck, trailer, cargo and environment 3D assets
-**Current state:** most vehicles and scenery use procedural placeholder geometry. The models folder has a license note, not imported production truck assets.
-
-**Remaining tasks**
-- Create or import licensed, optimized and genuinely distinct Indian truck models and cabins; do not count profile variants as distinct models.
-- Add detailed trailers and cargo types, with appropriate collision proxies and physical contact where required.
-- Replace placeholder cars, buses, tractors, motorcycles, buildings, props and roadside assets.
-- Add authored PBR material/texture sets and appropriate LODs.
-- Verify every external asset's license and attribution before redistribution.
-
-**Acceptance:** asset files are actually present in the repository, licensed, integrated, optimized and visible in-game. No asset is counted from a link or placeholder reference alone.
-
 ## Active work — removed from the remaining count
+
+### 4. Truck, trailer, cargo and environment 3D assets — IN PROGRESS
+**Source inventory audit:** repository asset tree contains UI SVG icons and an asset-license note; no imported production 3D model files or authored texture sets were found. Truck and trailer scenes currently reference primitive BoxMesh/CylinderMesh placeholders. The Indian decorated truck entry in `assets/models/LICENSES.md` is explicitly a candidate source only, not an integrated asset.
+
+**Remaining tasks:** obtain and verify redistribution rights for actual truck, trailer, cargo and environment models; import optimized GLB/glTF assets; inspect scale, origin, wheel pivots, collision proxies, materials, texture sizes and LODs; replace placeholder geometry only after integration review. Do not claim assets are integrated from a URL or license note.
+
+**Acceptance:** actual licensed asset files are committed, imported and integrated; model scale, pivots, collisions, materials and mobile performance are verified. Runtime validation has not been performed.
+
 
 ### 5. Audio system — IN PROGRESS
 **Current source change:** procedural audio generation now sanitizes engine RPM/throttle, clamps generated horn frequencies, bounds generated PCM duration and harmonic count, and converts invalid/non-finite PCM samples to silence. Regression assertions cover invalid values, range clamps and signed 16-bit sample limits.
@@ -127,10 +123,10 @@ This is the single stable register. There are **4 major workstreams still waitin
 1. Workstreams 8, 9 and 10 are active: career/economy hardening, settings/UI hardening and source-only release-readiness audit; tests/build/CI/device profiling remain blocked pending explicit user authorization.
 2. Physics source review and corrections (Workstream 1).
 3. Continue world and road source work (Workstream 7), then source-level correctness improvements in traffic and navigation (Workstreams 2 and 3).
-4. Asset/world integration as licensed source assets and decisions become available (Workstreams 4 and 7).
+4. World integration as licensed source assets and decisions become available (Workstream 7).
 
 ## Counting rule
-The remaining count is now **4** because Workstreams 5, 6, 7, 8, 9 and 10 have moved to active execution. Active does not mean completed. A new defect is recorded under its relevant workstream, not added as an extra item. Completion is not claimed merely because code or a test assertion was committed.
+The remaining count is now **3** because Workstreams 4, 5, 6, 7, 8, 9 and 10 have moved to active execution. Active does not mean completed. A new defect is recorded under its relevant workstream, not added as an extra item. Completion is not claimed merely because code or a test assertion was committed.
 
 ## Validation and safety constraints
 - Work may continue on the feature branch; do not push to main.

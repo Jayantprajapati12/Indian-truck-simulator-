@@ -13,5 +13,14 @@ func _initialize() -> void:
 	assert(is_equal_approx(traffic_script.calculate_lateral_velocity(2.4, 3.1, 1.4), 0.98), "Lane correction must use a bounded lateral velocity")
 	assert(is_equal_approx(traffic_script.calculate_lateral_velocity(2.4, 20.0, 1.4), 2.8), "Lane correction must cap lateral speed")
 	assert(is_equal_approx(traffic_script.calculate_lateral_velocity(2.4, 3.1, NAN), 0.98), "Invalid response must use a safe fallback")
+	var recycled_vehicle = traffic_script.new()
+	recycled_vehicle._avoidance_offset = 0.72
+	recycled_vehicle._lane_change_cooldown = 1.4
+	recycled_vehicle.reset_traffic_lane(-2.4)
+	assert(is_equal_approx(recycled_vehicle.lane_center_x, -2.4), "Recycled vehicle must adopt its new lane")
+	assert(is_equal_approx(recycled_vehicle._base_lane_x, -2.4), "Recycled vehicle base lane must be reset")
+	assert(is_equal_approx(recycled_vehicle._avoidance_offset, 0.0), "Recycled vehicle must clear old avoidance offset")
+	assert(is_equal_approx(recycled_vehicle._lane_change_cooldown, 0.0), "Recycled vehicle must clear old lane-change cooldown")
+	recycled_vehicle.free()
 	print("TRAFFIC_VEHICLE_TESTS_PASSED: spawn, direction and collision-aware lane correction validation")
 	quit(0)

@@ -42,7 +42,7 @@ func _initialize() -> void:
 
 	manager.hired_drivers = [
 		{"name":"Assigned Driver", "salary_per_trip":1800, "status":"available", "owned":true}
-	]
+	] as Array[Dictionary]
 	manager.rented_driver = {"name":"Assigned Driver", "rent":1800, "category":"B", "owned":true, "status":"assigned"}
 	assert(not manager.dismiss_driver(0), "A driver assigned to the current delivery must not be dismissible")
 	manager.rented_driver.clear()

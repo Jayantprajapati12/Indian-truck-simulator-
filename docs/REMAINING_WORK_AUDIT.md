@@ -1,0 +1,40 @@
+# Indian Truck Simulator — historical requirements audit
+
+This audit consolidates requirements recoverable from project conversations and repository source. It does not claim every past chat message was available line-by-line.
+
+## Implemented foundations (source exists; runtime validation may remain outstanding)
+- Offline career, local save/resume, autosave and save-schema protection.
+- Truck driving foundation, multiple performance profiles, maintenance, fuel, trailer coupling and delivery contracts.
+- Procedural roads, streamed scenery, village/city/rural prototypes, weather prototypes and mixed traffic.
+- Basic collision/damage, rollover detection and crane recovery prototype.
+- Garage, fleet, accessories, drivers and remote dispatch economy.
+- Basic route graph/junction options and local HUD junction guidance.
+- Mobile graphics presets, controls remapping, mini-map and shared UI theme.
+
+## Explicitly not complete
+| Requirement | Current verified state | Remaining work |
+|---|---|---|
+| 15 distinct high-detail trucks | Profiles exist, but they share a placeholder truck model | Import/create 15 genuinely distinct, licensed, optimized 3D truck assets and interiors |
+| High-quality texture pipeline | Procedural PBR shaders exist; no authored HD texture pack is present | Add licensed albedo, normal, roughness, metallic and ambient-occlusion maps |
+| Detailed trailer and cargo assets | Procedural prototype geometry | Author distinct trailer types, cargo models, functional wheel/contact rigs and restraint details |
+| Cars, buses, buildings and environment | Mostly procedural placeholder geometry | Replace with authored models, material sets, LODs and collision proxies |
+| Recorded vehicle audio | Audio is synthesized placeholder output | Record or license engine RPM/load layers, horns, air brakes, gears, indicators, tyres, rain and ambient traffic |
+| Destination-aware navigation | Bounded route graph and local junction choices only | Connect destination selection, route search, streamed geometry, turn instructions and arrival triggers |
+| Traffic AI | Obstacle braking, shoulder-yield prototype and signal compliance | Add lane graph, route following, safe overtaking, opposing-lane checks, intersection right-of-way and pedestrian-safe zones |
+| Trailer physics | Single chassis with raycast suspension/braking approximations | Tune articulation, axle/wheel contact, brake distribution, load shift and rollover behaviour against measured references |
+| Weather and water | Visual weather, wet grip and bounded water resistance prototypes | Add robust visibility, puddle depth/interaction, water effects and surface transitions |
+| Damage and recovery | Forgiving damage model and animated crane prototype | Add component-specific damage and physically coupled recovery only if justified |
+| Android performance | Mobile renderer and quality caps exist | Measure FPS, frame time, memory, thermal behaviour and streaming on target OPPO A78 5G |
+| UI typography | Shared tokens and semantic label variations exist | Add licensed font assets only after license review; verify scaling/readability on device |
+| Release package | No current release build is verified | Build, test, profile and package only after explicit user authorization |
+
+## Asset and scope constraints
+- The assets/models directory contains only LICENSES.md; no imported truck GLB/GLTF/FBX/OBJ/BLEND model assets were found there.
+- A source reference in a license note is not an imported asset and does not establish permission to redistribute a model.
+- The 500–800 MB target must come from real, useful assets and audio, not filler files.
+- Do not claim photorealism, calibrated physics, recorded audio, complete GPS or device validation until actually delivered and verified.
+
+## Validation restrictions
+- Source edits and repository reads are allowed.
+- Do not run tests, CI, Godot exports, Android builds or APK generation without explicit authorization.
+- Do not push changes to main; keep work on the feature branch.

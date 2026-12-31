@@ -291,9 +291,13 @@ static func calculate_following_gap(speed_mps: float) -> float:
 	return clampf(maxf(7.0, safe_speed * 1.8), 7.0, 28.0)
 
 static func calculate_obstacle_safe_speed(gap_m: float, braking_mps2: float, following_gap_m: float, extra_gap_m: float = 0.0, minimum_gap_m: float = 0.0) -> float:
-	var safe_gap := maxf(minimum_gap_m, maxf(0.0, following_gap_m) + maxf(0.0, extra_gap_m))
-	var stopping_distance := maxf(0.0, gap_m - safe_gap)
-	var safe_braking := maxf(0.0, braking_mps2)
+	var safe_distance := sanitize_traffic_value(gap_m, 0.0, 0.0, 500.0)
+	var safe_braking := sanitize_traffic_value(braking_mps2, 0.0, 0.0, 20.0)
+	var safe_following := sanitize_traffic_value(following_gap_m, 0.0, 0.0, 60.0)
+	var safe_extra := sanitize_traffic_value(extra_gap_m, 0.0, 0.0, 60.0)
+	var safe_minimum := sanitize_traffic_value(minimum_gap_m, 0.0, 0.0, 60.0)
+	var safe_gap := maxf(safe_minimum, safe_following + safe_extra)
+	var stopping_distance := maxf(0.0, safe_distance - safe_gap)
 	return sqrt(2.0 * safe_braking * stopping_distance)
 
 static func calculate_lateral_velocity(current_x: float, target_x: float, response: float, maximum_speed: float = 2.8) -> float:

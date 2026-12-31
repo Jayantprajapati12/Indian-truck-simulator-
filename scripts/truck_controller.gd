@@ -411,10 +411,7 @@ func _build_truck_detail_meshes() -> void:
 		_add_visual_box(details, "FuelTankStrap_%s" % str(side), Vector3(side * 1.045, 0.49, 0.42), Vector3(0.035, 0.50, 0.09), dark_metal)
 		for step_index in range(4):
 			_add_visual_box(details, "CabStepGrip_%s_%d" % [str(side), step_index], Vector3(side * 1.235, 0.49, -1.00 + float(step_index) * 0.19), Vector3(0.025, 0.025, 0.12), chrome)
-	_add_visual_box(details, "WiperArmLeft", Vector3(-0.48, 1.88, -2.02), Vector3(0.035, 0.035, 0.92), dark_metal, Vector3(0.0, 0.0, -0.18))
-	_add_visual_box(details, "WiperArmRight", Vector3(0.48, 1.88, -2.02), Vector3(0.035, 0.035, 0.92), dark_metal, Vector3(0.0, 0.0, 0.18))
-	_add_visual_box(details, "WiperBladeLeft", Vector3(-0.48, 1.91, -2.035), Vector3(0.045, 0.035, 0.84), rubber, Vector3(0.0, 0.0, -0.18))
-	_add_visual_box(details, "WiperBladeRight", Vector3(0.48, 1.91, -2.035), Vector3(0.045, 0.035, 0.84), rubber, Vector3(0.0, 0.0, 0.18))
+	# Animated wiper arms and blades are created by the main weather controller.
 	# Indian heavy-truck cab accents: sun visor, roof marker bar, grille badge and door panel seams.
 	_add_visual_box(details, "CabSunVisor", Vector3(0.0, 2.59, -1.88), Vector3(1.92, 0.12, 0.34), dark_metal, Vector3(-0.08, 0.0, 0.0))
 	_add_visual_box(details, "CabRoofMarkerBar", Vector3(0.0, 2.57, -1.70), Vector3(1.48, 0.07, 0.08), chrome)

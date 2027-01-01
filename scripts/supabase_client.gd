@@ -36,8 +36,11 @@ func sign_up(email: String, password: String) -> bool:
 		return false
 	_accept_auth_payload(result.get("data", {}))
 	if is_signed_in():
-		await _ensure_player_profile()
+		if not await _ensure_player_profile():
+			_emit_status("Account created, but player profile setup failed.")
+			return false
 		_emit_status("Cloud account created and signed in.")
+		await sync_save()
 	else:
 		_emit_status("Account created. Confirm your email, then sign in.")
 	return true
@@ -55,7 +58,9 @@ func sign_in(email: String, password: String) -> bool:
 	if not is_signed_in():
 		_emit_status("Supabase did not return an active session.")
 		return false
-	await _ensure_player_profile()
+	if not await _ensure_player_profile():
+		_emit_status("Signed in, but player profile setup failed; cloud sync is unavailable.")
+		return false
 	auth_changed.emit(true, user_id)
 	_emit_status("Signed in. Checking cloud save…")
 	await sync_save()
@@ -101,10 +106,12 @@ func sync_save() -> bool:
 	_emit_status("Local save uploaded to cloud.")
 	return true
 
-func _ensure_player_profile() -> void:
+func _ensure_player_profile() -> bool:
 	if user_id.is_empty():
-		return
-	await _send(REST_PATH + "/players", HTTPClient.METHOD_POST, {"id":user_id,"display_name":user_email.get_slice("@", 0)}, true, ["Prefer: resolution=ignore-duplicates,return=minimal"])
+		return false
+	var display_name := user_email.get_slice("@", 0).left(40)
+	var result := await _send(REST_PATH + "/players", HTTPClient.METHOD_POST, {"id":user_id,"display_name":display_name}, true, ["Prefer: resolution=ignore-duplicates,return=minimal"])
+	return bool(result.get("ok", false))
 
 func _accept_auth_payload(data: Variant) -> void:
 	if not data is Dictionary:
@@ -117,6 +124,14 @@ func _accept_auth_payload(data: Variant) -> void:
 		user_email = str(user.get("email", ""))
 
 
+
+func _refresh_session() -> bool:
+	var result := await _send(AUTH_PATH + "/token?grant_type=refresh_token", HTTPClient.METHOD_POST, {"refresh_token":refresh_token}, false, [], false)
+	if not bool(result.get("ok", false)):
+		return false
+	_accept_auth_payload(result.get("data", {}))
+	return is_signed_in()
+
 func _emit_status(message: String) -> void:
 	last_status = message
 	cloud_status.emit(message)
@@ -124,7 +139,7 @@ func _emit_status(message: String) -> void:
 func _valid_credentials(email: String, password: String) -> bool:
 	return email.contains("@") and email.find(".") > email.find("@") and password.length() >= 8
 
-func _send(path: String, method: int, payload: Dictionary, authenticated: bool, extra_headers: Array[String] = []) -> Dictionary:
+func _send(path: String, method: int, payload: Dictionary, authenticated: bool, extra_headers: Array[String] = [], allow_refresh: bool = true) -> Dictionary:
 	var headers := PackedStringArray([
 		"apikey: " + SUPABASE_PUBLISHABLE_KEY,
 		"Content-Type: application/json",
@@ -146,6 +161,9 @@ func _send(path: String, method: int, payload: Dictionary, authenticated: bool, 
 	var parsed: Variant = {}
 	if not raw.is_empty():
 		parsed = JSON.parse_string(raw)
+	if code == 401 and authenticated and allow_refresh and not refresh_token.is_empty():
+		if await _refresh_session():
+			return await _send(path, method, payload, authenticated, extra_headers, false)
 	var success := code >= 200 and code < 300
 	var message := "HTTP %d" % code
 	if parsed is Dictionary:

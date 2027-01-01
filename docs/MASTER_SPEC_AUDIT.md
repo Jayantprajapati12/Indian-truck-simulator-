@@ -35,8 +35,8 @@ Audit basis: feature branch source tree and scene/configuration inspection. This
 | Hired drivers | Driver records, assignment and remote dispatch code | SOURCE FOUNDATION; behavioural simulation and economy validation missing |
 | Save / resume | Versioned local saves, crash recovery and cloud payload hooks | SOURCE FOUNDATION; full interrupted-save and device round-trip unverified |
 | Settings | Graphics/audio/control settings and persistence | SOURCE FOUNDATION; phone safe-area/readability unverified |
-| Supabase | Auth client, profile/save REST calls, owner-only RLS, save table primary key, publishable key | CODE + DB CONFIG PRESENT; live auth and two-device sync unverified |
-| Database catalog | Catalog tables, indexes and limited seed catalog entries | PARTIAL; compare all requested catalog breadth against actual rows |
+| Supabase | Auth client, profile/save REST calls, owner-only RLS, explicit Data API grants, save table primary key, publishable key | CODE + DB CONFIG PRESENT; live auth and two-device sync unverified |
+| Database catalog | 20 trucks, 25 horns, 20 accessories, 12 cargo types and 5 trailers seeded; routes/missions tables currently empty | PARTIAL; routes/missions data and in-game use remain unimplemented |
 | Android performance | Mobile renderer and quality settings | NOT DEVICE-VERIFIED; no FPS/RAM/thermal measurements |
 | Regression suite | 31 test scripts and manual-only Android workflow | NOT RUN AGAINST LATEST INTEGRATION |
 | APK | Debug export preset exists | NOT BUILT/ARTIFACT NOT VERIFIED |
@@ -46,9 +46,12 @@ Audit basis: feature branch source tree and scene/configuration inspection. This
 - `players.id` is UUID primary key; `display_name` is non-null with default.
 - `player_saves.user_id` is UUID primary key and foreign key to `players.id`; `save_data` is non-null JSONB; `updated_at` is non-null with a default.
 - RLS policies restrict profile and save insert/select/update to authenticated users where the row id/user_id equals `auth.uid()`.
+- Explicit Data API grants were missing initially and have now been added: catalog/route/mission/leaderboard read for `anon` and `authenticated`; player-owned tables CRUD for `authenticated`; leaderboard insert for `authenticated`.
+- A live privilege query verified anonymous SELECT only on public catalog/route/mission/leaderboard tables, no anonymous writes, and no anonymous SELECT on player-owned tables.
+- Current Supabase migrations include `20270101165133_grant_data_api_table_privileges`.
 - Client profile insert payload (`id`, `display_name`) matches required player columns.
 - Client save upsert uses `on_conflict=user_id`, matching the primary key.
-- Security issue check previously returned no reported security issues.
+- Latest Supabase security issue check returned no warning-level findings; security/performance/health checks reported complete.
 - Live email confirmation settings, real account login and cross-device sync remain unverified.
 
 ## Confirmed integration changes in this audit phase
@@ -56,10 +59,12 @@ Audit basis: feature branch source tree and scene/configuration inspection. This
 - Career saves update the shared GameSave timestamp and queue cloud sync through GameSave.
 - Sync code suppresses sync recursion when applying/downloading a cloud save and queues a follow-up if a local save happens during an active sync.
 - Android Internet permission changed from false to true to permit the optional Supabase REST/Auth client.
+- Supabase HTTP requests now wait for the single shared `HTTPRequest` node instead of rejecting concurrent callers; bounded wait timeout is 25 seconds.
+- Added the Data API privilege migration to the GitHub feature branch.
 - GitHub Android workflow remains manual-only; no test, export or APK build was started in this audit phase.
 
 ## Highest-priority source work still possible
-1. Fix and review Supabase sync correctness and local save atomicity; add bounded error handling and profile/session recovery.
+1. Review cloud save atomicity and profile/session recovery; validate live email confirmation, sign-in, token refresh and two-device sync with a controlled account.
 2. Connect local save/career state with settings and actual runtime save triggers; prevent partial or stale snapshots.
 3. Finish connected road/route/destination architecture and AI lane topology.
 4. Continue physics review with finite-safe inputs, consistent units and focused regression assertions.

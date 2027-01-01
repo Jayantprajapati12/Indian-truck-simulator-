@@ -26,6 +26,10 @@ func _initialize() -> void:
 	var cabin := truck.get_node_or_null("Cabin") as MeshInstance3D
 	var details := truck.get_node_or_null("VisualDetails") as Node3D
 	assert(cabin != null and cabin.mesh != null, "Truck cabin mesh must be generated")
+	var cabin_mesh := cabin.mesh as ArrayMesh
+	assert(cabin_mesh != null and cabin_mesh.get_surface_count() > 0, "Truck cab must use a generated triangle mesh")
+	var cabin_vertices: PackedVector3Array = cabin_mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	assert(cabin_vertices.size() >= 3000, "Truck cab must retain refined 13-section, 48-segment geometry")
 	assert(details != null, "Truck exterior detail hierarchy must be generated")
 	for detail_name in [
 		"FrontWindscreen", "FrontGrille", "HeadlampLens_-1.0",

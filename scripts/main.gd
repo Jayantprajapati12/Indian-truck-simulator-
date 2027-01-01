@@ -194,8 +194,6 @@ func _setup_input() -> void:
 	_add_key("cycle_weather", KEY_R)
 	_add_key("cycle_wiper_speed", KEY_U)
 	_add_key("windshield_washer", KEY_O)
-	_add_key("cycle_wiper_speed", KEY_U)
-	_add_key("windshield_washer", KEY_O)
 	_add_key("exit_vehicle", KEY_F)
 	_add_key("interact", KEY_E)
 	_add_key("refuel", KEY_G)
@@ -778,9 +776,8 @@ func _build_windshield_effects() -> void:
 
 func _cycle_wiper_speed() -> void:
 	wiper_speed_mode = (wiper_speed_mode + 1) % 4
-	var names := ["OFF", "SLOW", "NORMAL", "FAST"]
 	if is_instance_valid(dialogue_label):
-		dialogue_label.text = "WIPER: " + names[wiper_speed_mode]
+		dialogue_label.text = "WIPER: " + get_wiper_speed_name(wiper_speed_mode)
 
 func _activate_windshield_washer() -> void:
 	if not is_instance_valid(washer_particles):
@@ -796,7 +793,7 @@ func _activate_windshield_washer() -> void:
 func _update_windshield_film() -> void:
 	var water_alpha := windshield_water_amount * 0.22
 	var mud_alpha := windshield_mud_amount * 0.48
-	windshield_film_material.albedo_color = Color(0.34, 0.29, 0.20, clampf(water_alpha + mud_alpha, 0.0, 0.62))
+	windshield_film_material.albedo_color = Color(0.34, 0.29, 0.20, calculate_windshield_film_alpha(windshield_water_amount, windshield_mud_amount))
 	windshield_film.visible = windshield_water_amount > 0.02 or windshield_mud_amount > 0.02
 
 func _update_headlights() -> void:
@@ -999,6 +996,15 @@ static func get_next_weather_state(current_state: String) -> String:
 	var states := ["CLEAR", "HOT", "WINDY", "CLOUDY", "MONSOON", "RAIN", "FOG", "COLD", "SNOW"]
 	var current_index := states.find(current_state)
 	return states[(current_index + 1) % states.size()]
+
+static func get_wiper_speed_name(mode: int) -> String:
+	var names := ["OFF", "SLOW", "NORMAL", "FAST"]
+	return names[clampi(mode, 0, names.size() - 1)]
+
+static func calculate_windshield_film_alpha(water_amount: float, mud_amount: float) -> float:
+	var safe_water := clampf(water_amount if is_finite(water_amount) else 0.0, 0.0, 1.0)
+	var safe_mud := clampf(mud_amount if is_finite(mud_amount) else 0.0, 0.0, 1.0)
+	return clampf(safe_water * 0.22 + safe_mud * 0.48, 0.0, 0.62)
 
 static func is_dust_emission_surface(surface_name: String) -> bool:
 	return surface_name in ["Kachha dirt", "Loose gravel", "Kachha gravel", "Pothole", "Temporary farm dirt"]
@@ -3412,6 +3418,10 @@ func _toggle_day_night() -> void:
 	sun.light_energy = 0.0 if night_mode else 1.1
 	moon.visible = night_mode
 	moon_visual.visible = night_mode
+	if is_instance_valid(star_field):
+		star_field.visible = night_mode and weather_state not in ["CLOUDY", "MONSOON", "RAIN", "FOG"]
+	if is_instance_valid(sun_visual):
+		sun_visual.visible = not night_mode
 	world_environment.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	world_environment.environment.ambient_light_color = Color(0.20, 0.25, 0.39) if night_mode else Color(0.62, 0.68, 0.78)
 	world_environment.environment.ambient_light_energy = 0.42 if night_mode else 0.7

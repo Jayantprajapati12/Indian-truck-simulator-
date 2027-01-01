@@ -46,6 +46,20 @@ func _initialize() -> void:
 			chhindwara_routes += 1
 	assert(chhindwara_routes >= 5, "Career board must include real Madhya Pradesh routes from Chhindwara")
 
+	# Cloud mission payouts must survive the conversion from remote catalogue to job-board offer.
+	var remote_rows := [{
+		"id":"mission_test_reward",
+		"reward":12345,
+		"cargo_catalog":{"name":"Cement bags","mass_kg":1000},
+		"routes":{"name":"Test route","origin":"Bhopal","destination":"Indore","distance_km":100}
+	}]
+	assert(manager.apply_remote_mission_catalog(remote_rows), "Valid remote missions must replace the local delivery catalogue")
+	var remote_offers: Array[Dictionary] = manager.get_available_jobs(1)
+	assert(remote_offers.size() == 1, "One remote mission must create one eligible offer for the starter truck")
+	assert(int(remote_offers[0].get("payout", 0)) == 12345, "Job board must preserve the reward set by Supabase instead of recalculating it")
+	assert(int(remote_offers[0].get("trip_duration_seconds", 0)) == int(manager.calculate_trip_duration_seconds(100.0, 12345)), "Remote trip duration must use the preserved mission reward")
+	manager._build_job_templates()
+
 	var offers: Array[Dictionary] = manager.get_available_jobs(8)
 	assert(offers.size() == 8, "Delivery board must show eight capacity-matched offers")
 	var seen_ids := {}

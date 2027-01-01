@@ -995,18 +995,25 @@ func _add_city(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
 		_add_toll_plaza(root, Vector3(0.0, 0.0, -31.0))
 
 func _add_city_roadside_details(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
-	# Small, low-cost street props break up the repeated building silhouettes.
+	# Give repeated props deterministic unique names so scene-tree queries and
+	# diagnostics can reliably find every generated roadside object.
+	var curb_index := 0
+	var bollard_index := 0
+	var planter_index_global := 0
 	for side in [-1.0, 1.0]:
 		for lamp_index in range(4):
 			var z := -42.0 + float(lamp_index) * 27.0
 			var x: float = float(side) * rng.randf_range(10.2, 12.0)
-			_add_box(root, "City curb block", Vector3(x, 0.04, z), Vector3(0.32, 0.18, 3.8), _material(Color(0.66, 0.64, 0.57)))
+			_add_box(root, "City curb block %d" % curb_index, Vector3(x, 0.04, z), Vector3(0.32, 0.18, 3.8), _material(Color(0.66, 0.64, 0.57)))
+			curb_index += 1
 			if posmod(index + lamp_index + int(side), 3) == 0:
-				_add_cylinder(root, "City roadside bollard", Vector3(x - side * 0.35, 0.62, z), 0.10, 1.15, _material(Color(0.82, 0.78, 0.62)))
-		for planter_index in range(3):
-			var planter_z := -30.0 + float(planter_index) * 30.0
+				_add_cylinder(root, "City roadside bollard %d" % bollard_index, Vector3(x - side * 0.35, 0.62, z), 0.10, 1.15, _material(Color(0.82, 0.78, 0.62)))
+				bollard_index += 1
+		for local_planter_index in range(3):
+			var planter_z := -30.0 + float(local_planter_index) * 30.0
 			var planter_x: float = float(side) * rng.randf_range(13.0, 16.0)
-			_add_box(root, "City tree planter", Vector3(planter_x, 0.18, planter_z), Vector3(2.0, 0.36, 2.2), _material(Color(0.39, 0.36, 0.29)))
+			_add_box(root, "City tree planter %d" % planter_index_global, Vector3(planter_x, 0.18, planter_z), Vector3(2.0, 0.36, 2.2), _material(Color(0.39, 0.36, 0.29)))
+			planter_index_global += 1
 			_add_tree(root, Vector3(planter_x, 0.36, planter_z), rng)
 
 func _add_weighbridge(root: Node3D, position: Vector3) -> void:

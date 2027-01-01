@@ -72,7 +72,8 @@ func _initialize() -> void:
 	assert(save.saved_weather_state == "CLEAR", "Invalid weather must reset to CLEAR")
 
 	save.money = 654321
-	save.owned_trucks = ["starter_truck", "heavy_truck"]
+	var expected_owned_trucks: Array[String] = ["starter_truck", "heavy_truck"]
+	save.owned_trucks = expected_owned_trucks
 	save.resume_position = Vector3(12.0, 3.0, -48.0)
 	save.resume_rotation = Vector3(0.0, 1.2, 0.0)
 	var cloud_payload: Dictionary = save.get_cloud_save_data()

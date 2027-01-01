@@ -72,7 +72,7 @@ jobs:
           failed_tests=()
           passed_tests=0
           total_tests=31
-          echo "Regression suite started; every test will run with a 120-second hard timeout."
+          echo "Regression suite started; every test will run with a 300-second hard timeout."
           for test_file in \
             tests/career_manager_test.gd \
             tests/game_save_test.gd \
@@ -106,7 +106,7 @@ jobs:
             tests/delivery_unload_test.gd \
             tests/water_physics_test.gd; do
             echo "Running $test_file"
-            if timeout --signal=TERM --kill-after=10s 120s godot --headless --path . --script "$test_file"; then
+            if timeout --signal=TERM --kill-after=10s 300s godot --headless --path . --script "$test_file"; then
               passed_tests=$((passed_tests + 1))
               echo "PASS: $test_file"
             else

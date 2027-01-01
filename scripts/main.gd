@@ -189,6 +189,8 @@ func _ready() -> void:
 	_build_pause_and_minimap_ui()
 	traffic_rng.randomize()
 	_spawn_traffic()
+	# Apply the saved graphics preset on first entry, not only after opening Settings.
+	_apply_runtime_graphics_settings()
 
 func _setup_input() -> void:
 	_add_key("accelerate", KEY_W)

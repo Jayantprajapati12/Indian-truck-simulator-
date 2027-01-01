@@ -59,13 +59,14 @@ Audit basis: feature branch source tree and scene/configuration inspection. This
 - After successful sign-in/sign-up, the client requests active mission rows with related cargo and route fields; Career validates and maps them into delivery job templates. If the request fails or data is malformed, built-in local templates remain available.
 
 ## Confirmed integration changes in this audit phase
-- Career state was added to the cloud payload, including balance, active trip, trucks, drivers, accessories and horn loadouts.
+- Career state was added to the cloud payload, including balance, active trip, trucks, drivers, accessories and horn loadouts. Re-login to the same account downloads a newer cloud snapshot when available; logout now attempts a final sync before clearing the session.
 - Career saves update the shared GameSave timestamp and queue cloud sync through GameSave.
 - Sync code suppresses sync recursion when applying/downloading a cloud save and queues a follow-up if a local save happens during an active sync.
 - Android Internet permission changed from false to true to permit the optional Supabase REST/Auth client.
 - Supabase HTTP requests now wait for the single shared `HTTPRequest` node instead of rejecting concurrent callers; bounded wait timeout is 25 seconds.
 - Concurrent manual sync requests now queue one follow-up sync
-- Saved-session startup validation and remote mission-catalog loading were added; neither has yet been exercised on a real Android device or real account.; signing out stops any pending debounced sync timer.
+- Saved-session startup validation and remote mission-catalog loading were added; neither has yet been exercised on a real Android device or real account.
+- Sign-out now forces a final cloud save sync first and pauses sign-out if that sync fails; local data remains on-device. This protects the latest balance/career state from being skipped by the debounce timer, but the behavior still needs runtime validation.
 - Added the Data API privilege migration to the GitHub feature branch.
 - GitHub Android workflow remains manual-only; no test, export or APK build was started in this audit phase.
 

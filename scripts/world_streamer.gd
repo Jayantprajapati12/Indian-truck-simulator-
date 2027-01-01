@@ -867,11 +867,11 @@ func _add_village_public_details(root: Node3D, index: int) -> void:
 	for pump_index in range(2):
 		var z := 8.0 + float(pump_index) * 24.0
 		var x := side * (15.0 + float(pump_index) * 4.0)
-		_add_box(root, "Village hand pump plinth", Vector3(x, 0.16, z), Vector3(1.25, 0.32, 1.15), _material(Color(0.47, 0.43, 0.34)))
-		_add_cylinder(root, "Village hand pump column", Vector3(x, 1.0, z), 0.09, 1.65, _material(Color(0.22, 0.28, 0.29)))
-		_add_box(root, "Village hand pump handle", Vector3(x - side * 0.28, 1.72, z), Vector3(0.72, 0.09, 0.12), _material(Color(0.25, 0.29, 0.30)))
-		_add_cylinder(root, "Village hand pump spout", Vector3(x + side * 0.22, 1.30, z - 0.18), 0.055, 0.48, _material(Color(0.27, 0.32, 0.33)))
-		_add_box(root, "Village water trough", Vector3(x + side * 1.15, 0.30, z + 0.45), Vector3(1.8, 0.48, 1.0), _material(Color(0.40, 0.43, 0.41)))
+		_add_box(root, "Village hand pump plinth %d" % pump_index, Vector3(x, 0.16, z), Vector3(1.25, 0.32, 1.15), _material(Color(0.47, 0.43, 0.34)))
+		_add_cylinder(root, "Village hand pump column %d" % pump_index, Vector3(x, 1.0, z), 0.09, 1.65, _material(Color(0.22, 0.28, 0.29)))
+		_add_box(root, "Village hand pump handle %d" % pump_index, Vector3(x - side * 0.28, 1.72, z), Vector3(0.72, 0.09, 0.12), _material(Color(0.25, 0.29, 0.30)))
+		_add_cylinder(root, "Village hand pump spout %d" % pump_index, Vector3(x + side * 0.22, 1.30, z - 0.18), 0.055, 0.48, _material(Color(0.27, 0.32, 0.33)))
+		_add_box(root, "Village water trough %d" % pump_index, Vector3(x + side * 1.15, 0.30, z + 0.45), Vector3(1.8, 0.48, 1.0), _material(Color(0.40, 0.43, 0.41)))
 	_add_box(root, "Village bus stop bench seat", Vector3(-10.0, 0.72, 28.0), Vector3(2.8, 0.14, 0.62), _material(Color(0.35, 0.23, 0.14)))
 	for leg_x in [-1.1, 1.1]:
 		_add_box(root, "Village bus stop bench leg", Vector3(-10.0 + leg_x, 0.36, 28.0), Vector3(0.12, 0.72, 0.12), _material(Color(0.20, 0.21, 0.21)))

@@ -23,6 +23,10 @@ var camera_orbit_distance := 9.0
 var camera_drag_active := false
 var camera_last_pointer := Vector2.ZERO
 var camera_touch_id := -1
+var cabin_look_yaw := 0.0
+var cabin_look_target_yaw := 0.0
+var cabin_look_hold_timer := 0.0
+var cabin_look_returning := false
 var rpm_label: Label
 var fuel_label: Label
 var trip_label: Label
@@ -2977,6 +2981,7 @@ func _on_truck_body_entered(body: Node) -> void:
 	_save_driving_state()
 
 func _process(delta: float) -> void:
+	_update_cabin_look(delta)
 	_update_performance_monitor(delta)
 	collision_cooldown = maxf(0.0, collision_cooldown - delta)
 	var active_trip_id := str(Career.active_trip.get("job_id", "")) if not Career.active_trip.is_empty() else ""
@@ -3186,7 +3191,12 @@ func _try_complete_delivery_parking() -> void:
 	dialogue_label.text = "डिलीवरी पूरी। ट्रक और खाली ट्रेलर सुरक्षित पार्क हो गए।"
 
 func _input(event: InputEvent) -> void:
-	if not is_instance_valid(camera) or camera_mode not in [0, 2]:
+	if not is_instance_valid(camera):
+		return
+	if camera_mode == 1:
+		_handle_cabin_look_input(event)
+		return
+	if camera_mode not in [0, 2]:
 		return
 	if event is InputEventMouseButton:
 		var mouse_button := event as InputEventMouseButton
@@ -3220,6 +3230,63 @@ func _input(event: InputEvent) -> void:
 		camera_orbit_distance = clampf(camera_orbit_distance / maxf(magnify.factor, 0.1), 4.5, 22.0)
 		_update_orbit_camera()
 
+func _handle_cabin_look_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		var touch := event as InputEventScreenTouch
+		if touch.pressed:
+			camera_touch_id = touch.index
+			camera_last_pointer = touch.position
+			cabin_look_returning = false
+		else:
+			if touch.index == camera_touch_id:
+				camera_touch_id = -1
+				cabin_look_hold_timer = 3.0
+	elif event is InputEventScreenDrag:
+		var drag := event as InputEventScreenDrag
+		if drag.index == camera_touch_id:
+			# Dragging right looks left; dragging left looks right.
+			cabin_look_target_yaw = clampf(cabin_look_target_yaw - drag.relative.x * 0.006, deg_to_rad(-72.0), deg_to_rad(72.0))
+			cabin_look_yaw = cabin_look_target_yaw
+			camera.rotation = Vector3(deg_to_rad(-2.0), cabin_look_yaw, 0.0)
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			camera_drag_active = true
+			camera_last_pointer = event.position
+			cabin_look_returning = false
+		else:
+			camera_drag_active = false
+			cabin_look_hold_timer = 3.0
+	elif event is InputEventMouseMotion and camera_drag_active:
+		var motion := event as InputEventMouseMotion
+		var delta_x := motion.position.x - camera_last_pointer.x
+		camera_last_pointer = motion.position
+		cabin_look_target_yaw = clampf(cabin_look_target_yaw - delta_x * 0.006, deg_to_rad(-72.0), deg_to_rad(72.0))
+		cabin_look_yaw = cabin_look_target_yaw
+		camera.rotation = Vector3(deg_to_rad(-2.0), cabin_look_yaw, 0.0)
+
+func _update_cabin_look(delta: float) -> void:
+	if camera_mode != 1 or not is_instance_valid(camera):
+		return
+	if camera_touch_id != -1 or camera_drag_active:
+		return
+	if absf(cabin_look_yaw) < 0.001:
+		cabin_look_yaw = 0.0
+		cabin_look_target_yaw = 0.0
+		cabin_look_returning = false
+		return
+	if cabin_look_hold_timer > 0.0:
+		cabin_look_hold_timer = maxf(0.0, cabin_look_hold_timer - delta)
+		return
+	# Return smoothly to the road-facing view over about four seconds.
+	cabin_look_returning = true
+	cabin_look_yaw = move_toward(cabin_look_yaw, 0.0, absf(cabin_look_yaw) * delta / 4.0 + delta * 0.035)
+	camera.rotation = Vector3(deg_to_rad(-2.0), cabin_look_yaw, 0.0)
+	if absf(cabin_look_yaw) < 0.008:
+		cabin_look_yaw = 0.0
+		cabin_look_target_yaw = 0.0
+		camera.rotation = Vector3(deg_to_rad(-2.0), 0.0, 0.0)
+		cabin_look_returning = false
+
 func _apply_camera_drag(pointer_delta: Vector2) -> void:
 	camera_orbit_yaw = wrapf(camera_orbit_yaw - pointer_delta.x * 0.008, -PI, PI)
 	camera_orbit_pitch = clampf(camera_orbit_pitch - pointer_delta.y * 0.006, -1.05, 0.20)
@@ -3240,6 +3307,10 @@ func _toggle_camera_view() -> void:
 	cabin_camera = camera_mode == 1
 	camera_drag_active = false
 	camera_touch_id = -1
+	cabin_look_yaw = 0.0
+	cabin_look_target_yaw = 0.0
+	cabin_look_hold_timer = 0.0
+	cabin_look_returning = false
 	match camera_mode:
 		0: # Exterior full-truck orbit, default view.
 			camera_orbit_yaw = 0.0
@@ -3247,7 +3318,10 @@ func _toggle_camera_view() -> void:
 			camera_orbit_distance = 9.0
 			_update_orbit_camera()
 		1: # Driver eye point inside the cab.
-			camera.position = Vector3(0.0, 2.1, -0.35)
+			camera.position = Vector3(-0.52, 2.1, -0.35)
+			cabin_look_yaw = 0.0
+			cabin_look_target_yaw = 0.0
+			cabin_look_hold_timer = 0.0
 			camera.rotation_degrees = Vector3(-2.0, 0.0, 0.0)
 		2: # Free 360-degree inspection orbit with wider zoom range.
 			camera_orbit_yaw = 0.0

@@ -644,13 +644,14 @@ func _add_roadside_safety_details(root: Node3D, index: int) -> void:
 	var road_width := get_road_width_for(index)
 	var rail_material := _material(Color(0.68, 0.70, 0.67))
 	var reflector_material := _material(Color(0.92, 0.78, 0.28))
-	for side in [-1.0, 1.0]:
-		var rail_x: float = float(side) * (road_width * 0.5 + 1.45)
-		_add_box(root, "Ghat roadside guardrail", Vector3(rail_x, 0.72, 0.0), Vector3(0.16, 0.18, 82.0), rail_material)
+	for side_index in range(2):
+		var side := -1.0 if side_index == 0 else 1.0
+		var rail_x: float = side * (road_width * 0.5 + 1.45)
+		_add_box(root, "Ghat roadside guardrail %d" % side_index, Vector3(rail_x, 0.72, 0.0), Vector3(0.16, 0.18, 82.0), rail_material)
 		for post_index in range(9):
 			var z := -48.0 + float(post_index) * 12.0
-			_add_box(root, "Ghat guardrail support", Vector3(rail_x, 0.38, z), Vector3(0.12, 0.72, 0.16), rail_material)
-			var reflector := _add_box(root, "Ghat road reflector", Vector3(rail_x - side * 0.10, 0.88, z), Vector3(0.06, 0.16, 0.22), reflector_material)
+			_add_box(root, "Ghat guardrail support %d %d" % [side_index, post_index], Vector3(rail_x, 0.38, z), Vector3(0.12, 0.72, 0.16), rail_material)
+			var reflector := _add_box(root, "Ghat road reflector %d %d" % [side_index, post_index], Vector3(rail_x - side * 0.10, 0.88, z), Vector3(0.06, 0.16, 0.22), reflector_material)
 			reflector.add_to_group("night_lights")
 			reflector.visible = night_mode
 

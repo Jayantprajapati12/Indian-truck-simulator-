@@ -44,6 +44,20 @@ var snow_particles: GPUParticles3D
 var fog_mist_particles: GPUParticles3D
 var moon: DirectionalLight3D
 var moon_visual: MeshInstance3D
+var sun_visual: MeshInstance3D
+var star_field: MultiMeshInstance3D
+var cloud_layer: Node3D
+var cloud_material: StandardMaterial3D
+var cloud_puffs: Array[MeshInstance3D] = []
+var leaf_wind_particles: GPUParticles3D
+var windshield_film: MeshInstance3D
+var windshield_film_material: StandardMaterial3D
+var washer_particles: GPUParticles3D
+var windshield_water_amount := 0.0
+var windshield_mud_amount := 0.0
+var washer_cleaning_timer := 0.0
+var wiper_speed_mode := 1
+var wind_strength := 0.0
 var tyre_spray_particles: Array[GPUParticles3D] = []
 var exhaust_particles: GPUParticles3D
 var dust_particles: GPUParticles3D
@@ -129,6 +143,7 @@ func _ready() -> void:
 	_setup_input()
 	_build_environment()
 	_spawn_truck()
+	_build_sky_objects()
 	truck_audio = TruckAudio.new()
 	truck_audio.name = "TruckAudio"
 	add_child(truck_audio)
@@ -137,6 +152,7 @@ func _ready() -> void:
 	last_audio_gear = truck.current_gear
 	_build_vehicle_lights()
 	_build_wipers()
+	_build_windshield_effects()
 	_build_exhaust_effect()
 	_build_indicator_lamps()
 	_apply_owned_accessories()
@@ -177,6 +193,8 @@ func _setup_input() -> void:
 	_add_key("toggle_day_night", KEY_N)
 	_add_key("toggle_headlights", KEY_L)
 	_add_key("cycle_weather", KEY_R)
+	_add_key("cycle_wiper_speed", KEY_U)
+	_add_key("windshield_washer", KEY_O)
 	_add_key("exit_vehicle", KEY_F)
 	_add_key("interact", KEY_E)
 	_add_key("refuel", KEY_G)
@@ -430,6 +448,75 @@ func _spawn_truck() -> void:
 	moon_visual.visible = false
 	camera.add_child(moon_visual)
 
+
+func _build_sky_objects() -> void:
+	# Lightweight procedural sky details for mobile rendering.
+	sun_visual = MeshInstance3D.new()
+	sun_visual.name = "VisibleSunDisc"
+	var sun_mesh := SphereMesh.new()
+	sun_mesh.radius = 5.0
+	sun_mesh.height = 10.0
+	sun_visual.mesh = sun_mesh
+	sun_visual.position = Vector3(-78.0, 78.0, -190.0)
+	var sun_material := StandardMaterial3D.new()
+	sun_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sun_material.albedo_color = Color(1.0, 0.78, 0.38)
+	sun_material.emission_enabled = true
+	sun_material.emission = Color(1.0, 0.62, 0.24)
+	sun_material.emission_energy_multiplier = 1.4
+	sun_visual.material_override = sun_material
+	camera.add_child(sun_visual)
+
+	star_field = MultiMeshInstance3D.new()
+	star_field.name = "NightSkyStars"
+	var star_mesh := SphereMesh.new()
+	star_mesh.radius = 0.32
+	star_mesh.height = 0.64
+	var star_material := StandardMaterial3D.new()
+	star_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	star_material.albedo_color = Color(0.88, 0.93, 1.0)
+	star_material.emission_enabled = true
+	star_material.emission = Color(0.65, 0.78, 1.0)
+	star_material.emission_energy_multiplier = 1.3
+	star_mesh.material = star_material
+	var stars := MultiMesh.new()
+	stars.transform_format = MultiMesh.TRANSFORM_3D
+	stars.mesh = star_mesh
+	stars.instance_count = 96
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 180127
+	for index in range(stars.instance_count):
+		var x := rng.randf_range(-150.0, 150.0)
+		var y := rng.randf_range(34.0, 125.0)
+		var z := rng.randf_range(-210.0, -170.0)
+		var scale := rng.randf_range(0.45, 1.35)
+		stars.set_instance_transform(index, Transform3D(Basis().scaled(Vector3.ONE * scale), Vector3(x, y, z)))
+	star_field.multimesh = stars
+	star_field.visible = false
+	camera.add_child(star_field)
+
+	cloud_layer = Node3D.new()
+	cloud_layer.name = "ProceduralCloudBank"
+	camera.add_child(cloud_layer)
+	cloud_material = StandardMaterial3D.new()
+	cloud_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	cloud_material.albedo_color = Color(0.82, 0.86, 0.90, 0.56)
+	cloud_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var cloud_rng := RandomNumberGenerator.new()
+	cloud_rng.seed = 420127
+	for index in range(22):
+		var puff := MeshInstance3D.new()
+		puff.name = "CloudPuff_%02d" % index
+		var puff_mesh := SphereMesh.new()
+		puff_mesh.radius = cloud_rng.randf_range(5.0, 10.0)
+		puff_mesh.height = cloud_rng.randf_range(3.0, 6.0)
+		puff.mesh = puff_mesh
+		puff.position = Vector3(cloud_rng.randf_range(-125.0, 125.0), cloud_rng.randf_range(28.0, 58.0), cloud_rng.randf_range(-185.0, -145.0))
+		puff.scale = Vector3(1.6, 0.55, 1.0)
+		puff.material_override = cloud_material
+		cloud_layer.add_child(puff)
+		cloud_puffs.append(puff)
+
 func _build_vehicle_lights() -> void:
 	for side in [-1.0, 1.0]:
 		var lamp := SpotLight3D.new()
@@ -624,19 +711,91 @@ func _build_wipers() -> void:
 		wiper_pivots.append(pivot)
 
 func _update_wipers(delta: float) -> void:
-	# Wipers follow the smoothed rain intensity rather than switching abruptly.
-	var rain_level := current_weather_wetness if weather_state == "RAIN" else 0.0
-	if rain_level < 0.08:
+	if wiper_speed_mode == 0:
 		for pivot in wiper_pivots:
 			pivot.rotation.z = lerpf(pivot.rotation.z, 0.0, clampf(delta * 3.5, 0.0, 1.0))
 		return
-	# Sweep frequency increases with rain intensity; low rain uses a slower cycle.
-	var sweep_rate := lerpf(1.25, 4.1, clampf(rain_level, 0.0, 1.0))
+	var speed_rates := [0.0, 1.25, 2.55, 4.1]
+	var sweep_rate: float = speed_rates[clampi(wiper_speed_mode, 0, 3)]
+	if current_weather_wetness > 0.08:
+		sweep_rate *= lerpf(0.85, 1.25, current_weather_wetness)
 	wiper_elapsed = fposmod(wiper_elapsed + delta * sweep_rate, TAU)
-	var sweep := sin(wiper_elapsed) * lerpf(0.34, 0.66, rain_level)
+	var sweep := sin(wiper_elapsed) * 0.62
 	for i in range(wiper_pivots.size()):
 		var direction := 1.0 if i == 0 else -1.0
 		wiper_pivots[i].rotation.z = sweep * direction
+	windshield_water_amount = maxf(0.0, windshield_water_amount - delta * (0.06 + sweep_rate * 0.035))
+	if washer_cleaning_timer > 0.0:
+		windshield_mud_amount = maxf(0.0, windshield_mud_amount - delta * sweep_rate * 0.16)
+	_update_windshield_film()
+
+func _build_windshield_effects() -> void:
+	windshield_film = MeshInstance3D.new()
+	windshield_film.name = "WindshieldWaterAndMudFilm"
+	var film_mesh := BoxMesh.new()
+	film_mesh.size = Vector3(1.60, 0.68, 0.012)
+	windshield_film.mesh = film_mesh
+	windshield_film.position = Vector3(0.0, 2.22, -2.012)
+	windshield_film.rotation.x = -0.16
+	windshield_film_material = StandardMaterial3D.new()
+	windshield_film_material.albedo_color = Color(0.34, 0.29, 0.20, 0.0)
+	windshield_film_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	windshield_film_material.roughness = 0.12
+	windshield_film.material_override = windshield_film_material
+	windshield_film.visible = false
+	truck.add_child(windshield_film)
+
+	washer_particles = GPUParticles3D.new()
+	washer_particles.name = "WindshieldWasherSpray"
+	washer_particles.position = Vector3(0.0, 2.08, -1.92)
+	washer_particles.amount = 42
+	washer_particles.lifetime = 0.48
+	washer_particles.one_shot = true
+	washer_particles.emitting = false
+	washer_particles.local_coords = true
+	var spray_process := ParticleProcessMaterial.new()
+	spray_process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	spray_process.emission_box_extents = Vector3(0.72, 0.025, 0.02)
+	spray_process.direction = Vector3(0.0, 0.25, -1.0)
+	spray_process.spread = 18.0
+	spray_process.gravity = Vector3(0.0, -0.35, 0.0)
+	spray_process.initial_velocity_min = 1.2
+	spray_process.initial_velocity_max = 2.4
+	spray_process.scale_min = 0.018
+	spray_process.scale_max = 0.04
+	spray_process.color = Color(0.68, 0.82, 0.94, 0.7)
+	washer_particles.process_material = spray_process
+	var spray_mesh := SphereMesh.new()
+	spray_mesh.radius = 0.035
+	spray_mesh.height = 0.07
+	var spray_material := StandardMaterial3D.new()
+	spray_material.albedo_color = Color(0.68, 0.82, 0.94, 0.7)
+	spray_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	spray_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	spray_mesh.material = spray_material
+	washer_particles.draw_pass_1 = spray_mesh
+	truck.add_child(washer_particles)
+
+func _cycle_wiper_speed() -> void:
+	wiper_speed_mode = (wiper_speed_mode + 1) % 4
+	if is_instance_valid(dialogue_label):
+		dialogue_label.text = "WIPER: " + get_wiper_speed_name(wiper_speed_mode)
+
+func _activate_windshield_washer() -> void:
+	if not is_instance_valid(washer_particles):
+		return
+	washer_particles.restart()
+	washer_particles.emitting = true
+	washer_cleaning_timer = 2.5
+	windshield_mud_amount = maxf(0.0, windshield_mud_amount - 0.42)
+	windshield_water_amount = minf(1.0, windshield_water_amount + 0.35)
+	if wiper_speed_mode == 0:
+		wiper_speed_mode = 1
+	_update_windshield_film()
+
+func _update_windshield_film() -> void:
+	windshield_film_material.albedo_color = Color(0.34, 0.29, 0.20, calculate_windshield_film_alpha(windshield_water_amount, windshield_mud_amount))
+	windshield_film.visible = windshield_water_amount > 0.02 or windshield_mud_amount > 0.02
 
 func _update_headlights() -> void:
 	for lamp in headlight_nodes:
@@ -655,6 +814,33 @@ func _update_world_lights() -> void:
 			light_node.visible = night_mode
 
 func _build_weather_effects() -> void:
+	leaf_wind_particles = GPUParticles3D.new()
+	leaf_wind_particles.name = "WindblownRoadsideLeaves"
+	leaf_wind_particles.amount = 36
+	leaf_wind_particles.lifetime = 3.0
+	leaf_wind_particles.emitting = false
+	leaf_wind_particles.local_coords = false
+	leaf_wind_particles.position = Vector3(0.0, 0.3, 7.0)
+	var leaf_process := ParticleProcessMaterial.new()
+	leaf_process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	leaf_process.emission_box_extents = Vector3(7.0, 0.12, 4.0)
+	leaf_process.direction = Vector3(0.0, 0.28, 1.0)
+	leaf_process.spread = 65.0
+	leaf_process.gravity = Vector3(0.0, -0.7, 0.0)
+	leaf_process.initial_velocity_min = 1.2
+	leaf_process.initial_velocity_max = 4.0
+	leaf_process.scale_min = 0.035
+	leaf_process.scale_max = 0.09
+	leaf_process.color = Color(0.35, 0.23, 0.08, 0.88)
+	leaf_wind_particles.process_material = leaf_process
+	var leaf_mesh := BoxMesh.new()
+	leaf_mesh.size = Vector3(0.12, 0.025, 0.20)
+	var leaf_material := StandardMaterial3D.new()
+	leaf_material.albedo_color = Color(0.35, 0.23, 0.08)
+	leaf_material.roughness = 0.95
+	leaf_mesh.material = leaf_material
+	leaf_wind_particles.draw_pass_1 = leaf_mesh
+	truck.add_child(leaf_wind_particles)
 	rain_particles = GPUParticles3D.new()
 	rain_particles.name = "RainParticles"
 	rain_particles.amount = 105
@@ -801,16 +987,25 @@ func _configure_active_trip_world() -> void:
 	var route_seed := int(Career.active_trip.get("road_profile_seed", abs(hash(configured_trip_id))))
 	if is_instance_valid(world_streamer):
 		world_streamer.set_route_profile(route_seed)
-	var weather_options := ["CLEAR", "RAIN", "FOG", "COLD", "SNOW"]
+	var weather_options := ["CLEAR", "HOT", "WINDY", "CLOUDY", "MONSOON", "RAIN", "FOG", "COLD", "SNOW"]
 	weather_state = weather_options[posmod(route_seed, weather_options.size())]
 	weather_auto_elapsed = 0.0
 	weather_auto_interval = traffic_rng.randf_range(180.0, 260.0)
 	_apply_weather()
 
 static func get_next_weather_state(current_state: String) -> String:
-	var states := ["CLEAR", "RAIN", "FOG", "COLD", "SNOW"]
+	var states := ["CLEAR", "HOT", "WINDY", "CLOUDY", "MONSOON", "RAIN", "FOG", "COLD", "SNOW"]
 	var current_index := states.find(current_state)
 	return states[(current_index + 1) % states.size()]
+
+static func get_wiper_speed_name(mode: int) -> String:
+	var names := ["OFF", "SLOW", "NORMAL", "FAST"]
+	return names[clampi(mode, 0, names.size() - 1)]
+
+static func calculate_windshield_film_alpha(water_amount: float, mud_amount: float) -> float:
+	var safe_water := clampf(water_amount if is_finite(water_amount) else 0.0, 0.0, 1.0)
+	var safe_mud := clampf(mud_amount if is_finite(mud_amount) else 0.0, 0.0, 1.0)
+	return clampf(safe_water * 0.22 + safe_mud * 0.48, 0.0, 0.62)
 
 static func is_dust_emission_surface(surface_name: String) -> bool:
 	return surface_name in ["Kachha dirt", "Loose gravel", "Kachha gravel", "Pothole", "Temporary farm dirt"]
@@ -862,14 +1057,26 @@ static func weather_transition_step(current: float, target: float, delta: float,
 	return move_toward(current, target, maxf(delta, 0.0) / safe_duration)
 
 func _apply_weather() -> void:
-	var is_rain := weather_state == "RAIN"
+	var is_rain := weather_state == "RAIN" or weather_state == "MONSOON"
 	var is_fog := weather_state == "FOG" or weather_state == "COLD"
 	var is_snow := weather_state == "SNOW"
-	target_weather_wetness = 1.0 if is_rain else 0.35 if is_snow else 0.0
+	var is_hot := weather_state == "HOT"
+	var is_windy := weather_state == "WINDY"
+	var is_cloudy := weather_state in ["CLOUDY", "MONSOON", "RAIN", "FOG"]
+	target_weather_wetness = 0.92 if weather_state == "MONSOON" else 1.0 if weather_state == "RAIN" else 0.35 if is_snow else 0.0
 	target_weather_snow = 0.55 if is_snow else 0.0
 	target_weather_fog = 0.004 if is_rain else 0.010 if weather_state == "FOG" else 0.007 if weather_state == "COLD" else 0.0018
-	target_weather_friction = 1.0 if is_rain else 0.25 if is_fog else 0.35 if is_snow else 0.0
-	target_weather_ambient = Color(0.67, 0.73, 0.82) if is_snow and not night_mode else Color(0.22, 0.29, 0.43) if night_mode else Color(0.62, 0.68, 0.78)
+	target_weather_friction = 0.82 if is_rain else 0.25 if is_fog else 0.35 if is_snow else 0.0
+	target_weather_ambient = Color(0.22, 0.25, 0.34) if night_mode else Color(0.78, 0.67, 0.48) if is_hot else Color(0.50, 0.59, 0.68) if is_cloudy else Color(0.62, 0.68, 0.78)
+	wind_strength = 1.0 if is_windy else 0.72 if is_rain else 0.25 if is_cloudy else 0.12
+	if is_instance_valid(cloud_layer):
+		cloud_layer.visible = is_cloudy or is_windy or is_hot
+	if is_instance_valid(cloud_material):
+		cloud_material.albedo_color = Color(0.36, 0.41, 0.48, 0.82) if is_rain or is_fog else Color(0.72, 0.77, 0.82, 0.66) if is_cloudy else Color(0.88, 0.82, 0.69, 0.48)
+	if is_instance_valid(star_field):
+		star_field.visible = night_mode and not is_cloudy and not is_rain
+	if is_instance_valid(sun_visual):
+		sun_visual.visible = not night_mode
 	rain_particles.emitting = current_weather_wetness > 0.01 or target_weather_wetness > 0.01
 	snow_particles.emitting = current_weather_snow > 0.01 or target_weather_snow > 0.01
 	fog_mist_particles.emitting = current_weather_fog > 0.0025 or target_weather_fog > 0.0025
@@ -878,6 +1085,34 @@ func _apply_weather() -> void:
 	for puddle in get_tree().get_nodes_in_group("rain_puddles"):
 		if is_instance_valid(puddle):
 			puddle.visible = is_rain or current_weather_wetness > 0.12
+
+func _update_cloud_and_wind_effects(delta: float) -> void:
+	if is_instance_valid(cloud_layer) and cloud_layer.visible:
+		cloud_layer.position.x = fposmod(cloud_layer.position.x + wind_strength * delta * 0.8, 40.0) - 20.0
+		for index in range(cloud_puffs.size()):
+			var puff := cloud_puffs[index]
+			if is_instance_valid(puff):
+				puff.position.x += wind_strength * delta * (0.35 + float(index % 4) * 0.12)
+				if puff.position.x > 140.0:
+					puff.position.x = -140.0
+	if is_instance_valid(leaf_wind_particles):
+		var moving_air := clampf(absf(truck.current_speed_kmh) / 100.0, 0.0, 1.0) if is_instance_valid(truck) else 0.0
+		var rural_surface := is_instance_valid(truck) and (truck.road_surface_name.contains("dirt") or truck.road_surface_name.contains("gravel") or truck.road_surface_name.contains("mud"))
+		var exhaust_air := 0.18 if is_instance_valid(truck) and truck.engine_running and truck.engine_rpm > 900.0 else 0.0
+		var leaf_lift := clampf(maxf(wind_strength, moving_air + exhaust_air), 0.0, 1.0)
+		leaf_wind_particles.amount_ratio = leaf_lift
+		leaf_wind_particles.emitting = leaf_lift > 0.42 and rural_surface
+
+func _update_windshield_surface(delta: float) -> void:
+	if not is_instance_valid(truck):
+		return
+	washer_cleaning_timer = maxf(0.0, washer_cleaning_timer - delta)
+	if current_weather_wetness > 0.08:
+		windshield_water_amount = minf(1.0, windshield_water_amount + delta * current_weather_wetness * 0.10)
+	var surface := truck.road_surface_name.to_lower()
+	if surface.contains("mud") or surface.contains("dirt"):
+		windshield_mud_amount = minf(1.0, windshield_mud_amount + delta * clampf(absf(truck.current_speed_kmh) / 180.0, 0.0, 0.12))
+	_update_windshield_film()
 
 func _update_weather_transition(delta: float) -> void:
 	var wet_before := current_weather_wetness
@@ -1286,7 +1521,7 @@ func _update_vehicle_effects(delta: float) -> void:
 		dust_particles.amount = clampi(int(round(lerpf(float(dust_min), float(dust_max), dust_strength))), dust_min, dust_max)
 	_update_mud_accumulation(delta)
 	var surface_spray_factor := get_water_spray_surface_factor(truck.road_surface_name)
-	var rain_factor := current_weather_wetness if weather_state == "RAIN" else 0.0
+	var rain_factor := current_weather_wetness if weather_state in ["RAIN", "MONSOON"] else 0.0
 	var spray_strength := calculate_water_spray_strength(absf(truck.current_speed_kmh), rain_factor, surface_spray_factor)
 	var spray_active := spray_strength > 0.04
 	if is_instance_valid(water_splash_particles):
@@ -1881,6 +2116,8 @@ func _build_mobile_controls() -> void:
 	add_more_button.call("HAZARD", "हैजार्ड लाइट", func(): truck.toggle_hazards())
 	add_more_button.call("LIGHTS", "हेडलाइट", _toggle_headlights)
 	add_more_button.call("WEATHER", "मौसम बदलें", _cycle_weather)
+	add_more_button.call("WIPER", "वाइपर OFF / SLOW / NORMAL / FAST", _cycle_wiper_speed)
+	add_more_button.call("WASHER", "विंडस्क्रीन वॉशर स्प्रे", _activate_windshield_washer)
 	add_more_button.call("WALK", "पैदल मोड", _toggle_walk_mode)
 	add_more_button.call("INTERACT", "बातचीत / इंटरैक्शन", _talk_to_guide)
 	add_more_button.call("DHABA", "ढाबे पर खाना", _try_dhaba_meal)
@@ -2743,6 +2980,7 @@ func _process(delta: float) -> void:
 		Career.record_trip_time(delta)
 	_update_traffic_stream()
 	_update_weather_transition(delta)
+	_update_cloud_and_wind_effects(delta)
 	if not game_paused:
 		weather_auto_elapsed += delta
 		if weather_auto_elapsed >= weather_auto_interval:
@@ -2791,9 +3029,14 @@ func _process(delta: float) -> void:
 			_cycle_horn_type()
 		if Input.is_action_just_pressed("toggle_hazards"):
 			truck.toggle_hazards()
+		if Input.is_action_just_pressed("cycle_wiper_speed"):
+			_cycle_wiper_speed()
+		if Input.is_action_just_pressed("windshield_washer"):
+			_activate_windshield_washer()
 		_update_vehicle_effects(delta)
 		_update_terrain_tracks()
 		_update_wipers(delta)
+		_update_windshield_surface(delta)
 		_check_rollover(delta)
 		speed_label.text = "%03d km/h" % int(absf(truck.current_speed_kmh))
 		status_label.text = "%s | %s | %s | %s | %s | %s" % ["MANUAL G%d" % truck.current_gear if truck.manual_transmission else "AUTO", "REV" if truck.reverse_selected else "FWD", "NIGHT" if night_mode else "DAY", weather_state, truck.road_surface_name.to_upper(), "PUNCTURE" if not truck.punctured_wheels.is_empty() else "TYRES OK"]
@@ -3182,6 +3425,10 @@ func _toggle_day_night() -> void:
 	sun.light_energy = 0.0 if night_mode else 1.1
 	moon.visible = night_mode
 	moon_visual.visible = night_mode
+	if is_instance_valid(star_field):
+		star_field.visible = night_mode and weather_state not in ["CLOUDY", "MONSOON", "RAIN", "FOG"]
+	if is_instance_valid(sun_visual):
+		sun_visual.visible = not night_mode
 	world_environment.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	world_environment.environment.ambient_light_color = Color(0.20, 0.25, 0.39) if night_mode else Color(0.62, 0.68, 0.78)
 	world_environment.environment.ambient_light_energy = 0.42 if night_mode else 0.7

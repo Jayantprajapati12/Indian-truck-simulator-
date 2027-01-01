@@ -59,6 +59,9 @@ func _initialize() -> void:
 	var detailed_truck = truck_scene.instantiate()
 	root.add_child(detailed_truck)
 	await process_frame
+	# Catalogue-specific fascia geometry is generated when a real fleet profile is applied.
+	detailed_truck.apply_truck_profile({"name": "Tata Signa 5530.S", "axles": 3, "torque_nm": 1800.0, "power_kw": 320.0})
+	await process_frame
 	var cab_details := detailed_truck.get_node("VisualDetails") as Node3D
 	assert(cab_details.get_node_or_null("WindscreenCentreDivider") != null, "Cab must include a framed split windscreen")
 	assert(cab_details.get_node_or_null("CatalogueGeometry/CatalogueLampHousing_-1.0") != null, "Front fascia must include a separate headlamp housing")

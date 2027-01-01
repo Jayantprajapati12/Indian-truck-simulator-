@@ -15,12 +15,14 @@ var refresh_token := ""
 var user_id := ""
 var user_email := ""
 var last_status := ""
+const SESSION_PATH := "user://supabase_session.cfg"
 var _http: HTTPRequest
 
 func _ready() -> void:
 	_http = HTTPRequest.new()
 	_http.timeout = 20.0
 	add_child(_http)
+	_load_session()
 
 func is_signed_in() -> bool:
 	return not access_token.is_empty() and not user_id.is_empty()
@@ -75,6 +77,7 @@ func sign_out() -> void:
 	refresh_token = ""
 	user_id = ""
 	user_email = ""
+	_clear_session()
 	auth_changed.emit(false, "")
 	_emit_status("Signed out. Local save remains on this device.")
 
@@ -86,20 +89,25 @@ func sync_save() -> bool:
 	if had_local_save and not GameSave.save_game():
 		_emit_status("Local save failed; cloud sync cancelled.")
 		return false
-	var remote := await _send(REST_PATH + "/player_saves?user_id=eq." + user_id + "&select=save_data", HTTPClient.METHOD_GET, {}, true)
+	var remote := await _send(REST_PATH + "/player_saves?user_id=eq." + user_id + "&select=save_data,updated_at", HTTPClient.METHOD_GET, {}, true)
 	if not bool(remote.get("ok", false)):
 		_emit_status("Cloud download failed: " + str(remote.get("message", "network error")))
 		return false
 	var rows: Variant = remote.get("data", [])
-	if not had_local_save and rows is Array and not rows.is_empty() and rows[0] is Dictionary and rows[0].has("save_data"):
-		if not GameSave.apply_cloud_save_data(rows[0]["save_data"]):
-			_emit_status("Cloud save was invalid; local save was preserved.")
-			return false
-		if not GameSave.save_game():
-			_emit_status("Downloaded cloud save but could not write it locally.")
-			return false
-		_emit_status("Cloud save downloaded and applied.")
-		return true
+	if rows is Array and not rows.is_empty() and rows[0] is Dictionary and rows[0].has("save_data"):
+		var remote_data: Variant = rows[0]["save_data"]
+		var remote_saved_at := 0
+		if remote_data is Dictionary:
+			remote_saved_at = int(remote_data.get("saved_at_unix", 0))
+		if not had_local_save or remote_saved_at > GameSave.save_updated_at_unix:
+			if not GameSave.apply_cloud_save_data(remote_data):
+				_emit_status("Cloud save was invalid; local save was preserved.")
+				return false
+			if not GameSave.save_game():
+				_emit_status("Downloaded cloud save but could not write it locally.")
+				return false
+			_emit_status("Newer cloud save downloaded and applied.")
+			return true
 	var payload := {"user_id":user_id,"save_data":GameSave.get_cloud_save_data()}
 	var upload := await _send(REST_PATH + "/player_saves?on_conflict=user_id", HTTPClient.METHOD_POST, payload, true, ["Prefer: resolution=merge-duplicates,return=minimal"])
 	if not bool(upload.get("ok", false)):
@@ -124,8 +132,32 @@ func _accept_auth_payload(data: Variant) -> void:
 	if user is Dictionary:
 		user_id = str(user.get("id", ""))
 		user_email = str(user.get("email", ""))
+	if is_signed_in():
+		_save_session()
 
+func _load_session() -> void:
+	var config := ConfigFile.new()
+	if config.load(SESSION_PATH) != OK:
+		return
+	access_token = str(config.get_value("auth", "access_token", ""))
+	refresh_token = str(config.get_value("auth", "refresh_token", ""))
+	user_id = str(config.get_value("auth", "user_id", ""))
+	user_email = str(config.get_value("auth", "user_email", ""))
+	if not is_signed_in() and refresh_token.is_empty():
+		_clear_session()
 
+func _save_session() -> void:
+	var config := ConfigFile.new()
+	config.set_value("auth", "access_token", access_token)
+	config.set_value("auth", "refresh_token", refresh_token)
+	config.set_value("auth", "user_id", user_id)
+	config.set_value("auth", "user_email", user_email)
+	config.save(SESSION_PATH)
+
+func _clear_session() -> void:
+	var absolute_path := ProjectSettings.globalize_path(SESSION_PATH)
+	if FileAccess.file_exists(SESSION_PATH):
+		DirAccess.remove_absolute(absolute_path)
 
 func _refresh_session() -> bool:
 	var result := await _send(AUTH_PATH + "/token?grant_type=refresh_token", HTTPClient.METHOD_POST, {"refresh_token":refresh_token}, false, [], false)

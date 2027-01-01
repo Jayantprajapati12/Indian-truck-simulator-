@@ -71,5 +71,19 @@ func _initialize() -> void:
 	assert(save.saved_gear == 12, "Saved gear must be capped")
 	assert(save.saved_weather_state == "CLEAR", "Invalid weather must reset to CLEAR")
 
+	save.money = 654321
+	save.owned_trucks = ["starter_truck", "heavy_truck"]
+	save.resume_position = Vector3(12.0, 3.0, -48.0)
+	save.resume_rotation = Vector3(0.0, 1.2, 0.0)
+	var cloud_payload: Dictionary = save.get_cloud_save_data()
+	save.money = 1
+	save.resume_position = Vector3.ZERO
+	assert(save.apply_cloud_save_data(cloud_payload), "Valid cloud save payload must be accepted")
+	assert(save.money == 654321, "Cloud save must restore career money")
+	assert(save.owned_trucks == ["starter_truck", "heavy_truck"], "Cloud save must restore sanitized owned truck IDs")
+	assert(save.resume_position.is_equal_approx(Vector3(12.0, 3.0, -48.0)), "Cloud save must restore resume position")
+	var invalid_cloud_payload := cloud_payload.duplicate(true)
+	invalid_cloud_payload["version"] = save.SAVE_VERSION + 1
+	assert(not save.apply_cloud_save_data(invalid_cloud_payload), "Future cloud save versions must be rejected")
 	print("GAME_SAVE_TESTS_PASSED: numeric bounds, NaN/INF rejection, vector bounds, truck ID cleanup and save sanitization")
 	quit(0)

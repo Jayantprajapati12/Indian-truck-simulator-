@@ -188,7 +188,12 @@ func get_available_jobs(limit: int = 8) -> Array[Dictionary]:
 		var job := template.duplicate(true)
 		job["job_id"] = "MP-%04d" % (index + 1)
 		job["category"] = category
-		job["payout"] = int(float(job.distance_km) * rate + float(job.weight_kg) * 0.8)
+		# Cloud missions carry an explicit reward set by the mission catalogue.
+		# Keep that value instead of replacing it with the local fallback payout formula.
+		if template.has("base_reward"):
+			job["payout"] = int(template.get("base_reward", 0))
+		else:
+			job["payout"] = int(float(job.distance_km) * rate + float(job.weight_kg) * 0.8)
 		job["trip_duration_seconds"] = calculate_trip_duration_seconds(float(job.distance_km), int(job.payout))
 		job["driver_rent"] = int(DRIVER_TRIP_RENT.get(category, 3000))
 		job["progress_km"] = 0.0

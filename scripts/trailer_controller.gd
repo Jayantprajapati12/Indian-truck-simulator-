@@ -630,10 +630,11 @@ static func calculate_axle_suspension_force(sprung_mass_kg: float, spring_rate_n
 	var safe_velocity := vertical_velocity_m_s if is_finite(vertical_velocity_m_s) else 0.0
 	var static_wheel_load := safe_mass * 9.81
 	var damping_force := -safe_velocity * safe_damping
-	# Include the static sprung load so the suspension supports the trailer
-	# before a bump compresses the spring. Compression adds bump resistance;
-	# damping opposes vertical movement without allowing negative support.
-	return clampf(static_wheel_load + safe_compression * safe_rate + damping_force, static_wheel_load * 0.15, static_wheel_load * 2.5)
+	# Spring compression represents the supported wheel load. Adding the full
+	# static load again would double-count gravity at the static ride height.
+	# Damping opposes vertical movement while the support floor prevents a
+	# transient negative force from pulling the wheel into the ground.
+	return clampf(safe_compression * safe_rate + damping_force, static_wheel_load * 0.15, static_wheel_load * 2.5)
 
 static func calculate_wheel_rotation(local_forward_speed: float, delta: float, wheel_radius: float = 0.48) -> float:
 	if not is_finite(local_forward_speed) or not is_finite(delta) or not is_finite(wheel_radius):

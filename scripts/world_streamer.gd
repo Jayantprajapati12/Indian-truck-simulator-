@@ -1461,6 +1461,8 @@ func _add_box(root: Node3D, label: String, position: Vector3, size: Vector3, mat
 		shape.size = size
 		shape_node.shape = shape
 		body.position = position
+		if label == "Bridge pier":
+			body.add_to_group("bridge_pier_collisions")
 		body.add_child(shape_node)
 		root.add_child(body)
 	return item

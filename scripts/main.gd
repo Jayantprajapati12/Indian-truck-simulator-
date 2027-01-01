@@ -16,7 +16,13 @@ var sun: DirectionalLight3D
 var night_mode := false
 var camera: Camera3D
 var cabin_camera := false
-var camera_mode := 0 # 0 chase, 1 cabin, 2 bonnet
+var camera_mode := 0 # Seven selectable driving and inspection views.
+var camera_orbit_yaw := 0.0
+var camera_orbit_pitch := -0.24
+var camera_orbit_distance := 9.0
+var camera_drag_active := false
+var camera_last_pointer := Vector2.ZERO
+var camera_touch_id := -1
 var rpm_label: Label
 var fuel_label: Label
 var trip_label: Label
@@ -3179,21 +3185,83 @@ func _try_complete_delivery_parking() -> void:
 	status_label.text = "DELIVERED • PARKED | NET ₹%d" % int(delivery_result.get("net", 0))
 	dialogue_label.text = "डिलीवरी पूरी। ट्रक और खाली ट्रेलर सुरक्षित पार्क हो गए।"
 
+func _input(event: InputEvent) -> void:
+	if not is_instance_valid(camera) or camera_mode not in [0, 2]:
+		return
+	if event is InputEventMouseButton:
+		var mouse_button := event as InputEventMouseButton
+		if mouse_button.button_index == MOUSE_BUTTON_RIGHT:
+			camera_drag_active = mouse_button.pressed
+			camera_last_pointer = mouse_button.position
+		elif mouse_button.pressed and mouse_button.button_index == MOUSE_BUTTON_WHEEL_UP:
+			camera_orbit_distance = clampf(camera_orbit_distance - 0.8, 4.5, 22.0)
+			_update_orbit_camera()
+		elif mouse_button.pressed and mouse_button.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			camera_orbit_distance = clampf(camera_orbit_distance + 0.8, 4.5, 22.0)
+			_update_orbit_camera()
+	elif event is InputEventMouseMotion and camera_drag_active:
+		var motion := event as InputEventMouseMotion
+		var pointer_delta := motion.position - camera_last_pointer
+		camera_last_pointer = motion.position
+		_apply_camera_drag(pointer_delta)
+	elif event is InputEventScreenTouch:
+		var touch := event as InputEventScreenTouch
+		if touch.pressed and camera_touch_id == -1:
+			camera_touch_id = touch.index
+			camera_last_pointer = touch.position
+		elif not touch.pressed and touch.index == camera_touch_id:
+			camera_touch_id = -1
+	elif event is InputEventScreenDrag:
+		var screen_drag := event as InputEventScreenDrag
+		if screen_drag.index == camera_touch_id:
+			_apply_camera_drag(screen_drag.relative)
+
+func _apply_camera_drag(pointer_delta: Vector2) -> void:
+	camera_orbit_yaw = wrapf(camera_orbit_yaw - pointer_delta.x * 0.008, -PI, PI)
+	camera_orbit_pitch = clampf(camera_orbit_pitch - pointer_delta.y * 0.006, -1.05, 0.20)
+	_update_orbit_camera()
+
+func _update_orbit_camera() -> void:
+	if not is_instance_valid(camera):
+		return
+	var distance := camera_orbit_distance
+	var horizontal := cos(camera_orbit_pitch) * distance
+	camera.position = Vector3(sin(camera_orbit_yaw) * horizontal, 1.25 - sin(camera_orbit_pitch) * distance, cos(camera_orbit_yaw) * horizontal)
+	camera.rotation = Vector3(camera_orbit_pitch, camera_orbit_yaw, 0.0)
+
 func _toggle_camera_view() -> void:
 	if not is_instance_valid(camera) or not is_instance_valid(truck):
 		return
 	camera_mode = next_camera_mode(camera_mode)
 	cabin_camera = camera_mode == 1
+	camera_drag_active = false
+	camera_touch_id = -1
 	match camera_mode:
-		0:
-			camera.position = Vector3(0.0, 5.2, 10.5)
-			camera.rotation_degrees = Vector3(-19.0, 0.0, 0.0)
-		1:
+		0: # Exterior full-truck orbit, default view.
+			camera_orbit_yaw = 0.0
+			camera_orbit_pitch = -0.24
+			camera_orbit_distance = 9.0
+			_update_orbit_camera()
+		1: # Driver eye point inside the cab.
 			camera.position = Vector3(0.0, 2.1, -0.35)
 			camera.rotation_degrees = Vector3(-2.0, 0.0, 0.0)
-		2:
-			camera.position = Vector3(0.0, 1.95, -2.15)
-			camera.rotation_degrees = Vector3(-3.0, 0.0, 0.0)
+		2: # Free 360-degree inspection orbit with wider zoom range.
+			camera_orbit_yaw = 0.0
+			camera_orbit_pitch = -0.18
+			camera_orbit_distance = 12.0
+			_update_orbit_camera()
+		3: # Roof-mounted view over the cab.
+			camera.position = Vector3(0.0, 4.25, 1.15)
+			camera.rotation_degrees = Vector3(-48.0, 0.0, 0.0)
+		4: # Bonnet / front-fascia view.
+			camera.position = Vector3(0.0, 1.78, -2.55)
+			camera.rotation_degrees = Vector3(-1.5, 0.0, 0.0)
+		5: # Low side tracking view, useful for wheels and suspension.
+			camera.position = Vector3(4.8, 1.25, 3.2)
+			camera.rotation = Vector3(-0.12, deg_to_rad(56.0), 0.0)
+		6: # Front-facing cinematic follow view.
+			camera.position = Vector3(0.0, 3.0, -8.0)
+			camera.rotation_degrees = Vector3(-10.0, 180.0, 0.0)
 	var cabin_shell := truck.get_node_or_null("Cabin") as MeshInstance3D
 	var cabin_interior := truck.get_node_or_null("CabinInterior") as Node3D
 	if cabin_shell != null:
@@ -3202,7 +3270,7 @@ func _toggle_camera_view() -> void:
 		cabin_interior.visible = cabin_camera
 
 static func next_camera_mode(current_mode: int) -> int:
-	return (current_mode + 1) % 3
+	return posmod(current_mode + 1, 7)
 
 func _get_next_road_instruction() -> String:
 	if not is_instance_valid(truck) or not is_instance_valid(world_streamer):

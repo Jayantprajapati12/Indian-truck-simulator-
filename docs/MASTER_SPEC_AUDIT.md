@@ -36,7 +36,7 @@ Audit basis: feature branch source tree and scene/configuration inspection. This
 | Save / resume | Versioned local saves, crash recovery and cloud payload hooks | SOURCE FOUNDATION; full interrupted-save and device round-trip unverified |
 | Settings | Graphics/audio/control settings and persistence | SOURCE FOUNDATION; phone safe-area/readability unverified |
 | Supabase | Auth client, profile/save REST calls, owner-only RLS, explicit Data API grants, save table primary key, publishable key | CODE + DB CONFIG PRESENT; live auth and two-device sync unverified |
-| Database catalog | 20 trucks, 25 horns, 20 accessories, 12 cargo types and 5 trailers seeded; routes/missions tables currently empty | PARTIAL; routes/missions data and in-game use remain unimplemented |
+| Database catalog | 20 trucks, 25 horns, 20 accessories, 12 cargo types, 5 trailers, 23 routes and 23 active missions seeded; authenticated client fetches and maps mission rows into job offers | PARTIAL; live auth/runtime fetch and gameplay validation still pending |
 | Android performance | Mobile renderer and quality settings | NOT DEVICE-VERIFIED; no FPS/RAM/thermal measurements |
 | Regression suite | 31 test scripts and manual-only Android workflow | NOT RUN AGAINST LATEST INTEGRATION |
 | APK | Debug export preset exists | NOT BUILT/ARTIFACT NOT VERIFIED |
@@ -54,7 +54,9 @@ Audit basis: feature branch source tree and scene/configuration inspection. This
 - Client profile insert payload (`id`, `display_name`) matches required player columns.
 - Client save upsert uses `on_conflict=user_id`, matching the primary key.
 - Latest Supabase security issue check returned no warning-level findings; security/performance/health checks reported complete.
-- Live email confirmation settings, real account login and cross-device sync remain unverified.
+- Live email confirmation settings, real account login, token refresh on an actual session and cross-device sync remain unverified.
+- On app launch, a saved session is now checked against Supabase Auth `/user`; if valid, profile check, mission-catalog fetch and cloud sync are attempted.
+- After successful sign-in/sign-up, the client requests active mission rows with related cargo and route fields; Career validates and maps them into delivery job templates. If the request fails or data is malformed, built-in local templates remain available.
 
 ## Confirmed integration changes in this audit phase
 - Career state was added to the cloud payload, including balance, active trip, trucks, drivers, accessories and horn loadouts.
@@ -62,7 +64,8 @@ Audit basis: feature branch source tree and scene/configuration inspection. This
 - Sync code suppresses sync recursion when applying/downloading a cloud save and queues a follow-up if a local save happens during an active sync.
 - Android Internet permission changed from false to true to permit the optional Supabase REST/Auth client.
 - Supabase HTTP requests now wait for the single shared `HTTPRequest` node instead of rejecting concurrent callers; bounded wait timeout is 25 seconds.
-- Concurrent manual sync requests now queue one follow-up sync; signing out stops any pending debounced sync timer.
+- Concurrent manual sync requests now queue one follow-up sync
+- Saved-session startup validation and remote mission-catalog loading were added; neither has yet been exercised on a real Android device or real account.; signing out stops any pending debounced sync timer.
 - Added the Data API privilege migration to the GitHub feature branch.
 - GitHub Android workflow remains manual-only; no test, export or APK build was started in this audit phase.
 

@@ -585,8 +585,8 @@ static func calculate_suspension_ray(anchor_world: Vector3, chassis_up: Vector3,
 	if not is_finite(chassis_up.x) or not is_finite(chassis_up.y) or not is_finite(chassis_up.z):
 		safe_up = Vector3.UP
 	var axis := safe_up.normalized() if safe_up.length_squared() > 0.0001 else Vector3.UP
-	var safe_rest := maxf(rest_length, 0.0) if is_finite(rest_length) else 0.0
-	var safe_travel := maxf(travel, 0.0) if is_finite(travel) else 0.0
+	var safe_rest := sanitize_trailer_value(rest_length, 0.48, 0.1, 1.5)
+	var safe_travel := sanitize_trailer_value(travel, 0.28, 0.05, 0.8)
 	return {
 		"axis": axis,
 		"start": safe_anchor + axis * 0.12,

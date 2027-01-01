@@ -254,8 +254,10 @@ func _send(path: String, method: int, payload: Dictionary, authenticated: bool, 
 	if not raw.is_empty():
 		parsed = JSON.parse_string(raw)
 	if code == 401 and authenticated:
-		if allow_refresh and not refresh_token.is_empty() and await _refresh_session():
-			return await _send(path, method, payload, authenticated, extra_headers, false)
+		if allow_refresh and not refresh_token.is_empty():
+			var refreshed: bool = await _refresh_session()
+			if refreshed:
+				return await _send(path, method, payload, authenticated, extra_headers, false)
 		access_token = ""
 		refresh_token = ""
 		user_id = ""

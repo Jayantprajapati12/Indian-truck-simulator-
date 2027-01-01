@@ -85,5 +85,5 @@ func _initialize() -> void:
 	var invalid_cloud_payload := cloud_payload.duplicate(true)
 	invalid_cloud_payload["version"] = save.SAVE_VERSION + 1
 	assert(not save.apply_cloud_save_data(invalid_cloud_payload), "Future cloud save versions must be rejected")
-	print("GAME_SAVE_TESTS_PASSED: numeric bounds, NaN/INF rejection, vector bounds, truck ID cleanup and save sanitization")
+	print("GAME_SAVE_TESTS_PASSED: numeric bounds, local save safety and cloud save round-trip validation")
 	quit(0)

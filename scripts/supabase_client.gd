@@ -74,7 +74,8 @@ func sync_save() -> bool:
 	if not is_signed_in():
 		cloud_status.emit("Sign in to sync your save.")
 		return false
-	if not GameSave.save_game():
+	var had_local_save := FileAccess.file_exists(GameSave.SAVE_PATH)
+	if had_local_save and not GameSave.save_game():
 		cloud_status.emit("Local save failed; cloud sync cancelled.")
 		return false
 	var remote := await _send(REST_PATH + "/player_saves?user_id=eq." + user_id + "&select=save_data", HTTPClient.METHOD_GET, {}, true)
@@ -82,7 +83,7 @@ func sync_save() -> bool:
 		cloud_status.emit("Cloud download failed: " + str(remote.get("message", "network error")))
 		return false
 	var rows: Variant = remote.get("data", [])
-	if rows is Array and not rows.is_empty() and rows[0] is Dictionary and rows[0].has("save_data"):
+	if not had_local_save and rows is Array and not rows.is_empty() and rows[0] is Dictionary and rows[0].has("save_data"):
 		if not GameSave.apply_cloud_save_data(rows[0]["save_data"]):
 			cloud_status.emit("Cloud save was invalid; local save was preserved.")
 			return false

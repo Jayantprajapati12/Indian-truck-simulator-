@@ -710,19 +710,92 @@ func _build_wipers() -> void:
 		wiper_pivots.append(pivot)
 
 func _update_wipers(delta: float) -> void:
-	# Wipers follow the smoothed rain intensity rather than switching abruptly.
-	var rain_level := current_weather_wetness if weather_state == "RAIN" else 0.0
-	if rain_level < 0.08:
+	if wiper_speed_mode == 0:
 		for pivot in wiper_pivots:
 			pivot.rotation.z = lerpf(pivot.rotation.z, 0.0, clampf(delta * 3.5, 0.0, 1.0))
 		return
-	# Sweep frequency increases with rain intensity; low rain uses a slower cycle.
-	var sweep_rate := lerpf(1.25, 4.1, clampf(rain_level, 0.0, 1.0))
+	var speed_rates := [0.0, 1.25, 2.55, 4.1]
+	var sweep_rate: float = speed_rates[clampi(wiper_speed_mode, 0, 3)]
+	if current_weather_wetness > 0.08:
+		sweep_rate *= lerpf(0.85, 1.25, current_weather_wetness)
 	wiper_elapsed = fposmod(wiper_elapsed + delta * sweep_rate, TAU)
-	var sweep := sin(wiper_elapsed) * lerpf(0.34, 0.66, rain_level)
+	var sweep := sin(wiper_elapsed) * 0.62
 	for i in range(wiper_pivots.size()):
 		var direction := 1.0 if i == 0 else -1.0
 		wiper_pivots[i].rotation.z = sweep * direction
+	windshield_water_amount = maxf(0.0, windshield_water_amount - delta * (0.06 + sweep_rate * 0.035))
+	windshield_mud_amount = maxf(0.0, windshield_mud_amount - delta * sweep_rate * 0.006)
+	_update_windshield_film()
+
+func _build_windshield_effects() -> void:
+	windshield_film = MeshInstance3D.new()
+	windshield_film.name = "WindshieldWaterAndMudFilm"
+	var film_mesh := BoxMesh.new()
+	film_mesh.size = Vector3(1.60, 0.68, 0.012)
+	windshield_film.mesh = film_mesh
+	windshield_film.position = Vector3(0.0, 2.22, -2.012)
+	windshield_film.rotation.x = -0.16
+	windshield_film_material = StandardMaterial3D.new()
+	windshield_film_material.albedo_color = Color(0.34, 0.29, 0.20, 0.0)
+	windshield_film_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	windshield_film_material.roughness = 0.12
+	windshield_film.material_override = windshield_film_material
+	windshield_film.visible = false
+	truck.add_child(windshield_film)
+
+	washer_particles = GPUParticles3D.new()
+	washer_particles.name = "WindshieldWasherSpray"
+	washer_particles.position = Vector3(0.0, 2.08, -1.92)
+	washer_particles.amount = 42
+	washer_particles.lifetime = 0.48
+	washer_particles.one_shot = true
+	washer_particles.emitting = false
+	washer_particles.local_coords = true
+	var spray_process := ParticleProcessMaterial.new()
+	spray_process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	spray_process.emission_box_extents = Vector3(0.72, 0.025, 0.02)
+	spray_process.direction = Vector3(0.0, 0.25, -1.0)
+	spray_process.spread = 18.0
+	spray_process.gravity = Vector3(0.0, -0.35, 0.0)
+	spray_process.initial_velocity_min = 1.2
+	spray_process.initial_velocity_max = 2.4
+	spray_process.scale_min = 0.018
+	spray_process.scale_max = 0.04
+	spray_process.color = Color(0.68, 0.82, 0.94, 0.7)
+	washer_particles.process_material = spray_process
+	var spray_mesh := SphereMesh.new()
+	spray_mesh.radius = 0.035
+	spray_mesh.height = 0.07
+	var spray_material := StandardMaterial3D.new()
+	spray_material.albedo_color = Color(0.68, 0.82, 0.94, 0.7)
+	spray_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	spray_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	spray_mesh.material = spray_material
+	washer_particles.draw_pass_1 = spray_mesh
+	truck.add_child(washer_particles)
+
+func _cycle_wiper_speed() -> void:
+	wiper_speed_mode = (wiper_speed_mode + 1) % 4
+	var names := ["OFF", "SLOW", "NORMAL", "FAST"]
+	if is_instance_valid(dialogue_label):
+		dialogue_label.text = "WIPER: " + names[wiper_speed_mode]
+
+func _activate_windshield_washer() -> void:
+	if not is_instance_valid(washer_particles):
+		return
+	washer_particles.restart()
+	washer_particles.emitting = true
+	windshield_mud_amount = maxf(0.0, windshield_mud_amount - 0.42)
+	windshield_water_amount = minf(1.0, windshield_water_amount + 0.35)
+	if wiper_speed_mode == 0:
+		wiper_speed_mode = 1
+	_update_windshield_film()
+
+func _update_windshield_film() -> void:
+	var water_alpha := windshield_water_amount * 0.22
+	var mud_alpha := windshield_mud_amount * 0.48
+	windshield_film_material.albedo_color = Color(0.34, 0.29, 0.20, clampf(water_alpha + mud_alpha, 0.0, 0.62))
+	windshield_film.visible = windshield_water_amount > 0.02 or windshield_mud_amount > 0.02
 
 func _update_headlights() -> void:
 	for lamp in headlight_nodes:
@@ -741,6 +814,33 @@ func _update_world_lights() -> void:
 			light_node.visible = night_mode
 
 func _build_weather_effects() -> void:
+	leaf_wind_particles = GPUParticles3D.new()
+	leaf_wind_particles.name = "WindblownRoadsideLeaves"
+	leaf_wind_particles.amount = 36
+	leaf_wind_particles.lifetime = 3.0
+	leaf_wind_particles.emitting = false
+	leaf_wind_particles.local_coords = false
+	leaf_wind_particles.position = Vector3(0.0, 0.3, 7.0)
+	var leaf_process := ParticleProcessMaterial.new()
+	leaf_process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	leaf_process.emission_box_extents = Vector3(7.0, 0.12, 4.0)
+	leaf_process.direction = Vector3(0.0, 0.28, 1.0)
+	leaf_process.spread = 65.0
+	leaf_process.gravity = Vector3(0.0, -0.7, 0.0)
+	leaf_process.initial_velocity_min = 1.2
+	leaf_process.initial_velocity_max = 4.0
+	leaf_process.scale_min = 0.035
+	leaf_process.scale_max = 0.09
+	leaf_process.color = Color(0.35, 0.23, 0.08, 0.88)
+	leaf_wind_particles.process_material = leaf_process
+	var leaf_mesh := BoxMesh.new()
+	leaf_mesh.size = Vector3(0.12, 0.025, 0.20)
+	var leaf_material := StandardMaterial3D.new()
+	leaf_material.albedo_color = Color(0.35, 0.23, 0.08)
+	leaf_material.roughness = 0.95
+	leaf_mesh.material = leaf_material
+	leaf_wind_particles.draw_pass_1 = leaf_mesh
+	truck.add_child(leaf_wind_particles)
 	rain_particles = GPUParticles3D.new()
 	rain_particles.name = "RainParticles"
 	rain_particles.amount = 105

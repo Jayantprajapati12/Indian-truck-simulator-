@@ -2115,6 +2115,8 @@ func _build_mobile_controls() -> void:
 	add_more_button.call("HAZARD", "हैजार्ड लाइट", func(): truck.toggle_hazards())
 	add_more_button.call("LIGHTS", "हेडलाइट", _toggle_headlights)
 	add_more_button.call("WEATHER", "मौसम बदलें", _cycle_weather)
+	add_more_button.call("WIPER", "वाइपर OFF / SLOW / NORMAL / FAST", _cycle_wiper_speed)
+	add_more_button.call("WASHER", "विंडस्क्रीन वॉशर स्प्रे", _activate_windshield_washer)
 	add_more_button.call("WALK", "पैदल मोड", _toggle_walk_mode)
 	add_more_button.call("INTERACT", "बातचीत / इंटरैक्शन", _talk_to_guide)
 	add_more_button.call("DHABA", "ढाबे पर खाना", _try_dhaba_meal)

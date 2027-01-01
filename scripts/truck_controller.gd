@@ -677,6 +677,32 @@ func _build_cabin_interior() -> void:
 		_add_visual_box(interior, "SeatLeftBolster_%s" % seat_suffix, Vector3(seat_x - 0.25, 1.36, 0.28), Vector3(0.09, 0.52, 0.20), seat_material, Vector3(-0.12, 0.0, 0.0))
 		_add_visual_box(interior, "SeatRightBolster_%s" % seat_suffix, Vector3(seat_x + 0.25, 1.36, 0.28), Vector3(0.09, 0.52, 0.20), seat_material, Vector3(-0.12, 0.0, 0.0))
 		_add_visual_box(interior, "SeatBelt_%s" % seat_suffix, Vector3(seat_x + 0.18, 1.35, 0.15), Vector3(0.035, 0.58, 0.025), trim_material, Vector3(-0.10, 0.0, 0.0))
+	# Transparent side and rear cab glazing: the driver can glance toward
+	# either side window and see traffic approaching from behind.
+	var cab_glass := StandardMaterial3D.new()
+	cab_glass.albedo_color = Color(0.30, 0.48, 0.58, 0.16)
+	cab_glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	cab_glass.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+	cab_glass.roughness = 0.12
+	cab_glass.metallic = 0.18
+	cab_glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+	for glass_side in [-1.0, 1.0]:
+		var side_glass := MeshInstance3D.new()
+		side_glass.name = "CabSideWindow_%s" % str(glass_side)
+		var side_glass_mesh := BoxMesh.new()
+		side_glass_mesh.size = Vector3(0.025, 0.56, 1.18)
+		side_glass.mesh = side_glass_mesh
+		side_glass.position = Vector3(glass_side * 0.985, 1.78, -0.62)
+		side_glass.material_override = cab_glass
+		interior.add_child(side_glass)
+	var rear_glass := MeshInstance3D.new()
+	rear_glass.name = "CabRearWindow"
+	var rear_glass_mesh := BoxMesh.new()
+	rear_glass_mesh.size = Vector3(1.70, 0.58, 0.025)
+	rear_glass.mesh = rear_glass_mesh
+	rear_glass.position = Vector3(0.0, 1.78, 0.62)
+	rear_glass.material_override = cab_glass
+	interior.add_child(rear_glass)
 	# Door pulls and manual window crank details.
 	for side in [-1.0, 1.0]:
 		_add_visual_box(interior, "InteriorDoorPull_%s" % str(side), Vector3(side * 0.90, 1.39, -0.50), Vector3(0.06, 0.045, 0.28), trim_material)

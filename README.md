@@ -98,3 +98,14 @@ No new Godot validation, regression-test execution, Android export, APK build or
 
 ## AI traffic collision update
 - Spawned traffic vehicles now include physical collision shapes. This enables the traffic obstacle rays to detect other AI vehicles and allows the player truck's collision monitor to receive traffic-body contacts. AI braking and avoidance are still approximate and need runtime validation.
+
+
+## Supabase account and cloud saves
+
+The feature branch now includes an optional Supabase email account flow. The game keeps its local save as the offline source of truth and queues a debounced cloud sync after local vehicle or career saves; the menu also exposes a manual **SYNC SAVE NOW** action.
+
+Cloud save payloads include both vehicle/world resume data and the full career state (balance, owned/selected trucks, active delivery, drivers/dispatches, accessories and horn loadouts). Save timestamps are used to avoid blindly replacing a newer cloud save with an older local copy. Auth access/refresh tokens are stored in the app's private local data directory so a signed-in session can survive an app restart; signing out clears that session file.
+
+The Supabase project uses the public publishable client key only. No service-role key is included in the Android client. Player profile and save rows are protected by authenticated owner-only RLS policies. The database migration also maintains `updated_at` for player save/settings rows.
+
+**Verification boundary:** database schema and security checks have been inspected, but a real email sign-in and two-device cloud round-trip still require an actual test account and device/session verification. Do not treat the cloud feature as live-verified until that check is completed.

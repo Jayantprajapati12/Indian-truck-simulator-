@@ -638,7 +638,7 @@ func _add_roadside_safety_details(root: Node3D, index: int) -> void:
 	var rail_material := _material(Color(0.68, 0.70, 0.67))
 	var reflector_material := _material(Color(0.92, 0.78, 0.28))
 	for side in [-1.0, 1.0]:
-		var rail_x := side * (road_width * 0.5 + 1.45)
+		var rail_x: float = float(side) * (road_width * 0.5 + 1.45)
 		_add_box(root, "Ghat roadside guardrail", Vector3(rail_x, 0.72, 0.0), Vector3(0.16, 0.18, 82.0), rail_material)
 		for post_index in range(9):
 			var z := -48.0 + float(post_index) * 12.0
@@ -844,7 +844,8 @@ func _add_village(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:
 			var x: float = side * rng.randf_range(17.0, 35.0)
 			var z := -43.0 + float(i) * 21.0 + rng.randf_range(-5.0, 5.0)
 			_add_house(root, Vector3(x, 0.0, z), rng, i)
-		_add_house(root, Vector3(side * 43.0, 0.0, -31.0 + float(i) * 15.0), rng, 10 + posmod(index + i, 3))
+		var extra_house_index: int = 10 + posmod(index + int(side), 3)
+		_add_house(root, Vector3(float(side) * 43.0, 0.0, -31.0 + float(extra_house_index) * 15.0), rng, extra_house_index)
 		for i in range(5):
 			_add_tree(root, Vector3(side * rng.randf_range(13.0, 42.0), 0.0, rng.randf_range(-55.0, 55.0)), rng)
 	_add_box(root, "Village bus stop platform", Vector3(-10.0, -0.12, 28.0), Vector3(4.0, 0.25, 9.0), _material(Color(0.48, 0.44, 0.34)))
@@ -990,13 +991,13 @@ func _add_city_roadside_details(root: Node3D, rng: RandomNumberGenerator, index:
 	for side in [-1.0, 1.0]:
 		for lamp_index in range(4):
 			var z := -42.0 + float(lamp_index) * 27.0
-			var x := side * rng.randf_range(10.2, 12.0)
+			var x: float = float(side) * rng.randf_range(10.2, 12.0)
 			_add_box(root, "City curb block", Vector3(x, 0.04, z), Vector3(0.32, 0.18, 3.8), _material(Color(0.66, 0.64, 0.57)))
 			if posmod(index + lamp_index + int(side), 3) == 0:
 				_add_cylinder(root, "City roadside bollard", Vector3(x - side * 0.35, 0.62, z), 0.10, 1.15, _material(Color(0.82, 0.78, 0.62)))
 		for planter_index in range(3):
 			var planter_z := -30.0 + float(planter_index) * 30.0
-			var planter_x := side * rng.randf_range(13.0, 16.0)
+			var planter_x: float = float(side) * rng.randf_range(13.0, 16.0)
 			_add_box(root, "City tree planter", Vector3(planter_x, 0.18, planter_z), Vector3(2.0, 0.36, 2.2), _material(Color(0.39, 0.36, 0.29)))
 			_add_tree(root, Vector3(planter_x, 0.36, planter_z), rng)
 
@@ -1204,7 +1205,7 @@ func _add_house(root: Node3D, position: Vector3, rng: RandomNumberGenerator, var
 	# Exterior facade: window recesses, plaster trim, sill, rain shade and side vents.
 	var facade_z := -depth * 0.5 - 0.075
 	for side in [-1.0, 1.0]:
-		var window_x := side * width * 0.28
+		var window_x: float = float(side) * width * 0.28
 		_add_box(root, "House window outer frame", position + Vector3(window_x, 2.0, facade_z), Vector3(1.12, 1.02, 0.10), _material(Color(0.35, 0.31, 0.25)))
 		_add_box(root, "House window sill", position + Vector3(window_x, 1.48, facade_z - 0.08), Vector3(1.28, 0.12, 0.24), _material(Color(0.60, 0.55, 0.45)))
 		_add_box(root, "House window sunshade", position + Vector3(window_x, 2.56, facade_z - 0.10), Vector3(1.30, 0.10, 0.32), _material(Color(0.52, 0.18, 0.10)))
@@ -1475,10 +1476,11 @@ func _road_surface_material(color: Color) -> ShaderMaterial:
 	material.set_shader_parameter("crack_strength", 0.18)
 	return material
 
-func _material(color: Color) -> StandardMaterial3D:
+func _material(color: Color, roughness: float = 0.9, metallic: float = 0.0) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
-	material.roughness = 0.9
+	material.roughness = clampf(roughness, 0.0, 1.0)
+	material.metallic = clampf(metallic, 0.0, 1.0)
 	return material
 
 func _make_water_material() -> void:
@@ -1549,6 +1551,7 @@ func _on_surface_body_exited(body: Node3D, contact_id: int) -> void:
 
 func _add_surface_detail(root: Node3D, surface: Dictionary, index: int) -> void:
 	var surface_name := str(surface["name"])
+	var road_width: float = get_road_width_for(index)
 	if surface_name == "Patched asphalt":
 		for i in range(5):
 			var z := -48.0 + float(i) * 23.0

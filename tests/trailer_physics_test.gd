@@ -39,5 +39,5 @@ func _initialize() -> void:
 	var empty_com: float = trailer_script.calculate_loaded_center_of_mass_y(5200.0, 0.0)
 	var loaded_com: float = trailer_script.calculate_loaded_center_of_mass_y(5200.0, 30000.0)
 	assert(loaded_com > empty_com, "Raised cargo mass must raise the combined trailer centre of mass")
-	print("TRAILER_PHYSICS_TESTS_DEFINED: static support, bump response, damping, brakes and loaded centre of mass")
+	print("TRAILER_PHYSICS_TESTS_PASSED: static support, bump response, damping, brakes and loaded centre of mass")
 	quit(0)

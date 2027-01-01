@@ -37,6 +37,26 @@ func _ready() -> void:
 func is_signed_in() -> bool:
 	return not access_token.is_empty() and not user_id.is_empty()
 
+func fetch_mission_catalog() -> bool:
+	if not is_signed_in():
+		return false
+	var result := await _send(
+		REST_PATH + "/missions?select=id,title,reward,min_truck_class,cargo_catalog(name,mass_kg),routes(name,origin,destination,distance_km)&active=eq.true&order=id.asc",
+		HTTPClient.METHOD_GET, {}, true
+	)
+	if not bool(result.get("ok", false)):
+		_emit_status("Mission catalogue unavailable; using built-in local deliveries.")
+		return false
+	var rows: Variant = result.get("data", [])
+	if not rows is Array or rows.is_empty():
+		_emit_status("No active cloud missions found; using built-in local deliveries.")
+		return false
+	if not Career.apply_remote_mission_catalog(rows):
+		_emit_status("Cloud mission data was invalid; using built-in local deliveries.")
+		return false
+	_emit_status("Cloud mission catalogue loaded (%d missions)." % rows.size())
+	return true
+
 func sign_up(email: String, password: String) -> bool:
 	var clean_email := email.strip_edges().to_lower()
 	if not _valid_email(clean_email) or password.length() < 8:
@@ -52,6 +72,7 @@ func sign_up(email: String, password: String) -> bool:
 		if not profile_created:
 			_emit_status("Account created, but player profile setup failed.")
 			return false
+		await fetch_mission_catalog()
 		_emit_status("Cloud account created and signed in.")
 		await sync_save()
 	else:
@@ -76,6 +97,7 @@ func sign_in(email: String, password: String) -> bool:
 		_emit_status("Signed in, but player profile setup failed; cloud sync is unavailable.")
 		return false
 	auth_changed.emit(true, user_id)
+	await fetch_mission_catalog()
 	_emit_status("Signed in. Checking cloud save…")
 	await sync_save()
 	return true

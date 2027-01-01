@@ -1094,7 +1094,7 @@ func _add_rural_roadsides(root: Node3D, rng: RandomNumberGenerator, index: int) 
 				_add_tree(root, Vector3(x, 0, z), rng)
 			else:
 				_add_shrub(root, Vector3(x, 0, z), rng)
-	if index % 2 == 0:
+	if posmod(index, 2) == 0:
 		_add_village_power_line(root, index)
 	if index % 5 == 0:
 		_add_sign(root, "ढाबा 2 km  |  DHABA", Vector3(-9.0, 2.2, -45.0))

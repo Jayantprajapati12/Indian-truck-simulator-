@@ -81,6 +81,8 @@ func sign_in(email: String, password: String) -> bool:
 	return true
 
 func sign_out() -> void:
+	if is_instance_valid(_sync_timer):
+		_sync_timer.stop()
 	if is_signed_in():
 		await _send(AUTH_PATH + "/logout", HTTPClient.METHOD_POST, {}, true)
 	access_token = ""
@@ -104,6 +106,8 @@ func _on_sync_timer_timeout() -> void:
 
 func sync_save() -> bool:
 	if _sync_in_progress:
+		_sync_requested_during_run = true
+		_emit_status("A cloud sync is already running; another sync has been queued.")
 		return false
 	_sync_in_progress = true
 	var result: bool = await _sync_save_internal()

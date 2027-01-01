@@ -28,7 +28,7 @@ func _initialize() -> void:
 	assert(details != null, "Truck exterior detail hierarchy must be generated")
 	for detail_name in [
 		"FrontWindscreen", "FrontGrille", "HeadlampLens_-1.0",
-		"LeftMirrorGlass", "RightMirrorGlass", "ProfileBadge"
+		"LeftMirrorGlass", "RightMirrorGlass"
 	]:
 		assert(details.get_node_or_null(NodePath(detail_name)) != null, "Truck exterior detail must exist: " + detail_name)
 	assert(truck.get_node_or_null("CabinInterior/SteeringWheel") != null, "Cabin steering wheel must be generated")
@@ -51,6 +51,7 @@ func _initialize() -> void:
 	})
 	var european_style := details.get_node_or_null("EuropeanCabStyling") as Node3D
 	assert(european_style != null and european_style.visible, "European truck profile must activate European cab styling")
+	assert(details.get_node_or_null("ProfileBadge") is Label3D, "Selected truck profile must display its catalogue badge")
 	assert(is_equal_approx(float(truck.max_forward_speed_kmh), 220.0), "Truck profile speed must remain within the 120–220 km/h catalogue range")
 	assert(truck.get_node_or_null("ExtraAxle1_Left") is VehicleWheel3D, "Three-axle profile must add the third axle")
 

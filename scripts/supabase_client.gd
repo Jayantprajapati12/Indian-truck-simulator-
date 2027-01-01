@@ -110,9 +110,7 @@ func _sync_save_internal() -> bool:
 		_emit_status("Sign in to sync your save.")
 		return false
 	var had_local_save := FileAccess.file_exists(GameSave.SAVE_PATH)
-	if had_local_save and not GameSave.save_game():
-		_emit_status("Local save failed; cloud sync cancelled.")
-		return false
+	var local_saved_at := GameSave.save_updated_at_unix
 	var remote := await _send(REST_PATH + "/player_saves?user_id=eq." + user_id + "&select=save_data,updated_at", HTTPClient.METHOD_GET, {}, true)
 	if not bool(remote.get("ok", false)):
 		_emit_status("Cloud download failed: " + str(remote.get("message", "network error")))
@@ -123,7 +121,7 @@ func _sync_save_internal() -> bool:
 		var remote_saved_at := 0
 		if remote_data is Dictionary:
 			remote_saved_at = int(remote_data.get("saved_at_unix", 0))
-		if not had_local_save or remote_saved_at > GameSave.save_updated_at_unix:
+		if not had_local_save or remote_saved_at > local_saved_at:
 			if not GameSave.apply_cloud_save_data(remote_data):
 				_emit_status("Cloud save was invalid; local save was preserved.")
 				return false
@@ -132,6 +130,9 @@ func _sync_save_internal() -> bool:
 				return false
 			_emit_status("Newer cloud save downloaded and applied.")
 			return true
+	if not GameSave.save_game():
+		_emit_status("Local save failed; cloud upload cancelled.")
+		return false
 	var payload := {"user_id":user_id,"save_data":GameSave.get_cloud_save_data()}
 	var upload := await _send(REST_PATH + "/player_saves?on_conflict=user_id", HTTPClient.METHOD_POST, payload, true, ["Prefer: resolution=merge-duplicates,return=minimal"])
 	if not bool(upload.get("ok", false)):

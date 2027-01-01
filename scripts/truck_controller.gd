@@ -320,7 +320,27 @@ func _make_tapered_cab_mesh(profile: Dictionary = {}) -> ArrayMesh:
 		if str(profile.get("region", "India")) == "Europe" and ring_index == 0:
 			ring["z"] = float(ring["z"]) - 0.04 * nose_scale
 		rings[ring_index] = ring
-	const SEGMENTS := 32
+
+	# Interpolate each authored cab station into three longitudinal steps. The
+	# silhouette stays controlled by the original proportions but avoids broad,
+	# visibly flat panels between the five source cross-sections.
+	var refined_rings: Array[Dictionary] = []
+	const RING_SUBDIVISIONS := 3
+	for ring_index in range(rings.size() - 1):
+		var start_ring: Dictionary = rings[ring_index]
+		var end_ring: Dictionary = rings[ring_index + 1]
+		for subdivision in range(RING_SUBDIVISIONS):
+			var blend := float(subdivision) / float(RING_SUBDIVISIONS)
+			refined_rings.append({
+				"z": lerpf(float(start_ring["z"]), float(end_ring["z"]), blend),
+				"width": lerpf(float(start_ring["width"]), float(end_ring["width"]), blend),
+				"bottom": lerpf(float(start_ring["bottom"]), float(end_ring["bottom"]), blend),
+				"top": lerpf(float(start_ring["top"]), float(end_ring["top"]), blend)
+			})
+	refined_rings.append(rings[rings.size() - 1])
+	rings = refined_rings
+
+	const SEGMENTS := 48
 	const EXPONENT := 3.2
 	var vertices := PackedVector3Array()
 	var indices := PackedInt32Array()

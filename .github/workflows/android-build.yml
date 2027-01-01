@@ -3,7 +3,7 @@ name: Android APK build
 on:
   push:
     branches:
-      - main
+      - feature/indian-horns-garage-upgrades
     paths:
       - 'project.godot'
       - 'export_presets.cfg'

@@ -93,14 +93,23 @@ jobs:
             tests/delivery_unload_test.gd \
             tests/water_physics_test.gd; do
             echo "Running $test_file"
-            if timeout --signal=TERM --kill-after=10s 300s godot --headless --path . --script "$test_file"; then
-              passed_tests=$((passed_tests + 1))
-              echo "PASS: $test_file"
+            test_log="$(mktemp)"
+            if timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --quit-after 600 --script "$test_file" >"$test_log" 2>&1; then
+              cat "$test_log"
+              if grep -Eq 'SCRIPT ERROR:|Assertion failed:' "$test_log"; then
+                failed_tests+=("$test_file (Godot script assertion/error)")
+                echo "FAIL: $test_file (Godot script assertion/error)"
+              else
+                passed_tests=$((passed_tests + 1))
+                echo "PASS: $test_file"
+              fi
             else
               test_status=$?
+              cat "$test_log"
               failed_tests+=("$test_file (exit $test_status)")
               echo "FAIL: $test_file (exit $test_status)"
             fi
+            rm -f "$test_log"
           done
           failed_count=${#failed_tests[@]}
           echo "Regression summary: $passed_tests/$total_tests passed; $failed_count failed."

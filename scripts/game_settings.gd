@@ -189,6 +189,8 @@ func _save() -> void:
 	last_save_succeeded = config.save(SETTINGS_PATH) == OK
 
 func _restore_input_bindings(config: ConfigFile) -> void:
+	if not config.has_section("controls"):
+		return
 	for action_name in config.get_section_keys("controls"):
 		var action := str(action_name)
 		if not InputMap.has_action(action):

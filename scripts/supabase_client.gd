@@ -27,7 +27,7 @@ func is_signed_in() -> bool:
 
 func sign_up(email: String, password: String) -> bool:
 	var clean_email := email.strip_edges().to_lower()
-	if not _valid_credentials(clean_email, password):
+	if not _valid_email(clean_email) or password.length() < 8:
 		_emit_status("Enter a valid email and a password of at least 8 characters.")
 		return false
 	var result := await _send(AUTH_PATH + "/signup", HTTPClient.METHOD_POST, {"email":clean_email,"password":password}, false)
@@ -36,7 +36,8 @@ func sign_up(email: String, password: String) -> bool:
 		return false
 	_accept_auth_payload(result.get("data", {}))
 	if is_signed_in():
-		if not await _ensure_player_profile():
+		var profile_created: bool = await _ensure_player_profile()
+		if not profile_created:
 			_emit_status("Account created, but player profile setup failed.")
 			return false
 		_emit_status("Cloud account created and signed in.")
@@ -47,7 +48,7 @@ func sign_up(email: String, password: String) -> bool:
 
 func sign_in(email: String, password: String) -> bool:
 	var clean_email := email.strip_edges().to_lower()
-	if not _valid_credentials(clean_email, password):
+	if not _valid_email(clean_email) or password.is_empty():
 		_emit_status("Enter a valid email and password.")
 		return false
 	var result := await _send(AUTH_PATH + "/token?grant_type=password", HTTPClient.METHOD_POST, {"email":clean_email,"password":password}, false)
@@ -58,7 +59,8 @@ func sign_in(email: String, password: String) -> bool:
 	if not is_signed_in():
 		_emit_status("Supabase did not return an active session.")
 		return false
-	if not await _ensure_player_profile():
+	var profile_ready: bool = await _ensure_player_profile()
+	if not profile_ready:
 		_emit_status("Signed in, but player profile setup failed; cloud sync is unavailable.")
 		return false
 	auth_changed.emit(true, user_id)
@@ -136,8 +138,8 @@ func _emit_status(message: String) -> void:
 	last_status = message
 	cloud_status.emit(message)
 
-func _valid_credentials(email: String, password: String) -> bool:
-	return email.contains("@") and email.find(".") > email.find("@") and password.length() >= 8
+func _valid_email(email: String) -> bool:
+	return email.contains("@") and email.find(".") > email.find("@")
 
 func _send(path: String, method: int, payload: Dictionary, authenticated: bool, extra_headers: Array[String] = [], allow_refresh: bool = true) -> Dictionary:
 	var headers := PackedStringArray([

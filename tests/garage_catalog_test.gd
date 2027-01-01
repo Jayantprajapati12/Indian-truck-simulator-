@@ -55,6 +55,16 @@ func _initialize() -> void:
 		style_indices[style_index] = model_name
 	assert(style_indices.size() == 20, "All twenty truck profiles must have independent visual style indices")
 
+	var indian_appearance_counts: Vector2i = truck_script.get_appearance_option_counts("India")
+	var european_appearance_counts: Vector2i = truck_script.get_appearance_option_counts("Europe")
+	assert(indian_appearance_counts == Vector2i(6, 5), "Indian trucks must expose six paint colours and five original desi liveries")
+	assert(european_appearance_counts == Vector2i(6, 5), "European trucks must expose six paint colours and five region-specific liveries")
+	var indian_livery_summary: String = truck_script.get_appearance_summary({"region":"India", "appearance":{"paint_index":1, "design_index":0}})
+	assert(indian_livery_summary.contains("Peacock Teal") and indian_livery_summary.contains("Malwa Express") and indian_livery_summary.contains("रास्ता लंबा"), "Indian paint selection must pair the chosen colour with the Hindi livery slogan")
+	var european_livery_summary: String = truck_script.get_appearance_summary({"region":"Europe", "appearance":{"paint_index":2, "design_index":1}})
+	assert(european_livery_summary.contains("Nordic White") and european_livery_summary.contains("Alpine Line") and european_livery_summary.contains("PRECISION IN MOTION"), "European paint selection must use independent colour and livery names")
+	assert(indian_livery_summary != european_livery_summary, "Indian and European designs must not collapse into one shared livery")
+
 	var accessories: Array[Dictionary] = menu_script.get_accessory_catalog()
 	assert(accessories.size() == 20, "Garage must expose exactly 20 accessories")
 	var accessory_ids := {}
@@ -71,5 +81,5 @@ func _initialize() -> void:
 	assert(is_equal_approx(world_script.get_rough_road_tile_center_x(15.0, 5), 6.25), "Wide road pothole tiles must remain centered")
 	assert(is_equal_approx(world_script.get_rough_road_tile_center_x(7.5, -1), 0.0), "Invalid road tile indices must be rejected")
 
-	print("GARAGE_CATALOG_TESTS_PASSED: 20 truck profiles, per-truck horns, 5 free horns, 20 premium horns, 20 accessories, road-width alignment")
+	print("GARAGE_CATALOG_TESTS_PASSED: 20 truck profiles, region-specific paint and slogans, per-truck horns, 5 free horns, 20 premium horns, 20 accessories, road-width alignment")
 	quit(0)

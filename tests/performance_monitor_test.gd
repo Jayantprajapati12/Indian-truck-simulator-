@@ -14,5 +14,5 @@ func _initialize() -> void:
 	assert(invalid_readout.contains("FRAME: 0.0 ms"), "Invalid frame time must fall back safely")
 	assert(invalid_readout.contains("PHYSICS: 0.0 ms"), "Negative physics time must be clamped")
 	assert(invalid_readout.contains("DRAW OBJECTS: 0"), "Invalid render object count must fall back safely")
-	print("PERFORMANCE_MONITOR_TESTS_DEFINED: FPS, frame time, physics time, render count and invalid telemetry")
+	print("PERFORMANCE_MONITOR_TESTS_PASSED: FPS, frame time, physics time, render count and invalid telemetry")
 	quit(0)

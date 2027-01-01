@@ -130,6 +130,14 @@ func sign_in(email: String, password: String) -> bool:
 	return true
 
 func sign_out() -> void:
+	# Flush the latest local career/game state before ending the authenticated
+	# session. If the cloud write fails, keep the session active so the player
+	# can retry instead of silently losing the chance to sync their balance.
+	if is_signed_in():
+		var saved_to_cloud: bool = await sync_save()
+		if not saved_to_cloud:
+			_emit_status("Sign out paused: cloud save did not finish. Your local save is safe; reconnect and retry.")
+			return
 	if is_instance_valid(_sync_timer):
 		_sync_timer.stop()
 	if is_signed_in():
@@ -140,7 +148,7 @@ func sign_out() -> void:
 	user_email = ""
 	_clear_session()
 	auth_changed.emit(false, "")
-	_emit_status("Signed out. Local save remains on this device.")
+	_emit_status("Signed out. Cloud save was synced; local save remains on this device.")
 
 func queue_cloud_sync() -> void:
 	if not is_signed_in() or _suppress_sync_queue:

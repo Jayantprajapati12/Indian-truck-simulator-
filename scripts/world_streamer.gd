@@ -313,6 +313,8 @@ func _create_segment(index: int) -> Node3D:
 		_add_gorge_bridge(root, profile_index)
 	elif posmod(profile_index, 18) == 15:
 		_add_rock_tunnel(root, profile_index)
+	elif posmod(profile_index, 18) == 4:
+		_add_road_culvert(root, profile_index)
 	_add_mountain_backdrop(root, profile_index)
 	_add_lane_markings(root, profile_index)
 	_add_roadside_safety_details(root, profile_index)
@@ -427,6 +429,30 @@ func _add_gorge_bridge(root: Node3D, index: int) -> void:
 	for side in [-1.0, 1.0]:
 		_add_box(root, "Bridge end marker", Vector3(side * (rail_x + 0.35), 1.65, -53.0), Vector3(0.18, 0.34, 0.18), _material(Color(0.95, 0.70, 0.12)))
 	_add_sign(root, "पुल • BRIDGE", Vector3(rail_x + 3.0, 2.4, -48.0))
+
+func _add_road_culvert(root: Node3D, index: int) -> void:
+	# A small concrete box culvert carries a roadside drainage channel beneath
+	# the road corridor. Its twin outlets, wing walls and water are visible
+	# from both shoulders without changing the main carriageway collision.
+	var width := get_road_width_for(index)
+	var outlet_x := width * 0.5 + 1.65
+	var concrete := _material(Color(0.48, 0.47, 0.42))
+	var inner := _material(Color(0.055, 0.075, 0.075))
+	var water := _material(Color(0.10, 0.30, 0.34, 0.78))
+	water.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	for side_index in range(2):
+		var side := -1.0 if side_index == 0 else 1.0
+		var x := side * outlet_x
+		_add_box(root, "Road culvert outlet mouth %d" % side_index, Vector3(x, -0.05, 0.0), Vector3(0.10, 1.25, 2.0), inner)
+		_add_box(root, "Road culvert headwall %d" % side_index, Vector3(x, 0.02, 0.0), Vector3(0.42, 1.65, 3.0), concrete, true)
+		_add_box(root, "Road culvert lintel %d" % side_index, Vector3(x + side * 0.24, 0.78, 0.0), Vector3(0.62, 0.28, 3.45), concrete, true)
+		for wing_index in range(2):
+			var wing_side := -1.0 if wing_index == 0 else 1.0
+			var wing := _add_box(root, "Road culvert wing wall %d %d" % [side_index, wing_index], Vector3(x + side * 0.30, -0.02, wing_side * 1.75), Vector3(0.58, 1.45, 0.48), concrete, true)
+			wing.rotation_degrees.y = wing_side * side * 12.0
+		_add_box(root, "Road culvert outlet water %d" % side_index, Vector3(side * (outlet_x + 2.2), -0.52, 0.0), Vector3(4.6, 0.035, 1.35), water)
+		_add_box(root, "Road culvert channel bed %d" % side_index, Vector3(side * (outlet_x + 2.2), -0.62, 0.0), Vector3(4.8, 0.16, 1.65), _material(Color(0.34, 0.32, 0.27)), true)
+	_add_sign(root, "पुलिया • CULVERT", Vector3(outlet_x + 3.0, 1.8, -4.0))
 
 func _add_rock_tunnel(root: Node3D, index: int) -> void:
 	# A full-clearance portal and roof surround the existing road without

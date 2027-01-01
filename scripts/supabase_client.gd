@@ -97,7 +97,8 @@ func sign_up(email: String, password: String) -> bool:
 	if is_signed_in():
 		var profile_created: bool = await _ensure_player_profile()
 		if not profile_created:
-			_emit_status("Account created, but player profile setup failed.")
+			_clear_active_session()
+			_emit_status("Account created, but player profile setup failed. Sign in again when the connection is stable.")
 			return false
 		await fetch_mission_catalog()
 		_emit_status("Cloud account created and signed in.")
@@ -121,7 +122,8 @@ func sign_in(email: String, password: String) -> bool:
 		return false
 	var profile_ready: bool = await _ensure_player_profile()
 	if not profile_ready:
-		_emit_status("Signed in, but player profile setup failed; cloud sync is unavailable.")
+		_clear_active_session()
+		_emit_status("Player profile setup failed. Sign-in was cancelled; local game data is unchanged. Try again when the connection is stable.")
 		return false
 	auth_changed.emit(true, user_id)
 	await fetch_mission_catalog()
@@ -236,6 +238,14 @@ func _ensure_player_profile() -> bool:
 	var display_name := user_email.get_slice("@", 0).left(40)
 	var result := await _send(REST_PATH + "/players", HTTPClient.METHOD_POST, {"id":user_id,"display_name":display_name}, true, ["Prefer: resolution=ignore-duplicates,return=minimal"])
 	return bool(result.get("ok", false))
+
+func _clear_active_session() -> void:
+	access_token = ""
+	refresh_token = ""
+	user_id = ""
+	user_email = ""
+	_clear_session()
+	auth_changed.emit(false, "")
 
 func _accept_auth_payload(data: Variant) -> void:
 	if not data is Dictionary:

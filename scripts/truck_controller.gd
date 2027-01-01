@@ -672,10 +672,11 @@ func _build_cabin_interior() -> void:
 	# Seat headrests and side bolsters make the two cab seats less block-like.
 	for seat_side in [-1.0, 1.0]:
 		var seat_x: float = seat_side * 0.52
-		_add_visual_box(interior, "SeatHeadrest_%s" % str(seat_side), Vector3(seat_x, 1.78, 0.32), Vector3(0.34, 0.22, 0.15), seat_material)
-		_add_visual_box(interior, "SeatLeftBolster_%s" % str(seat_side), Vector3(seat_x - 0.25, 1.36, 0.28), Vector3(0.09, 0.52, 0.20), seat_material, Vector3(-0.12, 0.0, 0.0))
-		_add_visual_box(interior, "SeatRightBolster_%s" % str(seat_side), Vector3(seat_x + 0.25, 1.36, 0.28), Vector3(0.09, 0.52, 0.20), seat_material, Vector3(-0.12, 0.0, 0.0))
-		_add_visual_box(interior, "SeatBelt_%s" % str(seat_side), Vector3(seat_x + 0.18, 1.35, 0.15), Vector3(0.035, 0.58, 0.025), trim_material, Vector3(-0.10, 0.0, 0.0))
+		var seat_suffix := "%.1f" % seat_side
+		_add_visual_box(interior, "SeatHeadrest_%s" % seat_suffix, Vector3(seat_x, 1.78, 0.32), Vector3(0.34, 0.22, 0.15), seat_material)
+		_add_visual_box(interior, "SeatLeftBolster_%s" % seat_suffix, Vector3(seat_x - 0.25, 1.36, 0.28), Vector3(0.09, 0.52, 0.20), seat_material, Vector3(-0.12, 0.0, 0.0))
+		_add_visual_box(interior, "SeatRightBolster_%s" % seat_suffix, Vector3(seat_x + 0.25, 1.36, 0.28), Vector3(0.09, 0.52, 0.20), seat_material, Vector3(-0.12, 0.0, 0.0))
+		_add_visual_box(interior, "SeatBelt_%s" % seat_suffix, Vector3(seat_x + 0.18, 1.35, 0.15), Vector3(0.035, 0.58, 0.025), trim_material, Vector3(-0.10, 0.0, 0.0))
 	# Door pulls and manual window crank details.
 	for side in [-1.0, 1.0]:
 		_add_visual_box(interior, "InteriorDoorPull_%s" % str(side), Vector3(side * 0.90, 1.39, -0.50), Vector3(0.06, 0.045, 0.28), trim_material)

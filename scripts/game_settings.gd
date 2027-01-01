@@ -13,6 +13,7 @@ const VALID_FPS_TARGETS := [30, 60]
 const MAX_RESTORED_BINDINGS_PER_ACTION := 8
 
 func _ready() -> void:
+	_ensure_gameplay_input_actions()
 	var config := ConfigFile.new()
 	if config.load(SETTINGS_PATH) == OK:
 		graphics_quality = _sanitize_quality(config.get_value("graphics", "quality", graphics_quality))
@@ -22,6 +23,18 @@ func _ready() -> void:
 		_restore_input_bindings(config)
 	_apply_master_volume()
 	Engine.max_fps = target_fps
+
+func _ensure_gameplay_input_actions() -> void:
+	# Touch controls and saved bindings call these actions at runtime. Defining
+	# them centrally prevents missing-action errors in fresh installs and tests.
+	for action_name in [
+		"accelerate", "brake", "steer_left", "steer_right", "handbrake",
+		"interact", "exit_vehicle", "refuel", "engine_toggle", "cycle_horn",
+		"toggle_hazards", "toggle_day_night", "toggle_headlights",
+		"cycle_weather", "toggle_camera"
+	]:
+		if not InputMap.has_action(action_name):
+			InputMap.add_action(action_name)
 
 func set_graphics_quality(value: String) -> void:
 	var normalized: String = value.strip_edges().to_upper()

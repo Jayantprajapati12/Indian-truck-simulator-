@@ -794,8 +794,6 @@ func _activate_windshield_washer() -> void:
 	_update_windshield_film()
 
 func _update_windshield_film() -> void:
-	var water_alpha := windshield_water_amount * 0.22
-	var mud_alpha := windshield_mud_amount * 0.48
 	windshield_film_material.albedo_color = Color(0.34, 0.29, 0.20, calculate_windshield_film_alpha(windshield_water_amount, windshield_mud_amount))
 	windshield_film.visible = windshield_water_amount > 0.02 or windshield_mud_amount > 0.02
 

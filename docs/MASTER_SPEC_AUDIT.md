@@ -48,7 +48,9 @@ Audit basis: feature branch source tree and scene/configuration inspection. This
 - RLS policies restrict profile and save insert/select/update to authenticated users where the row id/user_id equals `auth.uid()`.
 - Explicit Data API grants were missing initially and have now been added: catalog/route/mission/leaderboard read for `anon` and `authenticated`; player-owned tables CRUD for `authenticated`; leaderboard insert for `authenticated`.
 - A live privilege query verified anonymous SELECT only on public catalog/route/mission/leaderboard tables, no anonymous writes, and no anonymous SELECT on player-owned tables.
-- Current Supabase migrations include `20270101165133_grant_data_api_table_privileges`.
+- Current Supabase migrations include `20270101165133_grant_data_api_table_privileges`, `20270101165800_seed_madhya_pradesh_routes_and_missions`, and `20270101165900_balance_route_mission_cargo_assignments`.
+- Added 23 regional routes and 23 linked missions across Madhya Pradesh and nearby states; verified all missions reference existing route and cargo rows, with no incomplete links.
+- Routes and missions retain public read-only RLS policies; no anonymous write permissions were granted.
 - Client profile insert payload (`id`, `display_name`) matches required player columns.
 - Client save upsert uses `on_conflict=user_id`, matching the primary key.
 - Latest Supabase security issue check returned no warning-level findings; security/performance/health checks reported complete.
@@ -65,9 +67,9 @@ Audit basis: feature branch source tree and scene/configuration inspection. This
 - GitHub Android workflow remains manual-only; no test, export or APK build was started in this audit phase.
 
 ## Highest-priority source work still possible
-1. Review cloud save atomicity and profile/session recovery; validate live email confirmation, sign-in, token refresh and two-device sync with a controlled account.
+1. Validate live email confirmation, sign-in, token refresh and two-device sync with a controlled account; real account/device validation cannot be established by source or SQL inspection alone.
 2. Connect local save/career state with settings and actual runtime save triggers; prevent partial or stale snapshots.
-3. Finish connected road/route/destination architecture and AI lane topology.
+3. Connect the seeded Supabase route/mission catalogue to the game's route selection and delivery runtime; finish destination navigation and AI lane topology.
 4. Continue physics review with finite-safe inputs, consistent units and focused regression assertions.
 5. Replace placeholder vehicle/trailer/cargo/environment geometry with licensed, real 3D assets and LODs.
 6. Integrate recorded/licensed audio and complete audio routing.

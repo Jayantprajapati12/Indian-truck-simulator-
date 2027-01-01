@@ -102,7 +102,7 @@ No new Godot validation, regression-test execution, Android export, APK build or
 
 ## Supabase account and cloud saves
 
-The feature branch now includes an optional Supabase email account flow. The game keeps its local save as the offline source of truth and queues a debounced cloud sync after local vehicle or career saves; the menu also exposes a manual **SYNC SAVE NOW** action.
+The feature branch now includes an optional Supabase email account flow. Internet is required when creating an account or signing in, but not during gameplay: after sign-in, driving and career play continue offline using local saves. Vehicle and career progress (including balance) are saved locally first; cloud sync is attempted separately when connectivity is available, and can be manually retried from **SYNC SAVE NOW**.
 
 Cloud save payloads include both vehicle/world resume data and the full career state (balance, owned/selected trucks, active delivery, drivers/dispatches, accessories and horn loadouts). Save timestamps are used to avoid blindly replacing a newer cloud save with an older local copy. Auth access/refresh tokens are stored in the app's private local data directory so a signed-in session can survive an app restart; on startup the client validates the saved session against Supabase Auth, then attempts profile validation, mission-catalogue loading and cloud sync. Signing out clears that session file.
 

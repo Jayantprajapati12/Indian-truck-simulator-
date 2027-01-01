@@ -686,7 +686,75 @@ func save_career() -> bool:
 	cfg.set_value("career", "truck_horn_loadouts", truck_horn_loadouts)
 	cfg.set_value("career", "rented_driver", rented_driver)
 	cfg.set_value("career", "driver_dispatches", driver_dispatches)
-	return cfg.save(SAVE_PATH) == OK
+	var save_ok := cfg.save(SAVE_PATH) == OK
+	if save_ok and SupabaseClient.is_signed_in():
+		SupabaseClient.queue_cloud_sync()
+	return save_ok
+
+func get_cloud_save_data() -> Dictionary:
+	return {
+		"version": CAREER_SAVE_VERSION,
+		"balance": balance,
+		"completed_trips": completed_trips,
+		"lifetime_distance_km": lifetime_distance_km,
+		"active_trip": active_trip.duplicate(true),
+		"hired_drivers": hired_drivers.duplicate(true),
+		"owned_trucks": owned_trucks.duplicate(),
+		"selected_truck": selected_truck,
+		"total_revenue": total_revenue,
+		"total_expenses": total_expenses,
+		"next_job_number": next_job_number,
+		"owned_accessories": owned_accessories.duplicate(),
+		"selected_horn_id": selected_horn_id,
+		"equipped_horn_ids": equipped_horn_ids.duplicate(),
+		"active_horn_slot": active_horn_slot,
+		"truck_horn_loadouts": truck_horn_loadouts.duplicate(true),
+		"rented_driver": rented_driver.duplicate(true),
+		"driver_dispatches": driver_dispatches.duplicate(true)
+	}
+
+func apply_cloud_save_data(data: Variant) -> bool:
+	if not data is Dictionary:
+		return false
+	var version: Variant = data.get("version", 0)
+	if typeof(version) != TYPE_INT or not is_supported_career_save_version(int(version)):
+		return false
+	balance = int(_safe_career_number(data.get("balance", balance), float(balance), -2000000000.0, 2000000000.0))
+	completed_trips = int(_safe_career_number(data.get("completed_trips", completed_trips), float(completed_trips), 0.0, 2000000000.0))
+	lifetime_distance_km = _safe_career_number(data.get("lifetime_distance_km", lifetime_distance_km), lifetime_distance_km, 0.0, 1000000000.0)
+	active_trip = data.get("active_trip", active_trip).duplicate(true) if data.get("active_trip", active_trip) is Dictionary else {}
+	hired_drivers = _cloud_dictionary_array(data.get("hired_drivers", hired_drivers))
+	owned_trucks = _cloud_string_array(data.get("owned_trucks", owned_trucks))
+	selected_truck = str(data.get("selected_truck", selected_truck))
+	total_revenue = int(_safe_career_number(data.get("total_revenue", total_revenue), float(total_revenue), 0.0, 2000000000.0))
+	total_expenses = int(_safe_career_number(data.get("total_expenses", total_expenses), float(total_expenses), 0.0, 2000000000.0))
+	next_job_number = int(_safe_career_number(data.get("next_job_number", next_job_number), float(next_job_number), 1.0, float(maxi(1, job_templates.size()))))
+	owned_accessories = _cloud_string_array(data.get("owned_accessories", owned_accessories))
+	selected_horn_id = str(data.get("selected_horn_id", selected_horn_id))
+	equipped_horn_ids = _cloud_string_array(data.get("equipped_horn_ids", equipped_horn_ids))
+	active_horn_slot = int(_safe_career_number(data.get("active_horn_slot", active_horn_slot), float(active_horn_slot), 0.0, 4.0))
+	truck_horn_loadouts = data.get("truck_horn_loadouts", truck_horn_loadouts).duplicate(true) if data.get("truck_horn_loadouts", truck_horn_loadouts) is Dictionary else {}
+	rented_driver = data.get("rented_driver", rented_driver).duplicate(true) if data.get("rented_driver", rented_driver) is Dictionary else {}
+	driver_dispatches = _cloud_dictionary_array(data.get("driver_dispatches", driver_dispatches))
+	_unsupported_save_version = false
+	_sanitize_career_state()
+	return save_career()
+
+func _cloud_string_array(value: Variant) -> Array[String]:
+	var result: Array[String] = []
+	if value is Array:
+		for item in value:
+			if item is String:
+				result.append(item)
+	return result
+
+func _cloud_dictionary_array(value: Variant) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if value is Array:
+		for item in value:
+			if item is Dictionary:
+				result.append(item.duplicate(true))
+	return result
 
 func _sanitize_career_state() -> void:
 	balance = clampi(balance, -2000000000, 2000000000)

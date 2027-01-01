@@ -59,7 +59,7 @@ jobs:
           failed_tests=()
           passed_tests=0
           total_tests=31
-          echo "Regression suite started; every test will run with a 300-second hard timeout."
+          echo "Regression suite started; each test has a 60-second hard timeout and must emit an explicit completion marker."
           for test_file in \
             tests/career_manager_test.gd \
             tests/game_save_test.gd \
@@ -99,6 +99,9 @@ jobs:
               if grep -Eq 'SCRIPT ERROR:|Assertion failed:' "$test_log"; then
                 failed_tests+=("$test_file (Godot script assertion/error)")
                 echo "FAIL: $test_file (Godot script assertion/error)"
+              elif ! grep -Eq '[A-Z0-9_]+_TESTS_PASSED' "$test_log"; then
+                failed_tests+=("$test_file (completion marker missing)")
+                echo "FAIL: $test_file (completion marker missing)"
               else
                 passed_tests=$((passed_tests + 1))
                 echo "PASS: $test_file"

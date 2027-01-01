@@ -634,7 +634,7 @@ static func calculate_axle_suspension_force(sprung_mass_kg: float, spring_rate_n
 	# static load again would double-count gravity at the static ride height.
 	# Damping opposes vertical movement while the support floor prevents a
 	# transient negative force from pulling the wheel into the ground.
-	return clampf(safe_compression * safe_rate + damping_force, static_wheel_load * 0.15, static_wheel_load * 2.5)
+	return clampf(maxf(static_wheel_load, safe_compression * safe_rate + damping_force), static_wheel_load * 0.15, static_wheel_load * 2.5)
 
 static func calculate_wheel_rotation(local_forward_speed: float, delta: float, wheel_radius: float = 0.48) -> float:
 	if not is_finite(local_forward_speed) or not is_finite(delta) or not is_finite(wheel_radius):

@@ -80,6 +80,7 @@ func _initialize() -> void:
 		assert(region in ["India", "Europe"], "Every truck must declare a supported region: " + str(profile_id))
 		assert(axles >= 2 and axles <= 4, "Every truck must have two to four axles: " + str(profile_id))
 		truck.apply_truck_profile(profile)
+		await process_frame
 		assert(is_equal_approx(float(truck.max_forward_speed_kmh), clampf(float(profile.get("max_speed_kmh", 120.0)), 120.0, 220.0)), "Catalogue speed must be applied within the configured limit: " + str(profile_id))
 		assert(is_equal_approx(float(truck.peak_torque_nm), float(profile.get("torque_nm", 0.0))), "Catalogue torque must be applied: " + str(profile_id))
 		assert(european_style.visible == (region == "Europe"), "Regional cab treatment must match catalogue region: " + str(profile_id))

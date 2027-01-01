@@ -168,6 +168,7 @@ func get_cloud_save_data() -> Dictionary:
 	return {
 		"version": SAVE_VERSION,
 		"saved_at_unix": save_updated_at_unix,
+		"career_data": Career.get_cloud_save_data(),
 		"money": money,
 		"owned_trucks": owned_trucks.duplicate(),
 		"completed_trips": completed_trips,
@@ -198,6 +199,10 @@ func get_cloud_save_data() -> Dictionary:
 func apply_cloud_save_data(data: Variant) -> bool:
 	if not data is Dictionary or int(data.get("version", 0)) < 1 or int(data.get("version", 0)) > SAVE_VERSION:
 		return false
+	if data.has("career_data"):
+		var career_data: Variant = data["career_data"]
+		if not career_data is Dictionary or not Career.is_supported_career_save_version(int(career_data.get("version", 0))):
+			return false
 	save_updated_at_unix = _safe_integer(data.get("saved_at_unix", save_updated_at_unix), save_updated_at_unix, 0, 4000000000)
 	money = _safe_integer(data.get("money", money), money, 0, 2000000000)
 	owned_trucks = _sanitize_owned_trucks(data.get("owned_trucks", owned_trucks))
@@ -226,6 +231,8 @@ func apply_cloud_save_data(data: Variant) -> bool:
 		saved_weather_state = "CLEAR"
 	saved_night_mode = _safe_boolean(data.get("saved_night_mode", saved_night_mode), saved_night_mode)
 	mud_accumulation = _safe_number(data.get("mud_accumulation", mud_accumulation), mud_accumulation, 0.0, 1.0)
+	if data.has("career_data") and not Career.apply_cloud_save_data(data["career_data"]):
+		return false
 	return true
 
 func _cloud_vector3(value: Variant, fallback: Vector3) -> Vector3:

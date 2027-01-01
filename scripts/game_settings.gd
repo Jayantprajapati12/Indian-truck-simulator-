@@ -177,10 +177,10 @@ func apply_graphics(environment: Environment, sun: DirectionalLight3D, viewport:
 			environment.glow_enabled = true
 			environment.glow_intensity = 0.32
 			environment.glow_strength = 0.55
-			environment.ambient_light_energy = 0.70
+			environment.ambient_light_energy = 0.74
 			environment.fog_density = 0.0018
-			sun.directional_shadow_max_distance = 95.0
-			viewport.scaling_3d_scale = 0.90
+			sun.directional_shadow_max_distance = 120.0
+			viewport.scaling_3d_scale = 1.0
 			viewport.msaa_3d = Viewport.MSAA_4X
 			viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
 

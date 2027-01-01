@@ -75,10 +75,7 @@ func _initialize() -> void:
 	assert(bridge_segment.get_node_or_null("Bridge concrete parapet") != null, "Bridge segment must generate concrete safety parapets")
 	assert(bridge_segment.get_node_or_null("Bridge steel top rail") != null, "Bridge segment must generate raised steel guardrails")
 	assert(bridge_segment.get_node_or_null("Bridge gorge water") != null, "Bridge segment must show the gorge beneath the deck")
-	var bridge_pier_count := 0
-	for bridge_child in bridge_segment.get_children():
-		if bridge_child is StaticBody3D and str(bridge_child.name).begins_with("Bridge pierCollision"):
-			bridge_pier_count += 1
+	var bridge_pier_count := bridge_segment.find_children("Bridge pierCollision*", "StaticBody3D", true, false).size()
 	assert(bridge_pier_count == 6, "Bridge segment must support the deck with six collidable piers")
 	assert(bridge_segment.find_children("Bridge expansion joint", "StaticBody3D", true, false).size() == 0, "Expansion joints must remain visual details rather than collision obstacles")
 	var tunnel_segment: Node3D = world._create_segment(15)

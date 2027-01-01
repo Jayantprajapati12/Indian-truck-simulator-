@@ -64,10 +64,10 @@ func _initialize() -> void:
 	await process_frame
 	var cab_details := detailed_truck.get_node("VisualDetails") as Node3D
 	assert(cab_details.get_node_or_null("WindscreenCentreDivider") != null, "Cab must include a framed split windscreen")
-	assert(cab_details.get_node_or_null("HeadlampHousing_-1.0") != null and cab_details.get_node_or_null("HeadlampLens_-1.0") != null, "Front fascia must include a separate headlamp housing and lens")
+	assert(cab_details.get_node_or_null("HeadlampHousing_-1") != null and cab_details.get_node_or_null("HeadlampLens_-1") != null, "Front fascia must include a separate headlamp housing and lens")
 	assert(cab_details.get_node_or_null("CatalogueGeometry") != null, "Registered fleet profile must generate catalogue-specific geometry")
-	assert(cab_details.get_node_or_null("DoorFrontSeam_-1.0") != null, "Cab doors must include visible panel seams")
-	assert(cab_details.get_node_or_null("BumperEndCap_1.0") != null, "Front bumper must include corner end caps")
+	assert(cab_details.get_node_or_null("DoorFrontSeam_-1") != null, "Cab doors must include visible panel seams")
+	assert(cab_details.get_node_or_null("BumperEndCap_1") != null, "Front bumper must include corner end caps")
 	assert(cab_details.get_node_or_null("LeftMirrorHousing") != null and cab_details.get_node_or_null("RightMirrorHousing") != null, "Cab must include both main mirror housings")
 	assert(cab_details.get_node_or_null("LeftMirrorGlass") != null and cab_details.get_node_or_null("RightMirrorGlass") != null, "Both main mirrors must include visible glass faces")
 	assert(cab_details.get_node_or_null("LeftConvexMirrorGlass") != null and cab_details.get_node_or_null("RightConvexMirrorGlass") != null, "Both sides must include lower convex mirror faces")

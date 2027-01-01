@@ -68,8 +68,11 @@ jobs:
       - name: Run regression tests
         shell: bash
         run: |
-          set -euo pipefail
-          echo "Regression suite started; each test has a 120-second hard timeout."
+          set -uo pipefail
+          failed_tests=()
+          passed_tests=0
+          total_tests=31
+          echo "Regression suite started; every test will run with a 120-second hard timeout."
           for test_file in \
             tests/career_manager_test.gd \
             tests/game_save_test.gd \
@@ -103,8 +106,22 @@ jobs:
             tests/delivery_unload_test.gd \
             tests/water_physics_test.gd; do
             echo "Running $test_file"
-            timeout --signal=TERM --kill-after=10s 120s godot --headless --path . --script "$test_file"
+            if timeout --signal=TERM --kill-after=10s 120s godot --headless --path . --script "$test_file"; then
+              passed_tests=$((passed_tests + 1))
+              echo "PASS: $test_file"
+            else
+              test_status=$?
+              failed_tests+=("$test_file (exit $test_status)")
+              echo "FAIL: $test_file (exit $test_status)"
+            fi
           done
+          failed_count=${#failed_tests[@]}
+          echo "Regression summary: $passed_tests/$total_tests passed; $failed_count failed."
+          if [ "$failed_count" -gt 0 ]; then
+            printf 'Failed tests:\n%s\n' "${failed_tests[@]}"
+            exit 1
+          fi
+          echo "All $total_tests regression tests passed."
 
       - name: Diagnose Android export configuration
         run: |

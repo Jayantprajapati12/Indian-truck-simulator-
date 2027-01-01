@@ -33,5 +33,5 @@ func _initialize() -> void:
 	assert(main_script.is_safe_recovery_surface(Vector3.UP, true), "Level static ground must be accepted")
 	assert(not main_script.is_safe_recovery_surface(Vector3.DOWN, true), "Ceiling or inverted surfaces must be rejected")
 
-	print("CRASH_RECOVERY_TESTS_DEFINED: fees, rollover, trailer guards, finite pose and safe ground validation")
+	print("CRASH_RECOVERY_TESTS_PASSED: fees, rollover, trailer guards, finite pose and safe ground validation")
 	quit(0)

@@ -218,6 +218,7 @@ func _build_menu_ui() -> void:
 	_add_menu_button(menu_box, "GARAGE", "YOUR TRUCKS & FLEET", _open_garage)
 	_add_menu_button(menu_box, "SHOP", "TRUCKS & ACCESSORIES", _open_shop)
 	_add_menu_button(menu_box, "SETTINGS", "GRAPHICS & PERFORMANCE", _open_settings)
+	_add_menu_button(menu_box, "CLOUD ACCOUNT", "SIGN IN & SYNC YOUR SAVE", _open_cloud_account)
 	status_label = Label.new()
 	status_label.text = "OFFLINE CAREER  •  ₹%d" % Career.balance
 	status_label.add_theme_type_variation("BodyLabel")
@@ -747,3 +748,75 @@ func _on_volume_changed(value: float) -> void:
 	GameSettings.set_master_volume(value)
 	if is_instance_valid(master_volume_label):
 		master_volume_label.text = "%d%%" % int(value * 100.0)
+
+
+func _open_cloud_account() -> void:
+	var list := _clear_content("CLOUD ACCOUNT")
+	var description := Label.new()
+	description.text = "Optional online account. Your career is always saved locally first; cloud sync is separate."
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	list.add_child(description)
+	var email_input := LineEdit.new()
+	email_input.placeholder_text = "Email address"
+	email_input.custom_minimum_size.y = 56.0
+	list.add_child(email_input)
+	var password_input := LineEdit.new()
+	password_input.placeholder_text = "Password (8+ characters)"
+	password_input.secret = true
+	password_input.custom_minimum_size.y = 56.0
+	list.add_child(password_input)
+	var info := Label.new()
+	info.text = "Not signed in. Local save is active."
+	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	list.add_child(info)
+	var sign_in_button := Button.new()
+	sign_in_button.text = "SIGN IN"
+	sign_in_button.custom_minimum_size.y = 58.0
+	sign_in_button.pressed.connect(func() -> void: _cloud_sign_in(email_input, password_input, info))
+	list.add_child(sign_in_button)
+	var sign_up_button := Button.new()
+	sign_up_button.text = "CREATE ACCOUNT"
+	sign_up_button.custom_minimum_size.y = 58.0
+	sign_up_button.pressed.connect(func() -> void: _cloud_sign_up(email_input, password_input, info))
+	list.add_child(sign_up_button)
+	var sync_button := Button.new()
+	sync_button.text = "SYNC SAVE NOW"
+	sync_button.custom_minimum_size.y = 58.0
+	sync_button.disabled = not SupabaseClient.is_signed_in()
+	sync_button.pressed.connect(func() -> void: _cloud_sync(info))
+	list.add_child(sync_button)
+	var sign_out_button := Button.new()
+	sign_out_button.text = "SIGN OUT"
+	sign_out_button.custom_minimum_size.y = 58.0
+	sign_out_button.disabled = not SupabaseClient.is_signed_in()
+	sign_out_button.pressed.connect(func() -> void: _cloud_sign_out(info, sync_button, sign_out_button))
+	list.add_child(sign_out_button)
+	if SupabaseClient.is_signed_in():
+		info.text = "Signed in: %s" % SupabaseClient.user_email
+
+func _cloud_sign_in(email_input: LineEdit, password_input: LineEdit, info: Label) -> void:
+	info.text = "Signing in…"
+	var ok: bool = await SupabaseClient.sign_in(email_input.text, password_input.text)
+	if ok and is_instance_valid(info):
+		info.text = "Signed in. Cloud sync checked."
+
+func _cloud_sign_up(email_input: LineEdit, password_input: LineEdit, info: Label) -> void:
+	info.text = "Creating account…"
+	var ok: bool = await SupabaseClient.sign_up(email_input.text, password_input.text)
+	if ok and is_instance_valid(info):
+		info.text = "Account request completed. Check the message above."
+
+func _cloud_sync(info: Label) -> void:
+	info.text = "Syncing save…"
+	await SupabaseClient.sync_save()
+	if is_instance_valid(info):
+		info.text = "Cloud sync request finished."
+
+func _cloud_sign_out(info: Label, sync_button: Button, sign_out_button: Button) -> void:
+	await SupabaseClient.sign_out()
+	if is_instance_valid(info):
+		info.text = "Signed out. Local save remains available."
+	if is_instance_valid(sync_button):
+		sync_button.disabled = true
+	if is_instance_valid(sign_out_button):
+		sign_out_button.disabled = true

@@ -18,11 +18,18 @@ var last_status := ""
 const SESSION_PATH := "user://supabase_session.cfg"
 var _http: HTTPRequest
 var _request_in_flight := false
+var _sync_in_progress := false
+var _sync_timer: Timer
 
 func _ready() -> void:
 	_http = HTTPRequest.new()
 	_http.timeout = 20.0
 	add_child(_http)
+	_sync_timer = Timer.new()
+	_sync_timer.one_shot = true
+	_sync_timer.wait_time = 5.0
+	_sync_timer.timeout.connect(_on_sync_timer_timeout)
+	add_child(_sync_timer)
 	_load_session()
 
 func is_signed_in() -> bool:
@@ -82,7 +89,23 @@ func sign_out() -> void:
 	auth_changed.emit(false, "")
 	_emit_status("Signed out. Local save remains on this device.")
 
+func queue_cloud_sync() -> void:
+	if not is_signed_in() or _sync_in_progress:
+		return
+	_sync_timer.start(5.0)
+
+func _on_sync_timer_timeout() -> void:
+	await sync_save()
+
 func sync_save() -> bool:
+	if _sync_in_progress:
+		return false
+	_sync_in_progress = true
+	var result: bool = await _sync_save_internal()
+	_sync_in_progress = false
+	return result
+
+func _sync_save_internal() -> bool:
 	if not is_signed_in():
 		_emit_status("Sign in to sync your save.")
 		return false
@@ -163,6 +186,12 @@ func _clear_session() -> void:
 func _refresh_session() -> bool:
 	var result := await _send(AUTH_PATH + "/token?grant_type=refresh_token", HTTPClient.METHOD_POST, {"refresh_token":refresh_token}, false, [], false)
 	if not bool(result.get("ok", false)):
+		access_token = ""
+		refresh_token = ""
+		user_id = ""
+		user_email = ""
+		_clear_session()
+		auth_changed.emit(false, "")
 		return false
 	_accept_auth_payload(result.get("data", {}))
 	return is_signed_in()

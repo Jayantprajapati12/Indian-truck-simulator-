@@ -86,8 +86,22 @@ func _initialize() -> void:
 	assert(tunnel_segment.get_node_or_null("Tunnel right rock wallCollision") != null, "Tunnel must have a collidable right retaining wall")
 	assert(tunnel_segment.get_node_or_null("Tunnel roof shellCollision") != null, "Tunnel roof must have collision above vehicle clearance")
 	assert(tunnel_segment.get_node_or_null("Tunnel inner ceiling") != null, "Tunnel must include an interior ceiling surface")
-	assert(tunnel_segment.find_children("Tunnel ceiling lamp*", "MeshInstance3D", true, false).size() == 7, "Tunnel must include regularly spaced ceiling lamps")
-	assert(tunnel_segment.find_children("Tunnel ceiling light*", "OmniLight3D", true, false).size() == 7, "Tunnel must include one low-cost light source per ceiling fixture")
+	var tunnel_lamp_count := 0
+	for lamp_node in tunnel_segment.find_children("*", "MeshInstance3D", true, false):
+		if lamp_node.is_in_group("tunnel_ceiling_lamps"):
+			tunnel_lamp_count += 1
+	if tunnel_lamp_count != 7:
+		push_error("Tunnel must include seven regularly spaced ceiling lamps; found %d" % tunnel_lamp_count)
+		quit(1)
+		return
+	var tunnel_light_count := 0
+	for light_node in tunnel_segment.find_children("*", "OmniLight3D", true, false):
+		if light_node.is_in_group("tunnel_ceiling_lights"):
+			tunnel_light_count += 1
+	if tunnel_light_count != 7:
+		push_error("Tunnel must include seven low-cost light sources; found %d" % tunnel_light_count)
+		quit(1)
+		return
 
 
 	var pothole_segment := Node3D.new()

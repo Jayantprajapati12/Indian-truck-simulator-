@@ -450,9 +450,11 @@ func _add_rock_tunnel(root: Node3D, index: int) -> void:
 		lamp_material.emission_energy_multiplier = 0.35
 		var lamp := _add_box(root, "Tunnel ceiling lamp", Vector3(0.0, 4.58, float(lamp_z)), Vector3(0.48, 0.07, 0.24), lamp_material)
 		lamp.add_to_group("night_lights")
+		lamp.add_to_group("tunnel_ceiling_lamps")
 		lamp.visible = night_mode
 		var light := OmniLight3D.new()
 		light.name = "Tunnel ceiling light"
+		light.add_to_group("tunnel_ceiling_lights")
 		light.position = Vector3(0.0, 4.42, float(lamp_z))
 		light.light_color = Color(1.0, 0.78, 0.52)
 		light.light_energy = 0.55

@@ -118,7 +118,12 @@ func _sync_save_internal() -> bool:
 	if not is_signed_in():
 		_emit_status("Sign in to sync your save.")
 		return false
-	var had_local_save := FileAccess.file_exists(GameSave.SAVE_PATH)
+	var has_local_game_save := FileAccess.file_exists(GameSave.SAVE_PATH)
+	var has_local_career_save := FileAccess.file_exists(Career.SAVE_PATH)
+	var had_local_save := has_local_game_save or has_local_career_save
+	var local_saved_at := GameSave.save_updated_at_unix
+	if has_local_career_save:
+		local_saved_at = maxi(local_saved_at, int(FileAccess.get_modified_time(Career.SAVE_PATH)))
 	var remote := await _send(REST_PATH + "/player_saves?user_id=eq." + user_id + "&select=save_data,updated_at", HTTPClient.METHOD_GET, {}, true)
 	if not bool(remote.get("ok", false)):
 		_emit_status("Cloud download failed: " + str(remote.get("message", "network error")))
@@ -129,7 +134,7 @@ func _sync_save_internal() -> bool:
 		var remote_saved_at := 0
 		if remote_data is Dictionary:
 			remote_saved_at = int(remote_data.get("saved_at_unix", 0))
-		if not had_local_save or remote_saved_at > GameSave.save_updated_at_unix:
+		if not had_local_save or remote_saved_at > maxi(local_saved_at, GameSave.save_updated_at_unix):
 			_suppress_sync_queue = true
 			var cloud_applied: bool = GameSave.apply_cloud_save_data(remote_data)
 			_suppress_sync_queue = false

@@ -238,8 +238,13 @@ func _send(path: String, method: int, payload: Dictionary, authenticated: bool, 
 		headers.append("Authorization: Bearer " + SUPABASE_PUBLISHABLE_KEY)
 	for header in extra_headers:
 		headers.append(header)
-	if _request_in_flight:
-		return {"ok":false,"message":"Another cloud request is already running. Please wait and retry."}
+	# HTTPRequest is a single-node transport. Serialize callers instead of
+	# rejecting a second sign-in/refresh/sync request while the first is active.
+	var wait_started := Time.get_ticks_msec()
+	while _request_in_flight:
+		if Time.get_ticks_msec() - wait_started > 25000:
+			return {"ok":false,"message":"Timed out waiting for the previous cloud request."}
+		await get_tree().process_frame
 	_request_in_flight = true
 	var body := "" if payload.is_empty() else JSON.stringify(payload)
 	var error := _http.request(SUPABASE_URL + path, headers, method, body)

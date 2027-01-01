@@ -49,6 +49,26 @@ func _ready() -> void:
 	get_tree().root.theme = UI_THEME.create_theme()
 	_build_preview_world()
 	_build_menu_ui()
+	call_deferred("_audit_preview_mesh_resources")
+
+
+func _audit_preview_mesh_resources() -> void:
+	var missing_resources: Array[String] = []
+	_collect_missing_mesh_resources(self, missing_resources)
+	if not missing_resources.is_empty():
+		push_error("Menu preview contains MeshInstance3D nodes without a valid mesh: " + ", ".join(missing_resources))
+		get_tree().quit(1)
+
+
+func _collect_missing_mesh_resources(parent: Node, missing_resources: Array[String]) -> void:
+	for child in parent.get_children():
+		if child is MeshInstance3D and (child as MeshInstance3D).mesh == null:
+			missing_resources.append(str(child.get_path()))
+		elif child is MultiMeshInstance3D:
+			var multi_mesh_node := child as MultiMeshInstance3D
+			if multi_mesh_node.multimesh == null or multi_mesh_node.multimesh.mesh == null:
+				missing_resources.append(str(child.get_path()))
+		_collect_missing_mesh_resources(child, missing_resources)
 
 func _build_preview_world() -> void:
 	var environment_node := WorldEnvironment.new()

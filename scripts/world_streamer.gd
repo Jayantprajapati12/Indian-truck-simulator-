@@ -943,10 +943,10 @@ func _add_village_road_link(root: Node3D, start: Vector3, finish: Vector3, width
 			continue
 		var centre := (point_a + point_b) * 0.5
 		var yaw := atan2(segment_delta.x, segment_delta.z)
-		var road := _add_box(root, road_label, centre + Vector3(0.0, -0.01, 0.0), Vector3(width, 0.22, segment_length + 0.16), _material(road_color), true)
+		var road := _add_box(root, "%s section %02d" % [road_label, segment], centre + Vector3(0.0, -0.01, 0.0), Vector3(width, 0.22, segment_length + 0.16), _material(road_color), true)
 		road.rotation.y = yaw
 		var sensor := Area3D.new()
-		sensor.name = "VillageLaneSurfaceSensor"
+		sensor.name = "VillageLaneSurfaceSensor_%02d" % segment
 		sensor.position = centre + Vector3(0.0, 1.1, 0.0)
 		sensor.rotation.y = yaw
 		sensor.collision_layer = 0
@@ -956,8 +956,9 @@ func _add_village_road_link(root: Node3D, start: Vector3, finish: Vector3, width
 		shape.size = Vector3(width + 0.4, 3.0, segment_length + 0.4)
 		shape_node.shape = shape
 		sensor.add_child(shape_node)
-		sensor.body_entered.connect(_on_surface_body_entered.bind("Kachha " + surface_kind, friction, suspension))
-		sensor.body_exited.connect(_on_surface_body_exited.bind("Kachha " + surface_kind))
+		var contact_id := sensor.get_instance_id()
+		sensor.body_entered.connect(_on_surface_body_entered.bind("Kachha " + surface_kind, friction, suspension, contact_id))
+		sensor.body_exited.connect(_on_surface_body_exited.bind(contact_id))
 		root.add_child(sensor)
 
 func _add_city(root: Node3D, rng: RandomNumberGenerator, index: int) -> void:

@@ -127,6 +127,7 @@ var meal_elapsed := 0.0
 var dhaba_hint_elapsed := 0.0
 var garage_panel: PanelContainer
 var garage_info: Label
+var garage_appearance_info: Label
 var save_panel: PanelContainer
 var save_info: Label
 var settings_panel: PanelContainer
@@ -2489,6 +2490,25 @@ func _build_garage_panel(layer: CanvasLayer) -> void:
 	_add_garage_button(accessory_page, "ROOF ACCESSORY BAR • ₹6,000", _install_roof_bar)
 	_add_garage_button(accessory_page, "MIRROR UPGRADE • ₹4,000", _install_mirrors)
 
+	var appearance_page := VBoxContainer.new()
+	appearance_page.name = "Paint & Design"
+	tabs.add_child(appearance_page)
+	garage_appearance_info = Label.new()
+	garage_appearance_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	appearance_page.add_child(garage_appearance_info)
+	var paint_controls := HBoxContainer.new()
+	appearance_page.add_child(paint_controls)
+	_add_garage_button(paint_controls, "PREVIOUS COLOUR", _change_truck_paint.bind(-1))
+	_add_garage_button(paint_controls, "NEXT COLOUR", _change_truck_paint.bind(1))
+	var design_controls := HBoxContainer.new()
+	appearance_page.add_child(design_controls)
+	_add_garage_button(design_controls, "PREVIOUS DESIGN", _change_truck_livery.bind(-1))
+	_add_garage_button(design_controls, "NEXT DESIGN", _change_truck_livery.bind(1))
+	var appearance_help := Label.new()
+	appearance_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	appearance_help.text = "Indian trucks: rang-birangi desi themes aur Hindi slogans. European trucks: clean stripes, metallic shades aur touring liveries. Har truck ka look alag save hota hai."
+	appearance_page.add_child(appearance_help)
+
 	var fleet_page := VBoxContainer.new()
 	fleet_page.name = "Fleet A-D"
 	tabs.add_child(fleet_page)
@@ -2570,6 +2590,34 @@ func _add_garage_button(parent: VBoxContainer, caption: String, callback: Callab
 	button.pressed.connect(callback)
 	parent.add_child(button)
 
+
+
+func _change_truck_paint(direction: int) -> void:
+	_change_truck_appearance(direction, 0)
+
+
+func _change_truck_livery(direction: int) -> void:
+	_change_truck_appearance(0, direction)
+
+
+func _change_truck_appearance(paint_delta: int, design_delta: int) -> void:
+	if not Career.active_trip.is_empty():
+		dialogue_label.text = "Active delivery ke dauran paint ya design nahi badal sakte."
+		return
+	var profile := Career.get_selected_truck_profile()
+	var appearance := Career.get_truck_appearance(Career.selected_truck)
+	var option_counts := TruckController.get_appearance_option_counts(str(profile.get("region", "India")))
+	var next_paint := posmod(int(appearance.get("paint_index", 0)) + paint_delta, option_counts.x)
+	var next_design := posmod(int(appearance.get("design_index", 0)) + design_delta, option_counts.y)
+	if not Career.set_truck_appearance(Career.selected_truck, next_paint, next_design):
+		dialogue_label.text = "Paint/design save nahi hua. Local storage check karein."
+		return
+	truck.apply_truck_profile(Career.get_selected_truck_profile())
+	_apply_owned_accessories()
+	_update_garage_info()
+	_save_driving_state()
+	dialogue_label.text = TruckController.get_appearance_summary(Career.get_selected_truck_profile()).replace("\n", " • ")
+
 func _is_near_workshop() -> bool:
 	if not is_instance_valid(truck) or absf(truck.current_speed_kmh) > 2.0:
 		return false
@@ -2590,6 +2638,8 @@ func _toggle_garage() -> void:
 func _update_garage_info() -> void:
 	if is_instance_valid(garage_info):
 		garage_info.text = "CASH ₹%d\n%s\nClass %s • Freight ₹%d/km\nCapacity %.1f t • Engine %.0f kW\n%s" % [Career.balance, truck.get_maintenance_report(), str(Career.get_selected_truck_profile().get("category", "D")), int(Career.CATEGORY_RATE_PER_KM.get(str(Career.get_selected_truck_profile().get("category", "D")), 0)), Career.get_selected_capacity_kg() / 1000.0, truck.engine_power_kw, Career.get_driver_dispatch_text()]
+	if is_instance_valid(garage_appearance_info):
+		garage_appearance_info.text = TruckController.get_appearance_summary(Career.get_selected_truck_profile())
 
 func _require_workshop_for_service() -> bool:
 	if _is_near_workshop():

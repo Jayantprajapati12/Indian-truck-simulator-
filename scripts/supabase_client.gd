@@ -171,8 +171,14 @@ func sync_save() -> bool:
 	var rerun_requested := _sync_requested_during_run
 	_sync_requested_during_run = false
 	_sync_in_progress = false
-	if rerun_requested and is_signed_in():
-		_sync_timer.start(5.0)
+	if is_signed_in() and is_instance_valid(_sync_timer):
+		if rerun_requested:
+			_sync_timer.start(5.0)
+		elif not result:
+			# Keep retrying a failed cloud sync in the background. Offline gameplay
+			# continues from local saves; once connectivity returns, the latest
+			# local game + career snapshot is uploaded automatically.
+			_sync_timer.start(30.0)
 	return result
 
 func _sync_save_internal() -> bool:

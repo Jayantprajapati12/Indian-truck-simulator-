@@ -817,10 +817,13 @@ func _cloud_sync(info: Label) -> void:
 		info.text = SupabaseClient.last_status
 
 func _cloud_sign_out(info: Label, sync_button: Button, sign_out_button: Button) -> void:
-	await SupabaseClient.sign_out()
 	if is_instance_valid(info):
-		info.text = "Signed out. Local save remains available."
+		info.text = "Saving latest career data before sign out…"
+	await SupabaseClient.sign_out()
+	var still_signed_in := SupabaseClient.is_signed_in()
+	if is_instance_valid(info):
+		info.text = SupabaseClient.last_status
 	if is_instance_valid(sync_button):
-		sync_button.disabled = true
+		sync_button.disabled = not still_signed_in
 	if is_instance_valid(sign_out_button):
-		sign_out_button.disabled = true
+		sign_out_button.disabled = not still_signed_in

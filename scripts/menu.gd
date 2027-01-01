@@ -753,7 +753,7 @@ func _on_volume_changed(value: float) -> void:
 func _open_cloud_account() -> void:
 	var list := _clear_content("CLOUD ACCOUNT")
 	var description := Label.new()
-	description.text = "Optional online account. Your career is always saved locally first; cloud sync is separate."
+	description.text = "Internet is needed only to create an account or sign in and to sync cloud saves. After sign-in, you can play offline; career progress and balance save locally and sync when internet is available again."
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	list.add_child(description)
 	var email_input := LineEdit.new()

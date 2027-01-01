@@ -14,6 +14,7 @@ var access_token := ""
 var refresh_token := ""
 var user_id := ""
 var user_email := ""
+var last_status := ""
 var _http: HTTPRequest
 
 func _ready() -> void:
@@ -27,36 +28,36 @@ func is_signed_in() -> bool:
 func sign_up(email: String, password: String) -> bool:
 	var clean_email := email.strip_edges().to_lower()
 	if not _valid_credentials(clean_email, password):
-		cloud_status.emit("Enter a valid email and a password of at least 8 characters.")
+		_emit_status("Enter a valid email and a password of at least 8 characters.")
 		return false
 	var result := await _send(AUTH_PATH + "/signup", HTTPClient.METHOD_POST, {"email":clean_email,"password":password}, false)
 	if not bool(result.get("ok", false)):
-		cloud_status.emit(str(result.get("message", "Account creation failed.")))
+		_emit_status(str(result.get("message", "Account creation failed.")))
 		return false
 	_accept_auth_payload(result.get("data", {}))
 	if is_signed_in():
 		await _ensure_player_profile()
-		cloud_status.emit("Cloud account created and signed in.")
+		_emit_status("Cloud account created and signed in.")
 	else:
-		cloud_status.emit("Account created. Confirm your email, then sign in.")
+		_emit_status("Account created. Confirm your email, then sign in.")
 	return true
 
 func sign_in(email: String, password: String) -> bool:
 	var clean_email := email.strip_edges().to_lower()
 	if not _valid_credentials(clean_email, password):
-		cloud_status.emit("Enter a valid email and password.")
+		_emit_status("Enter a valid email and password.")
 		return false
 	var result := await _send(AUTH_PATH + "/token?grant_type=password", HTTPClient.METHOD_POST, {"email":clean_email,"password":password}, false)
 	if not bool(result.get("ok", false)):
-		cloud_status.emit(str(result.get("message", "Sign in failed.")))
+		_emit_status(str(result.get("message", "Sign in failed.")))
 		return false
 	_accept_auth_payload(result.get("data", {}))
 	if not is_signed_in():
-		cloud_status.emit("Supabase did not return an active session.")
+		_emit_status("Supabase did not return an active session.")
 		return false
 	await _ensure_player_profile()
 	auth_changed.emit(true, user_id)
-	cloud_status.emit("Signed in. Checking cloud save…")
+	_emit_status("Signed in. Checking cloud save…")
 	await sync_save()
 	return true
 
@@ -68,36 +69,36 @@ func sign_out() -> void:
 	user_id = ""
 	user_email = ""
 	auth_changed.emit(false, "")
-	cloud_status.emit("Signed out. Local save remains on this device.")
+	_emit_status("Signed out. Local save remains on this device.")
 
 func sync_save() -> bool:
 	if not is_signed_in():
-		cloud_status.emit("Sign in to sync your save.")
+		_emit_status("Sign in to sync your save.")
 		return false
 	var had_local_save := FileAccess.file_exists(GameSave.SAVE_PATH)
 	if had_local_save and not GameSave.save_game():
-		cloud_status.emit("Local save failed; cloud sync cancelled.")
+		_emit_status("Local save failed; cloud sync cancelled.")
 		return false
 	var remote := await _send(REST_PATH + "/player_saves?user_id=eq." + user_id + "&select=save_data", HTTPClient.METHOD_GET, {}, true)
 	if not bool(remote.get("ok", false)):
-		cloud_status.emit("Cloud download failed: " + str(remote.get("message", "network error")))
+		_emit_status("Cloud download failed: " + str(remote.get("message", "network error")))
 		return false
 	var rows: Variant = remote.get("data", [])
 	if not had_local_save and rows is Array and not rows.is_empty() and rows[0] is Dictionary and rows[0].has("save_data"):
 		if not GameSave.apply_cloud_save_data(rows[0]["save_data"]):
-			cloud_status.emit("Cloud save was invalid; local save was preserved.")
+			_emit_status("Cloud save was invalid; local save was preserved.")
 			return false
 		if not GameSave.save_game():
-			cloud_status.emit("Downloaded cloud save but could not write it locally.")
+			_emit_status("Downloaded cloud save but could not write it locally.")
 			return false
-		cloud_status.emit("Cloud save downloaded and applied.")
+		_emit_status("Cloud save downloaded and applied.")
 		return true
 	var payload := {"user_id":user_id,"save_data":GameSave.get_cloud_save_data()}
 	var upload := await _send(REST_PATH + "/player_saves?on_conflict=user_id", HTTPClient.METHOD_POST, payload, true, ["Prefer: resolution=merge-duplicates,return=minimal"])
 	if not bool(upload.get("ok", false)):
-		cloud_status.emit("Cloud upload failed: " + str(upload.get("message", "network error")))
+		_emit_status("Cloud upload failed: " + str(upload.get("message", "network error")))
 		return false
-	cloud_status.emit("Local save uploaded to cloud.")
+	_emit_status("Local save uploaded to cloud.")
 	return true
 
 func _ensure_player_profile() -> void:
@@ -114,6 +115,11 @@ func _accept_auth_payload(data: Variant) -> void:
 	if user is Dictionary:
 		user_id = str(user.get("id", ""))
 		user_email = str(user.get("email", ""))
+
+
+func _emit_status(message: String) -> void:
+	last_status = message
+	cloud_status.emit(message)
 
 func _valid_credentials(email: String, password: String) -> bool:
 	return email.contains("@") and email.find(".") > email.find("@") and password.length() >= 8

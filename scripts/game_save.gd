@@ -156,6 +156,77 @@ func load_game() -> bool:
 		saved_weather_state = "CLEAR"
 	return true
 
+
+func get_cloud_save_data() -> Dictionary:
+	return {
+		"version": SAVE_VERSION,
+		"money": money,
+		"owned_trucks": owned_trucks.duplicate(),
+		"completed_trips": completed_trips,
+		"total_distance_km": total_distance_km,
+		"fuel_litres": fuel_litres,
+		"resume_valid": resume_valid,
+		"resume_position": [resume_position.x, resume_position.y, resume_position.z],
+		"resume_rotation": [resume_rotation.x, resume_rotation.y, resume_rotation.z],
+		"resume_was_moving": resume_was_moving,
+		"engine_running": engine_running,
+		"engine_wear": engine_wear,
+		"brake_wear": brake_wear,
+		"tyre_wear": tyre_wear,
+		"tyre_quality_multiplier": tyre_quality_multiplier,
+		"oil_condition": oil_condition,
+		"transmission_condition": transmission_condition,
+		"suspension_condition": suspension_condition,
+		"collision_damage": collision_damage,
+		"odometer_km": odometer_km,
+		"saved_gear": saved_gear,
+		"reverse_selected": reverse_selected,
+		"manual_transmission": manual_transmission,
+		"saved_weather_state": saved_weather_state,
+		"saved_night_mode": saved_night_mode,
+		"mud_accumulation": mud_accumulation
+	}
+
+func apply_cloud_save_data(data: Variant) -> bool:
+	if not data is Dictionary or int(data.get("version", 0)) < 1 or int(data.get("version", 0)) > SAVE_VERSION:
+		return false
+	money = _safe_integer(data.get("money", money), money, 0, 2000000000)
+	owned_trucks = _sanitize_owned_trucks(data.get("owned_trucks", owned_trucks))
+	completed_trips = _safe_integer(data.get("completed_trips", completed_trips), completed_trips, 0, 2000000000)
+	total_distance_km = _safe_number(data.get("total_distance_km", total_distance_km), total_distance_km, 0.0, 1000000000.0)
+	fuel_litres = _safe_number(data.get("fuel_litres", fuel_litres), fuel_litres, 0.0, 280.0)
+	resume_valid = _safe_boolean(data.get("resume_valid", resume_valid), resume_valid)
+	resume_position = _cloud_vector3(data.get("resume_position", []), resume_position)
+	resume_rotation = _cloud_vector3(data.get("resume_rotation", []), resume_rotation)
+	resume_was_moving = _safe_boolean(data.get("resume_was_moving", resume_was_moving), resume_was_moving)
+	engine_running = _safe_boolean(data.get("engine_running", engine_running), engine_running)
+	engine_wear = _safe_number(data.get("engine_wear", engine_wear), engine_wear, 0.0, 100.0)
+	brake_wear = _safe_number(data.get("brake_wear", brake_wear), brake_wear, 0.0, 100.0)
+	tyre_wear = _safe_number(data.get("tyre_wear", tyre_wear), tyre_wear, 0.0, 100.0)
+	tyre_quality_multiplier = _safe_number(data.get("tyre_quality_multiplier", tyre_quality_multiplier), tyre_quality_multiplier, 0.75, 1.35)
+	oil_condition = _safe_number(data.get("oil_condition", oil_condition), oil_condition, 0.0, 100.0)
+	transmission_condition = _safe_number(data.get("transmission_condition", transmission_condition), transmission_condition, 0.0, 100.0)
+	suspension_condition = _safe_number(data.get("suspension_condition", suspension_condition), suspension_condition, 0.0, 100.0)
+	collision_damage = _safe_number(data.get("collision_damage", collision_damage), collision_damage, 0.0, 25.0)
+	odometer_km = _safe_number(data.get("odometer_km", odometer_km), odometer_km, 0.0, 1000000000.0)
+	saved_gear = _safe_integer(data.get("saved_gear", saved_gear), saved_gear, 1, 12)
+	reverse_selected = _safe_boolean(data.get("reverse_selected", reverse_selected), reverse_selected)
+	manual_transmission = _safe_boolean(data.get("manual_transmission", manual_transmission), manual_transmission)
+	saved_weather_state = str(data.get("saved_weather_state", saved_weather_state))
+	if saved_weather_state not in ["CLEAR", "RAIN", "FOG", "COLD", "SNOW"]:
+		saved_weather_state = "CLEAR"
+	saved_night_mode = _safe_boolean(data.get("saved_night_mode", saved_night_mode), saved_night_mode)
+	mud_accumulation = _safe_number(data.get("mud_accumulation", mud_accumulation), mud_accumulation, 0.0, 1.0)
+	return true
+
+func _cloud_vector3(value: Variant, fallback: Vector3) -> Vector3:
+	if not value is Array or value.size() != 3:
+		return fallback
+	for component in value:
+		if (typeof(component) != TYPE_INT and typeof(component) != TYPE_FLOAT) or not is_finite(float(component)):
+			return fallback
+	return _safe_vector3(Vector3(float(value[0]), float(value[1]), float(value[2])), fallback, 1000000.0)
+
 func _is_supported_save_version(value: Variant) -> bool:
 	if typeof(value) != TYPE_INT:
 		return false

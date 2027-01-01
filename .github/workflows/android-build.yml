@@ -57,7 +57,7 @@ jobs:
           set -uo pipefail
           failed_tests=()
           passed_tests=0
-          total_tests=31
+          total_tests=32
           echo "Regression suite started; each test has a 60-second hard timeout and must emit an explicit completion marker."
           for test_file in \
             tests/career_manager_test.gd \
@@ -90,7 +90,8 @@ jobs:
             tests/garage_catalog_test.gd \
             tests/surface_contact_test.gd \
             tests/delivery_unload_test.gd \
-            tests/water_physics_test.gd; do
+            tests/water_physics_test.gd \
+            tests/truck_visual_profile_test.gd; do
             echo "Running $test_file"
             test_log="$(mktemp)"
             if timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --quit-after 600 --script "$test_file" >"$test_log" 2>&1; then

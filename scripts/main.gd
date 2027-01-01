@@ -3215,6 +3215,10 @@ func _input(event: InputEvent) -> void:
 		var screen_drag := event as InputEventScreenDrag
 		if screen_drag.index == camera_touch_id:
 			_apply_camera_drag(screen_drag.relative)
+	elif event is InputEventMagnifyGesture:
+		var magnify := event as InputEventMagnifyGesture
+		camera_orbit_distance = clampf(camera_orbit_distance / maxf(magnify.factor, 0.1), 4.5, 22.0)
+		_update_orbit_camera()
 
 func _apply_camera_drag(pointer_delta: Vector2) -> void:
 	camera_orbit_yaw = wrapf(camera_orbit_yaw - pointer_delta.x * 0.008, -PI, PI)

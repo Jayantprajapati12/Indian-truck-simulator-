@@ -797,14 +797,18 @@ func _open_cloud_account() -> void:
 func _cloud_sign_in(email_input: LineEdit, password_input: LineEdit, info: Label) -> void:
 	info.text = "Signing in…"
 	var ok: bool = await SupabaseClient.sign_in(email_input.text, password_input.text)
-	if ok and is_instance_valid(info):
-		info.text = "Signed in. Cloud sync checked."
+	if ok:
+		_open_cloud_account()
+	elif is_instance_valid(info):
+		info.text = "Sign in failed. Check email, password and connection."
 
 func _cloud_sign_up(email_input: LineEdit, password_input: LineEdit, info: Label) -> void:
 	info.text = "Creating account…"
 	var ok: bool = await SupabaseClient.sign_up(email_input.text, password_input.text)
-	if ok and is_instance_valid(info):
-		info.text = "Account request completed. Check the message above."
+	if ok and SupabaseClient.is_signed_in():
+		_open_cloud_account()
+	elif ok and is_instance_valid(info):
+		info.text = "Account created. Confirm your email, then sign in."
 
 func _cloud_sync(info: Label) -> void:
 	info.text = "Syncing save…"

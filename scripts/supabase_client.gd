@@ -20,6 +20,7 @@ var _http: HTTPRequest
 var _request_in_flight := false
 var _sync_in_progress := false
 var _sync_requested_during_run := false
+var _suppress_sync_queue := false
 var _sync_timer: Timer
 
 func _ready() -> void:
@@ -91,7 +92,7 @@ func sign_out() -> void:
 	_emit_status("Signed out. Local save remains on this device.")
 
 func queue_cloud_sync() -> void:
-	if not is_signed_in():
+	if not is_signed_in() or _suppress_sync_queue:
 		return
 	if _sync_in_progress:
 		_sync_requested_during_run = true
@@ -129,15 +130,18 @@ func _sync_save_internal() -> bool:
 		if remote_data is Dictionary:
 			remote_saved_at = int(remote_data.get("saved_at_unix", 0))
 		if not had_local_save or remote_saved_at > GameSave.save_updated_at_unix:
-			if not GameSave.apply_cloud_save_data(remote_data):
+			_suppress_sync_queue = true
+			var cloud_applied: bool = GameSave.apply_cloud_save_data(remote_data)
+			_suppress_sync_queue = false
+			if not cloud_applied:
 				_emit_status("Cloud save was invalid; local save was preserved.")
 				return false
-			if not GameSave.save_game():
+			if not _save_game_without_queue():
 				_emit_status("Downloaded cloud save but could not write it locally.")
 				return false
 			_emit_status("Newer cloud save downloaded and applied.")
 			return true
-	if not GameSave.save_game():
+	if not _save_game_without_queue():
 		_emit_status("Local save failed; cloud upload cancelled.")
 		return false
 	var payload := {"user_id":user_id,"save_data":GameSave.get_cloud_save_data()}
@@ -147,6 +151,12 @@ func _sync_save_internal() -> bool:
 		return false
 	_emit_status("Local save uploaded to cloud.")
 	return true
+
+func _save_game_without_queue() -> bool:
+	_suppress_sync_queue = true
+	var result: bool = GameSave.save_game()
+	_suppress_sync_queue = false
+	return result
 
 func _ensure_player_profile() -> bool:
 	if user_id.is_empty():

@@ -723,7 +723,8 @@ func apply_cloud_save_data(data: Variant) -> bool:
 	balance = int(_safe_career_number(data.get("balance", balance), float(balance), -2000000000.0, 2000000000.0))
 	completed_trips = int(_safe_career_number(data.get("completed_trips", completed_trips), float(completed_trips), 0.0, 2000000000.0))
 	lifetime_distance_km = _safe_career_number(data.get("lifetime_distance_km", lifetime_distance_km), lifetime_distance_km, 0.0, 1000000000.0)
-	active_trip = data.get("active_trip", active_trip).duplicate(true) if data.get("active_trip", active_trip) is Dictionary else {}
+	var loaded_active_trip: Variant = data.get("active_trip", active_trip)
+	active_trip = loaded_active_trip.duplicate(true) if loaded_active_trip is Dictionary else {}
 	hired_drivers = _cloud_dictionary_array(data.get("hired_drivers", hired_drivers))
 	owned_trucks = _cloud_string_array(data.get("owned_trucks", owned_trucks))
 	selected_truck = str(data.get("selected_truck", selected_truck))
@@ -734,8 +735,10 @@ func apply_cloud_save_data(data: Variant) -> bool:
 	selected_horn_id = str(data.get("selected_horn_id", selected_horn_id))
 	equipped_horn_ids = _cloud_string_array(data.get("equipped_horn_ids", equipped_horn_ids))
 	active_horn_slot = int(_safe_career_number(data.get("active_horn_slot", active_horn_slot), float(active_horn_slot), 0.0, 4.0))
-	truck_horn_loadouts = data.get("truck_horn_loadouts", truck_horn_loadouts).duplicate(true) if data.get("truck_horn_loadouts", truck_horn_loadouts) is Dictionary else {}
-	rented_driver = data.get("rented_driver", rented_driver).duplicate(true) if data.get("rented_driver", rented_driver) is Dictionary else {}
+	var loaded_horn_loadouts: Variant = data.get("truck_horn_loadouts", truck_horn_loadouts)
+	truck_horn_loadouts = loaded_horn_loadouts.duplicate(true) if loaded_horn_loadouts is Dictionary else {}
+	var loaded_rented_driver: Variant = data.get("rented_driver", rented_driver)
+	rented_driver = loaded_rented_driver.duplicate(true) if loaded_rented_driver is Dictionary else {}
 	driver_dispatches = _cloud_dictionary_array(data.get("driver_dispatches", driver_dispatches))
 	_unsupported_save_version = false
 	_sanitize_career_state()

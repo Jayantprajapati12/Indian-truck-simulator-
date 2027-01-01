@@ -192,7 +192,11 @@ static func build_route_graph(first_segment: int, last_segment: int, route_offse
 		var kind := get_junction_kind(profile_index)
 		if kind == "NONE":
 			continue
-		var branch_sides: Array[String] = ["LEFT", "RIGHT"] if kind == "CROSSROAD" else [get_junction_branch_side(profile_index)]
+		var branch_sides: Array[String] = []
+		if kind == "CROSSROAD":
+			branch_sides = ["LEFT", "RIGHT"]
+		else:
+			branch_sides = [get_junction_branch_side(profile_index)]
 		for side in branch_sides:
 			var branch_id := "branch_%d_%s" % [segment_index, side.to_lower()]
 			nodes[branch_id] = {"segment":segment_index, "kind":"BRANCH", "side":side}

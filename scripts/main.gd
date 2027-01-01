@@ -3245,7 +3245,7 @@ func _handle_cabin_look_input(event: InputEvent) -> void:
 		var drag := event as InputEventScreenDrag
 		if drag.index == camera_touch_id:
 			# Dragging right looks left; dragging left looks right.
-			cabin_look_target_yaw = clampf(cabin_look_target_yaw - drag.relative.x * 0.006, deg_to_rad(-72.0), deg_to_rad(72.0))
+			cabin_look_target_yaw = calculate_cabin_look_yaw(cabin_look_target_yaw, drag.relative.x)
 			cabin_look_yaw = cabin_look_target_yaw
 			camera.rotation = Vector3(deg_to_rad(-2.0), cabin_look_yaw, 0.0)
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
@@ -3260,7 +3260,7 @@ func _handle_cabin_look_input(event: InputEvent) -> void:
 		var motion := event as InputEventMouseMotion
 		var delta_x := motion.position.x - camera_last_pointer.x
 		camera_last_pointer = motion.position
-		cabin_look_target_yaw = clampf(cabin_look_target_yaw - delta_x * 0.006, deg_to_rad(-72.0), deg_to_rad(72.0))
+		cabin_look_target_yaw = calculate_cabin_look_yaw(cabin_look_target_yaw, delta_x)
 		cabin_look_yaw = cabin_look_target_yaw
 		camera.rotation = Vector3(deg_to_rad(-2.0), cabin_look_yaw, 0.0)
 
@@ -3346,6 +3346,9 @@ func _toggle_camera_view() -> void:
 		cabin_shell.visible = not cabin_camera
 	if cabin_interior != null:
 		cabin_interior.visible = cabin_camera
+
+static func calculate_cabin_look_yaw(current_yaw: float, drag_delta_x: float) -> float:
+	return clampf(current_yaw - drag_delta_x * 0.006, deg_to_rad(-72.0), deg_to_rad(72.0))
 
 static func next_camera_mode(current_mode: int) -> int:
 	return posmod(current_mode + 1, 7)

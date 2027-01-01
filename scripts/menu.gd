@@ -800,21 +800,21 @@ func _cloud_sign_in(email_input: LineEdit, password_input: LineEdit, info: Label
 	if ok:
 		_open_cloud_account()
 	elif is_instance_valid(info):
-		info.text = "Sign in failed. Check email, password and connection."
+		info.text = SupabaseClient.last_status
 
 func _cloud_sign_up(email_input: LineEdit, password_input: LineEdit, info: Label) -> void:
 	info.text = "Creating account…"
 	var ok: bool = await SupabaseClient.sign_up(email_input.text, password_input.text)
 	if ok and SupabaseClient.is_signed_in():
 		_open_cloud_account()
-	elif ok and is_instance_valid(info):
-		info.text = "Account created. Confirm your email, then sign in."
+	elif is_instance_valid(info):
+		info.text = SupabaseClient.last_status
 
 func _cloud_sync(info: Label) -> void:
 	info.text = "Syncing save…"
 	await SupabaseClient.sync_save()
 	if is_instance_valid(info):
-		info.text = "Cloud sync request finished."
+		info.text = SupabaseClient.last_status
 
 func _cloud_sign_out(info: Label, sync_button: Button, sign_out_button: Button) -> void:
 	await SupabaseClient.sign_out()

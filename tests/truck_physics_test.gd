@@ -61,7 +61,7 @@ func _initialize() -> void:
 	await process_frame
 	var cab_details := detailed_truck.get_node("VisualDetails") as Node3D
 	assert(cab_details.get_node_or_null("WindscreenCentreDivider") != null, "Cab must include a framed split windscreen")
-	assert(cab_details.get_node_or_null("HeadlampHousing_-1.0") != null, "Front fascia must include a separate headlamp housing")
+	assert(cab_details.get_node_or_null("CatalogueGeometry/CatalogueLampHousing_-1.0") != null, "Front fascia must include a separate headlamp housing")
 	assert(cab_details.get_node_or_null("DoorFrontSeam_-1.0") != null, "Cab doors must include visible panel seams")
 	assert(cab_details.get_node_or_null("BumperEndCap_1.0") != null, "Front bumper must include corner end caps")
 	assert(cab_details.get_node_or_null("LeftMirrorHousing") != null and cab_details.get_node_or_null("RightMirrorHousing") != null, "Cab must include both main mirror housings")

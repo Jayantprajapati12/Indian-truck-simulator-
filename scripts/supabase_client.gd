@@ -1,0 +1,146 @@
+extends Node
+## Supabase client for optional cloud account and save sync.
+## The publishable key is intentionally public; never put a service_role key in a client app.
+
+signal auth_changed(signed_in: bool, user_id: String)
+signal cloud_status(message: String)
+
+const SUPABASE_URL := "https://txnktluspluxxrjunpsv.supabase.co"
+const SUPABASE_PUBLISHABLE_KEY := "sb_publishable_0sDBcP_NwZvgYnUeIYhncw_nr5ta_qX"
+const AUTH_PATH := "/auth/v1"
+const REST_PATH := "/rest/v1"
+
+var access_token := ""
+var refresh_token := ""
+var user_id := ""
+var user_email := ""
+var _http: HTTPRequest
+
+func _ready() -> void:
+	_http = HTTPRequest.new()
+	_http.timeout = 20.0
+	add_child(_http)
+
+func is_signed_in() -> bool:
+	return not access_token.is_empty() and not user_id.is_empty()
+
+func sign_up(email: String, password: String) -> bool:
+	var clean_email := email.strip_edges().to_lower()
+	if not _valid_credentials(clean_email, password):
+		cloud_status.emit("Enter a valid email and a password of at least 8 characters.")
+		return false
+	var result := await _send(AUTH_PATH + "/signup", HTTPClient.METHOD_POST, {"email":clean_email,"password":password}, false)
+	if not bool(result.get("ok", false)):
+		cloud_status.emit(str(result.get("message", "Account creation failed.")))
+		return false
+	_accept_auth_payload(result.get("data", {}))
+	if is_signed_in():
+		await _ensure_player_profile()
+		cloud_status.emit("Cloud account created and signed in.")
+	else:
+		cloud_status.emit("Account created. Confirm your email, then sign in.")
+	return true
+
+func sign_in(email: String, password: String) -> bool:
+	var clean_email := email.strip_edges().to_lower()
+	if not _valid_credentials(clean_email, password):
+		cloud_status.emit("Enter a valid email and password.")
+		return false
+	var result := await _send(AUTH_PATH + "/token?grant_type=password", HTTPClient.METHOD_POST, {"email":clean_email,"password":password}, false)
+	if not bool(result.get("ok", false)):
+		cloud_status.emit(str(result.get("message", "Sign in failed.")))
+		return false
+	_accept_auth_payload(result.get("data", {}))
+	if not is_signed_in():
+		cloud_status.emit("Supabase did not return an active session.")
+		return false
+	await _ensure_player_profile()
+	auth_changed.emit(true, user_id)
+	cloud_status.emit("Signed in. Checking cloud save…")
+	await sync_save()
+	return true
+
+func sign_out() -> void:
+	if is_signed_in():
+		await _send(AUTH_PATH + "/logout", HTTPClient.METHOD_POST, {}, true)
+	access_token = ""
+	refresh_token = ""
+	user_id = ""
+	user_email = ""
+	auth_changed.emit(false, "")
+	cloud_status.emit("Signed out. Local save remains on this device.")
+
+func sync_save() -> bool:
+	if not is_signed_in():
+		cloud_status.emit("Sign in to sync your save.")
+		return false
+	if not GameSave.save_game():
+		cloud_status.emit("Local save failed; cloud sync cancelled.")
+		return false
+	var remote := await _send(REST_PATH + "/player_saves?user_id=eq." + user_id + "&select=save_data", HTTPClient.METHOD_GET, {}, true)
+	if not bool(remote.get("ok", false)):
+		cloud_status.emit("Cloud download failed: " + str(remote.get("message", "network error")))
+		return false
+	var rows: Variant = remote.get("data", [])
+	if rows is Array and not rows.is_empty() and rows[0] is Dictionary and rows[0].has("save_data"):
+		if not GameSave.apply_cloud_save_data(rows[0]["save_data"]):
+			cloud_status.emit("Cloud save was invalid; local save was preserved.")
+			return false
+		if not GameSave.save_game():
+			cloud_status.emit("Downloaded cloud save but could not write it locally.")
+			return false
+		cloud_status.emit("Cloud save downloaded and applied.")
+		return true
+	var payload := {"user_id":user_id,"save_data":GameSave.get_cloud_save_data()}
+	var upload := await _send(REST_PATH + "/player_saves?on_conflict=user_id", HTTPClient.METHOD_POST, payload, true, ["Prefer: resolution=merge-duplicates,return=minimal"])
+	if not bool(upload.get("ok", false)):
+		cloud_status.emit("Cloud upload failed: " + str(upload.get("message", "network error")))
+		return false
+	cloud_status.emit("Local save uploaded to cloud.")
+	return true
+
+func _ensure_player_profile() -> void:
+	if user_id.is_empty():
+		return
+	await _send(REST_PATH + "/players", HTTPClient.METHOD_POST, {"id":user_id,"display_name":user_email.get_slice("@", 0)}, true, ["Prefer: resolution=ignore-duplicates,return=minimal"])
+
+func _accept_auth_payload(data: Variant) -> void:
+	if not data is Dictionary:
+		return
+	access_token = str(data.get("access_token", ""))
+	refresh_token = str(data.get("refresh_token", ""))
+	var user: Variant = data.get("user", {})
+	if user is Dictionary:
+		user_id = str(user.get("id", ""))
+		user_email = str(user.get("email", ""))
+
+func _valid_credentials(email: String, password: String) -> bool:
+	return email.contains("@") and email.find(".") > email.find("@") and password.length() >= 8
+
+func _send(path: String, method: int, payload: Dictionary, authenticated: bool, extra_headers: Array[String] = []) -> Dictionary:
+	var headers := PackedStringArray([
+		"apikey: " + SUPABASE_PUBLISHABLE_KEY,
+		"Content-Type: application/json",
+		"Accept: application/json"
+	])
+	if authenticated and not access_token.is_empty():
+		headers.append("Authorization: Bearer " + access_token)
+	else:
+		headers.append("Authorization: Bearer " + SUPABASE_PUBLISHABLE_KEY)
+	for header in extra_headers:
+		headers.append(header)
+	var body := "" if payload.is_empty() else JSON.stringify(payload)
+	var error := _http.request(SUPABASE_URL + path, headers, method, body)
+	if error != OK:
+		return {"ok":false,"message":"Could not start HTTP request (%s)." % error}
+	var response: Array = await _http.request_completed
+	var code := int(response[1])
+	var raw := (response[3] as PackedByteArray).get_string_from_utf8()
+	var parsed: Variant = {}
+	if not raw.is_empty():
+		parsed = JSON.parse_string(raw)
+	var success := code >= 200 and code < 300
+	var message := "HTTP %d" % code
+	if parsed is Dictionary:
+		message = str(parsed.get("msg", parsed.get("message", parsed.get("error_description", parsed.get("error", message)))))
+	return {"ok":success,"data":parsed,"message":message,"status":code}

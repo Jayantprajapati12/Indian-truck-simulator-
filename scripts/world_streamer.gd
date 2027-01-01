@@ -1635,6 +1635,7 @@ static func get_rough_road_tile_center_x(road_width: float, column: int, column_
 func _add_pothole_sensor(root: Node3D, pit: Vector2) -> void:
 	var area := Area3D.new()
 	area.name = "PotholeSurfaceSensor"
+	area.add_to_group("pothole_surface_sensors")
 	area.position = Vector3(pit.x, 0.55, pit.y)
 	area.collision_layer = 0
 	area.collision_mask = 1

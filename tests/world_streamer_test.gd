@@ -110,7 +110,14 @@ func _initialize() -> void:
 	world._add_rough_road_with_potholes(pothole_segment, {"name":"Rough asphalt","friction":2.35,"suspension":0.82,"color":Color(0.15,0.145,0.13)}, 2, 12.0)
 	var pothole_floor := pothole_segment.find_child("Pothole recessed floor", true, false) as MeshInstance3D
 	assert(pothole_floor != null and is_equal_approx(pothole_floor.position.y, -0.50), "Pothole floor must sit 0.42m below the normal road top")
-	assert(pothole_segment.find_children("PotholeSurfaceSensor*", "Area3D", true, false).size() == 3, "Each pothole must expose a physical contact sensor")
+	var pothole_sensor_count := 0
+	for sensor_node in pothole_segment.find_children("*", "Area3D", true, false):
+		if sensor_node.is_in_group("pothole_surface_sensors"):
+			pothole_sensor_count += 1
+	if pothole_sensor_count != 3:
+		push_error("Each pothole must expose a physical contact sensor; found %d" % pothole_sensor_count)
+		quit(1)
+		return
 	assert(pothole_segment.find_children("Broken asphalt fragment*", "MeshInstance3D", true, false).size() == 12, "Potholes must have broken asphalt fragments around the rim")
 	var curved_village_link := Node3D.new()
 	curved_village_link.name = "CurvedVillageLinkTest"

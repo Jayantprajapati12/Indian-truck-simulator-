@@ -16,9 +16,10 @@ func _initialize() -> void:
 	var paint_shader := load("res://shaders/truck_paint.gdshader") as Shader
 	assert(paint_shader != null, "Truck paint shader must load")
 
-	var truck_script := load("res://scripts/truck_controller.gd")
-	assert(truck_script != null, "Truck controller script must load")
-	var truck = truck_script.new()
+	var truck_scene := load("res://scenes/truck.tscn") as PackedScene
+	assert(truck_scene != null, "Truck scene must load")
+	var truck := truck_scene.instantiate() as TruckController
+	assert(truck != null, "Truck scene must instantiate the real truck controller and chassis nodes")
 	root.add_child(truck)
 	await process_frame
 

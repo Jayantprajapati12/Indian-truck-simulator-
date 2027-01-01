@@ -6,10 +6,6 @@ on:
       - feature/indian-horns-garage-upgrades
   workflow_dispatch:
 
-concurrency:
-  group: android-apk-main
-  cancel-in-progress: true
-
 jobs:
   android-debug:
     name: Android debug APK

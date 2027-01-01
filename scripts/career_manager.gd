@@ -106,6 +106,51 @@ func get_board_text() -> String:
 		float(job.distance_km), float(job.trip_duration_seconds) / 60.0, get_selected_capacity_kg() / 1000.0
 	]
 
+func apply_remote_mission_catalog(rows: Variant) -> bool:
+	if not rows is Array or rows.is_empty():
+		return false
+	var remote_templates: Array[Dictionary] = []
+	for row in rows:
+		if not row is Dictionary:
+			continue
+		var cargo: Variant = row.get("cargo_catalog", null)
+		var route: Variant = row.get("routes", null)
+		if cargo is Array and not cargo.is_empty():
+			cargo = cargo[0]
+		if route is Array and not route.is_empty():
+			route = route[0]
+		if not cargo is Dictionary or not route is Dictionary:
+			continue
+		var origin := str(route.get("origin", "")).strip_edges()
+		var destination := str(route.get("destination", "")).strip_edges()
+		var cargo_name := str(cargo.get("name", "")).strip_edges()
+		var distance := _safe_career_number(route.get("distance_km", 0.0), 0.0, 1.0, 100000.0)
+		var weight := _safe_career_number(cargo.get("mass_kg", 0), 0.0, 1.0, 1000000.0)
+		var reward := int(_safe_career_number(row.get("reward", 0), 0.0, 0.0, 2000000000.0))
+		if origin.is_empty() or destination.is_empty() or cargo_name.is_empty() or distance <= 0.0 or weight <= 0.0:
+			continue
+		var route_name := str(route.get("name", origin + " to " + destination))
+		var mission_id := str(row.get("id", ""))
+		remote_templates.append({
+			"mission_id":mission_id,
+			"route":"%s → %s" % [origin, destination],
+			"from":origin,
+			"to":destination,
+			"cargo":cargo_name,
+			"distance_km":distance,
+			"weight_kg":weight,
+			"base_reward":reward,
+			"payout":reward,
+			"trip_duration_seconds":calculate_trip_duration_seconds(distance, reward),
+			"fuel_budget":int(distance * 20.0),
+			"remote_route_name":route_name
+		})
+	if remote_templates.is_empty():
+		return false
+	job_templates = remote_templates
+	next_job_number = clampi(next_job_number, 1, job_templates.size())
+	return true
+
 func get_available_jobs(limit: int = 8) -> Array[Dictionary]:
 	var offers: Array[Dictionary] = []
 	if job_templates.is_empty() or limit <= 0:

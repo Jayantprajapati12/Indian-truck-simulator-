@@ -687,8 +687,9 @@ func save_career() -> bool:
 	cfg.set_value("career", "rented_driver", rented_driver)
 	cfg.set_value("career", "driver_dispatches", driver_dispatches)
 	var save_ok := cfg.save(SAVE_PATH) == OK
-	if save_ok and SupabaseClient.is_signed_in():
-		SupabaseClient.queue_cloud_sync()
+	if save_ok:
+		GameSave.save_updated_at_unix = int(Time.get_unix_time_from_system())
+		save_ok = GameSave.save_game()
 	return save_ok
 
 func get_cloud_save_data() -> Dictionary:

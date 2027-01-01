@@ -55,6 +55,7 @@ var windshield_film_material: StandardMaterial3D
 var washer_particles: GPUParticles3D
 var windshield_water_amount := 0.0
 var windshield_mud_amount := 0.0
+var washer_cleaning_timer := 0.0
 var wiper_speed_mode := 1
 var wind_strength := 0.0
 var tyre_spray_particles: Array[GPUParticles3D] = []
@@ -724,7 +725,8 @@ func _update_wipers(delta: float) -> void:
 		var direction := 1.0 if i == 0 else -1.0
 		wiper_pivots[i].rotation.z = sweep * direction
 	windshield_water_amount = maxf(0.0, windshield_water_amount - delta * (0.06 + sweep_rate * 0.035))
-	windshield_mud_amount = maxf(0.0, windshield_mud_amount - delta * sweep_rate * 0.006)
+	if washer_cleaning_timer > 0.0:
+		windshield_mud_amount = maxf(0.0, windshield_mud_amount - delta * sweep_rate * 0.16)
 	_update_windshield_film()
 
 func _build_windshield_effects() -> void:
@@ -784,6 +786,7 @@ func _activate_windshield_washer() -> void:
 		return
 	washer_particles.restart()
 	washer_particles.emitting = true
+	washer_cleaning_timer = 2.5
 	windshield_mud_amount = maxf(0.0, windshield_mud_amount - 0.42)
 	windshield_water_amount = minf(1.0, windshield_water_amount + 0.35)
 	if wiper_speed_mode == 0:
@@ -1102,6 +1105,7 @@ func _update_cloud_and_wind_effects(delta: float) -> void:
 func _update_windshield_surface(delta: float) -> void:
 	if not is_instance_valid(truck):
 		return
+	washer_cleaning_timer = maxf(0.0, washer_cleaning_timer - delta)
 	if current_weather_wetness > 0.08:
 		windshield_water_amount = minf(1.0, windshield_water_amount + delta * current_weather_wetness * 0.10)
 	var surface := truck.road_surface_name.to_lower()

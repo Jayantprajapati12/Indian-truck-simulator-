@@ -1566,18 +1566,18 @@ func _build_truck_livery(profile: Dictionary, details: Node3D, appearance: Dicti
 	for side in [-1.0, 1.0]:
 		var side_name := "Left" if side < 0.0 else "Right"
 		if is_european:
-			var main_line := _add_visual_box(livery, "EuropeanLiveryMainLine_%s" % side_name, Vector3(side * 1.018, 1.50, -1.03), Vector3(0.035, 0.115, 1.48), accent_material)
-			main_line.rotation.z = -0.10
-			var lower_line := _add_visual_box(livery, "EuropeanLiveryLowerLine_%s" % side_name, Vector3(side * 1.022, 1.32, -1.03), Vector3(0.035, 0.055, 1.35), stripe_material)
-			lower_line.rotation.z = -0.10
+			var european_main_line := _add_visual_box(livery, "EuropeanLiveryMainLine_%s" % side_name, Vector3(side * 1.018, 1.50, -1.03), Vector3(0.035, 0.115, 1.48), accent_material)
+			european_main_line.rotation.z = -0.10
+			var european_lower_line := _add_visual_box(livery, "EuropeanLiveryLowerLine_%s" % side_name, Vector3(side * 1.022, 1.32, -1.03), Vector3(0.035, 0.055, 1.35), stripe_material)
+			european_lower_line.rotation.z = -0.10
 			for band_index in range(3):
 				var band := _add_visual_box(livery, "EuropeanLiveryShortBand_%s_%d" % [side_name, band_index], Vector3(side * 1.024, 1.69 + float(band_index) * 0.075, -1.52 + float(band_index) * 0.12), Vector3(0.028, 0.035, 0.42), stripe_material)
 				band.rotation.y = deg_to_rad(18.0)
 		else:
-			var main_line := _add_visual_box(livery, "IndianLiveryMainLine_%s" % side_name, Vector3(side * 1.018, 1.48, -1.03), Vector3(0.035, 0.13, 1.48), accent_material)
-			main_line.rotation.z = 0.06
-			var lower_line := _add_visual_box(livery, "IndianLiveryLowerLine_%s" % side_name, Vector3(side * 1.022, 1.29, -1.03), Vector3(0.035, 0.055, 1.34), stripe_material)
-			lower_line.rotation.z = 0.06
+			var indian_main_line := _add_visual_box(livery, "IndianLiveryMainLine_%s" % side_name, Vector3(side * 1.018, 1.48, -1.03), Vector3(0.035, 0.13, 1.48), accent_material)
+			indian_main_line.rotation.z = 0.06
+			var indian_lower_line := _add_visual_box(livery, "IndianLiveryLowerLine_%s" % side_name, Vector3(side * 1.022, 1.29, -1.03), Vector3(0.035, 0.055, 1.34), stripe_material)
+			indian_lower_line.rotation.z = 0.06
 			for motif_index in range(3):
 				var motif := _add_visual_box(livery, "IndianLiveryMotif_%s_%d" % [side_name, motif_index], Vector3(side * 1.024, 1.68, -1.54 + float(motif_index) * 0.17), Vector3(0.03, 0.055, 0.12), accent_material)
 				motif.rotation.y = deg_to_rad(24.0)

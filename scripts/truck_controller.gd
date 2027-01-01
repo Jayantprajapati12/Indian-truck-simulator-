@@ -1448,8 +1448,12 @@ func _apply_truck_visual_profile(profile: Dictionary) -> void:
 	var axle_count := clampi(int(profile.get("axles", 2)), 2, 4)
 	var extra_count := axle_count - 2
 	var chassis := get_node_or_null("Chassis") as MeshInstance3D
+	var cabin := get_node_or_null("Cabin") as MeshInstance3D
 	var collision := get_node_or_null("BodyCollision") as CollisionShape3D
 	var chassis_length := 4.5 + float(extra_count) * 1.15
+	# Apply the selected catalogue profile to the live cab, not just the mesh helper.
+	if cabin != null:
+		cabin.mesh = _make_tapered_cab_mesh(profile)
 	if chassis != null:
 		chassis.mesh = _make_rounded_box_mesh(Vector3(2.15, 0.65, chassis_length), 0.055, 8)
 	if collision != null:

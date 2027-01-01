@@ -1,19 +1,6 @@
 name: Android APK build
 
 on:
-  push:
-    branches:
-      - main
-      - feature/indian-horns-garage-upgrades
-    paths:
-      - 'project.godot'
-      - 'export_presets.cfg'
-      - 'scenes/**'
-      - 'scripts/**'
-      - 'assets/**'
-      - 'shaders/**'
-      - 'tests/**'
-      - '.github/workflows/android-build.yml'
   workflow_dispatch:
 
 concurrency:

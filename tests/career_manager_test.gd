@@ -2,7 +2,10 @@ extends SceneTree
 
 func _initialize() -> void:
 	var manager_script = load("res://scripts/career_manager.gd")
-	assert(manager_script != null, "Career manager script must load")
+	if manager_script == null:
+		push_error("Career manager script must load")
+		quit(1)
+		return
 	var manager = manager_script.new()
 	assert(manager.CAREER_SAVE_VERSION == 2, "Career saves must declare the current schema version")
 	assert(manager.is_supported_career_save_version(1), "Legacy career save version must remain supported")

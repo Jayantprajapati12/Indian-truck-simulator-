@@ -75,7 +75,7 @@ func _initialize() -> void:
 	assert(bridge_segment.get_node_or_null("Bridge concrete parapet") != null, "Bridge segment must generate concrete safety parapets")
 	assert(bridge_segment.get_node_or_null("Bridge steel top rail") != null, "Bridge segment must generate raised steel guardrails")
 	assert(bridge_segment.get_node_or_null("Bridge gorge water") != null, "Bridge segment must show the gorge beneath the deck")
-	var bridge_pier_count := count_named_static_bodies_with_prefix(bridge_segment, "Bridge pierCollision")
+	var bridge_pier_count := count_bridge_pier_collision_bodies(bridge_segment)
 	if bridge_pier_count != 6:
 		push_error("Bridge segment must support the deck with six collidable piers; found %d" % bridge_pier_count)
 		quit(1)
@@ -242,10 +242,14 @@ func _initialize() -> void:
 	quit(0)
 
 
-func count_named_static_bodies_with_prefix(parent: Node, name_prefix: String) -> int:
+func count_bridge_pier_collision_bodies(parent: Node) -> int:
 	var total := 0
 	for child in parent.get_children():
-		if child is StaticBody3D and child.name.begins_with(name_prefix):
-			total += 1
-		total += count_named_static_bodies_with_prefix(child, name_prefix)
+		if child is StaticBody3D:
+			for shape_node in child.get_children():
+				if shape_node is CollisionShape3D and shape_node.shape is BoxShape3D:
+					var box := shape_node.shape as BoxShape3D
+					if box.size.is_equal_approx(Vector3(1.15, 3.3, 1.8)) and is_equal_approx(child.position.y, -1.95):
+						total += 1
+		total += count_bridge_pier_collision_bodies(child)
 	return total

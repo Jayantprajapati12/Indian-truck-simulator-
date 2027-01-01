@@ -118,7 +118,11 @@ func _initialize() -> void:
 		push_error("Each pothole must expose a physical contact sensor; found %d" % pothole_sensor_count)
 		quit(1)
 		return
-	assert(pothole_segment.find_children("Broken asphalt fragment*", "MeshInstance3D", true, false).size() == 12, "Potholes must have broken asphalt fragments around the rim")
+	var broken_fragment_count := pothole_segment.get_tree().get_nodes_in_group("broken_asphalt_fragments").filter(func(node: Node) -> bool: return pothole_segment.is_ancestor_of(node)).size()
+	if broken_fragment_count != 12:
+		push_error("Potholes must have 12 broken asphalt fragments around the rim; found %d" % broken_fragment_count)
+		quit(1)
+		return
 	var curved_village_link := Node3D.new()
 	curved_village_link.name = "CurvedVillageLinkTest"
 	world.add_child(curved_village_link)

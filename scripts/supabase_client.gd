@@ -19,6 +19,7 @@ const SESSION_PATH := "user://supabase_session.cfg"
 var _http: HTTPRequest
 var _request_in_flight := false
 var _sync_in_progress := false
+var _sync_requested_during_run := false
 var _sync_timer: Timer
 
 func _ready() -> void:
@@ -90,7 +91,10 @@ func sign_out() -> void:
 	_emit_status("Signed out. Local save remains on this device.")
 
 func queue_cloud_sync() -> void:
-	if not is_signed_in() or _sync_in_progress:
+	if not is_signed_in():
+		return
+	if _sync_in_progress:
+		_sync_requested_during_run = true
 		return
 	_sync_timer.start(5.0)
 
@@ -102,7 +106,11 @@ func sync_save() -> bool:
 		return false
 	_sync_in_progress = true
 	var result: bool = await _sync_save_internal()
+	var rerun_requested := _sync_requested_during_run
+	_sync_requested_during_run = false
 	_sync_in_progress = false
+	if rerun_requested and is_signed_in():
+		_sync_timer.start(5.0)
 	return result
 
 func _sync_save_internal() -> bool:
@@ -110,7 +118,6 @@ func _sync_save_internal() -> bool:
 		_emit_status("Sign in to sync your save.")
 		return false
 	var had_local_save := FileAccess.file_exists(GameSave.SAVE_PATH)
-	var local_saved_at := GameSave.save_updated_at_unix
 	var remote := await _send(REST_PATH + "/player_saves?user_id=eq." + user_id + "&select=save_data,updated_at", HTTPClient.METHOD_GET, {}, true)
 	if not bool(remote.get("ok", false)):
 		_emit_status("Cloud download failed: " + str(remote.get("message", "network error")))
@@ -121,7 +128,7 @@ func _sync_save_internal() -> bool:
 		var remote_saved_at := 0
 		if remote_data is Dictionary:
 			remote_saved_at = int(remote_data.get("saved_at_unix", 0))
-		if not had_local_save or remote_saved_at > local_saved_at:
+		if not had_local_save or remote_saved_at > GameSave.save_updated_at_unix:
 			if not GameSave.apply_cloud_save_data(remote_data):
 				_emit_status("Cloud save was invalid; local save was preserved.")
 				return false

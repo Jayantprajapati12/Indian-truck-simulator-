@@ -12,6 +12,7 @@ config/features=PackedStringArray("4.3")
 GameSave="*res://scripts/game_save.gd"
 Career="*res://scripts/career_manager.gd"
 GameSettings="*res://scripts/game_settings.gd"
+SupabaseClient="*res://scripts/supabase_client.gd"
 
 [display]
 window/size/viewport_width=1920

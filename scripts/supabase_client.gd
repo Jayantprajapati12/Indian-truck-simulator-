@@ -33,6 +33,32 @@ func _ready() -> void:
 	_sync_timer.timeout.connect(_on_sync_timer_timeout)
 	add_child(_sync_timer)
 	_load_session()
+	if is_signed_in():
+		call_deferred("_restore_saved_session")
+
+func _restore_saved_session() -> void:
+	var validation := await _send(AUTH_PATH + "/user", HTTPClient.METHOD_GET, {}, true)
+	if not bool(validation.get("ok", false)):
+		if is_signed_in():
+			_emit_status("Saved cloud session could not be validated. Sign in again if sync is needed.")
+		return
+	var user: Variant = validation.get("data", {})
+	if not user is Dictionary or str(user.get("id", "")) != user_id:
+		access_token = ""
+		refresh_token = ""
+		user_id = ""
+		user_email = ""
+		_clear_session()
+		auth_changed.emit(false, "")
+		_emit_status("Saved cloud session was invalid. Local save remains available.")
+		return
+	user_email = str(user.get("email", user_email))
+	if not await _ensure_player_profile():
+		_emit_status("Cloud session restored, but player profile check failed.")
+		return
+	auth_changed.emit(true, user_id)
+	await fetch_mission_catalog()
+	await sync_save()
 
 func is_signed_in() -> bool:
 	return not access_token.is_empty() and not user_id.is_empty()

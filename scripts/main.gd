@@ -194,6 +194,8 @@ func _setup_input() -> void:
 	_add_key("cycle_weather", KEY_R)
 	_add_key("cycle_wiper_speed", KEY_U)
 	_add_key("windshield_washer", KEY_O)
+	_add_key("cycle_wiper_speed", KEY_U)
+	_add_key("windshield_washer", KEY_O)
 	_add_key("exit_vehicle", KEY_F)
 	_add_key("interact", KEY_E)
 	_add_key("refuel", KEY_G)
@@ -987,14 +989,14 @@ func _configure_active_trip_world() -> void:
 	var route_seed := int(Career.active_trip.get("road_profile_seed", abs(hash(configured_trip_id))))
 	if is_instance_valid(world_streamer):
 		world_streamer.set_route_profile(route_seed)
-	var weather_options := ["CLEAR", "RAIN", "FOG", "COLD", "SNOW"]
+	var weather_options := ["CLEAR", "HOT", "WINDY", "CLOUDY", "MONSOON", "RAIN", "FOG", "COLD", "SNOW"]
 	weather_state = weather_options[posmod(route_seed, weather_options.size())]
 	weather_auto_elapsed = 0.0
 	weather_auto_interval = traffic_rng.randf_range(180.0, 260.0)
 	_apply_weather()
 
 static func get_next_weather_state(current_state: String) -> String:
-	var states := ["CLEAR", "RAIN", "FOG", "COLD", "SNOW"]
+	var states := ["CLEAR", "HOT", "WINDY", "CLOUDY", "MONSOON", "RAIN", "FOG", "COLD", "SNOW"]
 	var current_index := states.find(current_state)
 	return states[(current_index + 1) % states.size()]
 
@@ -1048,14 +1050,26 @@ static func weather_transition_step(current: float, target: float, delta: float,
 	return move_toward(current, target, maxf(delta, 0.0) / safe_duration)
 
 func _apply_weather() -> void:
-	var is_rain := weather_state == "RAIN"
+	var is_rain := weather_state == "RAIN" or weather_state == "MONSOON"
 	var is_fog := weather_state == "FOG" or weather_state == "COLD"
 	var is_snow := weather_state == "SNOW"
-	target_weather_wetness = 1.0 if is_rain else 0.35 if is_snow else 0.0
+	var is_hot := weather_state == "HOT"
+	var is_windy := weather_state == "WINDY"
+	var is_cloudy := weather_state in ["CLOUDY", "MONSOON", "RAIN", "FOG"]
+	target_weather_wetness = 0.92 if weather_state == "MONSOON" else 1.0 if weather_state == "RAIN" else 0.35 if is_snow else 0.0
 	target_weather_snow = 0.55 if is_snow else 0.0
 	target_weather_fog = 0.004 if is_rain else 0.010 if weather_state == "FOG" else 0.007 if weather_state == "COLD" else 0.0018
-	target_weather_friction = 1.0 if is_rain else 0.25 if is_fog else 0.35 if is_snow else 0.0
-	target_weather_ambient = Color(0.67, 0.73, 0.82) if is_snow and not night_mode else Color(0.22, 0.29, 0.43) if night_mode else Color(0.62, 0.68, 0.78)
+	target_weather_friction = 0.82 if is_rain else 0.25 if is_fog else 0.35 if is_snow else 0.0
+	target_weather_ambient = Color(0.22, 0.25, 0.34) if night_mode else Color(0.78, 0.67, 0.48) if is_hot else Color(0.50, 0.59, 0.68) if is_cloudy else Color(0.62, 0.68, 0.78)
+	wind_strength = 1.0 if is_windy else 0.72 if is_rain else 0.25 if is_cloudy else 0.12
+	if is_instance_valid(cloud_layer):
+		cloud_layer.visible = is_cloudy or is_windy or is_hot
+	if is_instance_valid(cloud_material):
+		cloud_material.albedo_color = Color(0.36, 0.41, 0.48, 0.82) if is_rain or is_fog else Color(0.72, 0.77, 0.82, 0.66) if is_cloudy else Color(0.88, 0.82, 0.69, 0.48)
+	if is_instance_valid(star_field):
+		star_field.visible = night_mode and not is_cloudy and not is_rain
+	if is_instance_valid(sun_visual):
+		sun_visual.visible = not night_mode
 	rain_particles.emitting = current_weather_wetness > 0.01 or target_weather_wetness > 0.01
 	snow_particles.emitting = current_weather_snow > 0.01 or target_weather_snow > 0.01
 	fog_mist_particles.emitting = current_weather_fog > 0.0025 or target_weather_fog > 0.0025
@@ -1064,6 +1078,30 @@ func _apply_weather() -> void:
 	for puddle in get_tree().get_nodes_in_group("rain_puddles"):
 		if is_instance_valid(puddle):
 			puddle.visible = is_rain or current_weather_wetness > 0.12
+
+func _update_cloud_and_wind_effects(delta: float) -> void:
+	if is_instance_valid(cloud_layer) and cloud_layer.visible:
+		cloud_layer.position.x = fposmod(cloud_layer.position.x + wind_strength * delta * 0.8, 40.0) - 20.0
+		for index in range(cloud_puffs.size()):
+			var puff := cloud_puffs[index]
+			if is_instance_valid(puff):
+				puff.position.x += wind_strength * delta * (0.35 + float(index % 4) * 0.12)
+				if puff.position.x > 140.0:
+					puff.position.x = -140.0
+	if is_instance_valid(leaf_wind_particles):
+		var moving_air := clampf(absf(truck.current_speed_kmh) / 100.0, 0.0, 1.0) if is_instance_valid(truck) else 0.0
+		var rural_surface := is_instance_valid(truck) and (truck.road_surface_name.contains("dirt") or truck.road_surface_name.contains("gravel") or truck.road_surface_name.contains("mud"))
+		leaf_wind_particles.emitting = (wind_strength > 0.45 or moving_air > 0.55) and rural_surface
+
+func _update_windshield_surface(delta: float) -> void:
+	if not is_instance_valid(truck):
+		return
+	if current_weather_wetness > 0.08:
+		windshield_water_amount = minf(1.0, windshield_water_amount + delta * current_weather_wetness * 0.10)
+	var surface := truck.road_surface_name.to_lower()
+	if surface.contains("mud") or surface.contains("dirt"):
+		windshield_mud_amount = minf(1.0, windshield_mud_amount + delta * clampf(absf(truck.current_speed_kmh) / 180.0, 0.0, 0.12))
+	_update_windshield_film()
 
 func _update_weather_transition(delta: float) -> void:
 	var wet_before := current_weather_wetness
@@ -2929,6 +2967,7 @@ func _process(delta: float) -> void:
 		Career.record_trip_time(delta)
 	_update_traffic_stream()
 	_update_weather_transition(delta)
+	_update_cloud_and_wind_effects(delta)
 	if not game_paused:
 		weather_auto_elapsed += delta
 		if weather_auto_elapsed >= weather_auto_interval:
@@ -2977,9 +3016,14 @@ func _process(delta: float) -> void:
 			_cycle_horn_type()
 		if Input.is_action_just_pressed("toggle_hazards"):
 			truck.toggle_hazards()
+		if Input.is_action_just_pressed("cycle_wiper_speed"):
+			_cycle_wiper_speed()
+		if Input.is_action_just_pressed("windshield_washer"):
+			_activate_windshield_washer()
 		_update_vehicle_effects(delta)
 		_update_terrain_tracks()
 		_update_wipers(delta)
+		_update_windshield_surface(delta)
 		_check_rollover(delta)
 		speed_label.text = "%03d km/h" % int(absf(truck.current_speed_kmh))
 		status_label.text = "%s | %s | %s | %s | %s | %s" % ["MANUAL G%d" % truck.current_gear if truck.manual_transmission else "AUTO", "REV" if truck.reverse_selected else "FWD", "NIGHT" if night_mode else "DAY", weather_state, truck.road_surface_name.to_upper(), "PUNCTURE" if not truck.punctured_wheels.is_empty() else "TYRES OK"]

@@ -249,7 +249,7 @@ func count_bridge_pier_collision_bodies(parent: Node) -> int:
 			for shape_node in child.get_children():
 				if shape_node is CollisionShape3D and shape_node.shape is BoxShape3D:
 					var box := shape_node.shape as BoxShape3D
-					if box.size.is_equal_approx(Vector3(1.15, 3.3, 1.8)) and is_equal_approx(child.position.y, -1.95):
+					if child.name.begins_with("Bridge pierCollision") and box.size.is_equal_approx(Vector3(1.15, 3.3, 1.8)):
 						total += 1
 		total += count_bridge_pier_collision_bodies(child)
 	return total

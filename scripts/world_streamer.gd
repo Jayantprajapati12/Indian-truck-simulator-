@@ -474,8 +474,9 @@ func _add_crossroad_junction(root: Node3D, rng: RandomNumberGenerator, index: in
 	for side in [-1.0, 1.0]:
 		_add_sign(root, "चौराहा / CROSSROAD", Vector3(side * 18.0, 2.4, -18.0))
 		_add_traffic_signal(root, Vector3(side * 8.0, 0.0, -cross_width * 0.5 - 2.0), Vector3(-side, 0.0, 0.0), float(index % 20))
-	for z in [-cross_width * 0.5 - 3.0, cross_width * 0.5 + 3.0]:
-		_add_box(root, "Crossroad stop line", Vector3(0.0, -0.025, z), Vector3(road_width + 4.0, 0.035, 0.22), _material(Color(0.94, 0.92, 0.82)))
+	for line_index in range(2):
+		var stop_line_z := -cross_width * 0.5 - 3.0 if line_index == 0 else cross_width * 0.5 + 3.0
+		_add_box(root, "Crossroad stop line %d" % line_index, Vector3(0.0, -0.025, stop_line_z), Vector3(road_width + 4.0, 0.035, 0.22), _material(Color(0.94, 0.92, 0.82)))
 	for x in [-road_width * 0.5 - 3.0, road_width * 0.5 + 3.0]:
 		_add_box(root, "Crossroad side stop line", Vector3(x, -0.025, 0.0), Vector3(0.22, 0.035, cross_width + 4.0), _material(Color(0.94, 0.92, 0.82)))
 	_add_box(root, "Crossroad north branch", Vector3(0.0, -0.20, -38.0), Vector3(cross_width, 0.28, 42.0), _material(Color(0.13, 0.135, 0.14)), true)

@@ -47,6 +47,7 @@ var selected_horn_id := "indian_classic"
 var equipped_horn_ids: Array[String] = ["indian_classic", "punjabi_dual", "desi_air", "temple_bell", "highway_melody"]
 var active_horn_slot := 0
 var truck_horn_loadouts: Dictionary = {}
+var truck_appearances: Dictionary = {}
 var rented_driver: Dictionary = {}
 var driver_dispatches: Array[Dictionary] = []
 const CATEGORY_RATE_PER_KM := {"A":190.0,"B":155.0,"C":125.0,"D":95.0}
@@ -83,7 +84,29 @@ static func calculate_trip_duration_seconds(distance_km: float, payout: int) -> 
 	return clampf(MIN_TRIP_DURATION_SECONDS + distance_component + payout_component, MIN_TRIP_DURATION_SECONDS, MAX_TRIP_DURATION_SECONDS)
 
 func get_selected_truck_profile() -> Dictionary:
-	return TRUCK_PROFILES.get(selected_truck, TRUCK_PROFILES["starter_truck"]).duplicate(true)
+	var profile: Dictionary = TRUCK_PROFILES.get(selected_truck, TRUCK_PROFILES["starter_truck"]).duplicate(true)
+	profile["appearance"] = get_truck_appearance(selected_truck)
+	return profile
+
+
+func get_truck_appearance(truck_id: String = "") -> Dictionary:
+	var target_id := selected_truck if truck_id.is_empty() else truck_id
+	var stored: Variant = truck_appearances.get(target_id, {})
+	var value: Dictionary = stored if stored is Dictionary else {}
+	return {
+		"paint_index": clampi(int(value.get("paint_index", 0)), 0, 5),
+		"design_index": clampi(int(value.get("design_index", 0)), 0, 4)
+	}
+
+
+func set_truck_appearance(truck_id: String, paint_index: int, design_index: int) -> bool:
+	if not TRUCK_PROFILES.has(truck_id) or not owned_trucks.has(truck_id):
+		return false
+	truck_appearances[truck_id] = {
+		"paint_index": posmod(paint_index, 6),
+		"design_index": posmod(design_index, 5)
+	}
+	return save_career()
 
 func get_selected_capacity_kg() -> float:
 	return float(get_selected_truck_profile().get("capacity_kg", 6000.0))
@@ -729,6 +752,7 @@ func save_career() -> bool:
 	cfg.set_value("career", "equipped_horn_ids", equipped_horn_ids)
 	cfg.set_value("career", "active_horn_slot", active_horn_slot)
 	cfg.set_value("career", "truck_horn_loadouts", truck_horn_loadouts)
+	cfg.set_value("career", "truck_appearances", truck_appearances)
 	cfg.set_value("career", "rented_driver", rented_driver)
 	cfg.set_value("career", "driver_dispatches", driver_dispatches)
 	var save_ok := cfg.save(SAVE_PATH) == OK
@@ -755,6 +779,7 @@ func get_cloud_save_data() -> Dictionary:
 		"equipped_horn_ids": equipped_horn_ids.duplicate(),
 		"active_horn_slot": active_horn_slot,
 		"truck_horn_loadouts": truck_horn_loadouts.duplicate(true),
+		"truck_appearances": truck_appearances.duplicate(true),
 		"rented_driver": rented_driver.duplicate(true),
 		"driver_dispatches": driver_dispatches.duplicate(true)
 	}
@@ -782,6 +807,8 @@ func apply_cloud_save_data(data: Variant) -> bool:
 	active_horn_slot = int(_safe_career_number(data.get("active_horn_slot", active_horn_slot), float(active_horn_slot), 0.0, 4.0))
 	var loaded_horn_loadouts: Variant = data.get("truck_horn_loadouts", truck_horn_loadouts)
 	truck_horn_loadouts = loaded_horn_loadouts.duplicate(true) if loaded_horn_loadouts is Dictionary else {}
+	var loaded_appearances: Variant = data.get("truck_appearances", truck_appearances)
+	truck_appearances = loaded_appearances.duplicate(true) if loaded_appearances is Dictionary else {}
 	var loaded_rented_driver: Variant = data.get("rented_driver", rented_driver)
 	rented_driver = loaded_rented_driver.duplicate(true) if loaded_rented_driver is Dictionary else {}
 	driver_dispatches = _cloud_dictionary_array(data.get("driver_dispatches", driver_dispatches))
@@ -820,6 +847,18 @@ func _sanitize_career_state() -> void:
 	owned_trucks = clean_trucks
 	if not TRUCK_PROFILES.has(selected_truck) or not owned_trucks.has(selected_truck):
 		selected_truck = "starter_truck"
+	var clean_appearances: Dictionary = {}
+	if truck_appearances is Dictionary:
+		for truck_id in truck_appearances.keys():
+			var key := str(truck_id)
+			var value: Variant = truck_appearances[truck_id]
+			if not TRUCK_PROFILES.has(key) or not (value is Dictionary):
+				continue
+			clean_appearances[key] = {
+					"paint_index": clampi(int(value.get("paint_index", 0)), 0, 5),
+					"design_index": clampi(int(value.get("design_index", 0)), 0, 4)
+				}
+	truck_appearances = clean_appearances
 	var clean_drivers: Array[Dictionary] = []
 	var seen_names: Dictionary = {}
 	if hired_drivers is Array:
@@ -962,6 +1001,8 @@ func _load_career() -> bool:
 	active_horn_slot = int(cfg.get_value("career", "active_horn_slot", active_horn_slot))
 	var loaded_truck_horns: Variant = cfg.get_value("career", "truck_horn_loadouts", {})
 	truck_horn_loadouts = loaded_truck_horns if loaded_truck_horns is Dictionary else {}
+	var loaded_appearances: Variant = cfg.get_value("career", "truck_appearances", {})
+	truck_appearances = loaded_appearances if loaded_appearances is Dictionary else {}
 	var loaded_accessories: Variant = cfg.get_value("career", "owned_accessories", owned_accessories)
 	owned_accessories.clear()
 	if loaded_accessories is Array:

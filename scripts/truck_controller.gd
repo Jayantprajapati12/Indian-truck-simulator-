@@ -78,6 +78,57 @@ const TRUCK_PAINT_ALBEDO := preload("res://assets/textures/truck/paint_albedo.sv
 const TRUCK_PAINT_NORMAL := preload("res://assets/textures/truck/paint_normal.svg")
 const TRUCK_PAINT_ROUGHNESS := preload("res://assets/textures/truck/paint_roughness.svg")
 
+# Region-specific paint choices and original liveries. Indices are saved per owned truck.
+const INDIAN_PAINT_SCHEMES := [
+	{"name":"Malwa Saffron", "color":Color(0.88, 0.31, 0.055)},
+	{"name":"Peacock Teal", "color":Color(0.025, 0.36, 0.39)},
+	{"name":"Royal Indigo", "color":Color(0.13, 0.19, 0.56)},
+	{"name":"Forest Green", "color":Color(0.075, 0.31, 0.17)},
+	{"name":"Ivory Pearl", "color":Color(0.82, 0.78, 0.66)},
+	{"name":"Crimson Maroon", "color":Color(0.50, 0.035, 0.075)}
+]
+const EUROPEAN_PAINT_SCHEMES := [
+	{"name":"Glacier Blue", "color":Color(0.075, 0.34, 0.62)},
+	{"name":"Arctic Silver", "color":Color(0.55, 0.64, 0.72)},
+	{"name":"Nordic White", "color":Color(0.84, 0.87, 0.90)},
+	{"name":"Racing Red", "color":Color(0.66, 0.025, 0.045)},
+	{"name":"Graphite Black", "color":Color(0.085, 0.105, 0.13)},
+	{"name":"Alpine Green", "color":Color(0.055, 0.30, 0.25)}
+]
+const INDIAN_LIVERY_DESIGNS := [
+	{"name":"Malwa Express", "slogan":"रास्ता लंबा, हौसला ऊँचा", "accent":Color(0.98, 0.70, 0.12), "stripe":Color(0.96, 0.91, 0.76)},
+	{"name":"Desi Dharti", "slogan":"मिट्टी की खुशबू, मंज़िल की धुन", "accent":Color(0.92, 0.88, 0.70), "stripe":Color(0.20, 0.58, 0.32)},
+	{"name":"Rajputana Leher", "slogan":"चलते पहिए, ऊँचे इरादे", "accent":Color(0.96, 0.47, 0.10), "stripe":Color(0.10, 0.55, 0.62)},
+	{"name":"Punjab Power", "slogan":"मेहनत मेरी पहचान", "accent":Color(0.96, 0.86, 0.58), "stripe":Color(0.70, 0.055, 0.045)},
+	{"name":"Apna Safar", "slogan":"अपना सफ़र, अपनी शान", "accent":Color(0.14, 0.52, 0.28), "stripe":Color(0.98, 0.72, 0.12)}
+]
+const EUROPEAN_LIVERY_DESIGNS := [
+	{"name":"Nordic Stripe", "slogan":"BUILT FOR THE LONG HAUL", "accent":Color(0.82, 0.90, 0.98), "stripe":Color(0.035, 0.12, 0.22)},
+	{"name":"Alpine Line", "slogan":"PRECISION IN MOTION", "accent":Color(0.94, 0.96, 0.98), "stripe":Color(0.08, 0.43, 0.62)},
+	{"name":"Racing Grid", "slogan":"POWER MEETS CONTROL", "accent":Color(0.98, 0.86, 0.72), "stripe":Color(0.13, 0.14, 0.17)},
+	{"name":"Midnight Tourer", "slogan":"MILES AHEAD", "accent":Color(0.68, 0.82, 0.94), "stripe":Color(0.36, 0.40, 0.46)},
+	{"name":"Silver Arrow", "slogan":"ENGINEERED TO ENDURE", "accent":Color(0.98, 0.98, 0.98), "stripe":Color(0.70, 0.08, 0.055)}
+]
+
+static func _resolve_truck_appearance(profile: Dictionary) -> Dictionary:
+	var is_european := str(profile.get("region", "India")) == "Europe"
+	var paint_options: Array = EUROPEAN_PAINT_SCHEMES if is_european else INDIAN_PAINT_SCHEMES
+	var design_options: Array = EUROPEAN_LIVERY_DESIGNS if is_european else INDIAN_LIVERY_DESIGNS
+	var appearance_value: Variant = profile.get("appearance", {})
+	var appearance: Dictionary = appearance_value if appearance_value is Dictionary else {}
+	var paint_index := clampi(int(appearance.get("paint_index", 0)), 0, paint_options.size() - 1)
+	var design_index := clampi(int(appearance.get("design_index", 0)), 0, design_options.size() - 1)
+	var result: Dictionary = paint_options[paint_index].duplicate(true)
+	result.merge(design_options[design_index], true)
+	result["paint_index"] = paint_index
+	result["design_index"] = design_index
+	result["region"] = "Europe" if is_european else "India"
+	return result
+
+static func get_appearance_summary(profile: Dictionary) -> String:
+	var appearance := _resolve_truck_appearance(profile)
+	return "%s • %s\n%s" % [str(appearance.get("name", "Paint")), str(appearance.get("name", "Livery")), str(appearance.get("slogan", ""))]
+
 const TRUCK_MODEL_NAMES := [
 	"Tata 4018 Haulage", "BharatBenz 4228T", "Ashok Leyland 4825",
 	"Eicher Pro 6048", "Volvo FH16 750", "Scania S770", "MAN TGX 18.640",
@@ -1430,10 +1481,11 @@ func _apply_truck_visual_profile(profile: Dictionary) -> void:
 				_add_visual_rear_dual_tyre(wheel, rubber_material, hub_material, side)
 			_extra_axles.append(wheel)
 			_wheel_nodes.append(wheel)
-	var hue := float(absi(str(profile.get("name", "Truck")).hash()) % 1000) / 1000.0
+	var appearance := _resolve_truck_appearance(profile)
+	var paint_color: Color = appearance.get("color", Color(0.72, 0.08, 0.035, 1.0))
 	var paint := ShaderMaterial.new()
 	paint.shader = TRUCK_PAINT_SHADER
-	paint.set_shader_parameter("paint_color", Color.from_hsv(hue, 0.58, 0.78, 1.0))
+	paint.set_shader_parameter("paint_color", paint_color)
 	paint.set_shader_parameter("metallic", 0.58)
 	paint.set_shader_parameter("roughness", 0.32)
 	paint.set_shader_parameter("clearcoat", 0.68)
@@ -1478,12 +1530,58 @@ func _apply_truck_visual_profile(profile: Dictionary) -> void:
 				_add_visual_box(european_style, "CabSideFairing_%s" % str(side), Vector3(side * 1.02, 0.83, 0.72), Vector3(0.10, 0.50, 1.15), fairing_material)
 				_add_visual_box(european_style, "CabLowerStep_%s" % str(side), Vector3(side * 1.12, 0.55, -0.30), Vector3(0.22, 0.15, 0.95), fairing_material)
 		european_style.visible = str(profile.get("region", "India")) == "Europe"
-	var chassis_paint := _visual_material(Color.from_hsv(hue, 0.42, 0.30), 0.82, 0.42)
+	var chassis_paint := _visual_material(paint_color.darkened(0.62), 0.82, 0.42)
 	if chassis != null:
 		chassis.material_override = chassis_paint
 	_rebuild_suspension_hardware()
 	if details != null:
 		_build_catalogue_specific_details(profile, details)
+		_build_truck_livery(profile, details, appearance)
+
+
+func _build_truck_livery(profile: Dictionary, details: Node3D, appearance: Dictionary) -> void:
+	var old_livery := details.get_node_or_null("TruckLiveryDesign")
+	if old_livery != null:
+		old_livery.name = "RetiredTruckLiveryDesign"
+		old_livery.queue_free()
+	var livery := Node3D.new()
+	livery.name = "TruckLiveryDesign"
+	details.add_child(livery)
+	var is_european := str(profile.get("region", "India")) == "Europe"
+	var accent_color: Color = appearance.get("accent", Color(0.96, 0.86, 0.58))
+	var stripe_color: Color = appearance.get("stripe", Color(0.96, 0.91, 0.76))
+	var accent_material := _visual_material(accent_color, 0.34, 0.55)
+	var stripe_material := _visual_material(stripe_color, 0.38, 0.42)
+	for side in [-1.0, 1.0]:
+		var side_name := "Left" if side < 0.0 else "Right"
+		if is_european:
+			var main_line := _add_visual_box(livery, "EuropeanLiveryMainLine_%s" % side_name, Vector3(side * 1.018, 1.50, -1.03), Vector3(0.035, 0.115, 1.48), accent_material)
+			main_line.rotation.z = -0.10
+			var lower_line := _add_visual_box(livery, "EuropeanLiveryLowerLine_%s" % side_name, Vector3(side * 1.022, 1.32, -1.03), Vector3(0.035, 0.055, 1.35), stripe_material)
+			lower_line.rotation.z = -0.10
+			for band_index in range(3):
+				var band := _add_visual_box(livery, "EuropeanLiveryShortBand_%s_%d" % [side_name, band_index], Vector3(side * 1.024, 1.69 + float(band_index) * 0.075, -1.52 + float(band_index) * 0.12), Vector3(0.028, 0.035, 0.42), stripe_material)
+				band.rotation.y = deg_to_rad(18.0)
+		else:
+			var main_line := _add_visual_box(livery, "IndianLiveryMainLine_%s" % side_name, Vector3(side * 1.018, 1.48, -1.03), Vector3(0.035, 0.13, 1.48), accent_material)
+			main_line.rotation.z = 0.06
+			var lower_line := _add_visual_box(livery, "IndianLiveryLowerLine_%s" % side_name, Vector3(side * 1.022, 1.29, -1.03), Vector3(0.035, 0.055, 1.34), stripe_material)
+			lower_line.rotation.z = 0.06
+			for motif_index in range(3):
+				var motif := _add_visual_box(livery, "IndianLiveryMotif_%s_%d" % [side_name, motif_index], Vector3(side * 1.024, 1.68, -1.54 + float(motif_index) * 0.17), Vector3(0.03, 0.055, 0.12), accent_material)
+				motif.rotation.y = deg_to_rad(24.0)
+		var slogan := Label3D.new()
+		slogan.name = "TruckSlogan_%s" % side_name
+		slogan.text = str(appearance.get("slogan", ""))
+		slogan.font_size = 17 if not is_european else 18
+		slogan.pixel_size = 0.0020
+		slogan.outline_size = 3
+		slogan.modulate = Color(0.98, 0.97, 0.91)
+		slogan.position = Vector3(side * 1.028, 1.76, -1.04)
+		slogan.rotation.y = PI * 0.5 * side
+		livery.add_child(slogan)
+	var front_accent := _add_visual_box(livery, "TruckLiveryFrontAccent", Vector3(0.0, 1.57, -1.94), Vector3(1.46, 0.075, 0.026), accent_material)
+	front_accent.rotation.z = 0.0
 
 func _build_catalogue_specific_details(profile: Dictionary, details: Node3D) -> void:
 	# Model-family details add actual 3D geometry to the procedural interim fleet.

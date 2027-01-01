@@ -56,7 +56,7 @@ func _audit_preview_mesh_resources() -> void:
 	var missing_resources: Array[String] = []
 	_collect_missing_mesh_resources(self, missing_resources)
 	if not missing_resources.is_empty():
-		push_error("Menu preview contains MeshInstance3D nodes without a valid mesh: " + ", ".join(missing_resources))
+		push_error("Menu preview contains mesh nodes without valid resources: " + str(missing_resources))
 		get_tree().quit(1)
 
 

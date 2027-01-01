@@ -53,7 +53,8 @@ func _restore_saved_session() -> void:
 		_emit_status("Saved cloud session was invalid. Local save remains available.")
 		return
 	user_email = str(user.get("email", user_email))
-	if not await _ensure_player_profile():
+	var profile_ready: bool = await _ensure_player_profile()
+	if not profile_ready:
 		_emit_status("Cloud session restored, but player profile check failed.")
 		return
 	auth_changed.emit(true, user_id)

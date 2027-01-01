@@ -144,8 +144,8 @@ func _initialize() -> void:
 	var rural_segment := Node3D.new()
 	world.add_child(rural_segment)
 	world._add_rural_roadsides(rural_segment, rng, 6)
-	assert(rural_segment.find_children("*", "MeshInstance3D", true, false).filter(func(node: Node) -> bool: return node.name == "Rural concrete electric pole").size() == 2, "Rural MP roadside must include paired concrete power poles")
-	assert(rural_segment.find_children("*", "MeshInstance3D", true, false).filter(func(node: Node) -> bool: return node.name == "Overhead rural power wire A").size() == 3, "Rural power lines must include three overhead conductors")
+	assert(count_named_mesh_instances(rural_segment, "Rural concrete electric pole") == 2, "Rural MP roadside must include paired concrete power poles")
+	assert(count_named_mesh_instances(rural_segment, "Overhead rural power wire A") == 3, "Rural power lines must include three overhead conductors")
 	assert(rural_segment.find_child("Distribution transformer tank", true, false) != null, "Selected rural segments must include a distribution transformer")
 
 	var road_segment := Node3D.new()
@@ -277,4 +277,13 @@ func count_bridge_pier_collision_bodies(parent: Node) -> int:
 					if child.is_in_group("bridge_pier_collisions") and box.size.is_equal_approx(Vector3(1.15, 3.3, 1.8)):
 						total += 1
 		total += count_bridge_pier_collision_bodies(child)
+	return total
+
+
+func count_named_mesh_instances(parent: Node, expected_name: String) -> int:
+	var total := 0
+	for child in parent.get_children():
+		if child is MeshInstance3D and child.name == expected_name:
+			total += 1
+		total += count_named_mesh_instances(child, expected_name)
 	return total

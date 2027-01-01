@@ -29,7 +29,10 @@ const ACCESSORY_CATALOG := [
 ]
 
 static func get_accessory_catalog() -> Array[Dictionary]:
-	return ACCESSORY_CATALOG.duplicate(true)
+	var result: Array[Dictionary] = []
+	for item in ACCESSORY_CATALOG:
+		result.append(item.duplicate(true))
+	return result
 
 
 var overlay: Control

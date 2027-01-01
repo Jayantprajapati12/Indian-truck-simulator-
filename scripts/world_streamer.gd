@@ -877,7 +877,7 @@ func _add_village_public_details(root: Node3D, index: int) -> void:
 		_add_box(root, "Village bus stop bench leg", Vector3(-10.0 + leg_x, 0.36, 28.0), Vector3(0.12, 0.72, 0.12), _material(Color(0.20, 0.21, 0.21)))
 	_add_box(root, "Village roadside drain", Vector3(side * 11.0, -0.12, 0.0), Vector3(0.42, 0.20, 76.0), _material(Color(0.24, 0.26, 0.25)))
 	for cover_index in range(6):
-		_add_box(root, "Village drain cover", Vector3(side * 11.0, 0.02, -32.0 + float(cover_index) * 12.0), Vector3(0.55, 0.08, 1.2), _material(Color(0.48, 0.47, 0.42)))
+		_add_box(root, "Village drain cover %d" % cover_index, Vector3(side * 11.0, 0.02, -32.0 + float(cover_index) * 12.0), Vector3(0.55, 0.08, 1.2), _material(Color(0.48, 0.47, 0.42)))
 
 func _add_village_road_network(root: Node3D, index: int) -> void:
 	# Long village bypass loop: two main connectors joined by a winding rural lane.

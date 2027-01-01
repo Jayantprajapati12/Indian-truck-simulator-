@@ -19,8 +19,7 @@ func _ready() -> void:
 		target_fps = _sanitize_fps(config.get_value("performance", "target_fps", target_fps))
 		master_volume = _sanitize_float(config.get_value("audio", "master_volume", master_volume), 0.8, 0.0, 1.0)
 		ui_scale = _sanitize_float(config.get_value("accessibility", "ui_scale", ui_scale), 1.0, 0.85, 1.35)
-		# InputEvent dictionaries are not deserialized by Godot 4.3's InputEvent API.
-		# Keep project defaults on load; live remapping still works for this session.
+		_restore_input_bindings(config)
 	_apply_master_volume()
 	Engine.max_fps = target_fps
 
@@ -178,10 +177,35 @@ func _save() -> void:
 	config.set_value("performance", "target_fps", target_fps)
 	config.set_value("audio", "master_volume", master_volume)
 	config.set_value("accessibility", "ui_scale", ui_scale)
-	for action_name in InputMap.get_actions():
-		var events := InputMap.action_get_events(action_name)
-		var event_data: Array[Dictionary] = []
+	for action_name in saved_control_actions.keys():
+		if not InputMap.has_action(str(action_name)):
+			continue
+		var events := InputMap.action_get_events(str(action_name))
+		var event_data: Array[String] = []
 		for event in events:
-			event_data.append(event.to_dict())
-		config.set_value("controls", action_name, event_data)
+			if _is_supported_binding_event(event):
+				event_data.append(Marshalls.raw_to_base64(var_to_bytes_with_objects(event)))
+		config.set_value("controls", str(action_name), event_data)
 	last_save_succeeded = config.save(SETTINGS_PATH) == OK
+
+func _restore_input_bindings(config: ConfigFile) -> void:
+	for action_name in config.get_section_keys("controls"):
+		var action := str(action_name)
+		if not InputMap.has_action(action):
+			continue
+		var stored_events: Variant = config.get_value("controls", action, [])
+		if not stored_events is Array:
+			continue
+		var restored_events: Array[InputEvent] = []
+		for encoded_event in stored_events:
+			if not encoded_event is String:
+				continue
+			var decoded: Variant = bytes_to_var_with_objects(Marshalls.base64_to_raw(encoded_event))
+			if decoded is InputEvent and _is_supported_binding_event(decoded):
+				restored_events.append(decoded)
+		if restored_events.is_empty():
+			continue
+		InputMap.action_erase_events(action)
+		for event in restored_events:
+			InputMap.action_add_event(action, event)
+		saved_control_actions[action] = true

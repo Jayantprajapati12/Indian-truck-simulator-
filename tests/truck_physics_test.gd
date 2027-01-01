@@ -39,7 +39,7 @@ func _initialize() -> void:
 	truck._add_tyre_sidewall_details(visual_wheel, rubber_material, rim_material)
 	assert(visual_wheel.find_children("TyreBeadRing_*", "MeshInstance3D", true, false).size() == 2, "Tyre must have raised bead details on both sidewalls")
 	assert(visual_wheel.find_children("RimVent_*", "MeshInstance3D", true, false).size() == 16, "Wheel rim must include ventilation details on both faces")
-	truck._add_visual_rear_dual_tyre(visual_wheel, rubber_material, -1.0)
+	truck._add_visual_rear_dual_tyre(visual_wheel, rubber_material, rim_material, -1.0)
 	assert(visual_wheel.get_node_or_null("OuterDualTyre") != null, "Rear heavy-truck wheels must have an outer dual tyre visual")
 	assert(visual_wheel.get_node_or_null("OuterDualTread_Batched") != null, "Outer dual tyre tread must also use a batched mesh")
 	assert(visual_wheel.get_node_or_null("OuterDualRim") != null and visual_wheel.get_node_or_null("OuterDualRimRing") != null, "Outer dual tyre must include a metal rim and outer ring")

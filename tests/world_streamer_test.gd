@@ -81,6 +81,12 @@ func _initialize() -> void:
 		quit(1)
 		return
 	assert(bridge_segment.find_children("Bridge expansion joint", "StaticBody3D", true, false).size() == 0, "Expansion joints must remain visual details rather than collision obstacles")
+	var culvert_segment: Node3D = world._create_segment(4)
+	assert(culvert_segment.get_node_or_null("Road culvert outlet mouth 0") != null, "Small road culvert must expose its first visible drainage mouth")
+	assert(culvert_segment.get_node_or_null("Road culvert outlet mouth 1") != null, "Small road culvert must expose its second visible drainage mouth")
+	assert(culvert_segment.get_node_or_null("Road culvert headwall 0Collision") != null, "Culvert headwalls must have collision")
+	assert(culvert_segment.get_node_or_null("Road culvert channel bed 0Collision") != null, "Culvert outlet channel must have a solid bed")
+	assert(culvert_segment.get_node_or_null("Road culvert outlet water 1") != null, "Culvert outlet must show water on both sides")
 	var tunnel_segment: Node3D = world._create_segment(15)
 	assert(tunnel_segment.get_node_or_null("Tunnel left rock wallCollision") != null, "Tunnel must have a collidable left retaining wall")
 	assert(tunnel_segment.get_node_or_null("Tunnel right rock wallCollision") != null, "Tunnel must have a collidable right retaining wall")

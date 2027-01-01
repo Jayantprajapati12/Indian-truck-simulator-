@@ -65,5 +65,37 @@ func _initialize() -> void:
 	})
 	assert(not european_style.visible, "Indian truck profile must hide European-only cab styling")
 	assert(is_equal_approx(float(truck.max_forward_speed_kmh), 140.0), "Indian profile speed must be applied")
-	print("TRUCK_VISUAL_PROFILE_TESTS_PASSED: PBR maps, cabin detail, regional styling and axle profile")
+
+	# Exercise every catalogue profile, not only the two representative examples.
+	var career_script := load("res://scripts/career_manager.gd")
+	assert(career_script != null, "Career manager must load for fleet profile coverage")
+	var profiles: Dictionary = career_script.TRUCK_PROFILES
+	assert(profiles.size() == 20, "Fleet regression must cover all 20 truck profiles")
+	var indian_count := 0
+	var european_count := 0
+	for profile_id in profiles:
+		var profile: Dictionary = profiles[profile_id]
+		var region := str(profile.get("region", ""))
+		var axles := int(profile.get("axles", 0))
+		assert(region in ["India", "Europe"], "Every truck must declare a supported region: " + str(profile_id))
+		assert(axles >= 2 and axles <= 4, "Every truck must have two to four axles: " + str(profile_id))
+		truck.apply_truck_profile(profile)
+		assert(is_equal_approx(float(truck.max_forward_speed_kmh), clampf(float(profile.get("max_speed_kmh", 120.0)), 120.0, 220.0)), "Catalogue speed must be applied within the configured limit: " + str(profile_id))
+		assert(is_equal_approx(float(truck.peak_torque_nm), float(profile.get("torque_nm", 0.0))), "Catalogue torque must be applied: " + str(profile_id))
+		assert(european_style.visible == (region == "Europe"), "Regional cab treatment must match catalogue region: " + str(profile_id))
+		var livery := details.get_node_or_null("TruckLiveryDesign") as Node3D
+		assert(livery != null, "Every catalogue truck must receive a livery group: " + str(profile_id))
+		var slogan := livery.get_node_or_null("TruckSlogan_Left") as Label3D
+		assert(slogan != null and not slogan.text.strip_edges().is_empty(), "Every catalogue truck must receive a visible slogan: " + str(profile_id))
+		var extra_axle_count := 0
+		for child in truck.get_children():
+			if child is VehicleWheel3D and str(child.name).begins_with("ExtraAxle"):
+				extra_axle_count += 1
+		assert(extra_axle_count == (axles - 2) * 2, "Visual/physics axle count must match truck profile: " + str(profile_id))
+		if region == "India":
+			indian_count += 1
+		else:
+			european_count += 1
+	assert(indian_count == 12 and european_count == 8, "Fleet mix must remain 12 Indian and 8 European trucks")
+	print("TRUCK_VISUAL_PROFILE_TESTS_PASSED: PBR maps, cabin detail, all 20 regional profiles, slogans, speed, torque and axles")
 	quit(0)

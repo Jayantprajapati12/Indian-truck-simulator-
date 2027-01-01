@@ -85,7 +85,10 @@ func save_game() -> bool:
 	config.set_value("world", "weather_state", saved_weather_state)
 	config.set_value("world", "night_mode", saved_night_mode)
 	config.set_value("vehicle", "mud_accumulation", mud_accumulation)
-	return config.save(SAVE_PATH) == OK
+	var save_ok := config.save(SAVE_PATH) == OK
+	if save_ok and SupabaseClient.is_signed_in():
+		SupabaseClient.queue_cloud_sync()
+	return save_ok
 
 func load_game() -> bool:
 	var config := ConfigFile.new()

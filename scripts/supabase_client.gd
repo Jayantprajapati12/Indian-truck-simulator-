@@ -17,6 +17,7 @@ var user_email := ""
 var last_status := ""
 const SESSION_PATH := "user://supabase_session.cfg"
 var _http: HTTPRequest
+var _request_in_flight := false
 
 func _ready() -> void:
 	_http = HTTPRequest.new()
@@ -185,11 +186,16 @@ func _send(path: String, method: int, payload: Dictionary, authenticated: bool, 
 		headers.append("Authorization: Bearer " + SUPABASE_PUBLISHABLE_KEY)
 	for header in extra_headers:
 		headers.append(header)
+	if _request_in_flight:
+		return {"ok":false,"message":"Another cloud request is already running. Please wait and retry."}
+	_request_in_flight = true
 	var body := "" if payload.is_empty() else JSON.stringify(payload)
 	var error := _http.request(SUPABASE_URL + path, headers, method, body)
 	if error != OK:
+		_request_in_flight = false
 		return {"ok":false,"message":"Could not start HTTP request (%s)." % error}
 	var response: Array = await _http.request_completed
+	_request_in_flight = false
 	var code := int(response[1])
 	var raw := (response[3] as PackedByteArray).get_string_from_utf8()
 	var parsed: Variant = {}

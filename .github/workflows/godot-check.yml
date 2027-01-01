@@ -80,3 +80,6 @@ jobs:
         run: godot --headless --path . --script tests/delivery_unload_test.gd
       - name: Run water physics regression tests
         run: godot --headless --path . --script tests/water_physics_test.gd
+
+      - name: Run truck visual profile regression tests
+        run: godot --headless --path . --script tests/truck_visual_profile_test.gd

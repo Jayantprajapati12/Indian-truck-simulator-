@@ -39,7 +39,10 @@ var gear_player: AudioStreamPlayer
 var _engine_running := true
 
 static func get_horn_catalog() -> Array[Dictionary]:
-	return HORN_CATALOG.duplicate(true)
+	var catalog: Array[Dictionary] = []
+	for item in HORN_CATALOG:
+		catalog.append(item.duplicate(true))
+	return catalog
 
 func _ready() -> void:
 	engine_player = _make_player("DieselEngine", _make_loop(110.0, 0.42, 3), -13.0)

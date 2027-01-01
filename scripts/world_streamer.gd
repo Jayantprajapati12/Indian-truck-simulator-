@@ -1123,19 +1123,23 @@ func _add_village_power_line(root: Node3D, index: int) -> void:
 	var pole_b := Vector3(pole_x, 0.0, 52.0)
 	var concrete := _material(Color(0.48, 0.47, 0.42))
 	var insulator := _material(Color(0.16, 0.20, 0.22), 0.18, 0.72)
+	var pole_index := 0
 	for pole_position in [pole_a, pole_b]:
-		_add_cylinder(root, "Rural concrete electric pole", pole_position + Vector3(0.0, 4.8, 0.0), 0.17, 9.6, concrete)
-		_add_box(root, "Power pole cross arm", pole_position + Vector3(0.0, 8.55, 0.0), Vector3(2.25, 0.13, 0.16), concrete)
+		var pole_suffix := "A" if pole_index == 0 else "B"
+		_add_cylinder(root, "Rural concrete electric pole %s" % pole_suffix, pole_position + Vector3(0.0, 4.8, 0.0), 0.17, 9.6, concrete)
+		_add_box(root, "Power pole cross arm %s" % pole_suffix, pole_position + Vector3(0.0, 8.55, 0.0), Vector3(2.25, 0.13, 0.16), concrete)
 		for wire_index in range(3):
 			var wire_x := float(wire_index - 1) * 0.78
-			_add_cylinder(root, "Power line ceramic insulator", pole_position + Vector3(wire_x, 8.72, 0.0), 0.095, 0.22, insulator)
+			_add_cylinder(root, "Power line ceramic insulator %s %d" % [pole_suffix, wire_index + 1], pole_position + Vector3(wire_x, 8.72, 0.0), 0.095, 0.22, insulator)
+		pole_index += 1
 	for wire_index in range(3):
 		var wire_x := float(wire_index - 1) * 0.78
 		var start := pole_a + Vector3(wire_x, 8.80, 0.0)
 		var finish := pole_b + Vector3(wire_x, 8.80, 0.0)
 		var sag := start.lerp(finish, 0.5) + Vector3(0.0, -0.62, 0.0)
-		_add_wire_span(root, "Overhead rural power wire A", start, sag, _material(Color(0.12, 0.13, 0.14), 0.55, 0.55))
-		_add_wire_span(root, "Overhead rural power wire B", sag, finish, _material(Color(0.12, 0.13, 0.14), 0.55, 0.55))
+		var conductor := wire_index + 1
+		_add_wire_span(root, "Overhead rural power wire A%d" % conductor, start, sag, _material(Color(0.12, 0.13, 0.14), 0.55, 0.55))
+		_add_wire_span(root, "Overhead rural power wire B%d" % conductor, sag, finish, _material(Color(0.12, 0.13, 0.14), 0.55, 0.55))
 	if posmod(index, 6) == 0:
 		_add_box(root, "Distribution transformer tank", pole_a + Vector3(side * -0.82, 7.25, 0.0), Vector3(1.05, 0.85, 1.0), _material(Color(0.22, 0.27, 0.29), 0.35, 0.62))
 		_add_cylinder(root, "Transformer HV bushing", pole_a + Vector3(side * -0.82, 7.90, -0.30), 0.09, 0.38, insulator)

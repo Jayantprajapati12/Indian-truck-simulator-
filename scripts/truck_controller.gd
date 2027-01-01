@@ -119,15 +119,26 @@ static func _resolve_truck_appearance(profile: Dictionary) -> Dictionary:
 	var paint_index := clampi(int(appearance.get("paint_index", 0)), 0, paint_options.size() - 1)
 	var design_index := clampi(int(appearance.get("design_index", 0)), 0, design_options.size() - 1)
 	var result: Dictionary = paint_options[paint_index].duplicate(true)
-	result.merge(design_options[design_index], true)
+	result["paint_name"] = str(paint_options[paint_index].get("name", "Paint"))
+	result["paint_color"] = paint_options[paint_index].get("color", Color.WHITE)
+	var design: Dictionary = design_options[design_index]
+	result["design_name"] = str(design.get("name", "Livery"))
+	result["slogan"] = str(design.get("slogan", ""))
+	result["accent"] = design.get("accent", Color.WHITE)
+	result["stripe"] = design.get("stripe", Color.BLACK)
 	result["paint_index"] = paint_index
 	result["design_index"] = design_index
 	result["region"] = "Europe" if is_european else "India"
 	return result
 
+
+static func get_appearance_option_counts(region: String) -> Vector2i:
+	return Vector2i(EUROPEAN_PAINT_SCHEMES.size(), EUROPEAN_LIVERY_DESIGNS.size()) if region == "Europe" else Vector2i(INDIAN_PAINT_SCHEMES.size(), INDIAN_LIVERY_DESIGNS.size())
+
+
 static func get_appearance_summary(profile: Dictionary) -> String:
 	var appearance := _resolve_truck_appearance(profile)
-	return "%s • %s\n%s" % [str(appearance.get("name", "Paint")), str(appearance.get("name", "Livery")), str(appearance.get("slogan", ""))]
+	return "%s paint • %s design\n%s" % [str(appearance.get("paint_name", "Paint")), str(appearance.get("design_name", "Livery")), str(appearance.get("slogan", ""))]
 
 const TRUCK_MODEL_NAMES := [
 	"Tata 4018 Haulage", "BharatBenz 4228T", "Ashok Leyland 4825",
@@ -1482,7 +1493,7 @@ func _apply_truck_visual_profile(profile: Dictionary) -> void:
 			_extra_axles.append(wheel)
 			_wheel_nodes.append(wheel)
 	var appearance := _resolve_truck_appearance(profile)
-	var paint_color: Color = appearance.get("color", Color(0.72, 0.08, 0.035, 1.0))
+	var paint_color: Color = appearance.get("paint_color", Color(0.72, 0.08, 0.035, 1.0))
 	var paint := ShaderMaterial.new()
 	paint.shader = TRUCK_PAINT_SHADER
 	paint.set_shader_parameter("paint_color", paint_color)

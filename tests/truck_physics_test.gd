@@ -2,8 +2,11 @@ extends SceneTree
 
 func _initialize() -> void:
 	var truck_script = load("res://scripts/truck_controller.gd")
+	if truck_script == null:
+		push_error("Truck controller script must load")
+		quit(1)
+		return
 	var truck = truck_script.new()
-	assert(truck_script != null, "Truck controller script must load")
 	assert(is_equal_approx(truck_script.calculate_weather_friction_multiplier(0.0), 1.0), "Dry weather must preserve baseline friction")
 	assert(is_equal_approx(truck_script.calculate_weather_friction_multiplier(0.5), 0.89), "Half wetness must apply proportional weather friction reduction")
 	assert(is_equal_approx(truck_script.calculate_weather_friction_multiplier(1.0), 0.78), "Full wetness must remain within the configured friction floor")

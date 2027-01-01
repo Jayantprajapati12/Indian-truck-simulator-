@@ -44,6 +44,19 @@ var snow_particles: GPUParticles3D
 var fog_mist_particles: GPUParticles3D
 var moon: DirectionalLight3D
 var moon_visual: MeshInstance3D
+var sun_visual: MeshInstance3D
+var star_field: MultiMeshInstance3D
+var cloud_layer: Node3D
+var cloud_material: StandardMaterial3D
+var cloud_puffs: Array[MeshInstance3D] = []
+var leaf_wind_particles: GPUParticles3D
+var windshield_film: MeshInstance3D
+var windshield_film_material: StandardMaterial3D
+var washer_particles: GPUParticles3D
+var windshield_water_amount := 0.0
+var windshield_mud_amount := 0.0
+var wiper_speed_mode := 1
+var wind_strength := 0.0
 var tyre_spray_particles: Array[GPUParticles3D] = []
 var exhaust_particles: GPUParticles3D
 var dust_particles: GPUParticles3D
@@ -129,6 +142,7 @@ func _ready() -> void:
 	_setup_input()
 	_build_environment()
 	_spawn_truck()
+	_build_sky_objects()
 	truck_audio = TruckAudio.new()
 	truck_audio.name = "TruckAudio"
 	add_child(truck_audio)
@@ -137,6 +151,7 @@ func _ready() -> void:
 	last_audio_gear = truck.current_gear
 	_build_vehicle_lights()
 	_build_wipers()
+	_build_windshield_effects()
 	_build_exhaust_effect()
 	_build_indicator_lamps()
 	_apply_owned_accessories()
@@ -177,6 +192,8 @@ func _setup_input() -> void:
 	_add_key("toggle_day_night", KEY_N)
 	_add_key("toggle_headlights", KEY_L)
 	_add_key("cycle_weather", KEY_R)
+	_add_key("cycle_wiper_speed", KEY_U)
+	_add_key("windshield_washer", KEY_O)
 	_add_key("exit_vehicle", KEY_F)
 	_add_key("interact", KEY_E)
 	_add_key("refuel", KEY_G)
@@ -429,6 +446,75 @@ func _spawn_truck() -> void:
 	moon_visual.material_override = moon_material
 	moon_visual.visible = false
 	camera.add_child(moon_visual)
+
+
+func _build_sky_objects() -> void:
+	# Lightweight procedural sky details for mobile rendering.
+	sun_visual = MeshInstance3D.new()
+	sun_visual.name = "VisibleSunDisc"
+	var sun_mesh := SphereMesh.new()
+	sun_mesh.radius = 5.0
+	sun_mesh.height = 10.0
+	sun_visual.mesh = sun_mesh
+	sun_visual.position = Vector3(-78.0, 78.0, -190.0)
+	var sun_material := StandardMaterial3D.new()
+	sun_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sun_material.albedo_color = Color(1.0, 0.78, 0.38)
+	sun_material.emission_enabled = true
+	sun_material.emission = Color(1.0, 0.62, 0.24)
+	sun_material.emission_energy_multiplier = 1.4
+	sun_visual.material_override = sun_material
+	camera.add_child(sun_visual)
+
+	star_field = MultiMeshInstance3D.new()
+	star_field.name = "NightSkyStars"
+	var star_mesh := SphereMesh.new()
+	star_mesh.radius = 0.32
+	star_mesh.height = 0.64
+	var star_material := StandardMaterial3D.new()
+	star_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	star_material.albedo_color = Color(0.88, 0.93, 1.0)
+	star_material.emission_enabled = true
+	star_material.emission = Color(0.65, 0.78, 1.0)
+	star_material.emission_energy_multiplier = 1.3
+	star_mesh.material = star_material
+	var stars := MultiMesh.new()
+	stars.transform_format = MultiMesh.TRANSFORM_3D
+	stars.mesh = star_mesh
+	stars.instance_count = 96
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 180127
+	for index in range(stars.instance_count):
+		var x := rng.randf_range(-150.0, 150.0)
+		var y := rng.randf_range(34.0, 125.0)
+		var z := rng.randf_range(-210.0, -170.0)
+		var scale := rng.randf_range(0.45, 1.35)
+		stars.set_instance_transform(index, Transform3D(Basis().scaled(Vector3.ONE * scale), Vector3(x, y, z)))
+	star_field.multimesh = stars
+	star_field.visible = false
+	camera.add_child(star_field)
+
+	cloud_layer = Node3D.new()
+	cloud_layer.name = "ProceduralCloudBank"
+	camera.add_child(cloud_layer)
+	cloud_material = StandardMaterial3D.new()
+	cloud_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	cloud_material.albedo_color = Color(0.82, 0.86, 0.90, 0.56)
+	cloud_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var cloud_rng := RandomNumberGenerator.new()
+	cloud_rng.seed = 420127
+	for index in range(22):
+		var puff := MeshInstance3D.new()
+		puff.name = "CloudPuff_%02d" % index
+		var puff_mesh := SphereMesh.new()
+		puff_mesh.radius = cloud_rng.randf_range(5.0, 10.0)
+		puff_mesh.height = cloud_rng.randf_range(3.0, 6.0)
+		puff.mesh = puff_mesh
+		puff.position = Vector3(cloud_rng.randf_range(-125.0, 125.0), cloud_rng.randf_range(28.0, 58.0), cloud_rng.randf_range(-185.0, -145.0))
+		puff.scale = Vector3(1.6, 0.55, 1.0)
+		puff.material_override = cloud_material
+		cloud_layer.add_child(puff)
+		cloud_puffs.append(puff)
 
 func _build_vehicle_lights() -> void:
 	for side in [-1.0, 1.0]:

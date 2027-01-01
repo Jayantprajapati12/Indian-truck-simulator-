@@ -1619,6 +1619,7 @@ func _add_rough_road_with_potholes(root: Node3D, surface: Dictionary, index: int
 		]
 		for debris_index in range(debris_offsets.size()):
 			var debris := _add_box(root, "Broken asphalt fragment", Vector3(pit.x, 0.0, pit.y) + debris_offsets[debris_index], Vector3(0.42, 0.045, 0.34), _material(Color(0.10, 0.105, 0.11)))
+			debris.add_to_group("broken_asphalt_fragments")
 			debris.rotation.y = float(debris_index) * 0.62
 		for crack_index in range(4):
 			var crack := _add_box(root, "Pothole radial crack", Vector3(pit.x + (float(crack_index) - 1.5) * 0.32, -0.025, pit.y - 2.55), Vector3(0.045, 0.012, 0.82), _material(Color(0.045, 0.05, 0.055)))

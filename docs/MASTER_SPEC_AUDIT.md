@@ -60,6 +60,7 @@ Audit basis: feature branch source tree and scene/configuration inspection. This
 - Sync code suppresses sync recursion when applying/downloading a cloud save and queues a follow-up if a local save happens during an active sync.
 - Android Internet permission changed from false to true to permit the optional Supabase REST/Auth client.
 - Supabase HTTP requests now wait for the single shared `HTTPRequest` node instead of rejecting concurrent callers; bounded wait timeout is 25 seconds.
+- Concurrent manual sync requests now queue one follow-up sync; signing out stops any pending debounced sync timer.
 - Added the Data API privilege migration to the GitHub feature branch.
 - GitHub Android workflow remains manual-only; no test, export or APK build was started in this audit phase.
 

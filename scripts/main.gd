@@ -1100,7 +1100,10 @@ func _update_cloud_and_wind_effects(delta: float) -> void:
 	if is_instance_valid(leaf_wind_particles):
 		var moving_air := clampf(absf(truck.current_speed_kmh) / 100.0, 0.0, 1.0) if is_instance_valid(truck) else 0.0
 		var rural_surface := is_instance_valid(truck) and (truck.road_surface_name.contains("dirt") or truck.road_surface_name.contains("gravel") or truck.road_surface_name.contains("mud"))
-		leaf_wind_particles.emitting = (wind_strength > 0.45 or moving_air > 0.55) and rural_surface
+		var exhaust_air := 0.18 if is_instance_valid(truck) and truck.engine_running and truck.engine_rpm > 900.0 else 0.0
+		var leaf_lift := clampf(maxf(wind_strength, moving_air + exhaust_air), 0.0, 1.0)
+		leaf_wind_particles.amount_ratio = leaf_lift
+		leaf_wind_particles.emitting = leaf_lift > 0.42 and rural_surface
 
 func _update_windshield_surface(delta: float) -> void:
 	if not is_instance_valid(truck):
@@ -1520,7 +1523,7 @@ func _update_vehicle_effects(delta: float) -> void:
 		dust_particles.amount = clampi(int(round(lerpf(float(dust_min), float(dust_max), dust_strength))), dust_min, dust_max)
 	_update_mud_accumulation(delta)
 	var surface_spray_factor := get_water_spray_surface_factor(truck.road_surface_name)
-	var rain_factor := current_weather_wetness if weather_state == "RAIN" else 0.0
+	var rain_factor := current_weather_wetness if weather_state in ["RAIN", "MONSOON"] else 0.0
 	var spray_strength := calculate_water_spray_strength(absf(truck.current_speed_kmh), rain_factor, surface_spray_factor)
 	var spray_active := spray_strength > 0.04
 	if is_instance_valid(water_splash_particles):

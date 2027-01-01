@@ -28,6 +28,7 @@ var manual_transmission := false
 var saved_weather_state := "CLEAR"
 var saved_night_mode := false
 var mud_accumulation := 0.0
+var save_updated_at_unix := 0
 
 func _ready() -> void:
 	load_game()
@@ -56,7 +57,9 @@ func save_game() -> bool:
 	if saved_weather_state not in ["CLEAR", "RAIN", "FOG", "COLD", "SNOW"]:
 		saved_weather_state = "CLEAR"
 	var config := ConfigFile.new()
+	save_updated_at_unix = int(Time.get_unix_time_from_system())
 	config.set_value("meta", "save_version", SAVE_VERSION)
+	config.set_value("meta", "saved_at_unix", save_updated_at_unix)
 	config.set_value("career", "money", money)
 	config.set_value("career", "owned_trucks", owned_trucks)
 	config.set_value("career", "completed_trips", completed_trips)
@@ -93,6 +96,7 @@ func load_game() -> bool:
 	var stored_version: Variant = config.get_value("meta", "save_version", 1)
 	if not _is_supported_save_version(stored_version):
 		return false
+	save_updated_at_unix = _safe_integer(config.get_value("meta", "saved_at_unix", 0), 0, 0, 4000000000)
 	money = _safe_integer(config.get_value("career", "money", money), money, 0, 2000000000)
 	owned_trucks = _sanitize_owned_trucks(config.get_value("career", "owned_trucks", owned_trucks))
 	completed_trips = _safe_integer(config.get_value("career", "completed_trips", completed_trips), completed_trips, 0, 2000000000)
@@ -160,6 +164,7 @@ func load_game() -> bool:
 func get_cloud_save_data() -> Dictionary:
 	return {
 		"version": SAVE_VERSION,
+		"saved_at_unix": save_updated_at_unix,
 		"money": money,
 		"owned_trucks": owned_trucks.duplicate(),
 		"completed_trips": completed_trips,
@@ -190,6 +195,7 @@ func get_cloud_save_data() -> Dictionary:
 func apply_cloud_save_data(data: Variant) -> bool:
 	if not data is Dictionary or int(data.get("version", 0)) < 1 or int(data.get("version", 0)) > SAVE_VERSION:
 		return false
+	save_updated_at_unix = _safe_integer(data.get("saved_at_unix", save_updated_at_unix), save_updated_at_unix, 0, 4000000000)
 	money = _safe_integer(data.get("money", money), money, 0, 2000000000)
 	owned_trucks = _sanitize_owned_trucks(data.get("owned_trucks", owned_trucks))
 	completed_trips = _safe_integer(data.get("completed_trips", completed_trips), completed_trips, 0, 2000000000)

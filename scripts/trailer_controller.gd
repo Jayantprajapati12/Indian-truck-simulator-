@@ -76,6 +76,9 @@ func _physics_process(delta: float) -> void:
 	var wheel_rotation := calculate_wheel_rotation(local_velocity.z, delta)
 	for wheel in wheel_visuals:
 		wheel.rotate_object_local(Vector3.RIGHT, wheel_rotation)
+
+	# Consume the externally supplied brake value once per physics frame.
+	# Keeping the previous frame's value would latch trailer brakes permanently.
 	var active_brake_input := resolve_brake_input(_brake_input, Input.get_action_strength("brake"), Input.is_action_pressed("handbrake"))
 	_brake_input = 0.0
 	if active_brake_input > 0.0:
@@ -83,6 +86,9 @@ func _physics_process(delta: float) -> void:
 		apply_central_force(calculate_trailer_brake_force(mass, linear_velocity, brake_strength * load_bias, brake_friction_coefficient, active_brake_input, global_transform.basis.y))
 	for lamp_material in trailer_lamp_materials:
 		lamp_material.emission_energy_multiplier = 2.0 if active_brake_input > 0.05 else 0.22
+
+	# Cargo inertia shifts under acceleration and cornering. The resulting
+	# off-centre force creates a small, mass-dependent trailer sway response.
 	var world_acceleration := calculate_cargo_inertial_acceleration(_previous_velocity, linear_velocity, delta)
 	_previous_velocity = linear_velocity
 	var local_acceleration := global_transform.basis.inverse() * world_acceleration
@@ -95,14 +101,30 @@ func _physics_process(delta: float) -> void:
 	_cargo_offset = _cargo_offset.lerp(target_offset, clampf(delta * (1.2 + load_ratio), 0.0, 1.0))
 	if is_instance_valid(cargo_visual_root):
 		cargo_visual_root.position = _cargo_offset
-	var shifted_force := global_transform.basis * Vector3(-local_acceleration.x * cargo_mass_kg * 0.10, 0.0, -local_acceleration.z * cargo_mass_kg * 0.08)
-	var restraint_force := global_transform.basis * Vector3(-_cargo_offset.x * cargo_mass_kg * 0.35, 0.0, -_cargo_offset.z * cargo_mass_kg * 0.35)
+	var shifted_force := global_transform.basis * Vector3(
+		-local_acceleration.x * cargo_mass_kg * 0.10,
+		0.0,
+		-local_acceleration.z * cargo_mass_kg * 0.08
+	)
+	# Restraint straps resist excessive load movement instead of allowing an
+	# unrestricted cargo offset to build up during braking and cornering.
+	var restraint_force := global_transform.basis * Vector3(
+		-_cargo_offset.x * cargo_mass_kg * 0.35,
+		0.0,
+		-_cargo_offset.z * cargo_mass_kg * 0.35
+	)
 	if cargo_mass_kg > 0.0:
 		apply_force(shifted_force + restraint_force, global_transform.basis * _cargo_offset)
+
+	# Resist excessive roll and yaw without locking the trailer articulation.
 	var local_angular := global_transform.basis.inverse() * angular_velocity
 	var tractor_angular_velocity := _tractor_body.angular_velocity if is_instance_valid(_tractor_body) else Vector3.ZERO
 	var relative_yaw_rate := calculate_articulation_yaw_rate(angular_velocity, tractor_angular_velocity, global_transform.basis.y)
-	var stability_torque := Vector3(-local_angular.x * yaw_damping * mass, -relative_yaw_rate * yaw_damping * mass * 0.55, -local_angular.z * roll_stability * mass)
+	var stability_torque := Vector3(
+		-local_angular.x * yaw_damping * mass,
+		-relative_yaw_rate * yaw_damping * mass * 0.55,
+		-local_angular.z * roll_stability * mass
+	)
 	apply_torque(global_transform.basis * stability_torque)
 
 func set_tractor_body(body: RigidBody3D) -> void:
@@ -135,6 +157,7 @@ func _build_trailer_exterior_details() -> void:
 	var rubber_mat := _trailer_material(Color(0.025, 0.028, 0.03), 0.96, 0.0)
 	var amber_mat := _trailer_material(Color(1.0, 0.30, 0.025), 0.34, 0.05)
 	var red_mat := _trailer_material(Color(0.72, 0.02, 0.012), 0.30, 0.05)
+	# Structural side rails and cross-members add visible depth to the trailer frame.
 	for side in [-1.0, 1.0]:
 		_add_trailer_box("TrailerSideRail_%s" % str(side), Vector3(side * 1.16, 0.56, 0.0), Vector3(0.14, 0.24, 7.35), frame_mat)
 		_add_trailer_box("TrailerUpperRubRail_%s" % str(side), Vector3(side * 1.24, 1.58, 0.0), Vector3(0.07, 0.12, 7.45), alloy_mat)
@@ -146,6 +169,7 @@ func _build_trailer_exterior_details() -> void:
 			_add_trailer_box("AxleBracket_%s_%d" % [str(side), axle_index], Vector3(side * 1.12, 0.43, wheel_anchors[axle_index].z), Vector3(0.18, 0.28, 0.36), frame_mat)
 	for cross_z in [-2.7, -0.9, 0.9, 2.7]:
 		_add_trailer_box("TrailerCrossMember_%s" % str(cross_z), Vector3(0.0, 0.48, cross_z), Vector3(2.28, 0.16, 0.14), frame_mat)
+	# Pressed vertical ribs and roof bows give the box body a stronger cargo-trailer silhouette.
 	for side in [-1.0, 1.0]:
 		for rib_index in range(19):
 			var rib_z := -3.48 + float(rib_index) * 0.385
@@ -155,12 +179,14 @@ func _build_trailer_exterior_details() -> void:
 	for bow_index in range(7):
 		var bow_z := -3.0 + float(bow_index) * 1.0
 		_add_trailer_box("TrailerRoofBow_%d" % bow_index, Vector3(0.0, 2.27, bow_z), Vector3(2.28, 0.08, 0.10), alloy_mat)
+	# Rear door locking bars, hinges, bumper and reflective safety panels.
 	_add_trailer_box("RearBumper", Vector3(0.0, 0.48, 3.82), Vector3(2.42, 0.18, 0.16), alloy_mat)
 	for side in [-1.0, 1.0]:
 		_add_trailer_box("RearDoorLockBar_%s" % str(side), Vector3(side * 0.72, 1.52, 3.77), Vector3(0.055, 1.55, 0.06), alloy_mat)
 		for hinge_y in [0.82, 1.48, 2.12]:
 			_add_trailer_box("RearDoorHinge_%s_%s" % [str(side), str(hinge_y)], Vector3(side * 1.12, hinge_y, 3.79), Vector3(0.10, 0.18, 0.10), frame_mat)
 		_add_trailer_box("RearReflector_%s" % str(side), Vector3(side * 0.83, 0.62, 3.91), Vector3(0.42, 0.12, 0.025), red_mat)
+	# Wheel hubs and lug bolts are attached to the visual wheels and rotate with them.
 	for wheel_index in range(wheel_visuals.size()):
 		var wheel := wheel_visuals[wheel_index]
 		var side_sign := -1.0 if wheel.position.x < 0.0 else 1.0
@@ -280,6 +306,8 @@ func _update_independent_axle_suspension() -> void:
 		var is_front_axle := axle_index < 2
 		var local_velocity := global_transform.basis.inverse() * linear_velocity
 		var local_acceleration := global_transform.basis.inverse() * ((linear_velocity - _previous_velocity) / maxf(get_physics_process_delta_time(), 0.0001))
+		# Keep the signed chassis-longitudinal acceleration: forward braking
+		# loads the front axle, while reverse braking loads the rear axle.
 		var longitudinal_deceleration := local_acceleration.z if local_velocity.length_squared() > 0.04 else 0.0
 		var lateral_acceleration := local_acceleration.x if local_velocity.length_squared() > 0.04 else 0.0
 		var is_left_wheel := anchor.x < 0.0
@@ -288,10 +316,20 @@ func _update_independent_axle_suspension() -> void:
 			longitudinal_deceleration, lateral_acceleration, center_of_mass.y,
 			absf(wheel_anchors[1].x - wheel_anchors[0].x), is_front_axle, is_left_wheel
 		)
-		var support_force := calculate_axle_suspension_force(sprung_mass_per_wheel, suspension_stiffness, suspension_damping, compression, suspension_velocity)
+		var support_force := calculate_axle_suspension_force(
+			sprung_mass_per_wheel,
+			suspension_stiffness,
+			suspension_damping,
+			compression,
+			suspension_velocity
+		)
 		support_force = minf(support_force / support_alignment, sprung_mass_per_wheel * 3.0 * 9.81)
+		# Apply suspension load along the actual chassis-up axis. The ray hit
+		# normal is used to reject steep/side contacts rather than pushing the
+		# trailer sideways from a wall or rock.
 		if normal_alignment > 0.35:
 			apply_force(suspension_axis * support_force, world_anchor - global_position)
+		# Keep the visible axle wheels in sync with each independent spring.
 		if axle_index < wheel_visuals.size():
 			wheel_visuals[axle_index].position.y = anchor.y - 0.04 + compression
 		if axle_index < suspension_visuals.size():
@@ -338,10 +376,11 @@ func _add_detailed_cargo(mesh: Mesh, material: Material, at: Vector3, rotation_v
 	return instance
 
 func _build_box_cargo(load_ratio: float) -> void:
-	var crate_material := _trailer_material(Color(0.34, 0.22, 0.12), 0.92, 0.0)
-	var frame_material := _trailer_material(Color(0.12, 0.14, 0.15), 0.74, 0.36)
-	var count := clampi(int(ceil(cargo_mass_kg / 2400.0)), 2, 18)
-	var per_layer := mini(9, count)
+	var crate_material := _trailer_material(Color(0.48, 0.31, 0.16), 0.88, 0.0)
+	var frame_material := _trailer_material(Color(0.12, 0.13, 0.14), 0.72, 0.28)
+	var count := clampi(int(ceil(cargo_mass_kg / 2800.0)), 1, 12)
+	var layer_count := 2 if load_ratio > 0.42 else 1
+	var per_layer := int(ceil(float(count) / float(layer_count)))
 	for index in range(count):
 		var layer := index / per_layer
 		var slot := index % per_layer
@@ -379,7 +418,7 @@ func _build_bag_cargo(load_ratio: float) -> void:
 		var tie := BoxMesh.new()
 		tie.size = Vector3(0.06, 0.58, 0.06)
 		_add_detailed_cargo(tie, tie_material, Vector3(x, 1.25 + float(layer) * 0.64, z))
-
+		
 func _build_steel_coil_cargo() -> void:
 	var steel_material := _trailer_material(Color(0.34, 0.39, 0.43), 0.32, 0.86)
 	var inner_material := _trailer_material(Color(0.055, 0.065, 0.075), 0.58, 0.72)
@@ -396,6 +435,7 @@ func _build_steel_coil_cargo() -> void:
 		core.height = 0.94
 		core.radial_segments = 24
 		_add_detailed_cargo(core, inner_material, Vector3(0.0, 1.53, -2.35 + float(index) * 2.35), Vector3(PI * 0.5, 0.0, 0.0))
+
 
 static func is_hitch_alignment_valid(truck_anchor_world: Vector3, trailer_anchor_world: Vector3, maximum_gap_m: float = 1.0) -> bool:
 	if not truck_anchor_world.is_finite() or not trailer_anchor_world.is_finite():
@@ -427,7 +467,9 @@ static func calculate_hitch_pivot(truck_anchor_world: Vector3, trailer_anchor_wo
 	return (truck_anchor_world + trailer_anchor_world) * 0.5
 
 static func calculate_cargo_inertial_acceleration(previous_velocity: Vector3, current_velocity: Vector3, delta: float, maximum_acceleration_mps2: float = 12.0) -> Vector3:
-	if not previous_velocity.is_finite() or not current_velocity.is_finite():
+	if not is_finite(previous_velocity.x) or not is_finite(previous_velocity.y) or not is_finite(previous_velocity.z):
+		return Vector3.ZERO
+	if not is_finite(current_velocity.x) or not is_finite(current_velocity.y) or not is_finite(current_velocity.z):
 		return Vector3.ZERO
 	if not is_finite(delta) or delta <= 0.0:
 		return Vector3.ZERO
@@ -473,6 +515,8 @@ static func calculate_dynamic_axle_load_fraction(center_z: float, front_axle_z: 
 		return 0.5
 	var safe_deceleration := clampf(longitudinal_deceleration_mps2, -9.81, 9.81) if is_finite(longitudinal_deceleration_mps2) else 0.0
 	var safe_height := clampf(center_of_mass_height_m, 0.1, 4.0) if is_finite(center_of_mass_height_m) else 0.78
+	# Positive deceleration means braking while moving forward and transfers
+	# normal load to the front axle; acceleration transfers it rearward.
 	var transfer_fraction := safe_deceleration * safe_height / (wheelbase * 9.81)
 	var dynamic_front_fraction := clampf(static_front_fraction + transfer_fraction, 0.1, 0.9)
 	return dynamic_front_fraction if front_axle else 1.0 - dynamic_front_fraction
@@ -482,6 +526,7 @@ static func calculate_dynamic_wheel_load_fraction(center_z: float, front_axle_z:
 	var safe_track := track_width_m if is_finite(track_width_m) and track_width_m > 0.1 else 2.24
 	var safe_lateral := clampf(lateral_acceleration_mps2, -9.81, 9.81) if is_finite(lateral_acceleration_mps2) else 0.0
 	var safe_height := clampf(center_of_mass_height_m, 0.1, 4.0) if is_finite(center_of_mass_height_m) else 0.78
+	# Positive rightward chassis acceleration shifts normal load to the left wheels.
 	var left_fraction := clampf(0.5 + safe_lateral * safe_height / (safe_track * 9.81), 0.1, 0.9)
 	var side_fraction := left_fraction if left_wheel else 1.0 - left_fraction
 	return axle_fraction * side_fraction
@@ -507,6 +552,7 @@ func _update_cargo_visual() -> void:
 		strap.visible = cargo_mass_kg > 0.0
 		strap.position.y = strap_height
 
+
 static func calculate_trailer_brake_load_bias(trailer_mass_kg: float, tractor_mass_kg: float, load_gain: float = 0.28) -> float:
 	var safe_trailer_mass := maxf(trailer_mass_kg, 0.0) if is_finite(trailer_mass_kg) else 0.0
 	var safe_tractor_mass := maxf(tractor_mass_kg, 100.0) if is_finite(tractor_mass_kg) else 7200.0
@@ -522,6 +568,9 @@ static func calculate_trailer_brake_force(trailer_mass_kg: float, horizontal_vel
 	if not horizontal_velocity.is_finite() or not support_up.is_finite():
 		return Vector3.ZERO
 	var safe_up := support_up.normalized() if support_up.length_squared() > 0.0001 else Vector3.UP
+	# Brake only the velocity tangent to the trailer support plane. This keeps
+	# the force aligned on banked roads and grades instead of flattening it to
+	# world X/Z and adding an artificial sideways or vertical component.
 	var velocity := horizontal_velocity - safe_up * horizontal_velocity.dot(safe_up)
 	if safe_mass <= 0.0 or not velocity.is_finite() or velocity.length_squared() <= 0.0001 or safe_input <= 0.0:
 		return Vector3.ZERO
@@ -529,8 +578,12 @@ static func calculate_trailer_brake_force(trailer_mass_kg: float, horizontal_vel
 	return -velocity.normalized() * safe_mass * deceleration
 
 static func calculate_suspension_ray(anchor_world: Vector3, chassis_up: Vector3, rest_length: float, travel: float) -> Dictionary:
-	var safe_anchor := anchor_world if anchor_world.is_finite() else Vector3.ZERO
-	var safe_up := chassis_up if chassis_up.is_finite() else Vector3.UP
+	var safe_anchor := anchor_world
+	if not is_finite(anchor_world.x) or not is_finite(anchor_world.y) or not is_finite(anchor_world.z):
+		safe_anchor = Vector3.ZERO
+	var safe_up := chassis_up
+	if not is_finite(chassis_up.x) or not is_finite(chassis_up.y) or not is_finite(chassis_up.z):
+		safe_up = Vector3.UP
 	var axis := safe_up.normalized() if safe_up.length_squared() > 0.0001 else Vector3.UP
 	var safe_rest := sanitize_trailer_value(rest_length, 0.48, 0.1, 1.5)
 	var safe_travel := sanitize_trailer_value(travel, 0.28, 0.05, 0.8)
@@ -540,8 +593,11 @@ static func calculate_suspension_ray(anchor_world: Vector3, chassis_up: Vector3,
 		"end": safe_anchor - axis * (safe_rest + safe_travel)
 	}
 
+
 static func calculate_suspension_compression(ray_start: Vector3, hit_position: Vector3, rest_length: float, travel: float, ray_origin_offset: float = 0.12) -> float:
-	if not ray_start.is_finite() or not hit_position.is_finite():
+	if not is_finite(ray_start.x) or not is_finite(ray_start.y) or not is_finite(ray_start.z):
+		return 0.0
+	if not is_finite(hit_position.x) or not is_finite(hit_position.y) or not is_finite(hit_position.z):
 		return 0.0
 	var safe_rest := sanitize_trailer_value(rest_length, 0.48, 0.1, 1.5)
 	var safe_travel := sanitize_trailer_value(travel, 0.28, 0.05, 0.8)
@@ -549,11 +605,15 @@ static func calculate_suspension_compression(ray_start: Vector3, hit_position: V
 	var hit_distance := ray_start.distance_to(hit_position)
 	if not is_finite(hit_distance):
 		return 0.0
+	# The ray starts above the wheel anchor, so the anchor-to-contact distance
+	# is the measured ray distance minus that upward origin offset.
 	var current_length := maxf(0.0, hit_distance - safe_offset)
 	return clampf(safe_rest - current_length, 0.0, safe_travel)
 
 static func calculate_suspension_support_alignment(surface_normal: Vector3, suspension_axis: Vector3) -> float:
-	if not surface_normal.is_finite() or not suspension_axis.is_finite():
+	if not is_finite(surface_normal.x) or not is_finite(surface_normal.y) or not is_finite(surface_normal.z):
+		return 0.0
+	if not is_finite(suspension_axis.x) or not is_finite(suspension_axis.y) or not is_finite(suspension_axis.z):
 		return 0.0
 	if surface_normal.length_squared() < 0.000001 or suspension_axis.length_squared() < 0.000001:
 		return 0.0
@@ -570,6 +630,9 @@ static func calculate_axle_suspension_force(sprung_mass_kg: float, spring_rate_n
 	var safe_velocity := vertical_velocity_m_s if is_finite(vertical_velocity_m_s) else 0.0
 	var static_wheel_load := safe_mass * 9.81
 	var damping_force := -safe_velocity * safe_damping
+	# Include the static sprung load so the suspension supports the trailer
+	# before a bump compresses the spring. Compression adds bump resistance;
+	# damping opposes vertical movement without allowing negative support.
 	return clampf(static_wheel_load + safe_compression * safe_rate + damping_force, static_wheel_load * 0.15, static_wheel_load * 2.5)
 
 static func calculate_wheel_rotation(local_forward_speed: float, delta: float, wheel_radius: float = 0.48) -> float:

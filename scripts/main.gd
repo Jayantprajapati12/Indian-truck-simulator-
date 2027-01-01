@@ -2578,13 +2578,13 @@ func _buy_truck(truck_id: String) -> void:
 		dialogue_label.text = "ट्रक खरीद/चयन नहीं हुआ। पैसे या ownership जाँचें।"
 		_update_garage_info()
 		return
-	truck.apply_truck_profile(profile)
+	truck.apply_truck_profile(Career.get_selected_truck_profile())
 	_apply_owned_accessories()
 	_update_garage_info()
 	_save_driving_state()
 	dialogue_label.text = "%s %s." % [str(profile.get("name", truck_id)), "चयनित" if already_owned else "खरीदा गया"]
 
-func _add_garage_button(parent: VBoxContainer, caption: String, callback: Callable) -> void:
+func _add_garage_button(parent: Container, caption: String, callback: Callable) -> void:
 	var button := Button.new()
 	button.text = caption
 	button.pressed.connect(callback)

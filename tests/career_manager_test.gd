@@ -32,6 +32,14 @@ func _initialize() -> void:
 		counts[category] += 1
 	assert(counts["A"] == 5 and counts["B"] == 8 and counts["C"] == 3 and counts["D"] == 4, "Truck categories must match the 20-profile fleet")
 	assert(manager.job_templates.size() >= 100, "Expected at least 100 cargo-route templates")
+	var expected_cargo := [
+		["Bricks", 14000.0], ["Cement bags", 12000.0], ["20-foot container", 22000.0],
+		["Fruit crates", 6000.0], ["Furniture", 4000.0], ["Wheat", 10000.0],
+		["Industrial machinery", 10000.0], ["Rice bags", 8000.0], ["Sand and aggregate", 16000.0],
+		["Steel coils", 18000.0], ["Timber", 9000.0], ["Vegetable crates", 5000.0]
+	]
+	assert(manager.CARGO_TYPES == expected_cargo, "Offline cargo catalogue must match all 12 Supabase cargo types and masses")
+	assert(manager.job_templates.size() == manager.ROUTES.size() * expected_cargo.size(), "Offline job templates must cover every route/cargo combination")
 	assert(manager.MIN_TRIP_DURATION_SECONDS == 900.0, "Every delivery must require at least 15 minutes")
 	assert(not manager.is_trip_duration_met(899.9), "A delivery must not finish before 15 minutes")
 	assert(manager.is_trip_duration_met(900.0), "A short delivery may finish once 15 minutes have elapsed")

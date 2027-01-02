@@ -90,5 +90,11 @@ func _initialize() -> void:
 	assert(InputMap.action_get_events("test_restore_action").size() == 1, "Valid binding after an oversized entry must restore cleanly")
 	InputMap.erase_action("test_restore_action")
 	InputMap.load_from_project_settings()
+	# Release standalone test objects before SceneTree exits. SubViewport owns
+	# renderer viewport/texture RIDs, while these Nodes are not tree-managed.
+	viewport.free()
+	sun.free()
+	settings.free()
+	environment = null
 	print("GAME_SETTINGS_TESTS_PASSED: graphics profiles, FPS validation and bounded input restore")
 	quit(0)

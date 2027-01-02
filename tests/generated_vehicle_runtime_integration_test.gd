@@ -59,6 +59,14 @@ func _run() -> void:
 				var fallback_node := vehicle.get_node_or_null(fallback_name) as Node3D
 				if fallback_node == null or not fallback_node.visible:
 					failures.append("Truck fallback did not restore %s" % fallback_name)
+			for accessory_name in ["FrontBullBar", "LeftMirror", "RightMirror", "RoofAccessoryBar"]:
+				var accessory_node := vehicle.get_node_or_null(accessory_name) as Node3D
+				if accessory_node == null or accessory_node.visible:
+					failures.append("Truck fallback changed the original hidden state of %s" % accessory_name)
+			for wheel_path in ["FrontLeftWheel/WheelVisual", "FrontRightWheel/WheelVisual", "RearLeftWheel/WheelVisual", "RearRightWheel/WheelVisual"]:
+				var wheel_visual := vehicle.get_node_or_null(wheel_path) as Node3D
+				if wheel_visual == null or not wheel_visual.visible:
+					failures.append("Truck fallback did not restore wheel visual %s" % wheel_path)
 			loader.set_model_path("res://assets/models/generated/indian_rigid_4x2.glb")
 			await process_frame
 			await process_frame
@@ -70,7 +78,7 @@ func _run() -> void:
 					failures.append("Truck GLB switch did not hide fallback %s" % hidden_name)
 		vehicle.queue_free()
 	if failures.is_empty():
-		print("GENERATED_VEHICLE_RUNTIME_INTEGRATION_TESTS_PASSED: truck and trailer GLBs instantiated; physics nodes preserved; duplicate visuals hidden")
+		print("GENERATED_VEHICLE_RUNTIME_INTEGRATION_TESTS_PASSED: truck and trailer GLBs instantiated; physics nodes preserved; original fallback visibility restored")
 		quit(0)
 	else:
 		for failure in failures:

@@ -121,6 +121,11 @@ func _initialize() -> void:
 	var trailer = trailer_scene.instantiate()
 	root.add_child(trailer)
 	await process_frame
+	var trailer_visual_loader := trailer.get_node_or_null("GeneratedVisualLoader") as GeneratedVehicleVisualLoader
+	assert(trailer_visual_loader != null, "Trailer must expose its generated visual loader")
+	trailer_visual_loader.set_model_path("")
+	await process_frame
+	assert(trailer_visual_loader.loaded_model == null and trailer.cargo_visual.visible, "Disabling the default box GLB must restore procedural fallback before applying another trailer profile")
 	trailer.set_brake_input(NAN)
 	assert(trailer._brake_input == 0.0, "Non-finite runtime brake input must be rejected")
 	trailer.load_cargo(8000.0, "Steel coils")

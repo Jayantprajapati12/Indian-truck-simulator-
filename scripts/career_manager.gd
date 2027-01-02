@@ -762,8 +762,13 @@ func save_career() -> bool:
 	cfg.set_value("career", "driver_dispatches", driver_dispatches)
 	var save_ok := cfg.save(SAVE_PATH) == OK
 	if save_ok:
-		GameSave.save_updated_at_unix = int(Time.get_unix_time_from_system())
-		save_ok = GameSave.save_game()
+		# Resolve the GameSave autoload at runtime instead of a compile-time
+		# singleton identifier. This keeps isolated career tests loadable while
+		# preserving the paired career/game save in the full application.
+		var game_save := get_node_or_null("/root/GameSave")
+		if game_save != null:
+			game_save.set("save_updated_at_unix", int(Time.get_unix_time_from_system()))
+			save_ok = bool(game_save.call("save_game"))
 	return save_ok
 
 func get_cloud_save_data() -> Dictionary:

@@ -6,14 +6,18 @@ const CASES := [
 		"loader": "GeneratedVisualLoader",
 		"physics_nodes": ["BodyCollision", "FrontLeftWheel", "FrontRightWheel", "RearLeftWheel", "RearRightWheel"],
 		"hidden_visuals": ["Chassis", "Cabin", "FrontBullBar", "LeftMirror", "RightMirror", "RoofAccessoryBar"],
-		"minimum_meshes": 100
+		"minimum_meshes": 100,
+		"min_extents": Vector3(1.9, 1.9, 4.0),
+		"max_extents": Vector3(2.2, 2.3, 4.6)
 	},
 	{
 		"scene": "res://scenes/trailer.tscn",
 		"loader": "GeneratedVisualLoader",
 		"physics_nodes": ["CollisionShape3D"],
 		"hidden_visuals": ["Deck", "CargoVisual", "WheelFrontLeft", "WheelFrontRight", "WheelRearLeft", "WheelRearRight"],
-		"minimum_meshes": 70
+		"minimum_meshes": 70,
+		"min_extents": Vector3(2.3, 3.0, 6.8),
+		"max_extents": Vector3(2.8, 3.4, 7.5)
 	}
 ]
 
@@ -43,6 +47,11 @@ func _run() -> void:
 			var mesh_count := _count_meshes(loader.loaded_model)
 			if mesh_count < int(case.minimum_meshes):
 				failures.append("%s generated model has only %d mesh nodes" % [case.scene, mesh_count])
+			var bounds := _get_world_mesh_bounds(loader.loaded_model)
+			if bounds.size.x < case.min_extents.x or bounds.size.y < case.min_extents.y or bounds.size.z < case.min_extents.z:
+				failures.append("%s generated model bounds are too small: %s" % [case.scene, bounds.size])
+			if bounds.size.x > case.max_extents.x or bounds.size.y > case.max_extents.y or bounds.size.z > case.max_extents.z:
+				failures.append("%s generated model bounds exceed safe scale: %s" % [case.scene, bounds.size])
 			for node_name in case.physics_nodes:
 				if vehicle.get_node_or_null(str(node_name)) == null:
 					failures.append("%s lost required physics node %s" % [case.scene, node_name])
@@ -52,7 +61,7 @@ func _run() -> void:
 					failures.append("%s did not hide legacy visual %s" % [case.scene, node_name])
 		vehicle.queue_free()
 	if failures.is_empty():
-		print("GENERATED_VEHICLE_RUNTIME_INTEGRATION_PASSED: truck and trailer GLBs loaded; physics nodes preserved; duplicate visuals hidden")
+		print("GENERATED_VEHICLE_RUNTIME_INTEGRATION_PASSED: truck and trailer GLBs loaded at validated scale; physics nodes preserved; duplicate visuals hidden")
 		quit(0)
 	else:
 		for failure in failures:
@@ -64,3 +73,21 @@ func _count_meshes(node: Node) -> int:
 	for child in node.get_children():
 		count += _count_meshes(child)
 	return count
+
+func _get_world_mesh_bounds(node: Node) -> AABB:
+	var combined := AABB()
+	var has_bounds := false
+	var pending: Array[Node] = [node]
+	while not pending.is_empty():
+		var current := pending.pop_back()
+		if current is MeshInstance3D and (current as MeshInstance3D).mesh != null:
+			var mesh_instance := current as MeshInstance3D
+			var world_bounds := mesh_instance.global_transform * mesh_instance.get_aabb()
+			if not has_bounds:
+				combined = world_bounds
+				has_bounds = true
+			else:
+				combined = combined.merge(world_bounds)
+		for child in current.get_children():
+			pending.append(child)
+	return combined

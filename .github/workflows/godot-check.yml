@@ -95,3 +95,28 @@ jobs:
 
       - name: Run bridge and culvert collision regression tests
         run: bash scripts/run_godot_check.sh tests/bridge_culvert_collision_test.gd
+
+  generate-vehicle-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Blender 4.3.2
+        run: |
+          curl -L --fail --retry 3 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          mkdir -p /tmp/blender
+          tar -xJf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+          /tmp/blender/blender --background --version
+      - name: Generate truck and trailer GLB assets
+        run: |
+          /tmp/blender/blender --background --python tools/blender/generate_hd_vehicle_assets.py
+          test -s assets/models/generated/indian_haulage_truck.glb
+          test -s assets/models/generated/box_cargo_trailer.glb
+      - name: Upload generated GLB assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: indian-truck-simulator-vehicle-glb
+          path: |
+            assets/models/generated/indian_haulage_truck.glb
+            assets/models/generated/box_cargo_trailer.glb
+          if-no-files-found: error

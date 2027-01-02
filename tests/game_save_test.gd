@@ -102,5 +102,8 @@ func _initialize() -> void:
 	string_career_version["career_data"]["version"] = str(Career.CAREER_SAVE_VERSION)
 	assert(not save.apply_cloud_save_data(string_career_version), "String career save versions must be rejected without coercion")
 	assert(save.money == 444, "Rejected cloud career payload must not partially overwrite the game save")
+	# The save object is a standalone Node in this test; free it before exit so
+	# the headless runner does not report a leaked ObjectDB/resource reference.
+	save.free()
 	print("GAME_SAVE_TESTS_PASSED: numeric bounds, local save safety and cloud save round-trip validation")
 	quit(0)

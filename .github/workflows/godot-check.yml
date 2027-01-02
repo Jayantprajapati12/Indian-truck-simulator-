@@ -147,3 +147,5 @@ jobs:
         run: bash scripts/run_godot_check.sh --import
       - name: Audit generated GLB imports and mesh resources
         run: bash scripts/run_godot_check.sh tests/generated_vehicle_assets_test.gd
+      - name: Validate generated truck and trailer runtime integration
+        run: bash scripts/run_godot_check.sh tests/generated_vehicle_runtime_integration_test.gd

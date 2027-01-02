@@ -31,10 +31,33 @@ def material(name, color, metallic=0.0, roughness=0.45):
     mat = bpy.data.materials.new(name)
     mat.diffuse_color = (*color, 1.0)
     mat.use_nodes = True
-    bs = mat.node_tree.nodes.get("Principled BSDF")
-    bs.inputs["Base Color"].default_value = (*color, 1.0)
+    nodes = mat.node_tree.nodes
+    bs = nodes.get("Principled BSDF")
     bs.inputs["Metallic"].default_value = metallic
     bs.inputs["Roughness"].default_value = roughness
+
+    # Pack a generated albedo image into each GLB material; avoid flat-only
+    # materials while keeping generation deterministic and reproducible.
+    size = 512
+    image = bpy.data.images.new(name + " | albedo", width=size, height=size, alpha=True)
+    pixels = [0.0] * (size * size * 4)
+    seed = sum(ord(ch) for ch in name) * 0.013
+    for y in range(size):
+        for x in range(size):
+            wave = math.sin(x * 0.071 + seed) * math.cos(y * 0.053 - seed)
+            fine = math.sin((x * 1.73 + y * 2.17) + seed * 3.0)
+            grain = (wave * 0.018) + (fine * 0.009)
+            idx = (y * size + x) * 4
+            pixels[idx] = max(0.0, min(1.0, color[0] * (1.0 + grain)))
+            pixels[idx + 1] = max(0.0, min(1.0, color[1] * (1.0 + grain)))
+            pixels[idx + 2] = max(0.0, min(1.0, color[2] * (1.0 + grain)))
+            pixels[idx + 3] = 1.0
+    image.pixels.foreach_set(pixels)
+    image.pack()
+    tex = nodes.new("ShaderNodeTexImage")
+    tex.name = name + " | packed albedo"
+    tex.image = image
+    mat.node_tree.links.new(tex.outputs["Color"], bs.inputs["Base Color"])
     return mat
 
 

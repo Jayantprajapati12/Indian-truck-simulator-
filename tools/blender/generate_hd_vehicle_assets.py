@@ -13,7 +13,7 @@ exported GLBs in Godot before replacing runtime vehicle scenes.
 from pathlib import Path
 import bpy
 import math
-from mathutils import Matrix, Vector
+from mathutils import Matrix
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "assets" / "models" / "generated"
@@ -38,7 +38,8 @@ def material(name, color, metallic=0.0, roughness=0.45):
 
     # Pack a generated albedo image into each GLB material; avoid flat-only
     # materials while keeping generation deterministic and reproducible.
-    size = 512
+    # 1024px is a practical prototype step; production assets still need authored 2K/4K maps.
+    size = 1024
     image = bpy.data.images.new(name + " | albedo", width=size, height=size, alpha=True)
     pixels = [0.0] * (size * size * 4)
     seed = sum(ord(ch) for ch in name) * 0.013

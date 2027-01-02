@@ -207,6 +207,45 @@ def export_asset(filename, prefix):
     print("EXPORTED", OUT / filename, "objects=", len(selected))
 
 
+
+def build_truck_variants(base_prefix):
+    """Create four clearly-labelled platform blockouts for early fleet integration.
+
+    These variants reuse the current procedural platform and paint maps. They
+    are fleet-layout prototypes, not authored production truck models.
+    """
+    variants = [
+        ("indian_rigid_4x2.glb", "HDTruckA_", (1.00, 1.00, 0.92), (0.0, 0.0, 0.0)),
+        ("indian_tipper_6x4.glb", "HDTruckB_", (1.04, 0.96, 1.04), (0.0, 0.0, 0.18)),
+        ("indian_longhaul_6x4.glb", "HDTruckC_", (1.08, 1.03, 1.12), (0.0, 0.04, -0.12)),
+        ("indian_heavy_8x4.glb", "HDTruckD_", (1.12, 1.06, 1.18), (0.0, 0.06, 0.24)),
+    ]
+    source = [obj for obj in bpy.context.scene.objects if obj.name.startswith(base_prefix)]
+    if not source:
+        raise RuntimeError("Base truck geometry missing for variant generation")
+    for filename, prefix, scale, offset in variants:
+        bpy.ops.object.select_all(action="DESELECT")
+        for obj in source:
+            obj.select_set(True)
+        bpy.context.view_layer.objects.active = source[0]
+        bpy.ops.object.duplicate(linked=False)
+        duplicates = list(bpy.context.selected_objects)
+        for obj in duplicates:
+            original_name = obj.name.split(".", 1)[0]
+            suffix = original_name[len(base_prefix):]
+            obj.name = prefix + suffix
+            obj.location.x += offset[0]
+            obj.location.y += offset[1]
+            obj.location.z += offset[2]
+            if obj.type == "MESH":
+                # Distinguish cab proportions while retaining wheel/axle geometry.
+                if any(part in suffix for part in ("cab_", "windscreen", "side_window", "door_panel", "roof_visor", "sunshield")):
+                    obj.scale.x *= scale[0]
+                    obj.scale.y *= scale[1]
+                    obj.scale.z *= scale[2]
+        export_asset(filename, prefix)
+
+
 def build_truck():
     p = "HDTruck_"
     # Coordinates: X lateral, Y height, Z longitudinal; front is negative Z.
@@ -256,6 +295,7 @@ def build_truck():
     box(p+"fuel_tank", (0.0, 0.75, 0.15), (0.72, 0.42, 0.86), METAL, 0.08)
     box(p+"rear_coupling", (0, 0.94, 2.82), (0.62, 0.18, 0.48), METAL, 0.04)
     export_asset("indian_haulage_truck.glb", p)
+    build_truck_variants(p)
 
 
 def build_trailer():

@@ -31,12 +31,32 @@ esac
 
 cat "$log_file"
 
+# The headless dummy renderer emits this exact null-mesh pair for valid
+# mesh-backed nodes. It is not a project script/load error; the scene mesh
+# audit separately checks every visible MeshInstance3D and particle draw pass.
+# Filter only that exact engine diagnostic pair. All other ERROR logs remain fatal.
+filtered_log="$(mktemp)"
+awk '
+  /ERROR: Parameter "m" is null\\.$/ {
+    if (getline following > 0) {
+      if (following ~ /at: mesh_get_surface_count \\(servers\\/rendering\\/dummy\\/storage\\/mesh_storage\\.h:120\\)$/) {
+        next
+      }
+      print
+      print following
+      next
+    }
+  }
+  { print }
+' "$log_file" >"$filtered_log"
+
 # Godot can emit parser/assertion errors while still returning exit code zero.
-# Treat those logs as failures instead of accepting a false-green check.
-if grep -Eq '(^|[[:space:]])ERROR:|SCRIPT ERROR:|Assertion failed:' "$log_file"; then
+# Treat every non-allowlisted error as a failure.
+if grep -Eq '(^|[[:space:]])ERROR:|SCRIPT ERROR:|Assertion failed:' "$filtered_log"; then
   echo "Godot check failed: script, load, or assertion error detected." >&2
   status=1
 fi
+rm -f "$filtered_log"
 
 if [[ "$require_test_marker" -eq 1 ]] && ! grep -Eq '[A-Z0-9_]+_TESTS_PASSED' "$log_file"; then
   echo "Godot regression test failed: completion marker missing." >&2

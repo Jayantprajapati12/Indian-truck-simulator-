@@ -39,7 +39,9 @@ def material(name, color, metallic=0.0, roughness=0.45):
     # Pack a generated albedo image into each GLB material; avoid flat-only
     # materials while keeping generation deterministic and reproducible.
     # 1024px is a practical prototype step; production assets still need authored 2K/4K maps.
-    size = 1024
+    # The primary truck paint receives a real 2K source PBR set. Other
+    # procedural prototype materials remain 1K until their authored art pass.
+    size = 2048 if name == "Paint | deep enamel" else 1024
     image = bpy.data.images.new(name + " | albedo", width=size, height=size, alpha=True)
     pixels = [0.0] * (size * size * 4)
     seed = sum(ord(ch) for ch in name) * 0.013
@@ -106,6 +108,20 @@ def material(name, color, metallic=0.0, roughness=0.45):
     roughness_tex.image = roughness_image
     roughness_tex.image.colorspace_settings.name = "Non-Color"
     mat.node_tree.links.new(roughness_tex.outputs["Color"], bs.inputs["Roughness"])
+
+    # Publish the 2K paint PBR maps as standalone PNG source assets as well
+    # as packing them into the truck GLB. PNG dimensions are checked in CI.
+    if name == "Paint | deep enamel":
+        texture_out = ROOT / "assets" / "textures" / "truck"
+        texture_out.mkdir(parents=True, exist_ok=True)
+        for generated_image, filename in (
+            (image, "paint_albedo.png"),
+            (normal_image, "paint_normal.png"),
+            (roughness_image, "paint_roughness.png"),
+        ):
+            generated_image.filepath_raw = str(texture_out / filename)
+            generated_image.file_format = "PNG"
+            generated_image.save()
     return mat
 
 

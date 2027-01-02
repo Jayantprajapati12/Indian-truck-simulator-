@@ -114,3 +114,9 @@ The Supabase project uses the public publishable client key only. No service-rol
 
 Cloud mission integration: the Supabase database contains 23 regional routes and 23 active missions. After sign-in, the app requests active missions with their cargo and route records and converts valid rows into delivery offers. If the request is unavailable, built-in local delivery templates remain as a fallback. Live account and Android runtime validation are still pending.
 - The job board preserves the reward value configured on each remote mission; estimated trip duration is recalculated from that configured reward rather than replacing it with the local fallback payout formula. Career regression coverage includes a remote-mission reward round-trip.
+
+## 2 January verification notes
+- The truck texture directory was rechecked. It contains generic repeating 2048×2048 paint albedo, normal and roughness SVG maps and small PNG exports. These are generic surface maps, not authored UV texture sets for the 20 truck profiles; they do not close the HD asset gap.
+- Supabase's seven "unused index" findings were checked against foreign-key definitions. All seven indexes cover foreign-key columns on `delivery_history`, `drivers`, `player_trucks` or `purchases`. They are being retained rather than dropped blindly because they can support parent-row delete/update checks and related joins.
+- The leaderboard table remains intentionally unavailable to client roles (RLS enabled, no policies, no anon/authenticated grants). The remaining linter notices about that inaccessible table are documented rather than addressed with permissive access.
+- The Godot workflow currently registers 33 regression scripts. A workflow run was not returned for the latest branch commit when checked; therefore no new pass result is claimed. The previous partial run must not be treated as a complete green suite.

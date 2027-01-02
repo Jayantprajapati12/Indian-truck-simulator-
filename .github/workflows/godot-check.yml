@@ -119,8 +119,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: indian-truck-simulator-vehicle-glb
-          path: |
-            assets/models/generated/indian_haulage_truck.glb
-            assets/models/generated/box_cargo_trailer.glb
-            assets/models/generated/*.glb
+          path: assets/models/generated/*.glb
           if-no-files-found: error

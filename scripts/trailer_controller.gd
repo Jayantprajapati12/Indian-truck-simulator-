@@ -144,6 +144,54 @@ func apply_visual_asset_key(asset_key: String, visual_scale: Vector3 = Vector3.O
 	return true
 
 
+func apply_catalog_profile(profile: Dictionary) -> bool:
+	var requested_type := str(profile.get("trailer_type", "box")).strip_edges().to_lower()
+	if requested_type not in ["box", "container", "flatbed", "lowbed", "tanker"]:
+		return false
+	var requested_tare := sanitize_trailer_value(profile.get("tare_mass_kg", empty_mass_kg), empty_mass_kg, 100.0, 100000.0)
+	var requested_payload := sanitize_trailer_value(profile.get("max_payload_kg", max_cargo_mass_kg), max_cargo_mass_kg, 1000.0, 100000.0)
+	empty_mass_kg = requested_tare
+	max_cargo_mass_kg = requested_payload
+	cargo_mass_kg = clampf(cargo_mass_kg, 0.0, max_cargo_mass_kg)
+	mass = empty_mass_kg + cargo_mass_kg
+	cargo_type = requested_type
+	if cargo_visual == null:
+		return false
+	cargo_visual.visible = requested_type != "flatbed"
+	cargo_visual.position = Vector3(0.0, 1.65, 0.0)
+	match requested_type:
+		"box":
+			var box_mesh := BoxMesh.new()
+			box_mesh.size = Vector3(2.3, 1.6, 6.8)
+			cargo_visual.mesh = box_mesh
+		"container":
+			var container_mesh := BoxMesh.new()
+			container_mesh.size = Vector3(2.3, 2.25, 6.8)
+			cargo_visual.mesh = container_mesh
+			cargo_visual.position.y = 1.82
+		"flatbed":
+			cargo_visual.visible = false
+		"lowbed":
+			var lowbed_mesh := BoxMesh.new()
+			lowbed_mesh.size = Vector3(2.3, 0.72, 6.8)
+			cargo_visual.mesh = lowbed_mesh
+			cargo_visual.position.y = 1.12
+		"tanker":
+			var tank_mesh := CylinderMesh.new()
+			tank_mesh.top_radius = 1.08
+			tank_mesh.bottom_radius = 1.08
+			tank_mesh.height = 6.8
+			tank_mesh.radial_segments = 48
+			cargo_visual.mesh = tank_mesh
+			cargo_visual.rotation = Vector3(PI * 0.5, 0.0, 0.0)
+			cargo_visual.position.y = 1.65
+	for detail in get_children():
+		if detail is MeshInstance3D:
+			var detail_name := str(detail.name)
+			if detail_name.begins_with("TrailerBodyRib_") or detail_name.begins_with("TrailerRoofBow_") or detail_name.begins_with("TrailerSideTopCap_") or detail_name.begins_with("TrailerSideBottomCap_"):
+				detail.visible = requested_type in ["box", "container"]
+	return true
+
 func set_tractor_body(body: RigidBody3D) -> void:
 	_tractor_body = body
 

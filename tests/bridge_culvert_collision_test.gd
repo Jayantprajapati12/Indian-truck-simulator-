@@ -8,11 +8,16 @@ func _initialize() -> void:
 	await process_frame
 
 	var bridge: Node3D = world._create_segment(14)
-	assert(bridge.get_node_or_null("Bridge concrete parapetCollision") != null, "Bridge concrete parapets must have collision")
-	assert(bridge.get_node_or_null("Bridge steel top railCollision") != null, "Bridge steel top rails must have collision")
+	var parapet_bodies := bridge.find_children("Bridge concrete parapetCollision*", "StaticBody3D", true, false)
+	assert(parapet_bodies.size() == 2, "Both bridge concrete parapets must have collision bodies")
+	var rail_bodies := bridge.find_children("Bridge steel top railCollision*", "StaticBody3D", true, false)
+	assert(rail_bodies.size() == 2, "Both bridge steel top rails must have collision bodies")
 	assert(bridge.get_node_or_null("Bridge gorge waterCollision") == null, "Decorative gorge water must not create a solid collision obstacle")
-	var pier_bodies := bridge.find_children("Bridge pierCollision", "StaticBody3D", true, false)
+	var pier_bodies := bridge.find_children("Bridge pierCollision*", "StaticBody3D", true, false)
 	assert(pier_bodies.size() == 6, "All six bridge piers must have collision bodies")
+	for pier in pier_bodies:
+		var pier_shapes := pier.find_children("*", "CollisionShape3D", true, false)
+		assert(pier_shapes.size() == 1 and pier_shapes[0].shape != null, "Every bridge pier collision body must contain a valid collision shape")
 
 	var culvert: Node3D = world._create_segment(4)
 	for side in range(2):

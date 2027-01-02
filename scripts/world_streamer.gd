@@ -419,11 +419,14 @@ func _add_gorge_bridge(root: Node3D, index: int) -> void:
 	var water_material_local := _material(Color(0.075, 0.24, 0.31, 0.82))
 	water_material_local.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_add_box(root, "Bridge gorge water", Vector3(0.0, -3.25, 0.0), Vector3(width + 36.0, 0.08, SEGMENT_LENGTH + 8.0), water_material_local)
-	for side in [-1.0, 1.0]:
-		_add_box(root, "Bridge concrete parapet", Vector3(side * rail_x, 0.48, 0.0), Vector3(0.42, 1.18, SEGMENT_LENGTH), barrier_material, true)
-		_add_box(root, "Bridge steel top rail", Vector3(side * rail_x, 1.12, 0.0), Vector3(0.16, 0.12, SEGMENT_LENGTH), _material(Color(0.78, 0.80, 0.78)), true)
-		for pier_z in [-42.0, 0.0, 42.0]:
-			_add_box(root, "Bridge pier", Vector3(side * (rail_x + 2.0), -1.95, pier_z), Vector3(1.15, 3.3, 1.8), concrete_material, true)
+	var pier_positions := [-42.0, 0.0, 42.0]
+	for side_index in range(2):
+		var side := -1.0 if side_index == 0 else 1.0
+		_add_box(root, "Bridge concrete parapet %d" % side_index, Vector3(side * rail_x, 0.48, 0.0), Vector3(0.42, 1.18, SEGMENT_LENGTH), barrier_material, true)
+		_add_box(root, "Bridge steel top rail %d" % side_index, Vector3(side * rail_x, 1.12, 0.0), Vector3(0.16, 0.12, SEGMENT_LENGTH), _material(Color(0.78, 0.80, 0.78)), true)
+		for pier_index in range(pier_positions.size()):
+			var pier_z: float = pier_positions[pier_index]
+			_add_box(root, "Bridge pier %d %d" % [side_index, pier_index], Vector3(side * (rail_x + 2.0), -1.95, pier_z), Vector3(1.15, 3.3, 1.8), concrete_material, true)
 	for joint_z in [-48.0, -24.0, 24.0, 48.0]:
 		_add_box(root, "Bridge expansion joint", Vector3(0.0, -0.025, joint_z), Vector3(width - 0.25, 0.035, 0.18), _material(Color(0.08, 0.09, 0.10)))
 	for side in [-1.0, 1.0]:
@@ -1503,7 +1506,7 @@ func _add_box(root: Node3D, label: String, position: Vector3, size: Vector3, mat
 		shape.size = size
 		shape_node.shape = shape
 		body.position = position
-		if label == "Bridge pier":
+		if label == "Bridge pier" or label.begins_with("Bridge pier "):
 			body.add_to_group("bridge_pier_collisions")
 		body.add_child(shape_node)
 		root.add_child(body)

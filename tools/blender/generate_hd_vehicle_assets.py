@@ -13,7 +13,7 @@ exported GLBs in Godot before replacing runtime vehicle scenes.
 from pathlib import Path
 import bpy
 import math
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "assets" / "models" / "generated"
@@ -151,6 +151,13 @@ def export_asset(filename, prefix):
                 bpy.ops.object.mode_set(mode="OBJECT")
     if not selected:
         raise RuntimeError("No objects found for export prefix " + prefix)
+    # The generator authors dimensions as X=lateral, Y=up, Z=length.
+    # Blender is Z-up; rotate the complete asset into Blender's Z-up frame
+    # before glTF's Y-up conversion so Godot receives X=lateral, Y=up,
+    # Z=length instead of a truck lying on its side.
+    to_blender_z_up = Matrix.Rotation(math.pi * 0.5, 4, "X")
+    for obj in selected:
+        obj.matrix_world = to_blender_z_up @ obj.matrix_world
     bpy.ops.export_scene.gltf(
         filepath=str(OUT / filename), export_format="GLB",
         use_selection=True, export_apply=True,

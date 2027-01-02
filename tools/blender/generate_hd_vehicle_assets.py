@@ -203,7 +203,7 @@ def build_cargo_visuals():
         if kind == "cylinder":
             for x in (-0.52, 0.0, 0.52):
                 cylinder(prefix + "coil_" + str(x), (x, 0.72, 0), 0.48, 0.58, mat,
-                         rotation=(0, 0, 0))
+                         rotation=(0, math.pi / 2, 0))
         elif kind in ("bags", "sacks"):
             for row in range(2):
                 for col in range(3):
@@ -233,7 +233,7 @@ def build_cargo_visuals():
             for y in (0.42, 0.72, 1.02):
                 for x in (-0.55, 0.0, 0.55):
                     cylinder(prefix + "pipe_%s_%s" % (x, y), (x, y, 0),
-                             0.19, 2.2, METAL, rotation=(math.pi/2, 0, 0))
+                             0.19, 2.2, METAL, rotation=(0, 0, 0))
         elif kind == "bricks":
             for row in range(4):
                 for col in range(4):

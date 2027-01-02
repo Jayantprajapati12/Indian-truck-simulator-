@@ -11,7 +11,7 @@ class_name TruckController
 @export var final_drive_ratio := 4.1
 @export var drivetrain_efficiency := 0.86
 @export var wheel_radius_m := 0.48
-@export var max_forward_speed_kmh := 105.0
+@export var max_forward_speed_kmh := 120.0
 @export var max_reverse_speed_kmh := 16.0
 @export_group("Road handling")
 @export var road_friction_slip := 2.8

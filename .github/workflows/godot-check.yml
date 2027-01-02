@@ -26,10 +26,10 @@ jobs:
         run: python3 -m py_compile tools/blender/generate_hd_vehicle_assets.py
       - name: Import and parse project
         run: bash scripts/run_godot_check.sh --import
+      - name: Audit main scene mesh resources before startup gate
+        run: bash scripts/run_godot_check.sh tests/main_scene_mesh_integrity_test.gd
       - name: Start main scene headlessly
         run: bash scripts/run_godot_check.sh --main
-      - name: Audit main scene mesh resources
-        run: bash scripts/run_godot_check.sh tests/main_scene_mesh_integrity_test.gd
       - name: Run career manager regression tests
         run: bash scripts/run_godot_check.sh tests/career_manager_test.gd
       - name: Run offline save regression tests

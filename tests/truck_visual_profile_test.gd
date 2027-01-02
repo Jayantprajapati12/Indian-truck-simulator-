@@ -63,6 +63,10 @@ func _initialize() -> void:
 	assert(is_equal_approx(float(truck.max_forward_speed_kmh), 120.0), "Truck profile speeds below the supported minimum must clamp to 120 km/h")
 	truck.apply_truck_profile({"name":"Above Range Check", "region":"Europe", "axles":2, "max_speed_kmh":260.0})
 	assert(is_equal_approx(float(truck.max_forward_speed_kmh), 220.0), "Truck profile speeds above the supported maximum must clamp to 220 km/h")
+	truck.apply_truck_profile({"name":"Zero Speed Check", "region":"India", "axles":2, "max_speed_kmh":0.0})
+	assert(is_equal_approx(float(truck.max_forward_speed_kmh), 120.0), "Zero-speed profile data must clamp to the supported 120 km/h minimum")
+	truck.apply_truck_profile({"name":"Negative Speed Check", "region":"India", "axles":2, "max_speed_kmh":-40.0})
+	assert(is_equal_approx(float(truck.max_forward_speed_kmh), 120.0), "Negative profile speed data must clamp to the supported 120 km/h minimum")
 	truck.apply_truck_profile({"name":"Restore Fleet Check", "region":"Europe", "axles":3, "torque_nm":3550.0, "power_kw":552.0, "max_speed_kmh":220.0})
 	assert(truck.get_node_or_null("ExtraAxle1_Left") is VehicleWheel3D, "Three-axle profile must add the third axle")
 

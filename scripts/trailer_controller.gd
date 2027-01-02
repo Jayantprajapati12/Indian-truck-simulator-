@@ -30,6 +30,7 @@ var cargo_visual: MeshInstance3D
 var cargo_visual_root: Node3D
 var cargo_type := "General cargo"
 var catalog_profile_type := "box"
+var catalog_axle_count := 2
 var _previous_velocity := Vector3.ZERO
 var _cargo_offset := Vector3.ZERO
 var _brake_input := 0.0
@@ -151,6 +152,8 @@ func apply_catalog_profile(profile: Dictionary) -> bool:
 		return false
 	var requested_tare := sanitize_trailer_value(float(profile.get("tare_mass_kg", empty_mass_kg)), empty_mass_kg, 100.0, 100000.0)
 	var requested_payload := sanitize_trailer_value(float(profile.get("max_payload_kg", max_cargo_mass_kg)), max_cargo_mass_kg, 1000.0, 100000.0)
+	var requested_axles := clampi(int(profile.get("axle_count", catalog_axle_count)), 2, 4)
+	_configure_axle_count(requested_axles)
 	empty_mass_kg = requested_tare
 	max_cargo_mass_kg = requested_payload
 	cargo_mass_kg = clampf(cargo_mass_kg, 0.0, max_cargo_mass_kg)
@@ -193,6 +196,41 @@ func apply_catalog_profile(profile: Dictionary) -> bool:
 	_update_cargo_visual()
 	return true
 
+func _configure_axle_count(requested_count: int) -> void:
+	catalog_axle_count = clampi(requested_count, 2, 4)
+	wheel_anchors.clear()
+	for axle_index in range(catalog_axle_count):
+		var axle_z := lerpf(-2.0, 2.0, float(axle_index) / float(catalog_axle_count - 1))
+		wheel_anchors.append(Vector3(-1.12, 0.52, axle_z))
+		wheel_anchors.append(Vector3(1.12, 0.52, axle_z))
+	if wheel_visuals.is_empty():
+		return
+	var wheel_template := wheel_visuals[0]
+	while wheel_visuals.size() < wheel_anchors.size():
+		var extra_wheel := wheel_template.duplicate() as MeshInstance3D
+		extra_wheel.name = "TrailerWheel_%d" % wheel_visuals.size()
+		add_child(extra_wheel)
+		wheel_visuals.append(extra_wheel)
+	while wheel_visuals.size() > wheel_anchors.size():
+		var removed_wheel: MeshInstance3D = wheel_visuals.pop_back()
+		if is_instance_valid(removed_wheel):
+			removed_wheel.queue_free()
+	for wheel_index in range(wheel_anchors.size()):
+		wheel_visuals[wheel_index].position = wheel_anchors[wheel_index]
+	for suspension in suspension_visuals:
+		if is_instance_valid(suspension):
+			suspension.queue_free()
+	suspension_visuals.clear()
+	_build_trailer_suspension_visuals()
+	for detail in get_children():
+		if detail is MeshInstance3D and str(detail.name).begins_with("AxleBracket_"):
+			detail.queue_free()
+	var bracket_material := _trailer_material(Color(0.075, 0.085, 0.095), 0.78, 0.62)
+	for side in [-1.0, 1.0]:
+		for axle_index in range(catalog_axle_count):
+			var axle_z := wheel_anchors[axle_index * 2].z
+			_add_trailer_box("AxleBracket_%s_%d" % [str(side), axle_index], Vector3(side * 1.12, 0.43, axle_z), Vector3(0.18, 0.28, 0.36), bracket_material)
+
 func set_tractor_body(body: RigidBody3D) -> void:
 	_tractor_body = body
 
@@ -231,8 +269,8 @@ func _build_trailer_exterior_details() -> void:
 		for marker_index in range(7):
 			var marker_z := -3.0 + float(marker_index) * 1.0
 			_add_trailer_box("TrailerAmberReflector_%s_%d" % [str(side), marker_index], Vector3(side * 1.255, 0.92, marker_z), Vector3(0.035, 0.12, 0.24), amber_mat)
-		for axle_index in range(4):
-			_add_trailer_box("AxleBracket_%s_%d" % [str(side), axle_index], Vector3(side * 1.12, 0.43, wheel_anchors[axle_index].z), Vector3(0.18, 0.28, 0.36), frame_mat)
+		for axle_index in range(0, wheel_anchors.size(), 2):
+			_add_trailer_box("AxleBracket_%s_%d" % [str(side), axle_index / 2], Vector3(side * 1.12, 0.43, wheel_anchors[axle_index].z), Vector3(0.18, 0.28, 0.36), frame_mat)
 	for cross_z in [-2.7, -0.9, 0.9, 2.7]:
 		_add_trailer_box("TrailerCrossMember_%s" % str(cross_z), Vector3(0.0, 0.48, cross_z), Vector3(2.28, 0.16, 0.14), frame_mat)
 	# Pressed vertical ribs and roof bows give the box body a stronger cargo-trailer silhouette.
@@ -369,7 +407,8 @@ func _update_independent_axle_suspension() -> void:
 		var support_alignment := maxf(normal_alignment, 0.35)
 		var point_velocity := linear_velocity + angular_velocity.cross(hit_position - global_position)
 		var suspension_velocity := point_velocity.dot(suspension_axis)
-		var is_front_axle := axle_index < 2
+		var axle_number := int(axle_index / 2)
+		var is_front_axle := axle_number == 0
 		var local_velocity := global_transform.basis.inverse() * linear_velocity
 		var local_acceleration := global_transform.basis.inverse() * ((linear_velocity - _previous_velocity) / maxf(get_physics_process_delta_time(), 0.0001))
 		# Keep the signed chassis-longitudinal acceleration: forward braking
@@ -377,11 +416,15 @@ func _update_independent_axle_suspension() -> void:
 		var longitudinal_deceleration := local_acceleration.z if local_velocity.length_squared() > 0.04 else 0.0
 		var lateral_acceleration := local_acceleration.x if local_velocity.length_squared() > 0.04 else 0.0
 		var is_left_wheel := anchor.x < 0.0
-		var sprung_mass_per_wheel := mass * calculate_dynamic_wheel_load_fraction(
-			center_of_mass.z, wheel_anchors[0].z, wheel_anchors[2].z,
+		var rear_axle_z := wheel_anchors[wheel_anchors.size() - 2].z
+		var axle_load_share := calculate_dynamic_wheel_load_fraction(
+			center_of_mass.z, wheel_anchors[0].z, rear_axle_z,
 			longitudinal_deceleration, lateral_acceleration, center_of_mass.y,
 			absf(wheel_anchors[1].x - wheel_anchors[0].x), is_front_axle, is_left_wheel
 		)
+		if not is_front_axle:
+			axle_load_share /= float(maxi(catalog_axle_count - 1, 1))
+		var sprung_mass_per_wheel := mass * axle_load_share
 		var support_force := calculate_axle_suspension_force(
 			sprung_mass_per_wheel,
 			suspension_stiffness,

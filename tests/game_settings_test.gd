@@ -51,5 +51,16 @@ func _initialize() -> void:
 	assert(not settings.has_saved_input_binding("brake"), "Actions without saved bindings must still receive project defaults")
 	settings.saved_control_actions.clear()
 	assert(not settings.has_saved_input_binding("accelerate"), "Resetting saved binding state must allow project defaults again")
-	print("GAME_SETTINGS_TESTS_PASSED: quality normalization, invalid preset rejection and FPS cap validation")
+	settings._ensure_gameplay_input_actions()
+	var binding_config := ConfigFile.new()
+	var oversized_bindings: Array[String] = []
+	for key_index in range(12):
+		var key_event := InputEventKey.new()
+		key_event.keycode = KEY_A + key_index
+		oversized_bindings.append(Marshalls.raw_to_base64(var_to_bytes_with_objects(key_event)))
+	binding_config.set_value("controls", "accelerate", oversized_bindings)
+	settings._restore_input_bindings(binding_config)
+	assert(InputMap.action_get_events("accelerate").size() == settings.MAX_RESTORED_BINDINGS_PER_ACTION, "Restoring input settings must cap each action at eight bindings")
+	InputMap.load_from_project_settings()
+	print("GAME_SETTINGS_TESTS_PASSED: graphics profiles, FPS validation and bounded input restore")
 	quit(0)

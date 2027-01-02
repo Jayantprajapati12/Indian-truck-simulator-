@@ -29,7 +29,7 @@ const TRUCK_PROFILES := {
 	"man_tgs":{"name":"MAN TGS TGX 6x4","region":"Europe","category":"B","axles":3,"capacity_kg":30000.0,"torque_nm":2500.0,"power_kw":375.0,"price":3450000,"max_speed_kmh":150.0,"default_horn_id":"maharaja"},
 }
 const ROUTES := [["Bhopal","Indore",195.0],["Bhopal","Jabalpur",320.0],["Bhopal","Ujjain",188.0],["Indore","Nagpur",460.0],["Bhopal","Gwalior",430.0],["Indore","Pune",560.0],["Jabalpur","Raipur",360.0],["Ujjain","Jaipur",510.0],["Bhopal","Sagar",175.0],["Indore","Ahmedabad",390.0],["Chhindwara","Bhopal",290.0],["Chhindwara","Jabalpur",215.0],["Chhindwara","Seoni",85.0],["Chhindwara","Betul",125.0],["Chhindwara","Nagpur",125.0],["Indore","Ujjain",55.0],["Bhopal","Sanchi",50.0],["Bhopal","Narmadapuram",75.0],["Jabalpur","Mandla",95.0],["Bhopal","Vidisha",60.0],["Indore","Dewas",40.0],["Bhopal","Pachmarhi",200.0],["Sagar","Khajuraho",180.0]]
-const CARGO_TYPES := [["Parcel boxes",1200.0],["Food supplies",2200.0],["Electrical goods",3500.0],["Furniture",4800.0],["Cement bags",6000.0],["Steel coils",8000.0],["Farm equipment",10000.0],["Packaged machinery",14000.0],["Construction materials",18000.0],["Industrial machinery",24000.0]]
+const CARGO_TYPES := [["Bricks",14000.0],["Cement bags",12000.0],["20-foot container",22000.0],["Fruit crates",6000.0],["Furniture",4000.0],["Wheat",10000.0],["Industrial machinery",10000.0],["Rice bags",8000.0],["Sand and aggregate",16000.0],["Steel coils",18000.0],["Timber",9000.0],["Vegetable crates",5000.0]]
 
 var balance := 250000
 var completed_trips := 0

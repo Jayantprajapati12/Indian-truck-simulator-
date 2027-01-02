@@ -20,6 +20,7 @@ func _initialize() -> void:
 	assert(truck_scene != null, "Truck scene must load")
 	var truck := truck_scene.instantiate() as TruckController
 	assert(truck != null, "Truck scene must instantiate the real truck controller and chassis nodes")
+	assert(is_equal_approx(float(truck.max_forward_speed_kmh), 120.0), "Unprofiled truck must respect the 120 km/h minimum forward speed")
 	root.add_child(truck)
 	await process_frame
 

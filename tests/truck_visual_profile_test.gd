@@ -58,6 +58,11 @@ func _initialize() -> void:
 	assert(european_style != null and european_style.visible, "European truck profile must activate European cab styling")
 	assert(details.get_node_or_null("ProfileBadge") is Label3D, "Selected truck profile must display its catalogue badge")
 	assert(is_equal_approx(float(truck.max_forward_speed_kmh), 220.0), "Truck profile speed must remain within the 120–220 km/h catalogue range")
+	truck.apply_truck_profile({"name":"Below Range Check", "region":"India", "axles":2, "max_speed_kmh":85.0})
+	assert(is_equal_approx(float(truck.max_forward_speed_kmh), 120.0), "Truck profile speeds below the supported minimum must clamp to 120 km/h")
+	truck.apply_truck_profile({"name":"Above Range Check", "region":"Europe", "axles":2, "max_speed_kmh":260.0})
+	assert(is_equal_approx(float(truck.max_forward_speed_kmh), 220.0), "Truck profile speeds above the supported maximum must clamp to 220 km/h")
+	truck.apply_truck_profile({"name":"Restore Fleet Check", "region":"Europe", "axles":3, "torque_nm":3550.0, "power_kw":552.0, "max_speed_kmh":220.0})
 	assert(truck.get_node_or_null("ExtraAxle1_Left") is VehicleWheel3D, "Three-axle profile must add the third axle")
 
 	truck.apply_truck_profile({

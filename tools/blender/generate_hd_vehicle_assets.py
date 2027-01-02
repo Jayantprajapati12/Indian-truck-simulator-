@@ -1,0 +1,188 @@
+"""Generate original, modular truck and trailer GLB assets with Blender 4.3.
+
+Run from the repository root:
+  blender --background --python tools/blender/generate_hd_vehicle_assets.py
+
+Outputs:
+  assets/models/generated/indian_haulage_truck.glb
+  assets/models/generated/box_cargo_trailer.glb
+
+These are original procedural assets, not OEM replicas. Review and test the
+exported GLBs in Godot before replacing runtime vehicle scenes.
+"""
+from pathlib import Path
+import bpy
+import math
+from mathutils import Vector
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "assets" / "models" / "generated"
+OUT.mkdir(parents=True, exist_ok=True)
+
+
+def clear_scene():
+    bpy.ops.object.select_all(action="SELECT")
+    bpy.ops.object.delete(use_global=False)
+    for datablocks in (bpy.data.meshes, bpy.data.curves, bpy.data.materials):
+        for block in list(datablocks):
+            if block.users == 0:
+                datablocks.remove(block)
+
+
+def material(name, color, metallic=0.0, roughness=0.45):
+    mat = bpy.data.materials.new(name)
+    mat.diffuse_color = (*color, 1.0)
+    mat.use_nodes = True
+    bs = mat.node_tree.nodes.get("Principled BSDF")
+    bs.inputs["Base Color"].default_value = (*color, 1.0)
+    bs.inputs["Metallic"].default_value = metallic
+    bs.inputs["Roughness"].default_value = roughness
+    return mat
+
+
+PAINT = material("Paint | deep enamel", (0.62, 0.055, 0.025), 0.72, 0.27)
+DARK = material("Rubber | charcoal", (0.018, 0.022, 0.026), 0.0, 0.78)
+METAL = material("Metal | brushed steel", (0.34, 0.38, 0.42), 0.82, 0.3)
+GLASS = material("Glass | blue tint", (0.035, 0.11, 0.16), 0.25, 0.16)
+LAMP = material("Lamp | warm lens", (0.95, 0.72, 0.32), 0.08, 0.22)
+WHITE = material("Trailer | ivory", (0.78, 0.79, 0.76), 0.18, 0.38)
+
+
+def finish_mesh(obj, mat, bevel=0.0):
+    obj.data.materials.append(mat)
+    if bevel > 0:
+        mod = obj.modifiers.new("Machined edge radii", "BEVEL")
+        mod.width = bevel
+        mod.segments = 3
+        mod.limit_method = "ANGLE"
+        mod.angle_limit = math.radians(28)
+        obj.modifiers.new("Weighted corner normals", "WEIGHTED_NORMAL")
+    return obj
+
+
+def box(name, loc, scale, mat, bevel=0.04):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=loc)
+    obj = bpy.context.object
+    obj.name = name
+    obj.dimensions = scale
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    return finish_mesh(obj, mat, bevel)
+
+
+def cylinder(name, loc, radius, depth, mat, rotation=(math.pi / 2, 0, 0)):
+    bpy.ops.mesh.primitive_cylinder_add(
+        vertices=48, radius=radius, depth=depth,
+        end_fill_type="NGON", location=loc, rotation=rotation)
+    obj = bpy.context.object
+    obj.name = name
+    return finish_mesh(obj, mat, 0.012)
+
+
+def wheel_assembly(prefix, x, z, y=0.58):
+    cylinder(prefix + "_tyre", (x, y, z), 0.49, 0.30, DARK)
+    cylinder(prefix + "_rim", (x, y, z), 0.285, 0.315, METAL)
+    cylinder(prefix + "_hub", (x, y, z), 0.105, 0.33, DARK)
+    for i in range(10):
+        a = math.tau * i / 10
+        cylinder(prefix + "_lug_%02d" % i,
+                 (x + math.cos(a) * 0.19, y - 0.17, z + math.sin(a) * 0.19),
+                 0.025, 0.035, METAL)
+
+
+def export_asset(filename, prefix):
+    bpy.ops.object.select_all(action="DESELECT")
+    selected = [o for o in bpy.context.scene.objects if o.name.startswith(prefix)]
+    for obj in selected:
+        obj.select_set(True)
+        if obj.type == "MESH":
+            bpy.context.view_layer.objects.active = obj
+            if not obj.data.uv_layers:
+                bpy.ops.object.mode_set(mode="EDIT")
+                bpy.ops.mesh.select_all(action="SELECT")
+                bpy.ops.uv.smart_project(island_margin=0.015)
+                bpy.ops.object.mode_set(mode="OBJECT")
+    if not selected:
+        raise RuntimeError("No objects found for export prefix " + prefix)
+    bpy.ops.export_scene.gltf(
+        filepath=str(OUT / filename), export_format="GLB",
+        use_selection=True, export_apply=True,
+        export_texcoords=True, export_normals=True,
+        export_materials="EXPORT", export_cameras=False,
+        export_lights=False)
+    print("EXPORTED", OUT / filename, "objects=", len(selected))
+
+
+def build_truck():
+    p = "HDTruck_"
+    # Coordinates: X lateral, Y height, Z longitudinal; front is negative Z.
+    box(p+"chassis", (0, 0.83, 0.05), (2.05, 0.42, 5.35), DARK, 0.08)
+    box(p+"front_bumper", (0, 0.88, -2.77), (2.35, 0.25, 0.24), METAL, 0.07)
+    box(p+"cab_lower", (0, 1.30, -1.78), (2.12, 1.05, 2.0), PAINT, 0.13)
+    box(p+"cab_roof", (0, 2.42, -1.75), (2.08, 0.18, 1.95), PAINT, 0.07)
+    box(p+"windscreen", (0, 1.95, -2.795), (1.66, 0.67, 0.035), GLASS, 0.035)
+    for side in (-1, 1):
+        box(p+f"side_window_{side}", (side*1.075, 1.98, -1.76),
+            (0.035, 0.62, 0.72), GLASS, 0.025)
+        box(p+f"door_panel_{side}", (side*1.075, 1.40, -1.55),
+            (0.045, 0.68, 1.05), PAINT, 0.035)
+        box(p+f"step_{side}", (side*1.12, 0.78, -0.85),
+            (0.22, 0.12, 0.72), METAL, 0.025)
+        box(p+f"mirror_arm_{side}", (side*1.25, 2.05, -2.12),
+            (0.28, 0.045, 0.045), METAL, 0.015)
+        box(p+f"mirror_{side}", (side*1.39, 2.06, -2.12),
+            (0.08, 0.32, 0.22), DARK, 0.025)
+        box(p+f"headlamp_{side}", (side*0.78, 1.08, -2.81),
+            (0.42, 0.24, 0.055), LAMP, 0.025)
+        box(p+f"mudguard_{side}", (side*1.03, 0.85, 1.25),
+            (0.13, 0.45, 1.12), DARK, 0.04)
+    box(p+"grille", (0, 1.32, -2.82), (0.86, 0.48, 0.055), DARK, 0.025)
+    for i in range(5):
+        box(p+f"grille_bar_{i}", (0, 1.13+i*0.095, -2.86),
+            (0.78, 0.025, 0.025), METAL, 0.008)
+    box(p+"roof_visor", (0, 2.51, -2.63), (1.9, 0.13, 0.24), DARK, 0.035)
+    # Six wheels, including tandem rear axles.
+    for x in (-1.06, 1.06):
+        wheel_assembly(p+f"front_wheel_{x}", x, -1.72)
+        wheel_assembly(p+f"rear_wheel_a_{x}", x, 1.18)
+        wheel_assembly(p+f"rear_wheel_b_{x}", x, 2.02)
+    box(p+"fuel_tank", (0.0, 0.75, 0.15), (0.72, 0.42, 0.86), METAL, 0.08)
+    box(p+"rear_coupling", (0, 0.94, 2.82), (0.62, 0.18, 0.48), METAL, 0.04)
+    export_asset("indian_haulage_truck.glb", p)
+
+
+def build_trailer():
+    p = "HDTrailer_"
+    box(p+"main_deck", (0, 1.10, 0.0), (2.52, 0.22, 8.0), DARK, 0.04)
+    box(p+"cargo_body", (0, 2.45, 0.05), (2.48, 2.48, 7.82), WHITE, 0.09)
+    for side in (-1, 1):
+        box(p+f"side_rail_{side}", (side*1.27, 1.22, 0),
+            (0.10, 0.24, 8.0), METAL, 0.025)
+        for z in (-3.65, -2.4, -1.2, 0, 1.2, 2.4, 3.65):
+            box(p+f"side_rib_{side}_{z}", (side*1.255, 2.42, z),
+                (0.045, 2.18, 0.075), METAL, 0.012)
+    for x in (-0.85, 0.85):
+        for z in (-2.45, -1.72, 1.72, 2.45):
+            box(p+f"underframe_{x}_{z}", (x, 0.92, z),
+                (0.12, 0.28, 0.16), METAL, 0.025)
+    for x in (-1.28, 1.28):
+        for z in (1.72, 2.55):
+            wheel_assembly(p+f"wheel_{x}_{z}", x, z, 0.53)
+    box(p+"front_bulkhead", (0, 2.45, -3.92), (2.46, 2.48, 0.10), WHITE, 0.04)
+    box(p+"rear_door_left", (-0.62, 2.45, 4.00), (1.20, 2.38, 0.08), WHITE, 0.035)
+    box(p+"rear_door_right", (0.62, 2.45, 4.00), (1.20, 2.38, 0.08), WHITE, 0.035)
+    for x in (-0.60, 0.60):
+        box(p+f"door_bar_{x}", (x, 2.45, 4.06), (0.045, 2.15, 0.04), METAL, 0.01)
+    box(p+"landing_leg_left", (-0.72, 0.68, -2.75), (0.13, 0.82, 0.13), METAL, 0.025)
+    box(p+"landing_leg_right", (0.72, 0.68, -2.75), (0.13, 0.82, 0.13), METAL, 0.025)
+    export_asset("box_cargo_trailer.glb", p)
+
+
+def main():
+    clear_scene()
+    build_truck()
+    clear_scene()
+    build_trailer()
+
+
+if __name__ == "__main__":
+    main()

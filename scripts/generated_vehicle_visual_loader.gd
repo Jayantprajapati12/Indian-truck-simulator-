@@ -27,7 +27,7 @@ func _load_generated_model() -> void:
 	instance.name = "GeneratedVisualModel"
 	instance.scale = model_scale
 	for node_path in hidden_node_paths:
-		var legacy_node := get_parent().get_node_or_null(NodePath(".." + "/" + node_path)) as Node3D
+		var legacy_node := get_parent().get_node_or_null(NodePath(node_path)) as Node3D
 		if legacy_node != null:
 			legacy_node.visible = false
 	add_child(instance)

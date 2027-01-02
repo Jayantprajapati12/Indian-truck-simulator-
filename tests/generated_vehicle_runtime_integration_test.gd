@@ -39,6 +39,10 @@ func _run() -> void:
 			failures.append("%s generated GLB did not load: %s" % [case.scene, loader.load_error])
 		elif loader.loaded_model.get_child_count() == 0:
 			failures.append("%s generated GLB root has no imported visual children" % case.scene)
+		elif not loader.loaded_model.scale.is_equal_approx(loader.model_scale):
+			failures.append("%s generated GLB did not retain its configured model scale" % case.scene)
+		elif loader.loaded_model.get_parent() != loader:
+			failures.append("%s generated GLB is not parented to its visual loader" % case.scene)
 		for node_name in case.physics_nodes:
 			if vehicle.get_node_or_null(str(node_name)) == null:
 				failures.append("%s lost required physics node %s" % [case.scene, node_name])

@@ -146,6 +146,19 @@ def build_truck():
         wheel_assembly(p+f"front_wheel_{x}", x, -1.72)
         wheel_assembly(p+f"rear_wheel_a_{x}", x, 1.18)
         wheel_assembly(p+f"rear_wheel_b_{x}", x, 2.02)
+    # Add recognizable Indian heavy-haul details: twin exhaust stacks,
+    # side fuel tank steps, rear lamps, and a layered front fascia.
+    for side in (-1, 1):
+        box(p+f"exhaust_guard_{side}", (side*0.92, 1.82, 0.55),
+            (0.16, 1.38, 0.18), DARK, 0.035)
+        cylinder(p+f"exhaust_stack_{side}", (side*0.92, 2.30, 0.55),
+                 0.075, 1.48, METAL, rotation=(math.pi/2, 0, 0))
+        box(p+f"rear_lamp_{side}", (side*0.92, 0.95, 2.76),
+            (0.18, 0.32, 0.07), LAMP, 0.025)
+        box(p+f"fuel_tank_step_{side}", (side*0.58, 0.52, 0.15),
+            (0.34, 0.10, 0.70), DARK, 0.025)
+    box(p+"front_lower_grille", (0, 0.98, -2.84), (1.20, 0.10, 0.06), METAL, 0.018)
+    box(p+"sunshield_center", (0, 2.58, -2.72), (1.15, 0.08, 0.16), PAINT, 0.025)
     box(p+"fuel_tank", (0.0, 0.75, 0.15), (0.72, 0.42, 0.86), METAL, 0.08)
     box(p+"rear_coupling", (0, 0.94, 2.82), (0.62, 0.18, 0.48), METAL, 0.04)
     export_asset("indian_haulage_truck.glb", p)

@@ -7,9 +7,9 @@ const MIN_TRIP_DURATION_SECONDS := 900.0
 const MAX_TRIP_DURATION_SECONDS := 7200.0
 var job_templates: Array[Dictionary] = []
 const TRUCK_PROFILES := {
-	"starter_truck":{"name":"Tata 4018 Haulage","region":"India","category":"D","axles":2,"capacity_kg":6000.0,"torque_nm":1250.0,"power_kw":210.0,"price":0,"max_speed_kmh":140.0,"default_horn_id":"indian_classic"},
-	"bharat_6x2":{"name":"BharatBenz 4228T","region":"India","category":"B","axles":3,"capacity_kg":14000.0,"torque_nm":1800.0,"power_kw":280.0,"price":650000,"max_speed_kmh":150.0,"default_horn_id":"punjabi_dual"},
-	"ashok_8x4":{"name":"Ashok Leyland 4825","region":"India","category":"B","axles":4,"capacity_kg":25000.0,"torque_nm":2400.0,"power_kw":360.0,"price":1450000,"max_speed_kmh":160.0,"default_horn_id":"desi_air"},
+	"starter_truck":{"name":"Tata 4018 Haulage","visual_asset_key":"indian_haulage_truck.glb","region":"India","category":"D","axles":2,"capacity_kg":6000.0,"torque_nm":1250.0,"power_kw":210.0,"price":0,"max_speed_kmh":140.0,"default_horn_id":"indian_classic"},
+	"bharat_6x2":{"name":"BharatBenz 4228T","visual_asset_key":"indian_longhaul_6x4.glb","region":"India","category":"B","axles":3,"capacity_kg":14000.0,"torque_nm":1800.0,"power_kw":280.0,"price":650000,"max_speed_kmh":150.0,"default_horn_id":"punjabi_dual"},
+	"ashok_8x4":{"name":"Ashok Leyland 4825","visual_asset_key":"indian_heavy_8x4.glb","region":"India","category":"B","axles":4,"capacity_kg":25000.0,"torque_nm":2400.0,"power_kw":360.0,"price":1450000,"max_speed_kmh":160.0,"default_horn_id":"desi_air"},
 	"eicher_pro":{"name":"Eicher Pro 6048","region":"India","category":"D","axles":3,"capacity_kg":18000.0,"torque_nm":2100.0,"power_kw":320.0,"price":1150000,"max_speed_kmh":155.0,"default_horn_id":"temple_bell"},
 	"volvo_fh":{"name":"Volvo FH16 750","region":"Europe","category":"A","axles":3,"capacity_kg":35000.0,"torque_nm":3550.0,"power_kw":552.0,"price":4200000,"max_speed_kmh":220.0,"default_horn_id":"highway_melody"},
 	"scania_s":{"name":"Scania S770","region":"Europe","category":"A","axles":3,"capacity_kg":34000.0,"torque_nm":3700.0,"power_kw":566.0,"price":4500000,"max_speed_kmh":215.0,"default_horn_id":"rajasthani"},
@@ -21,7 +21,7 @@ const TRUCK_PROFILES := {
 	"eicher_pro_6035":{"name":"Eicher Pro 6035","region":"India","category":"D","axles":3,"capacity_kg":20000.0,"torque_nm":1800.0,"power_kw":260.0,"price":1320000,"max_speed_kmh":145.0,"default_horn_id":"uttarakhand"},
 	"tata_prima_5530":{"name":"Tata Prima 5530.S","region":"India","category":"B","axles":4,"capacity_kg":30000.0,"torque_nm":2500.0,"power_kw":400.0,"price":1950000,"max_speed_kmh":155.0,"default_horn_id":"express"},
 	"tata_lpt_1918":{"name":"Tata LPT 1918","region":"India","category":"D","axles":2,"capacity_kg":12000.0,"torque_nm":850.0,"power_kw":134.0,"price":720000,"max_speed_kmh":120.0,"default_horn_id":"heavy_duty"},
-	"ashok_leyland_3520":{"name":"Ashok Leyland 3520","region":"India","category":"C","axles":3,"capacity_kg":20000.0,"torque_nm":1900.0,"power_kw":200.0,"price":1120000,"max_speed_kmh":125.0,"default_horn_id":"royal"},
+	"ashok_leyland_3520":{"name":"Ashok Leyland 3520","visual_asset_key":"indian_rigid_4x2.glb","region":"India","category":"C","axles":3,"capacity_kg":20000.0,"torque_nm":1900.0,"power_kw":200.0,"price":1120000,"max_speed_kmh":125.0,"default_horn_id":"royal"},
 	"ashok_leyland_5525":{"name":"Ashok Leyland 5525","region":"India","category":"B","axles":4,"capacity_kg":32000.0,"torque_nm":2500.0,"power_kw":250.0,"price":1780000,"max_speed_kmh":135.0,"default_horn_id":"festival"},
 	"bharatbenz_5528tt":{"name":"BharatBenz 5528TT","region":"India","category":"A","axles":4,"capacity_kg":40000.0,"torque_nm":1100.0,"power_kw":208.0,"price":2250000,"max_speed_kmh":120.0,"default_horn_id":"long_route"},
 	"mahindra_blazo_x49":{"name":"Mahindra Blazo X 49","region":"India","category":"A","axles":4,"capacity_kg":35000.0,"torque_nm":2300.0,"power_kw":206.0,"price":2050000,"max_speed_kmh":130.0,"default_horn_id":"turbo"},

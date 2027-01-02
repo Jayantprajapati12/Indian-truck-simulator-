@@ -7,6 +7,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	var manager = manager_script.new()
+	root.add_child(manager)
 	assert(manager.CAREER_SAVE_VERSION == 2, "Career saves must declare the current schema version")
 	assert(manager.is_supported_career_save_version(1), "Legacy career save version must remain supported")
 	assert(manager.is_supported_career_save_version(2), "Current career save version must be supported")

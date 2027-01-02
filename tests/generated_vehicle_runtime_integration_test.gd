@@ -5,13 +5,15 @@ const CASES := [
 		"scene": "res://scenes/truck.tscn",
 		"loader": "GeneratedVisualLoader",
 		"physics_nodes": ["BodyCollision", "FrontLeftWheel", "FrontRightWheel", "RearLeftWheel", "RearRightWheel"],
-		"minimum_meshes": 80
+		"hidden_visuals": ["Chassis", "Cabin", "FrontBullBar", "LeftMirror", "RightMirror", "RoofAccessoryBar"],
+		"minimum_meshes": 100
 	},
 	{
 		"scene": "res://scenes/trailer.tscn",
 		"loader": "GeneratedVisualLoader",
 		"physics_nodes": ["CollisionShape3D"],
-		"minimum_meshes": 60
+		"hidden_visuals": ["Deck", "CargoVisual", "WheelFrontLeft", "WheelFrontRight", "WheelRearLeft", "WheelRearRight"],
+		"minimum_meshes": 70
 	}
 ]
 
@@ -44,9 +46,13 @@ func _run() -> void:
 			for node_name in case.physics_nodes:
 				if vehicle.get_node_or_null(str(node_name)) == null:
 					failures.append("%s lost required physics node %s" % [case.scene, node_name])
+			for node_name in case.hidden_visuals:
+				var legacy := vehicle.get_node_or_null(str(node_name)) as Node3D
+				if legacy == null or legacy.visible:
+					failures.append("%s did not hide legacy visual %s" % [case.scene, node_name])
 		vehicle.queue_free()
 	if failures.is_empty():
-		print("GENERATED_VEHICLE_RUNTIME_INTEGRATION_PASSED: truck and trailer GLBs loaded with physics nodes preserved")
+		print("GENERATED_VEHICLE_RUNTIME_INTEGRATION_PASSED: truck and trailer GLBs loaded; physics nodes preserved; duplicate visuals hidden")
 		quit(0)
 	else:
 		for failure in failures:

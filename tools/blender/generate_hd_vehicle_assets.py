@@ -294,8 +294,8 @@ def build_truck():
     box(p+"sunshield_center", (0, 2.58, -2.72), (1.15, 0.08, 0.16), PAINT, 0.025)
     box(p+"fuel_tank", (0.0, 0.75, 0.15), (0.72, 0.42, 0.86), METAL, 0.08)
     box(p+"rear_coupling", (0, 0.94, 2.82), (0.62, 0.18, 0.48), METAL, 0.04)
-    export_asset("indian_haulage_truck.glb", p)
     build_truck_variants(p)
+    export_asset("indian_haulage_truck.glb", p)
 
 
 def build_trailer():

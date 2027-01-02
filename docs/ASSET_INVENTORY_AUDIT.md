@@ -1,14 +1,15 @@
 # 3D Asset Inventory Audit
 
 ## Scope
-Source-only inventory of the feature branch. No Godot import, build, test, runtime or device validation was performed.
+Source-only inventory of the work branch. No Godot import, build, test, runtime or device validation was performed for this inventory.
 
 ## Verified repository contents
 - `assets/icon.svg` and `assets/icons/*.svg`: UI artwork only.
 - `assets/models/LICENSES.md`: records a candidate Indian decorated truck GLB source and its stated CC0 1.0 license, while explicitly noting that the model is not included in the repository.
-- `scenes/truck.tscn`: truck chassis/cabin and wheel visuals use primitive BoxMesh/CylinderMesh resources.
-- `scenes/trailer.tscn`: trailer deck/cargo and wheel visuals use primitive BoxMesh/CylinderMesh resources.
-- No production GLB/glTF/FBX/OBJ model files or authored texture image sets were present in the audited asset tree.
+- `scenes/truck.tscn`: truck chassis/cabin and wheel visuals use primitive BoxMesh/CylinderMesh resources plus runtime-generated procedural detail.
+- `scenes/trailer.tscn`: trailer deck/cargo and wheels use primitive BoxMesh/CylinderMesh resources.
+- `assets/textures/truck/` contains generic 2048x2048 paint albedo, normal and roughness SVG maps, plus small PNG exports (albedo 2,996 bytes; roughness 741 bytes). The SVGs are procedural repeating paint-surface patterns, not truck-specific UV-authored texture sets. Their presence does not constitute production vehicle texture coverage.
+- No production GLB/glTF/FBX/OBJ model files or authored, vehicle-specific texture image sets were found in the audited asset tree.
 
 ## Integration gate for each incoming model
 1. Record the exact source URL, creator, license text/version, attribution obligations and redistribution permission.
@@ -20,4 +21,4 @@ Source-only inventory of the feature branch. No Godot import, build, test, runti
 7. Verify the imported scene in Godot and on target hardware only after the required runtime/build authorization.
 
 ## Current decision
-Do not download or integrate the candidate model automatically: its listing and license note alone do not establish that the file is currently obtainable or that its embedded contents match the stated terms. No production 3D asset integration is claimed.
+Do not download or integrate the candidate model automatically: its listing and license note alone do not establish that the file is currently obtainable or that its embedded contents match the stated terms. The generic paint maps are acknowledged above, but no production 3D asset integration or high-detail texture coverage is claimed.

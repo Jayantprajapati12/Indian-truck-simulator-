@@ -17,6 +17,8 @@ jobs:
         with:
           version: 4.3.0
           use-dotnet: false
+      - name: Validate Blender asset generator Python syntax
+        run: python3 -m py_compile tools/blender/generate_hd_vehicle_assets.py
       - name: Import and parse project
         run: bash scripts/run_godot_check.sh --import
       - name: Start main scene headlessly

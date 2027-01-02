@@ -71,6 +71,30 @@ func _initialize() -> void:
 	assert(not european_style.visible, "Indian truck profile must hide European-only cab styling")
 	assert(is_equal_approx(float(truck.max_forward_speed_kmh), 140.0), "Indian profile speed must be applied")
 
+	# A rapid four-axle -> two-axle change must detach obsolete wheel nodes
+	# immediately, without waiting for the frame-end queue_free cleanup.
+	truck.apply_truck_profile({
+		"name":"Four Axle Cleanup Check",
+		"region":"India",
+		"axles":4,
+		"torque_nm":1800.0,
+		"power_kw":280.0,
+		"max_speed_kmh":130.0
+	})
+	truck.apply_truck_profile({
+		"name":"Two Axle Cleanup Check",
+		"region":"India",
+		"axles":2,
+		"torque_nm":900.0,
+		"power_kw":150.0,
+		"max_speed_kmh":130.0
+	})
+	var stale_extra_axles := 0
+	for child in truck.get_children():
+		if child is VehicleWheel3D and str(child.name).begins_with("ExtraAxle"):
+			stale_extra_axles += 1
+	assert(stale_extra_axles == 0, "Rapid profile changes must detach obsolete axle nodes immediately")
+
 	# Exercise every catalogue profile, not only the two representative examples.
 	var career_script := load("res://scripts/career_manager.gd")
 	assert(career_script != null, "Career manager must load for fleet profile coverage")

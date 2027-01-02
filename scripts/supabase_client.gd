@@ -264,25 +264,37 @@ func _clear_active_session() -> void:
 
 func _accept_auth_payload(data: Variant) -> bool:
 	if not data is Dictionary:
+		_clear_active_session()
 		return false
-	var next_access_token := str(data.get("access_token", ""))
 	var user: Variant = data.get("user", {})
-	# Sign-up may legitimately return a user without a session while email
-	# confirmation is pending. Require a real user object; an empty response
-	# must never be mistaken for a successful account operation.
-	if next_access_token.is_empty():
-		if not user is Dictionary or str(user.get("id", "")).is_empty():
-			_clear_active_session()
-			return false
+	var user_id_value: Variant = user.get("id", "") if user is Dictionary else ""
+	var valid_user := user is Dictionary and typeof(user_id_value) == TYPE_STRING and not str(user_id_value).is_empty()
+	if not valid_user:
+		_clear_active_session()
+		_emit_status("Supabase returned an incomplete authentication response.")
+		return false
+
+	var has_access_token := data.has("access_token")
+	var has_refresh_token := data.has("refresh_token")
+	var access_value: Variant = data.get("access_token", "")
+	var refresh_value: Variant = data.get("refresh_token", "")
+	# Email-confirmation signup may return a user without a session. It must
+	# never be mistaken for a signed-in session or leave stale credentials.
+	if not has_access_token and not has_refresh_token:
 		_clear_active_session()
 		return true
-	if not user is Dictionary or str(user.get("id", "")).is_empty():
+	if typeof(access_value) == TYPE_STRING and typeof(refresh_value) == TYPE_STRING and str(access_value).is_empty() and str(refresh_value).is_empty():
+		_clear_active_session()
+		return true
+	# A persistent session needs both opaque token strings. Reject partial or
+	# type-coerced token pairs rather than saving a session that cannot refresh.
+	if not has_access_token or not has_refresh_token or typeof(access_value) != TYPE_STRING or typeof(refresh_value) != TYPE_STRING or str(access_value).is_empty() or str(refresh_value).is_empty():
 		_clear_active_session()
 		_emit_status("Supabase returned an incomplete authentication session.")
 		return false
-	access_token = next_access_token
-	refresh_token = str(data.get("refresh_token", ""))
-	user_id = str(user.get("id", ""))
+	access_token = access_value
+	refresh_token = refresh_value
+	user_id = user_id_value
 	user_email = str(user.get("email", ""))
 	if not _save_session():
 		_clear_active_session()

@@ -31,7 +31,7 @@ func _run_asset_import_audit() -> void:
 		if instance == null:
 			failures.append("%s could not be instantiated" % asset_path)
 			continue
-		var audit := {"meshes": 0, "bad_bounds": 0, "missing_materials": 0, "textured_surfaces": 0}
+		var audit := {"meshes": 0, "bad_bounds": 0, "missing_materials": 0, "textured_surfaces": 0, "normal_mapped_surfaces": 0}
 		_audit_meshes(instance, audit)
 		if audit.meshes == 0:
 			failures.append("%s contains no valid MeshInstance3D resources" % asset_path)
@@ -41,6 +41,8 @@ func _run_asset_import_audit() -> void:
 			failures.append("%s contains %d surface(s) without imported materials" % [asset_path, audit.missing_materials])
 		if audit.textured_surfaces == 0:
 			failures.append("%s contains no imported albedo texture surfaces" % asset_path)
+		if audit.normal_mapped_surfaces == 0:
+			failures.append("%s contains no imported normal-map surfaces" % asset_path)
 		instance.free()
 
 	if not failures.is_empty():
@@ -49,7 +51,7 @@ func _run_asset_import_audit() -> void:
 		quit(1)
 		return
 
-	print("GENERATED_VEHICLE_ASSETS_TESTS_PASSED: all %d GLB assets have valid meshes, bounds, materials, and albedo textures" % GENERATED_ASSETS.size())
+	print("GENERATED_VEHICLE_ASSETS_TESTS_PASSED: all %d GLB assets have valid meshes, bounds, materials, albedo textures, and normal maps" % GENERATED_ASSETS.size())
 	quit(0)
 
 func _audit_meshes(node: Node, audit: Dictionary) -> void:
@@ -70,6 +72,10 @@ func _audit_meshes(node: Node, audit: Dictionary) -> void:
 					surface_material = mesh_instance.material_override
 				if surface_material == null:
 					audit.missing_materials += 1
-				elif surface_material is StandardMaterial3D and (surface_material as StandardMaterial3D).albedo_texture != null:
-					audit.textured_surfaces += 1
+				elif surface_material is StandardMaterial3D:
+					var standard_material := surface_material as StandardMaterial3D
+					if standard_material.albedo_texture != null:
+						audit.textured_surfaces += 1
+					if standard_material.normal_enabled and standard_material.normal_texture != null:
+						audit.normal_mapped_surfaces += 1
 		_audit_meshes(child, audit)

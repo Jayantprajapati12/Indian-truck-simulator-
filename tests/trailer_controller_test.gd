@@ -136,15 +136,32 @@ func _initialize() -> void:
 	assert(trailer.apply_catalog_profile({"trailer_type":"container","tare_mass_kg":6500.0,"max_payload_kg":26000.0}), "Container catalogue profile must apply")
 	assert(trailer.cargo_visual.visible and trailer.cargo_visual.mesh is BoxMesh, "Container profile must show an enlarged box body")
 	assert(is_equal_approx(trailer.empty_mass_kg, 6500.0) and is_equal_approx(trailer.max_cargo_mass_kg, 26000.0), "Container profile must apply catalogue mass limits")
+	trailer.load_cargo(9000.0, "20-foot container")
+	await process_frame
+	assert(trailer.cargo_visual.visible and trailer.cargo_visual.mesh is BoxMesh, "Loading container cargo must not hide the container body")
+	assert(trailer.cargo_type == "20-foot container" and trailer.cargo_visual_root.get_child_count() == 0, "Trailer profile must not overwrite cargo identity or render loose cargo inside a sealed container")
 	assert(trailer.apply_catalog_profile({"trailer_type":"flatbed","tare_mass_kg":5500.0,"max_payload_kg":18000.0}), "Flatbed catalogue profile must apply")
 	assert(not trailer.cargo_visual.visible, "Flatbed profile must not show an enclosed cargo body")
+	trailer.load_cargo(7000.0, "Steel coils")
+	await process_frame
+	assert(not trailer.cargo_visual.visible and trailer.cargo_visual_root.get_child_count() > 0, "Flatbed must retain visible secured cargo after load application")
 	assert(trailer.apply_catalog_profile({"trailer_type":"lowbed","tare_mass_kg":9000.0,"max_payload_kg":32000.0}), "Lowbed catalogue profile must apply")
 	assert(trailer.cargo_visual.visible and (trailer.cargo_visual.mesh as BoxMesh).size.y < 1.0, "Lowbed profile must show a lowered deck load silhouette")
+	trailer.load_cargo(12000.0, "Industrial machinery")
+	await process_frame
+	assert(trailer.cargo_visual.visible and trailer.cargo_visual_root.get_child_count() > 0, "Lowbed deck and loaded cargo must both remain visible")
 	assert(trailer.apply_catalog_profile({"trailer_type":"tanker","tare_mass_kg":7000.0,"max_payload_kg":24000.0}), "Tanker catalogue profile must apply")
 	assert(trailer.cargo_visual.mesh is CylinderMesh, "Tanker profile must use a cylindrical tank body")
+	trailer.load_cargo(10000.0, "Fuel")
+	await process_frame
+	assert(trailer.cargo_visual.visible and trailer.cargo_visual.mesh is CylinderMesh, "Loading tanker cargo must not hide the tank body")
+	assert(trailer.cargo_visual_root.get_child_count() == 0 and trailer.cargo_type == "Fuel", "Tanker must not render generic loose cargo or overwrite cargo identity")
 	assert(not trailer.apply_catalog_profile({"trailer_type":"unknown"}), "Unknown trailer types must be rejected")
 	assert(trailer.apply_catalog_profile({"trailer_type":"box","tare_mass_kg":6200.0,"max_payload_kg":25000.0}), "Box catalogue profile must restore")
 	assert(trailer.cargo_visual.visible and trailer.cargo_visual.rotation.is_equal_approx(Vector3.ZERO), "Switching back to box must restore its upright body")
+	trailer.load_cargo(8000.0, "Bricks")
+	await process_frame
+	assert(not trailer.cargo_visual.visible and trailer.cargo_visual_root.get_child_count() > 0, "Box trailer must render its cargo load after the catalogue profile is applied")
 
 	trailer.queue_free()
 	print("TRAILER_CONTROLLER_TESTS_PASSED: cargo bounds and brake input resolution")

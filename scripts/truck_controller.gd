@@ -166,7 +166,6 @@ func _ready() -> void:
 	for wheel_path in ["FrontLeftWheel", "FrontRightWheel", "RearLeftWheel", "RearRightWheel"]:
 		var wheel := get_node_or_null(NodePath(wheel_path)) as VehicleWheel3D
 		if wheel != null:
-			_configure_wheel_render_mesh(wheel)
 			_wheel_nodes.append(wheel)
 			var wheel_name := str(wheel.name)
 			var puncture_factor := 0.24 if wheel_name in punctured_wheels else 1.0
@@ -183,16 +182,6 @@ func _ready() -> void:
 # Applies a reusable mobile-friendly PBR paint shader to the truck's painted panels.
 # Authored image texture maps can replace this procedural material later without
 # changing the truck scene hierarchy.
-func _configure_wheel_render_mesh(wheel: VehicleWheel3D) -> void:
-	# VehicleWheel3D owns a separate renderer mesh; a child MeshInstance3D does
-	# not populate wheel_mesh and leaves the engine's internal render RID empty.
-	var visual := wheel.get_node_or_null("WheelVisual") as MeshInstance3D
-	if visual == null or visual.mesh == null:
-		return
-	wheel.wheel_mesh = visual.mesh
-	wheel.wheel_mesh_transform = visual.transform
-	visual.visible = false
-
 func _apply_procedural_pbr_paint() -> void:
 	var paint := ShaderMaterial.new()
 	paint.shader = TRUCK_PAINT_SHADER
@@ -1525,11 +1514,13 @@ func _apply_truck_visual_profile(profile: Dictionary) -> void:
 			wheel.damping_compression = 0.7
 			wheel.damping_relaxation = 0.85
 			wheel.wheel_friction_slip = road_friction_slip
-			if wheel_visual_source != null and wheel_visual_source.mesh != null:
-				wheel.wheel_mesh = wheel_visual_source.mesh
-				wheel.wheel_mesh_transform = wheel_visual_source.transform
 			add_child(wheel)
 			if wheel_visual_source != null:
+				var visual := MeshInstance3D.new()
+				visual.name = "WheelVisual"
+				visual.mesh = wheel_visual_source.mesh
+				visual.rotation = wheel_visual_source.rotation
+				wheel.add_child(visual)
 				var hub_material := _visual_material(Color(0.52, 0.57, 0.60), 0.24, 0.82)
 				var inset_material := _visual_material(Color(0.075, 0.085, 0.09), 0.72, 0.72)
 				var rubber_material := _visual_material(Color(0.035, 0.038, 0.04), 0.96, 0.0)

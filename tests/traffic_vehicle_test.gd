@@ -74,6 +74,7 @@ func _initialize() -> void:
 	assert(not traffic_script.should_recycle_traffic(0.0), "Traffic inside the active corridor must remain")
 	assert(not traffic_script.should_recycle_traffic(NAN), "Invalid traffic distance must not trigger recycling")
 	var recycled_vehicle = traffic_script.new()
+	root.add_child(recycled_vehicle)
 	recycled_vehicle._avoidance_offset = 0.72
 	recycled_vehicle._lane_change_cooldown = 1.4
 	recycled_vehicle.reset_traffic_lane(-2.4)

@@ -63,6 +63,7 @@ func _restore_saved_session() -> void:
 		return
 	auth_changed.emit(true, user_id)
 	await fetch_mission_catalog()
+	await fetch_trailer_catalog()
 	await sync_save()
 
 func is_signed_in() -> bool:
@@ -97,6 +98,23 @@ func fetch_mission_catalog() -> bool:
 	_emit_status("Cloud mission catalogue loaded (%d missions)." % rows.size())
 	return true
 
+func fetch_trailer_catalog() -> bool:
+	if not is_signed_in():
+		return false
+	var result := await _send(
+		REST_PATH + "/trailer_catalog?select=id,trailer_type,tare_mass_kg,max_payload_kg,axle_count&order=id.asc",
+		HTTPClient.METHOD_GET, {}, true
+	)
+	if not bool(result.get("ok", false)):
+		_emit_status("Trailer catalogue unavailable; using built-in validated profiles.")
+		return false
+	var rows: Variant = result.get("data", [])
+	if not Career.apply_remote_trailer_catalog(rows):
+		_emit_status("Cloud trailer catalogue failed validation; using built-in profiles.")
+		return false
+	_emit_status("Cloud trailer catalogue loaded (%d profiles)." % rows.size())
+	return true
+
 func sign_up(email: String, password: String) -> bool:
 	var clean_email := email.strip_edges().to_lower()
 	if not _valid_email(clean_email) or password.length() < 8:
@@ -115,6 +133,7 @@ func sign_up(email: String, password: String) -> bool:
 			_emit_status("Account created, but player profile setup failed. Sign in again when the connection is stable.")
 			return false
 		await fetch_mission_catalog()
+		await fetch_trailer_catalog()
 		_emit_status("Cloud account created and signed in.")
 		await sync_save()
 	else:
@@ -142,6 +161,7 @@ func sign_in(email: String, password: String) -> bool:
 		return false
 	auth_changed.emit(true, user_id)
 	await fetch_mission_catalog()
+	await fetch_trailer_catalog()
 	_emit_status("Signed in. Checking cloud save…")
 	await sync_save()
 	return true

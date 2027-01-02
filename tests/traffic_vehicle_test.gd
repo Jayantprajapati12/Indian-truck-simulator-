@@ -75,6 +75,7 @@ func _initialize() -> void:
 	assert(not traffic_script.should_recycle_traffic(NAN), "Invalid traffic distance must not trigger recycling")
 	var recycled_vehicle = traffic_script.new()
 	root.add_child(recycled_vehicle)
+	await process_frame
 	recycled_vehicle._avoidance_offset = 0.72
 	recycled_vehicle._lane_change_cooldown = 1.4
 	recycled_vehicle.reset_traffic_lane(-2.4)
@@ -98,6 +99,7 @@ func _initialize() -> void:
 	await process_frame
 	var horn_vehicle = traffic_script.new()
 	root.add_child(horn_vehicle)
+	await process_frame
 	horn_vehicle.global_position = Vector3.ZERO
 	horn_vehicle.travel_direction = Vector3(0.0, 0.0, -1.0)
 	horn_vehicle.request_yield_to_player_horn(Vector3(0.0, 0.0, 24.0))

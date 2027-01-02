@@ -31,7 +31,7 @@ func _run_asset_import_audit() -> void:
 		if instance == null:
 			failures.append("%s could not be instantiated" % asset_path)
 			continue
-		var audit := {"meshes": 0, "bad_bounds": 0, "missing_materials": 0, "textured_surfaces": 0, "normal_mapped_surfaces": 0}
+		var audit := {"meshes": 0, "bad_bounds": 0, "missing_materials": 0, "textured_surfaces": 0, "normal_mapped_surfaces": 0, "low_resolution_albedo_surfaces": 0}
 		_audit_meshes(instance, audit)
 		if audit.meshes == 0:
 			failures.append("%s contains no valid MeshInstance3D resources" % asset_path)
@@ -43,6 +43,8 @@ func _run_asset_import_audit() -> void:
 			failures.append("%s contains no imported albedo texture surfaces" % asset_path)
 		if audit.normal_mapped_surfaces == 0:
 			failures.append("%s contains no imported normal-map surfaces" % asset_path)
+		if audit.low_resolution_albedo_surfaces > 0:
+			failures.append("%s contains %d albedo surface(s) below the 1024px prototype texture gate" % [asset_path, audit.low_resolution_albedo_surfaces])
 		instance.free()
 
 	if not failures.is_empty():
@@ -76,6 +78,9 @@ func _audit_meshes(node: Node, audit: Dictionary) -> void:
 					var standard_material := surface_material as StandardMaterial3D
 					if standard_material.albedo_texture != null:
 						audit.textured_surfaces += 1
+						var texture_size := standard_material.albedo_texture.get_size()
+						if texture_size.x < 1024 or texture_size.y < 1024:
+							audit.low_resolution_albedo_surfaces += 1
 					if standard_material.normal_enabled and standard_material.normal_texture != null:
 						audit.normal_mapped_surfaces += 1
 		_audit_meshes(child, audit)

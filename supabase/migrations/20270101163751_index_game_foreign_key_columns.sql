@@ -1,0 +1,10 @@
+create index if not exists delivery_history_mission_id_idx on public.delivery_history (mission_id);
+create index if not exists delivery_history_player_id_idx on public.delivery_history (player_id);
+create index if not exists delivery_history_truck_id_idx on public.delivery_history (truck_id);
+create index if not exists drivers_assigned_truck_id_idx on public.drivers (assigned_truck_id);
+create index if not exists drivers_player_id_idx on public.drivers (player_id);
+create index if not exists leaderboard_user_id_idx on public.leaderboard (user_id);
+create index if not exists missions_cargo_id_idx on public.missions (cargo_id);
+create index if not exists missions_route_id_idx on public.missions (route_id);
+create index if not exists player_trucks_truck_catalog_id_idx on public.player_trucks (truck_catalog_id);
+create index if not exists purchases_player_id_idx on public.purchases (player_id);

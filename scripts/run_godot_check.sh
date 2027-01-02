@@ -33,7 +33,7 @@ cat "$log_file"
 
 # Godot can emit parser/assertion errors while still returning exit code zero.
 # Treat those logs as failures instead of accepting a false-green check.
-if grep -Eq 'SCRIPT ERROR:|ERROR: Failed to load script|Assertion failed:' "$log_file"; then
+if grep -Eq '(^|[[:space:]])ERROR:|SCRIPT ERROR:|Assertion failed:' "$log_file"; then
   echo "Godot check failed: script, load, or assertion error detected." >&2
   status=1
 fi

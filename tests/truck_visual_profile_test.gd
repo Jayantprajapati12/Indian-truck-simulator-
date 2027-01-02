@@ -32,7 +32,7 @@ func _initialize() -> void:
 	assert(cabin_vertices.size() >= 3000, "Truck cab must retain refined 13-section, 48-segment geometry")
 	assert(details != null, "Truck exterior detail hierarchy must be generated")
 	for detail_name in [
-		"FrontWindscreen", "FrontGrille", "HeadlampLens_-1.0",
+		"FrontWindscreen", "FrontGrille", "HeadlampLens_-1",
 		"LeftMirrorGlass", "RightMirrorGlass"
 	]:
 		assert(details.get_node_or_null(NodePath(detail_name)) != null, "Truck exterior detail must exist: " + detail_name)

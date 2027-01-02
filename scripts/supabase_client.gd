@@ -304,6 +304,15 @@ func _valid_email(email: String) -> bool:
 	return email.contains("@") and email.find(".") > email.find("@")
 
 func _send(path: String, method: int, payload: Dictionary, authenticated: bool, extra_headers: Array[String] = [], allow_refresh: bool = true) -> Dictionary:
+	# HTTPRequest is a single-node transport. Serialize callers instead of
+	# rejecting a second sign-in/refresh/sync request while the first is active.
+	var wait_started := Time.get_ticks_msec()
+	while _request_in_flight:
+		if Time.get_ticks_msec() - wait_started > 25000:
+			return {"ok":false,"message":"Timed out waiting for the previous cloud request."}
+		await get_tree().process_frame
+	# Build authorization headers only after acquiring the serialized transport.
+	# A preceding request may have refreshed the session while this caller waited.
 	var headers := PackedStringArray([
 		"apikey: " + SUPABASE_PUBLISHABLE_KEY,
 		"Content-Type: application/json",
@@ -315,13 +324,6 @@ func _send(path: String, method: int, payload: Dictionary, authenticated: bool, 
 		headers.append("Authorization: Bearer " + SUPABASE_PUBLISHABLE_KEY)
 	for header in extra_headers:
 		headers.append(header)
-	# HTTPRequest is a single-node transport. Serialize callers instead of
-	# rejecting a second sign-in/refresh/sync request while the first is active.
-	var wait_started := Time.get_ticks_msec()
-	while _request_in_flight:
-		if Time.get_ticks_msec() - wait_started > 25000:
-			return {"ok":false,"message":"Timed out waiting for the previous cloud request."}
-		await get_tree().process_frame
 	_request_in_flight = true
 	var body := "" if payload.is_empty() else JSON.stringify(payload)
 	var error := _http.request(SUPABASE_URL + path, headers, method, body)

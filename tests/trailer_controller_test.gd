@@ -158,7 +158,7 @@ func _initialize() -> void:
 	assert(trailer.cargo_visual_root.get_child_count() == 0 and trailer.cargo_type == "Fuel", "Tanker must not render generic loose cargo or overwrite cargo identity")
 	assert(not trailer.apply_catalog_profile({"trailer_type":"unknown"}), "Unknown trailer types must be rejected")
 	assert(trailer.apply_catalog_profile({"trailer_type":"box","tare_mass_kg":6200.0,"max_payload_kg":25000.0}), "Box catalogue profile must restore")
-	assert(trailer.cargo_visual.visible and trailer.cargo_visual.rotation.is_equal_approx(Vector3.ZERO), "Switching back to box must restore its upright body")
+	assert(not trailer.cargo_visual.visible and trailer.cargo_visual.rotation.is_equal_approx(Vector3.ZERO), "Switching back to a loaded box trailer must restore its upright body behind the cargo load")
 	trailer.load_cargo(8000.0, "Bricks")
 	await process_frame
 	assert(not trailer.cargo_visual.visible and trailer.cargo_visual_root.get_child_count() > 0, "Box trailer must render its cargo load after the catalogue profile is applied")

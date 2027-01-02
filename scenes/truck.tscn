@@ -1,6 +1,7 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/truck_controller.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/generated_vehicle_visual_loader.gd" id="2"]
 
 [sub_resource type="BoxShape3D" id="BodyShape"]
 size = Vector3(2.1, 1.15, 4.8)
@@ -129,3 +130,9 @@ mesh = SubResource("AccessoryMirror")
 visible = false
 position = Vector3(0, 2.65, -1.0)
 mesh = SubResource("AccessoryBumper")
+
+[node name="GeneratedVisualLoader" type="Node3D" parent="."]
+script = ExtResource("2")
+model_path = "res://assets/models/generated/indian_haulage_truck.glb"
+model_scale = Vector3(0.72, 0.72, 0.72)
+hidden_node_paths = PackedStringArray("Chassis", "Cabin", "VisualDetails", "FrontBullBar", "LeftMirror", "RightMirror", "RoofAccessoryBar", "FrontLeftWheel/WheelVisual", "FrontRightWheel/WheelVisual", "RearLeftWheel/WheelVisual", "RearRightWheel/WheelVisual")

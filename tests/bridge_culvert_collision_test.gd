@@ -8,34 +8,49 @@ func _initialize() -> void:
 	await process_frame
 
 	var bridge: Node3D = world._create_segment(14)
-	for side in range(2):
-		var parapet_name := "Bridge concrete parapet %dCollision" % side
-		var rail_name := "Bridge steel top rail %dCollision" % side
-		var parapet: StaticBody3D = bridge.get_node_or_null(parapet_name)
-		var rail: StaticBody3D = bridge.get_node_or_null(rail_name)
-		assert(parapet != null, "Bridge parapet %d must have a collision body" % side)
-		assert(rail != null, "Bridge top rail %d must have a collision body" % side)
-	assert(bridge.get_node_or_null("Bridge gorge waterCollision") == null, "Decorative gorge water must not create a solid collision obstacle")
-	var pier_count := 0
-	for side in range(2):
-		for pier_index in range(3):
-			var pier_name := "Bridge pier %d %dCollision" % [side, pier_index]
-			var pier: StaticBody3D = bridge.get_node_or_null(pier_name)
-			assert(pier != null, "Bridge pier %d/%d must have a collision body" % [side, pier_index])
-			var pier_shapes := pier.find_children("*", "CollisionShape3D", true, false)
-			assert(pier_shapes.size() == 1 and pier_shapes[0].shape != null, "Every bridge pier collision body must contain a valid collision shape")
-			pier_count += 1
-	assert(pier_count == 6, "All six bridge piers must have collision bodies")
+	assert(count_collision_bodies_with_prefix(bridge, "Bridge concrete parapet ") == 2, "Bridge must have two collidable concrete parapets")
+	assert(count_collision_bodies_with_prefix(bridge, "Bridge steel top rail ") == 2, "Bridge must have two collidable steel top rails")
+	assert(count_collision_bodies_with_prefix(bridge, "Bridge pier ") == 6, "Bridge must have six collidable support piers")
+	assert(count_collision_bodies_with_prefix(bridge, "Bridge gorge water") == 0, "Decorative gorge water must not create a solid collision obstacle")
+	for pier in find_collision_bodies_with_prefix(bridge, "Bridge pier "):
+		assert(has_valid_collision_shape(pier), "Every bridge pier must contain a valid collision shape")
+		var shape_node := first_collision_shape(pier)
+		assert(shape_node != null and shape_node.shape is BoxShape3D, "Every bridge pier must use a box collision shape")
+		assert((shape_node.shape as BoxShape3D).size.is_equal_approx(Vector3(1.15, 3.3, 1.8)), "Bridge pier collision dimensions must match its concrete support")
 
 	var culvert: Node3D = world._create_segment(4)
-	for side in range(2):
-		assert(culvert.get_node_or_null("Road culvert headwall %dCollision" % side) != null, "Both culvert headwalls must have collision")
-		assert(culvert.get_node_or_null("Road culvert lintel %dCollision" % side) != null, "Both culvert lintels must have collision")
-		assert(culvert.get_node_or_null("Road culvert channel bed %dCollision" % side) != null, "Both culvert channel beds must have collision")
-		assert(culvert.get_node_or_null("Road culvert outlet water %dCollision" % side) == null, "Culvert water must remain non-solid")
-	for side in range(2):
-		for wing in range(2):
-			assert(culvert.get_node_or_null("Road culvert wing wall %d %dCollision" % [side, wing]) != null, "Every culvert wing wall must have collision")
+	assert(count_collision_bodies_with_prefix(culvert, "Road culvert headwall ") == 2, "Both culvert headwalls must have collision")
+	assert(count_collision_bodies_with_prefix(culvert, "Road culvert lintel ") == 2, "Both culvert lintels must have collision")
+	assert(count_collision_bodies_with_prefix(culvert, "Road culvert channel bed ") == 2, "Both culvert channel beds must have collision")
+	assert(count_collision_bodies_with_prefix(culvert, "Road culvert wing wall ") == 4, "All four culvert wing walls must have collision")
+	assert(count_collision_bodies_with_prefix(culvert, "Road culvert outlet water ") == 0, "Culvert water must remain non-solid")
+	for body in find_collision_bodies_with_prefix(culvert, "Road culvert "):
+		assert(has_valid_collision_shape(body), "Every culvert collision body must contain a valid collision shape")
 
-	print("Bridge and culvert collision regression checks passed.")
+	print("BRIDGE_CULVERT_COLLISION_TESTS_PASSED")
 	quit(0)
+
+
+func find_collision_bodies_with_prefix(parent: Node, prefix: String) -> Array[StaticBody3D]:
+	var matches: Array[StaticBody3D] = []
+	for child in parent.get_children():
+		if child is StaticBody3D and str(child.name).begins_with(prefix):
+			matches.append(child as StaticBody3D)
+		matches.append_array(find_collision_bodies_with_prefix(child, prefix))
+	return matches
+
+
+func count_collision_bodies_with_prefix(parent: Node, prefix: String) -> int:
+	return find_collision_bodies_with_prefix(parent, prefix).size()
+
+
+func first_collision_shape(body: StaticBody3D) -> CollisionShape3D:
+	for child in body.get_children():
+		if child is CollisionShape3D:
+			return child as CollisionShape3D
+	return null
+
+
+func has_valid_collision_shape(body: StaticBody3D) -> bool:
+	var shape_node := first_collision_shape(body)
+	return shape_node != null and shape_node.shape != null

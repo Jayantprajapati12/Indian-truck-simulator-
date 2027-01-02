@@ -9,7 +9,7 @@ This document is the acceptance gate for production-quality art and mobile perfo
 - The primary procedural truck paint material has committed 2048x2048 albedo, tangent-normal and roughness PNGs. The three maps do not provide authored UV texture coverage for all 20 truck profiles.
 - Four of the 20 career truck profiles have explicit generated-GLB keys. The remaining 16 do not have distinct committed truck models; mapping them to unrelated prototypes would be misleading.
 - Truck and trailer visuals still include procedural/runtime-generated geometry. The GLBs are prototypes, not authored OEM-quality production assets.
-- The latest reviewed GitHub Actions run had a successful Godot validation job, including project import/parse, headless main-scene startup, mesh audit and 37 regression tests. A separate generated-asset publish job failed because the branch changed concurrently. Do not report that workflow as fully successful.
+- The latest rechecked GitHub Actions run `53257153608` completed all four jobs successfully: generated vehicle asset generation, generated asset validation, validated asset publishing, and Godot validation. The Godot validation included project import/parse, headless main-scene startup, mesh audit and 37 named regression tests. This confirms the CI workflow passed; it does not establish production art quality or Android device performance.
 - Headless CI does not prove visual fidelity, realistic physics calibration or Android device performance.
 
 ## Production asset acceptance gates
@@ -47,8 +47,9 @@ Do not import a candidate model merely because a web listing says “free”. Co
 
 ## Verified status on 2027-01-02
 
-- Godot validation: project import/parse, headless main-scene startup, mesh audit and 37 regression tests passed in the reviewed validation job.
-- Generated-asset publish: the reviewed publish job failed because the branch changed concurrently; no automatic retry is being run under the current no-generation/no-build scope.
+- GitHub Actions run `53257153608`: all four jobs passed, including generated-asset generation, validation, publishing and Godot validation.
+- Godot validation: project import/parse, headless main-scene startup, mesh audit and 37 named regression tests passed.
+- Generated assets were successfully published to the work branch in that run; no additional generation or build is required to correct the documentation status.
 - Procedural GLB prototypes: 18 committed (five truck blockouts, one trailer, 12 cargo props); they are not 20 distinct production trucks or five production trailers.
 - Primary truck paint: three committed 2K maps (albedo, normal and roughness); fleet-wide authored 2K/4K UV texture coverage is not present.
 - Explicit truck GLB profile mappings: four of 20.

@@ -79,7 +79,7 @@ func _get_world_mesh_bounds(node: Node) -> AABB:
 	var has_bounds := false
 	var pending: Array[Node] = [node]
 	while not pending.is_empty():
-		var current := pending.pop_back()
+		var current: Node = pending.pop_back()
 		if current is MeshInstance3D and (current as MeshInstance3D).mesh != null:
 			var mesh_instance := current as MeshInstance3D
 			var world_bounds := mesh_instance.global_transform * mesh_instance.get_aabb()

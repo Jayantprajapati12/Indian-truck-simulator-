@@ -29,6 +29,7 @@ func _initialize() -> void:
 
 	truck.repair_collision_damage()
 	assert(is_zero_approx(truck.collision_damage), "Workshop crash repair must clear accumulated collision damage")
+	truck.free()
 
 	print("TRUCK_DAMAGE_TESTS_PASSED: low-speed immunity, mild impact damage, no collision stall, 25 percent cumulative cap and repair")
 	quit(0)

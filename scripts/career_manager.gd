@@ -75,6 +75,16 @@ func apply_remote_trailer_catalog(rows: Variant) -> bool:
 	remote_trailer_profiles = validated_profiles
 	return true
 
+func ensure_active_trip_trailer_profile() -> void:
+	if active_trip.is_empty():
+		return
+	var profile := get_trailer_profile_for_cargo(str(active_trip.get("cargo", "")))
+	active_trip["trailer_type"] = str(profile.get("trailer_type", "box"))
+	active_trip["trailer_catalog_id"] = str(profile.get("catalog_id", "cargo_3axle"))
+	active_trip["trailer_tare_mass_kg"] = float(profile.get("tare_mass_kg", 6200.0))
+	active_trip["trailer_max_payload_kg"] = float(profile.get("max_payload_kg", 25000.0))
+	active_trip["trailer_axle_count"] = int(profile.get("axle_count", 3))
+
 func get_trailer_profile_for_cargo(cargo_name: String) -> Dictionary:
 	var cargo := cargo_name.strip_edges().to_lower()
 	var trailer_type := "box"
@@ -1103,6 +1113,7 @@ func _load_career() -> bool:
 	var loaded_active: Variant = cfg.get_value("career", "active_trip", active_trip)
 	active_trip = loaded_active if loaded_active is Dictionary else {}
 	_sanitize_career_state()
+	ensure_active_trip_trailer_profile()
 	if truck_horn_loadouts.is_empty():
 		_store_selected_truck_horn_loadout()
 	else:

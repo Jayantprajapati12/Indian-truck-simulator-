@@ -22,6 +22,19 @@ func _run_scene_mesh_audit() -> void:
 
 func _collect_missing_meshes(parent: Node, output: Array[String]) -> void:
 	for child in parent.get_children():
-		if child is MeshInstance3D and (child as MeshInstance3D).mesh == null:
-			output.append(str(child.get_path()))
+		if child is MeshInstance3D:
+			var mesh_instance := child as MeshInstance3D
+			if mesh_instance.mesh == null:
+				output.append("MeshInstance3D without mesh: %s" % child.get_path())
+		elif child is MultiMeshInstance3D:
+			var multi_instance := child as MultiMeshInstance3D
+			if multi_instance.multimesh == null:
+				output.append("MultiMeshInstance3D without MultiMesh: %s" % child.get_path())
+			elif multi_instance.multimesh.mesh == null:
+				output.append("MultiMeshInstance3D with null source mesh: %s" % child.get_path())
+		elif child is GPUParticles3D:
+			var particles := child as GPUParticles3D
+			for pass_index in range(particles.draw_passes):
+				if particles.get_draw_pass_mesh(pass_index) == null:
+					output.append("GPUParticles3D draw pass %d without mesh: %s" % [pass_index, child.get_path()])
 		_collect_missing_meshes(child, output)

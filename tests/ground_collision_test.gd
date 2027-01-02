@@ -20,8 +20,8 @@ func _initialize() -> void:
 	capsule.shape = shape
 	capsule.position.y = 0.8
 	player.add_child(capsule)
-	player.global_position = Vector3(24.0, 2.0, -60.0)
 	root.add_child(player)
+	player.global_position = Vector3(24.0, 2.0, -60.0)
 	for frame in range(120):
 		player.velocity.y -= 9.8 / 60.0
 		player.move_and_slide()

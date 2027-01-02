@@ -30,6 +30,29 @@ const TRUCK_PROFILES := {
 }
 const ROUTES := [["Bhopal","Indore",195.0],["Bhopal","Jabalpur",320.0],["Bhopal","Ujjain",188.0],["Indore","Nagpur",460.0],["Bhopal","Gwalior",430.0],["Indore","Pune",560.0],["Jabalpur","Raipur",360.0],["Ujjain","Jaipur",510.0],["Bhopal","Sagar",175.0],["Indore","Ahmedabad",390.0],["Chhindwara","Bhopal",290.0],["Chhindwara","Jabalpur",215.0],["Chhindwara","Seoni",85.0],["Chhindwara","Betul",125.0],["Chhindwara","Nagpur",125.0],["Indore","Ujjain",55.0],["Bhopal","Sanchi",50.0],["Bhopal","Narmadapuram",75.0],["Jabalpur","Mandla",95.0],["Bhopal","Vidisha",60.0],["Indore","Dewas",40.0],["Bhopal","Pachmarhi",200.0],["Sagar","Khajuraho",180.0]]
 const CARGO_TYPES := [["Bricks",14000.0],["Cement bags",12000.0],["20-foot container",22000.0],["Fruit crates",6000.0],["Furniture",4000.0],["Wheat",10000.0],["Industrial machinery",10000.0],["Rice bags",8000.0],["Sand and aggregate",16000.0],["Steel coils",18000.0],["Timber",9000.0],["Vegetable crates",5000.0]]
+const TRAILER_PROFILES := {
+	"box": {"catalog_id":"cargo_3axle","tare_mass_kg":6200.0,"max_payload_kg":25000.0,"axle_count":3},
+	"container": {"catalog_id":"container_3axle","tare_mass_kg":6500.0,"max_payload_kg":26000.0,"axle_count":3},
+	"flatbed": {"catalog_id":"flatbed_2axle","tare_mass_kg":5500.0,"max_payload_kg":18000.0,"axle_count":2},
+	"lowbed": {"catalog_id":"lowbed_4axle","tare_mass_kg":9000.0,"max_payload_kg":32000.0,"axle_count":4},
+	"tanker": {"catalog_id":"tanker_3axle","tare_mass_kg":7000.0,"max_payload_kg":24000.0,"axle_count":3}
+}
+
+func get_trailer_profile_for_cargo(cargo_name: String) -> Dictionary:
+	var cargo := cargo_name.strip_edges().to_lower()
+	var trailer_type := "box"
+	if "container" in cargo:
+		trailer_type = "container"
+	elif "steel" in cargo or "timber" in cargo or "machinery" in cargo or "pipe" in cargo:
+		trailer_type = "flatbed"
+	elif "sand" in cargo or "aggregate" in cargo:
+		trailer_type = "lowbed"
+	elif "fuel" in cargo or "liquid" in cargo or "chemical" in cargo:
+		trailer_type = "tanker"
+	var profile: Dictionary = TRAILER_PROFILES[trailer_type].duplicate(true)
+	profile["trailer_type"] = trailer_type
+	return profile
+
 
 var balance := 250000
 var completed_trips := 0
@@ -210,6 +233,12 @@ func _activate_job(job: Dictionary) -> bool:
 	if not active_trip.is_empty() or job.is_empty():
 		return false
 	active_trip = job.duplicate(true)
+	var trailer_profile := get_trailer_profile_for_cargo(str(active_trip.get("cargo", "")))
+	active_trip["trailer_type"] = str(trailer_profile.get("trailer_type", "box"))
+	active_trip["trailer_catalog_id"] = str(trailer_profile.get("catalog_id", "cargo_3axle"))
+	active_trip["trailer_tare_mass_kg"] = float(trailer_profile.get("tare_mass_kg", 6200.0))
+	active_trip["trailer_max_payload_kg"] = float(trailer_profile.get("max_payload_kg", 25000.0))
+	active_trip["trailer_axle_count"] = int(trailer_profile.get("axle_count", 3))
 	active_trip["status"] = "active"
 	active_trip["elapsed_seconds"] = 0.0
 	active_trip["minimum_duration_seconds"] = maxf(MIN_TRIP_DURATION_SECONDS, float(active_trip.get("trip_duration_seconds", MIN_TRIP_DURATION_SECONDS)))

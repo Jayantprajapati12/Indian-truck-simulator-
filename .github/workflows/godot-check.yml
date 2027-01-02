@@ -104,7 +104,7 @@ jobs:
       - name: Install Blender from Ubuntu packages
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender python3-numpy
           blender --background --version
       - name: Generate truck and trailer GLB assets
         run: |

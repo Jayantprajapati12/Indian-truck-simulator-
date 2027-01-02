@@ -25,6 +25,8 @@ jobs:
         run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/career_manager_test.gd
       - name: Run offline save regression tests
         run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/game_save_test.gd
+      - name: Run Supabase client regression tests
+        run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/supabase_client_test.gd
       - name: Run game settings regression tests
         run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/game_settings_test.gd
       - name: Run mobile performance monitor regression tests

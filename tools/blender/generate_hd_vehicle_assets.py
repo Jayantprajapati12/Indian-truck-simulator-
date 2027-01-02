@@ -178,11 +178,79 @@ def build_trailer():
     export_asset("box_cargo_trailer.glb", p)
 
 
+def build_cargo_visuals():
+    # One named, modular cargo prop for each game cargo family. These are
+    # geometry-blockout assets pending authored UV/PBR texture production.
+    p = "HDCargo_"
+    cargo = [
+        ("steel_coils", "Steel coils", "cylinder", METAL),
+        ("cement_bags", "Cement bags", "bags", WHITE),
+        ("timber", "Timber load", "timber", PAINT),
+        ("grain", "Grain sacks", "sacks", LAMP),
+        ("container", "Shipping container", "container", PAINT),
+        ("vehicles", "Vehicle crates", "crates", METAL),
+        ("machinery", "Industrial machinery", "machine", METAL),
+        ("pipes", "Pipe bundles", "pipes", DARK),
+        ("bricks", "Brick pallets", "bricks", PAINT),
+        ("fertilizer", "Fertilizer bags", "bags", WHITE),
+        ("electronics", "Electronics crates", "crates", GLASS),
+        ("refrigerated", "Refrigerated goods", "container", WHITE),
+    ]
+    for key, label, kind, mat in cargo:
+        clear_scene()
+        prefix = p + key + "_"
+        box(prefix + "base", (0, 0.16, 0), (1.9, 0.25, 2.5), DARK, 0.035)
+        if kind == "cylinder":
+            for x in (-0.52, 0.0, 0.52):
+                cylinder(prefix + "coil_" + str(x), (x, 0.72, 0), 0.48, 0.58, mat,
+                         rotation=(0, 0, 0))
+        elif kind in ("bags", "sacks"):
+            for row in range(2):
+                for col in range(3):
+                    box(prefix + "bag_%d_%d" % (row, col),
+                        ((col-1)*0.58, 0.48+row*0.48, (row%2)*0.18-0.09),
+                        (0.52, 0.42, 0.72), mat, 0.12)
+        elif kind == "timber":
+            for row in range(4):
+                box(prefix + "beam_%d" % row, (0, 0.38+row*0.22, 0),
+                    (1.78, 0.18, 2.25), PAINT, 0.025)
+        elif kind == "container":
+            box(prefix + "container_body", (0, 1.15, 0), (2.0, 1.9, 2.45), mat, 0.06)
+            for z in (-1.05, -0.75, -0.45, -0.15, 0.15, 0.45, 0.75, 1.05):
+                box(prefix + "rib_" + str(z), (1.015, 1.15, z),
+                    (0.04, 1.78, 0.055), METAL, 0.008)
+        elif kind == "crates":
+            for x in (-0.48, 0.48):
+                for z in (-0.55, 0.55):
+                    box(prefix + "crate_%s_%s" % (x, z), (x, 0.72, z),
+                        (0.82, 0.9, 0.92), mat, 0.045)
+        elif kind == "machine":
+            box(prefix + "machine_core", (0, 0.85, 0), (1.35, 1.25, 1.75), METAL, 0.12)
+            for x in (-0.62, 0.62):
+                cylinder(prefix + "machine_wheel_" + str(x), (x, 0.55, 0),
+                         0.3, 0.18, DARK)
+        elif kind == "pipes":
+            for y in (0.42, 0.72, 1.02):
+                for x in (-0.55, 0.0, 0.55):
+                    cylinder(prefix + "pipe_%s_%s" % (x, y), (x, y, 0),
+                             0.19, 2.2, METAL, rotation=(math.pi/2, 0, 0))
+        elif kind == "bricks":
+            for row in range(4):
+                for col in range(4):
+                    box(prefix + "brick_%d_%d" % (row, col),
+                        ((col-1.5)*0.43, 0.35+row*0.2, (row%2)*0.2),
+                        (0.4, 0.18, 0.5), PAINT, 0.015)
+        # Keep an explicit readable label in the exported scene hierarchy.
+        bpy.context.scene["cargo_type"] = key
+        export_asset(key + ".glb", p)
+
+
 def main():
     clear_scene()
     build_truck()
     clear_scene()
     build_trailer()
+    build_cargo_visuals()
 
 
 if __name__ == "__main__":

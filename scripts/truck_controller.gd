@@ -1545,7 +1545,7 @@ func _apply_truck_visual_profile(profile: Dictionary) -> void:
 	paint.set_shader_parameter("texture_uv_scale", Vector2(3.0, 2.0))
 	paint.set_shader_parameter("normal_map_strength", 0.72)
 	paint.set_shader_parameter("use_texture_maps", true)
-	var cabin := get_node_or_null("Cabin") as MeshInstance3D
+
 	if cabin != null:
 		cabin.mesh = _make_tapered_cab_mesh(profile)
 		cabin.material_override = paint

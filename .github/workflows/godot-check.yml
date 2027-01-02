@@ -83,3 +83,6 @@ jobs:
 
       - name: Run truck visual profile regression tests
         run: godot --headless --path . --script tests/truck_visual_profile_test.gd
+
+      - name: Run bridge and culvert collision regression tests
+        run: godot --headless --path . --script tests/bridge_culvert_collision_test.gd

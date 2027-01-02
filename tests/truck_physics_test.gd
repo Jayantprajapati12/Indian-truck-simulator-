@@ -7,6 +7,9 @@ func _initialize() -> void:
 		quit(1)
 		return
 	var truck = truck_script.new()
+	assert(is_equal_approx(truck_script.calculate_fuel_consumption_litres(false, 1.0, 1200.0, 2300.0, 1.5, 1.0, 0.2), 0.0), "A switched-off engine must not consume fuel even when throttle input is held")
+	assert(truck_script.calculate_fuel_consumption_litres(true, 0.6, 1200.0, 2300.0, 1.5, 1.0, 0.2) > 0.0, "A running engine under throttle must consume fuel")
+	assert(is_equal_approx(truck_script.calculate_fuel_consumption_litres(true, 0.6, 1200.0, 2300.0, 1.5, 1.0, 0.0), 0.0), "Zero physics delta must not consume fuel")
 	assert(is_equal_approx(truck_script.calculate_weather_friction_multiplier(0.0), 1.0), "Dry weather must preserve baseline friction")
 	assert(is_equal_approx(truck_script.calculate_weather_friction_multiplier(0.5), 0.89), "Half wetness must apply proportional weather friction reduction")
 	assert(is_equal_approx(truck_script.calculate_weather_friction_multiplier(1.0), 0.78), "Full wetness must remain within the configured friction floor")

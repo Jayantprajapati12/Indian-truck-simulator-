@@ -127,3 +127,13 @@ Cloud mission integration: the Supabase database contains 23 regional routes and
 
 - Supabase permission audit found that the default table ACLs had also granted `TRUNCATE`, `REFERENCES`, `TRIGGER` and PostgreSQL 17 `MAINTAIN` to the Data API roles. These were revoked from existing public tables and from the `postgres` role's public-schema table defaults. Post-change verification shows `anon` retains SELECT only on seven catalog tables; `authenticated` retains SELECT plus owner-scoped DML where required; neither role retains the four excess privileges. RLS policies were not weakened.
 - The Godot CI log for the previous check run showed 32 regression scripts passed; the truck visual-profile check failed because the test expected `HeadlampLens_-1.0` while Godot normalizes the node name to `HeadlampLens_-1`. The assertion was corrected. The new strict runner is intended to catch parse/assertion errors that earlier runs could report while still returning exit code zero; the new result is still pending.
+
+
+## 2 January migration reconciliation (verified)
+
+- Supabase reports 18 applied migrations; this branch currently tracks 11 SQL migration files.
+- Seven applied versions have no matching SQL file in the current repository tree: `20270101155720_create_core_game_tables`, `20270101160734_add_remaining_game_tables_and_rls`, `20270101160748_revoke_public_execution_rls_auto_enable`, `20270101163123_optimize_rls_auth_calls`, `20270101163751_index_game_foreign_key_columns`, `20270101164424_maintain_player_cloud_updated_at`, and `20270102042423_lock_economy_tables_to_read_only`.
+- The missing SQL bodies were not guessed or recreated from the live schema. Replaying guessed historical DDL could duplicate or alter production objects. The live database was left unchanged during this reconciliation.
+- Current read-only ACL verification: `anon` has SELECT only on the seven public catalog/route/mission tables; `authenticated` has SELECT on those tables and the expected DML privileges on player-owned tables; neither Data API role has TRUNCATE on any public table. The leaderboard remains inaccessible to both roles, as intended.
+- Current catalog counts: 20 truck profiles, 25 horns, 20 accessories, 5 trailers, 12 cargo types, 23 active missions and 23 routes.
+- Follow-up required before claiming migration history is fully reconciled: recover the original seven SQL bodies from their original source/backup and add them to version control without reapplying already-applied migrations; then verify a clean replay in an isolated Supabase database.

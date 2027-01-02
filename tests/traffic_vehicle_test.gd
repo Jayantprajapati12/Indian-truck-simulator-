@@ -96,6 +96,7 @@ func _initialize() -> void:
 	ready_vehicle.queue_free()
 	await process_frame
 	var horn_vehicle = traffic_script.new()
+	root.add_child(horn_vehicle)
 	horn_vehicle.global_position = Vector3.ZERO
 	horn_vehicle.travel_direction = Vector3(0.0, 0.0, -1.0)
 	horn_vehicle.request_yield_to_player_horn(Vector3(0.0, 0.0, 24.0))

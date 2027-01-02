@@ -68,6 +68,20 @@ func _initialize() -> void:
 	assert(int(remote_offers[0].get("payout", 0)) == 12345, "Job board must preserve the reward set by Supabase instead of recalculating it")
 	assert(int(remote_offers[0].get("trip_duration_seconds", 0)) == int(manager.calculate_trip_duration_seconds(100.0, 12345)), "Remote trip duration must use the preserved mission reward")
 	assert(manager.TRAILER_PROFILES.size() == 5, "Career catalogue must expose all five Supabase trailer types")
+	var remote_trailer_rows := [
+		{"id":"cargo_3axle","trailer_type":"box","tare_mass_kg":6200,"max_payload_kg":25000,"axle_count":3},
+		{"id":"container_3axle","trailer_type":"container","tare_mass_kg":6500,"max_payload_kg":26000,"axle_count":3},
+		{"id":"flatbed_2axle","trailer_type":"flatbed","tare_mass_kg":5500,"max_payload_kg":18000,"axle_count":2},
+		{"id":"lowbed_4axle","trailer_type":"lowbed","tare_mass_kg":9000,"max_payload_kg":32000,"axle_count":4},
+		{"id":"tanker_3axle","trailer_type":"tanker","tare_mass_kg":7000,"max_payload_kg":24000,"axle_count":3}
+	]
+	assert(manager.apply_remote_trailer_catalog(remote_trailer_rows), "Complete validated Supabase trailer catalogue must be accepted")
+	assert(manager.get_trailer_profile_for_cargo("20-foot container").catalog_id == "container_3axle", "Remote container profile must preserve the Supabase catalogue ID")
+	assert(is_equal_approx(float(manager.get_trailer_profile_for_cargo("Sand and aggregate").max_payload_kg), 32000.0), "Remote lowbed profile must supply its live payload limit")
+	var invalid_trailer_rows := remote_trailer_rows.duplicate(true)
+	invalid_trailer_rows[1]["id"] = "unexpected_container"
+	assert(not manager.apply_remote_trailer_catalog(invalid_trailer_rows), "Mismatched catalogue IDs must reject the entire remote trailer catalogue")
+	assert(manager.get_trailer_profile_for_cargo("20-foot container").catalog_id == "container_3axle", "Invalid remote data must not replace the last valid trailer catalogue")
 	assert(manager.get_trailer_profile_for_cargo("20-foot container").trailer_type == "container", "Container cargo must select a container trailer")
 	assert(manager.get_trailer_profile_for_cargo("Steel coils").trailer_type == "flatbed", "Steel coils must select a flatbed trailer")
 	assert(manager.get_trailer_profile_for_cargo("Sand and aggregate").trailer_type == "lowbed", "Aggregate cargo must select a lowbed trailer")

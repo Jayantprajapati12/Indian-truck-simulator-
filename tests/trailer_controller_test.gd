@@ -125,7 +125,7 @@ func _initialize() -> void:
 	assert(trailer._brake_input == 0.0, "Non-finite runtime brake input must be rejected")
 	trailer.load_cargo(8000.0, "Steel coils")
 	assert(trailer.cargo_type == "Steel coils", "Trailer must retain the selected cargo type")
-	assert(trailer.suspension_visuals.size() == 4, "Trailer must show independent suspension hardware at all four wheel positions")
+	assert(trailer.catalog_axle_count == 3 and trailer.wheel_visuals.size() == 6 and trailer.suspension_visuals.size() == 6, "Default box trailer must show three axles with six wheels and suspension points")
 	assert(trailer.cargo_visual_root.get_child_count() == 6, "Steel coil cargo must render three coils with three visible cores")
 	trailer.load_cargo(6000.0, "Cement bags")
 	await process_frame

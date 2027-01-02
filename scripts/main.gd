@@ -1160,7 +1160,7 @@ func _spawn_trailer() -> void:
 	# box-trailer scene model as the safe default until other authored assets exist.
 	var trailer_asset_key := str(Career.active_trip.get("trailer_visual_asset_key", "box_cargo_trailer.glb")) if not Career.active_trip.is_empty() else "box_cargo_trailer.glb"
 	var trailer_visual_scale_value: Variant = Career.active_trip.get("trailer_visual_scale", Vector3(0.88, 0.88, 0.88)) if not Career.active_trip.is_empty() else Vector3(0.88, 0.88, 0.88)
-	var trailer_visual_scale := trailer_visual_scale_value if trailer_visual_scale_value is Vector3 else Vector3(0.88, 0.88, 0.88)
+	var trailer_visual_scale: Vector3 = trailer_visual_scale_value if trailer_visual_scale_value is Vector3 else Vector3(0.88, 0.88, 0.88)
 	trailer.apply_visual_asset_key(trailer_asset_key, trailer_visual_scale)
 	trailer.global_position = truck.global_position + truck.global_transform.basis * Vector3(0.0, 0.05, 4.65)
 	trailer.global_rotation = truck.global_rotation

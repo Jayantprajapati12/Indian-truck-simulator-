@@ -64,7 +64,7 @@ func _initialize() -> void:
 	var malformed_config := ConfigFile.new()
 	var malformed_entries: Array[String] = []
 	for entry_index in range(settings.MAX_STORED_BINDING_ENTRIES_TO_SCAN + 20):
-		malformed_entries.append("not-valid-base64-or-input-event")
+		malformed_entries.append("!!!")
 	var late_valid_event := InputEventKey.new()
 	late_valid_event.keycode = KEY_Z
 	malformed_entries.append(Marshalls.raw_to_base64(var_to_bytes_with_objects(late_valid_event)))

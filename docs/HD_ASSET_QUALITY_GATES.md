@@ -5,11 +5,11 @@ This document is the acceptance gate for production-quality art and mobile perfo
 ## Current repository baseline (verified 2027-01-02)
 
 - Godot 4.3 project uses the mobile renderer.
-- The work branch contains 18 committed procedural GLB prototypes: five truck blockouts (one base plus four scaled copies), one trailer and 12 cargo props. These are not a 20-truck production fleet.
-- The primary truck paint material now has committed 2048x2048 albedo, tangent-normal and roughness PNGs. The latest CI workflow generated, dimension-checked, imported and published these files successfully.
-- The three 2K maps cover only the primary procedural truck paint material. They are not authored UV texture sets for the 20 truck profiles and do not close the fleet-wide PBR requirement.
+- The work branch contains 18 committed procedural GLB prototypes: five truck blockouts (one base plus four variants), one trailer and 12 cargo props. These are not a 20-truck production fleet.
+- The primary procedural truck paint material has committed 2048x2048 albedo, tangent-normal and roughness PNGs. The three maps do not provide authored UV texture coverage for all 20 truck profiles.
+- Four of the 20 career truck profiles have explicit generated-GLB keys. The remaining 16 do not have distinct committed truck models; mapping them to unrelated prototypes would be misleading.
 - Truck and trailer visuals still include procedural/runtime-generated geometry. The GLBs are prototypes, not authored OEM-quality production assets.
-- Latest GitHub Actions run 53256062811 completed successfully: all four jobs succeeded. The validation job ran its registered regression checks; generated GLBs and 2K paint textures were imported/audited and then published to the work branch.
+- The latest reviewed GitHub Actions run had a successful Godot validation job, including project import/parse, headless main-scene startup, mesh audit and 37 regression tests. A separate generated-asset publish job failed because the branch changed concurrently. Do not report that workflow as fully successful.
 - Headless CI does not prove visual fidelity, realistic physics calibration or Android device performance.
 
 ## Production asset acceptance gates
@@ -47,12 +47,14 @@ Do not import a candidate model merely because a web listing says “free”. Co
 
 ## Verified status on 2027-01-02
 
-- Automated CI: latest full workflow passed (4/4 jobs); regression and generated-asset validation passed.
-- Procedural GLB prototypes: 18 committed (five shared-platform truck blockouts, one trailer, 12 cargo props); the four variants are scaled copies, not distinct production trucks.
-- Primary truck paint: 2K albedo, normal and roughness PNGs committed and CI-validated.
+- Godot validation: project import/parse, headless main-scene startup, mesh audit and 37 regression tests passed in the reviewed validation job.
+- Generated-asset publish: the reviewed publish job failed because the branch changed concurrently; no automatic retry is being run under the current no-generation/no-build scope.
+- Procedural GLB prototypes: 18 committed (five truck blockouts, one trailer, 12 cargo props); they are not 20 distinct production trucks or five production trailers.
+- Primary truck paint: three committed 2K maps (albedo, normal and roughness); fleet-wide authored 2K/4K UV texture coverage is not present.
+- Explicit truck GLB profile mappings: four of 20.
 - Production-authored 20-profile truck fleet: not present.
-- Fleet-wide authored 2K/4K UV texture coverage: not present.
 - Five production trailer models: not present.
 - Android visual/performance/thermal validation: not performed.
-- Supabase: live database reports 19 applied migrations. The work branch tracks 12 SQL files: 11 match applied migration versions, one tracked file is not in the live applied list, and eight applied migration bodies are absent from version control. Their SQL must be recovered from original source/backup; do not guess or replay reconstructed DDL against production.
-- No APK build or branch merge is part of this work.
+- Supabase: live database reports 19 applied migrations. The work branch contains the corresponding 19 migration SQL files; the three versions that had previously been flagged as missing were located and verified in the branch. Migration version/file-count mismatch is therefore not a current blocker. No production migration was replayed as part of this verification.
+- Supabase advisory findings remain limited to the leaderboard and unused indexes. Leaderboard changes are out of scope; unused indexes are not being dropped without workload evidence.
+- No APK/game build, asset generation rerun, branch merge or leaderboard change is part of this work.

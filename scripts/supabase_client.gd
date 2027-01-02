@@ -274,8 +274,8 @@ func _accept_auth_payload(data: Variant) -> bool:
 		_emit_status("Supabase returned an incomplete authentication response.")
 		return false
 
-	var has_access_token := data.has("access_token")
-	var has_refresh_token := data.has("refresh_token")
+	var has_access_token: bool = data.has("access_token")
+	var has_refresh_token: bool = data.has("refresh_token")
 	var access_value: Variant = data.get("access_token", "")
 	var refresh_value: Variant = data.get("refresh_token", "")
 	# Email-confirmation signup may return a user without a session. It must
@@ -292,9 +292,9 @@ func _accept_auth_payload(data: Variant) -> bool:
 		_clear_active_session()
 		_emit_status("Supabase returned an incomplete authentication session.")
 		return false
-	access_token = access_value
-	refresh_token = refresh_value
-	user_id = user_id_value
+	access_token = str(access_value)
+	refresh_token = str(refresh_value)
+	user_id = str(user_id_value)
 	user_email = str(user.get("email", ""))
 	if not _save_session():
 		_clear_active_session()

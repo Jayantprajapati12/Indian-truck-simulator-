@@ -119,6 +119,26 @@ func _initialize() -> void:
 	for asset_profile_id in generated_asset_profiles:
 		var asset_profile: Dictionary = profiles[asset_profile_id]
 		assert(str(asset_profile.get("visual_asset_key", "")) == str(generated_asset_profiles[asset_profile_id]), "Truck profile must map to its validated GLB asset: " + str(asset_profile_id))
+	# Verify the real profile application path switches the loaded GLB, not just the loader helper.
+	var visual_loader := truck.get_node_or_null("GeneratedVisualLoader") as GeneratedVehicleVisualLoader
+	assert(visual_loader != null, "Truck scene must expose its generated visual loader")
+	for asset_profile_id in generated_asset_profiles:
+		var selected_profile: Dictionary = profiles[asset_profile_id]
+		var expected_model_path := "res://assets/models/generated/" + str(generated_asset_profiles[asset_profile_id])
+		truck.apply_truck_profile(selected_profile)
+		await process_frame
+		await process_frame
+		assert(visual_loader.model_path == expected_model_path, "Selecting a mapped truck must request its own GLB: " + str(asset_profile_id))
+		assert(visual_loader.loaded_model != null, "Selecting a mapped truck must load its GLB: " + str(asset_profile_id))
+		assert(visual_loader.load_error.is_empty(), "Mapped truck GLB must load without errors: " + str(asset_profile_id))
+	# Profiles without a real asset must unload the previous GLB and restore the procedural fallback.
+	truck.apply_truck_profile(profiles["eicher_pro"])
+	await process_frame
+	await process_frame
+	assert(visual_loader.model_path.is_empty(), "Unmapped truck profiles must select the procedural fallback")
+	assert(visual_loader.loaded_model == null, "Unmapped truck profiles must unload the previous GLB")
+	assert(cabin.visible, "Unmapped truck profile must restore the procedural cabin")
+	assert((truck.get_node_or_null("Chassis") as MeshInstance3D).visible, "Unmapped truck profile must restore the procedural chassis")
 	var indian_count := 0
 	var european_count := 0
 	for profile_id in profiles:

@@ -22,70 +22,70 @@ jobs:
       - name: Start main scene headlessly
         run: godot --headless --path . --quit-after 3
       - name: Run career manager regression tests
-        run: godot --headless --path . --script tests/career_manager_test.gd
+        run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/career_manager_test.gd
       - name: Run offline save regression tests
-        run: godot --headless --path . --script tests/game_save_test.gd
+        run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/game_save_test.gd
       - name: Run game settings regression tests
-        run: godot --headless --path . --script tests/game_settings_test.gd
+        run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/game_settings_test.gd
       - name: Run mobile performance monitor regression tests
-        run: godot --headless --path . --script tests/performance_monitor_test.gd
+        run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/performance_monitor_test.gd
       - name: Run ABS braking regression tests
-        run: godot --headless --path . --script tests/abs_braking_test.gd
+        run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/abs_braking_test.gd
       - name: Run Camera mode regression tests
-        run: godot --headless --path . --script tests/camera_mode_test.gd
+        run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/camera_mode_test.gd
       - name: Run Crash recovery regression tests
-        run: godot --headless --path . --script tests/crash_recovery_test.gd
+        run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/crash_recovery_test.gd
       - name: Run Diesel torque load regression tests
-        run: godot --headless --path . --script tests/diesel_torque_load_test.gd
+        run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/diesel_torque_load_test.gd
       - name: Run Ground collision regression tests
-        run: godot --headless --path . --script tests/ground_collision_test.gd
+        run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/ground_collision_test.gd
       - name: Run Loaded suspension regression tests
-        run: godot --headless --path . --script tests/loaded_suspension_test.gd
+        run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/loaded_suspension_test.gd
       - name: Run Main menu regression tests
-        run: godot --headless --path . --script tests/main_menu_test.gd
+        run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/main_menu_test.gd
       - name: Run Mountain backdrop regression tests
-        run: godot --headless --path . --script tests/mountain_backdrop_test.gd
+        run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/mountain_backdrop_test.gd
       - name: Run Road shader regression tests
-        run: godot --headless --path . --script tests/road_shader_test.gd
+        run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/road_shader_test.gd
       - name: Run Trailer physics regression tests
-        run: godot --headless --path . --script tests/trailer_physics_test.gd
+        run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/trailer_physics_test.gd
       - name: Run Truck mass safety regression tests
-        run: godot --headless --path . --script tests/truck_mass_safety_test.gd
+        run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/truck_mass_safety_test.gd
       - name: Run Truck physics regression tests
-        run: godot --headless --path . --script tests/truck_physics_test.gd
+        run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/truck_physics_test.gd
       - name: Run truck damage regression tests
-        run: godot --headless --path . --script tests/truck_damage_test.gd
+        run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/truck_damage_test.gd
       - name: Run transmission regression tests
-        run: godot --headless --path . --script tests/transmission_test.gd
+        run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/transmission_test.gd
       - name: Run traffic signal regression tests
-        run: godot --headless --path . --script tests/traffic_signal_test.gd
+        run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/traffic_signal_test.gd
       - name: Run traffic vehicle regression tests
-        run: godot --headless --path . --script tests/traffic_vehicle_test.gd
+        run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/traffic_vehicle_test.gd
       - name: Run trailer controller regression tests
-        run: godot --headless --path . --script tests/trailer_controller_test.gd
+        run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/trailer_controller_test.gd
       - name: Run world streamer regression tests
-        run: godot --headless --path . --script tests/world_streamer_test.gd
+        run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/world_streamer_test.gd
       - name: Run turn indicator regression tests
-        run: godot --headless --path . --script tests/turn_indicator_test.gd
+        run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/turn_indicator_test.gd
       - name: Run hazard warning light regression tests
-        run: godot --headless --path . --script tests/hazard_light_test.gd
+        run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/hazard_light_test.gd
       - name: Run player signal braking regression tests
-        run: godot --headless --path . --script tests/player_signal_braking_test.gd
+        run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/player_signal_braking_test.gd
       - name: Run opposing traffic phase regression tests
-        run: godot --headless --path . --script tests/traffic_phase_test.gd
+        run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/traffic_phase_test.gd
       - name: Run weather and horn regression tests
-        run: godot --headless --path . --script tests/weather_horn_test.gd
+        run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/weather_horn_test.gd
       - name: Run garage catalog regression tests
-        run: godot --headless --path . --script tests/garage_catalog_test.gd
+        run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/garage_catalog_test.gd
       - name: Run road surface contact regression tests
-        run: godot --headless --path . --script tests/surface_contact_test.gd
+        run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/surface_contact_test.gd
       - name: Run delivery unload regression tests
-        run: godot --headless --path . --script tests/delivery_unload_test.gd
+        run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/delivery_unload_test.gd
       - name: Run water physics regression tests
-        run: godot --headless --path . --script tests/water_physics_test.gd
+        run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/water_physics_test.gd
 
       - name: Run truck visual profile regression tests
-        run: godot --headless --path . --script tests/truck_visual_profile_test.gd
+        run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/truck_visual_profile_test.gd
 
       - name: Run bridge and culvert collision regression tests
-        run: godot --headless --path . --script tests/bridge_culvert_collision_test.gd
+        run: timeout --signal=TERM --kill-after=5s 60s godot --headless --path . --script tests/bridge_culvert_collision_test.gd

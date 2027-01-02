@@ -266,12 +266,16 @@ func _accept_auth_payload(data: Variant) -> bool:
 	if not data is Dictionary:
 		return false
 	var next_access_token := str(data.get("access_token", ""))
+	var user: Variant = data.get("user", {})
 	# Sign-up may legitimately return a user without a session while email
-	# confirmation is pending. Do not leave stale credentials active.
+	# confirmation is pending. Require a real user object; an empty response
+	# must never be mistaken for a successful account operation.
 	if next_access_token.is_empty():
+		if not user is Dictionary or str(user.get("id", "")).is_empty():
+			_clear_active_session()
+			return false
 		_clear_active_session()
 		return true
-	var user: Variant = data.get("user", {})
 	if not user is Dictionary or str(user.get("id", "")).is_empty():
 		_clear_active_session()
 		_emit_status("Supabase returned an incomplete authentication session.")

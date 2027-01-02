@@ -13,6 +13,10 @@ func _initialize() -> void:
 	assert(client._accept_auth_payload({"user":{"id":"pending-user","email":"pending@example.invalid"}}), "Email-confirmation signup responses without a session must remain valid")
 	assert(not client.is_signed_in(), "A signup response without access token must not leave an authenticated state")
 	assert(not client._accept_auth_payload({"access_token":"incomplete-token","refresh_token":"incomplete-refresh"}), "An access token without a validated user record must be rejected")
+	assert(not client._accept_auth_payload({"access_token":"access-only","user":{"id":"partial-user"}}), "A persistent session without a refresh token must be rejected")
+	assert(not client._accept_auth_payload({"access_token":123,"refresh_token":"refresh","user":{"id":"numeric-token-user"}}), "A non-string access token must be rejected rather than coerced")
+	assert(not client._accept_auth_payload({"access_token":"access","refresh_token":456,"user":{"id":"numeric-refresh-user"}}), "A non-string refresh token must be rejected rather than coerced")
+	assert(not client._accept_auth_payload({"access_token":"access","refresh_token":"refresh","user":{"id":123}}), "A non-string user ID must be rejected rather than coerced")
 	assert(not client.is_signed_in(), "An incomplete auth response must clear active credentials")
 	var valid_auth_payload := {
 		"access_token":"test-access-token",

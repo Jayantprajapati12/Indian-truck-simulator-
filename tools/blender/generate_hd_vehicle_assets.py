@@ -83,6 +83,29 @@ def material(name, color, metallic=0.0, roughness=0.45):
     normal_node = nodes.new("ShaderNodeNormalMap")
     mat.node_tree.links.new(normal_tex.outputs["Color"], normal_node.inputs["Color"])
     mat.node_tree.links.new(normal_node.outputs["Normal"], bs.inputs["Normal"])
+
+    # Export an explicit non-color roughness map instead of relying only on a
+    # scalar Principled value. Keep the variation subtle so it remains a
+    # reproducible prototype map, not a claim of authored production materials.
+    roughness_image = bpy.data.images.new(name + " | roughness", width=size, height=size, alpha=True)
+    roughness_pixels = [0.0] * (size * size * 4)
+    base_roughness = max(0.08, min(0.92, roughness))
+    for y in range(size):
+        for x in range(size):
+            wave = math.sin(x * 0.037 + seed) * math.cos(y * 0.029 - seed)
+            value = max(0.04, min(0.96, base_roughness + wave * 0.045))
+            idx = (y * size + x) * 4
+            roughness_pixels[idx] = value
+            roughness_pixels[idx + 1] = value
+            roughness_pixels[idx + 2] = value
+            roughness_pixels[idx + 3] = 1.0
+    roughness_image.pixels.foreach_set(roughness_pixels)
+    roughness_image.pack()
+    roughness_tex = nodes.new("ShaderNodeTexImage")
+    roughness_tex.name = name + " | packed roughness"
+    roughness_tex.image = roughness_image
+    roughness_tex.image.colorspace_settings.name = "Non-Color"
+    mat.node_tree.links.new(roughness_tex.outputs["Color"], bs.inputs["Roughness"])
     return mat
 
 

@@ -30,7 +30,7 @@ var cargo_visual: MeshInstance3D
 var cargo_visual_root: Node3D
 var cargo_type := "General cargo"
 var catalog_profile_type := "box"
-var catalog_axle_count := 2
+var catalog_axle_count := 3
 var _previous_velocity := Vector3.ZERO
 var _cargo_offset := Vector3.ZERO
 var _brake_input := 0.0
@@ -68,6 +68,7 @@ func _ready() -> void:
 		var wheel := get_node_or_null(NodePath(node_name)) as MeshInstance3D
 		if wheel != null:
 			wheel_visuals.append(wheel)
+	_configure_axle_count(catalog_axle_count)
 	_update_cargo_visual()
 
 func _physics_process(delta: float) -> void:

@@ -62,4 +62,4 @@ mesh = SubResource("TrailerWheelMesh")
 script = ExtResource("2")
 model_path = "res://assets/models/generated/box_cargo_trailer.glb"
 model_scale = Vector3(0.88, 0.88, 0.88)
-hidden_node_paths = PackedStringArray("Deck", "CargoVisual", "WheelFrontLeft", "WheelFrontRight", "WheelRearLeft", "WheelRearRight")
+hidden_node_paths = PackedStringArray("Deck", "CargoVisual", "WheelFrontLeft", "WheelFrontRight", "WheelRearLeft", "WheelRearRight", "TrailerWheel_4", "TrailerWheel_5")

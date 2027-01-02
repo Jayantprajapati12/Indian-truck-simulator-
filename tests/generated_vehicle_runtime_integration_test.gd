@@ -5,7 +5,7 @@ const CASES := [
 		"scene": "res://scenes/truck.tscn",
 		"loader": "GeneratedVisualLoader",
 		"physics_nodes": ["BodyCollision", "FrontLeftWheel", "FrontRightWheel", "RearLeftWheel", "RearRightWheel"],
-		"hidden_visuals": ["Chassis", "Cabin", "FrontBullBar", "LeftMirror", "RightMirror", "RoofAccessoryBar"]
+		"hidden_visuals": ["Chassis", "Cabin", "VisualDetails", "FrontBullBar", "LeftMirror", "RightMirror", "RoofAccessoryBar"]
 	},
 	{
 		"scene": "res://scenes/trailer.tscn",
@@ -50,6 +50,24 @@ func _run() -> void:
 			var legacy := vehicle.get_node_or_null(str(node_name)) as Node3D
 			if legacy == null or legacy.visible:
 				failures.append("%s did not hide legacy visual %s" % [case.scene, node_name])
+		if case.scene == "res://scenes/truck.tscn" and loader != null:
+			loader.set_model_path("")
+			await process_frame
+			if loader.loaded_model != null:
+				failures.append("Truck fallback selection did not unload the previous GLB")
+			for fallback_name in ["Chassis", "Cabin", "VisualDetails"]:
+				var fallback_node := vehicle.get_node_or_null(fallback_name) as Node3D
+				if fallback_node == null or not fallback_node.visible:
+					failures.append("Truck fallback did not restore %s" % fallback_name)
+			loader.set_model_path("res://assets/models/generated/indian_rigid_4x2.glb")
+			await process_frame
+			await process_frame
+			if loader.loaded_model == null:
+				failures.append("Truck profile switch failed to load indian_rigid_4x2.glb: %s" % loader.load_error)
+			for hidden_name in ["Chassis", "Cabin", "VisualDetails"]:
+				var hidden_node := vehicle.get_node_or_null(hidden_name) as Node3D
+				if hidden_node == null or hidden_node.visible:
+					failures.append("Truck GLB switch did not hide fallback %s" % hidden_name)
 		vehicle.queue_free()
 	if failures.is_empty():
 		print("GENERATED_VEHICLE_RUNTIME_INTEGRATION_TESTS_PASSED: truck and trailer GLBs instantiated; physics nodes preserved; duplicate visuals hidden")

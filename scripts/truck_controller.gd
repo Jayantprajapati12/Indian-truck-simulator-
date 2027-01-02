@@ -1468,7 +1468,22 @@ func _update_surface_response(delta: float) -> void:
 		wheel.damping_compression = 0.28 + 0.22 * (suspension_condition / 100.0)
 		wheel.damping_relaxation = 0.38 + 0.27 * (suspension_condition / 100.0)
 
+static func resolve_generated_vehicle_model_path(asset_key: String) -> String:
+	var safe_key := asset_key.strip_edges()
+	if safe_key.is_empty():
+		return ""
+	var key_pattern := RegEx.new()
+	if key_pattern.compile("^[a-z0-9_]+\\.glb$") != OK:
+		return ""
+	if key_pattern.search(safe_key) == null:
+		return ""
+	return "res://assets/models/generated/" + safe_key
+
+
 func apply_truck_profile(profile: Dictionary) -> void:
+	var visual_loader := get_node_or_null("GeneratedVisualLoader") as GeneratedVehicleVisualLoader
+	if visual_loader != null:
+		visual_loader.set_model_path(resolve_generated_vehicle_model_path(str(profile.get("visual_asset_key", ""))))
 	peak_torque_nm = float(profile.get("torque_nm", peak_torque_nm))
 	engine_power_kw = float(profile.get("power_kw", engine_power_kw))
 	max_forward_speed_kmh = clampf(float(profile.get("max_speed_kmh", max_forward_speed_kmh)), 120.0, 220.0)

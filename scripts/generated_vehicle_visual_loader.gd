@@ -7,15 +7,38 @@ class_name GeneratedVehicleVisualLoader
 
 var loaded_model: Node3D
 var load_error := ""
+var _load_generation := 0
+var _loaded_model_path := ""
 
 func _ready() -> void:
-	call_deferred("_load_generated_model")
+	set_model_path(model_path)
 
-func _load_generated_model() -> void:
-	if model_path.is_empty() or not ResourceLoader.exists(model_path):
+
+func set_model_path(path: String) -> void:
+	var requested_path := path.strip_edges()
+	if requested_path == model_path:
+		if requested_path.is_empty() and loaded_model == null:
+			return
+		if is_instance_valid(loaded_model) and _loaded_model_path == requested_path:
+			return
+	model_path = requested_path
+	_load_generation += 1
+	var request_id := _load_generation
+	_remove_loaded_model()
+	_set_legacy_visuals_visible(true)
+	load_error = ""
+	if model_path.is_empty():
+		return
+	call_deferred("_load_generated_model", request_id, model_path)
+
+
+func _load_generated_model(request_id: int, requested_path: String) -> void:
+	if request_id != _load_generation or requested_path != model_path:
+		return
+	if requested_path.is_empty() or not ResourceLoader.exists(requested_path):
 		load_error = "Generated GLB is not present; procedural fallback remains visible."
 		return
-	var packed := load(model_path) as PackedScene
+	var packed := load(requested_path) as PackedScene
 	if packed == null:
 		load_error = "Generated GLB did not import as a PackedScene."
 		return
@@ -26,10 +49,31 @@ func _load_generated_model() -> void:
 		return
 	instance.name = "GeneratedVisualModel"
 	instance.scale = model_scale
-	for node_path in hidden_node_paths:
-		var legacy_node := get_parent().get_node_or_null(NodePath(node_path)) as Node3D
-		if legacy_node != null:
-			legacy_node.visible = false
 	add_child(instance)
 	loaded_model = instance
+	_loaded_model_path = requested_path
+	_set_legacy_visuals_visible(false)
 	load_error = ""
+
+
+func _remove_loaded_model() -> void:
+	if not is_instance_valid(loaded_model):
+		loaded_model = null
+		_loaded_model_path = ""
+		return
+	var previous := loaded_model
+	loaded_model = null
+	_loaded_model_path = ""
+	if previous.get_parent() == self:
+		remove_child(previous)
+	previous.queue_free()
+
+
+func _set_legacy_visuals_visible(visible: bool) -> void:
+	var vehicle := get_parent()
+	if not is_instance_valid(vehicle):
+		return
+	for node_path in hidden_node_paths:
+		var legacy_node := vehicle.get_node_or_null(NodePath(node_path)) as Node3D
+		if legacy_node != null:
+			legacy_node.visible = visible

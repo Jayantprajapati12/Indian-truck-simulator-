@@ -5,7 +5,7 @@ This document is the acceptance gate for production-quality art and mobile perfo
 ## Current repository baseline (verified 2027-01-02)
 
 - Godot 4.3 project uses the mobile renderer.
-- The work branch contains 14 committed procedural GLB prototypes: one truck, one trailer and 12 cargo props. These are not a 20-truck production fleet.
+- The work branch contains 18 committed procedural GLB prototypes: five truck blockouts (one base plus four scaled copies), one trailer and 12 cargo props. These are not a 20-truck production fleet.
 - The primary truck paint material now has committed 2048x2048 albedo, tangent-normal and roughness PNGs. The latest CI workflow generated, dimension-checked, imported and published these files successfully.
 - The three 2K maps cover only the primary procedural truck paint material. They are not authored UV texture sets for the 20 truck profiles and do not close the fleet-wide PBR requirement.
 - Truck and trailer visuals still include procedural/runtime-generated geometry. The GLBs are prototypes, not authored OEM-quality production assets.
@@ -48,11 +48,11 @@ Do not import a candidate model merely because a web listing says “free”. Co
 ## Verified status on 2027-01-02
 
 - Automated CI: latest full workflow passed (4/4 jobs); regression and generated-asset validation passed.
-- Procedural GLB prototypes: 14 committed (one truck, one trailer, 12 cargo props).
+- Procedural GLB prototypes: 18 committed (five shared-platform truck blockouts, one trailer, 12 cargo props); the four variants are scaled copies, not distinct production trucks.
 - Primary truck paint: 2K albedo, normal and roughness PNGs committed and CI-validated.
 - Production-authored 20-profile truck fleet: not present.
 - Fleet-wide authored 2K/4K UV texture coverage: not present.
 - Five production trailer models: not present.
 - Android visual/performance/thermal validation: not performed.
-- Supabase: live database reports 18 applied migrations while the work branch tracks 12 migration SQL files. Seven applied migration bodies are still missing from version control. Their SQL must be recovered from original source/backup; do not guess or replay reconstructed DDL against production.
+- Supabase: live database reports 19 applied migrations. The work branch tracks 12 SQL files: 11 match applied migration versions, one tracked file is not in the live applied list, and eight applied migration bodies are absent from version control. Their SQL must be recovered from original source/backup; do not guess or replay reconstructed DDL against production.
 - No APK build or branch merge is part of this work.

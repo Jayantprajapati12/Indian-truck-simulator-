@@ -9,7 +9,7 @@ on:
       - 'assets/models/generated/**'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   validate:
@@ -182,7 +182,10 @@ jobs:
         run: bash scripts/run_godot_check.sh tests/generated_vehicle_runtime_integration_test.gd
 
   publish-validated-vehicle-assets:
+    if: github.ref == 'refs/heads/work/jan02-truck-visual-pass'
     needs: validate-generated-vehicle-assets
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - name: Checkout work branch

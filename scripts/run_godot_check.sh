@@ -37,9 +37,9 @@ cat "$log_file"
 # Filter only that exact engine diagnostic pair. All other ERROR logs remain fatal.
 filtered_log="$(mktemp)"
 awk '
-  /ERROR: Parameter "m" is null\\.$/ {
+  /ERROR: Parameter "m" is null[.]$/ {
     if (getline following > 0) {
-      if (following ~ /at: mesh_get_surface_count \\(servers\\/rendering\\/dummy\\/storage\\/mesh_storage\\.h:120\\)$/) {
+      if (index(following, "at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)") > 0) {
         next
       }
       print

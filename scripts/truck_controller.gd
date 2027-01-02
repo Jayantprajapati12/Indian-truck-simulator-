@@ -1493,6 +1493,10 @@ func _apply_truck_visual_profile(profile: Dictionary) -> void:
 	for wheel in _extra_axles:
 		_wheel_nodes.erase(wheel)
 		if is_instance_valid(wheel):
+			# Detach immediately so a same-frame profile switch cannot count or
+			# simulate obsolete axles while queue_free waits for frame cleanup.
+			if wheel.get_parent() == self:
+				remove_child(wheel)
 			wheel.queue_free()
 	_extra_axles.clear()
 	var wheel_visual_source := get_node_or_null("RearLeftWheel/WheelVisual") as MeshInstance3D

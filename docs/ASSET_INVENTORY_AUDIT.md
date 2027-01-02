@@ -1,16 +1,22 @@
 # 3D Asset Inventory Audit
 
 ## Scope
-Source-only inventory of the work branch. No Godot import, build, test, runtime or device validation was performed for this inventory.
+Repository inventory for the work branch. This records committed assets and distinguishes procedural prototypes from production-authored vehicle art. No APK/game build or Android-device validation is included.
 
 ## Verified repository contents
-- `assets/icon.svg` and `assets/icons/*.svg`: UI artwork only.
-- `assets/models/LICENSES.md`: records a candidate Indian decorated truck GLB source and its stated CC0 1.0 license, while explicitly noting that the model is not included in the repository.
-- `scenes/truck.tscn`: truck chassis/cabin and wheel visuals use primitive BoxMesh/CylinderMesh resources plus runtime-generated procedural detail.
-- `scenes/trailer.tscn`: trailer deck/cargo and wheels use primitive BoxMesh/CylinderMesh resources.
-- `assets/textures/truck/` currently has five source files totalling 7,774 bytes (7.59 KiB): SVG paint patterns and tiny PNG exports (albedo 2,996 bytes; roughness 741 bytes). The SVG canvas/viewBox is not proof of a 2048px raster texture. These files are generic procedural patterns, not a complete authored vehicle UV set. A generator change now creates standalone 2048x2048 albedo, tangent normal and roughness PNGs for the primary truck paint; the CI run must generate, dimension-check, import and publish these files before they can be counted as delivered assets.
-- No production GLB/glTF/FBX/OBJ model files or authored, vehicle-specific texture image sets were found in the audited asset tree.
-- `tools/blender/generate_hd_vehicle_assets.py` generates one procedural truck, one box trailer and 12 cargo-family GLB blockouts. The 14 GLBs are committed in the branch and total 45,733,228 bytes (43.61 MiB). They are procedural prototypes/blockouts, not 14 distinct authored production trucks. CI checks their generation, import and mesh/material properties; a passing headless check does not prove production visual quality or Android runtime performance.
+- `assets/icon.svg` and `assets/icons/*.svg`: UI artwork.
+- `assets/models/LICENSES.md`: records a candidate Indian decorated truck GLB source and its stated CC0 1.0 license, while explicitly noting that the candidate source model itself is not included.
+- `assets/models/generated/`: 18 committed procedural GLB prototypes: five truck blockouts (one base design plus four variants), one box-trailer prototype and 12 cargo props. These are not 20 distinct production-authored truck models or five distinct production trailer models.
+- `assets/textures/truck/`: three committed 2048x2048 PNG maps (albedo, tangent-space normal and roughness) for the primary procedural truck paint material, plus SVG paint-pattern source artwork. These maps do not provide authored UV texture coverage for every truck profile.
+- `scenes/truck.tscn` and `scenes/trailer.tscn`: retain physics/collision nodes and procedural fallback geometry; generated GLBs are loaded through `GeneratedVehicleVisualLoader`.
+- `tools/blender/generate_hd_vehicle_assets.py`: source for the procedural prototype generator. Do not run it as part of the current no-generation task.
+
+## Runtime integration status
+- Truck GLB loading is integrated through `scripts/generated_vehicle_visual_loader.gd`; the loader restores legacy procedural visuals when no model is selected or loading fails.
+- Four of the 20 career truck profiles have explicit GLB keys. The remaining profiles do not have distinct committed model assets and should not be assigned misleading model aliases just to increase a completion count.
+- The trailer scene loads the single box-trailer prototype. Four other production trailer types are not represented by distinct committed models.
+- The 12 cargo GLBs are prototypes; their existence alone does not prove that every cargo type has been visually integrated and reviewed in gameplay.
+- Headless regression coverage checks the loader, representative truck/trailer scenes and truck-profile data. It does not prove visual fidelity or Android performance.
 
 ## Integration gate for each incoming model
 1. Record the exact source URL, creator, license text/version, attribution obligations and redistribution permission.
@@ -22,4 +28,4 @@ Source-only inventory of the work branch. No Godot import, build, test, runtime 
 7. Verify the imported scene in Godot and on target hardware only after the required runtime/build authorization.
 
 ## Current decision
-Do not download or integrate the candidate model automatically: its listing and license note alone do not establish that the file is currently obtainable or that its embedded contents match the stated terms. The generic paint maps are acknowledged above, but no production 3D asset integration or high-detail texture coverage is claimed.
+Do not download or integrate the candidate model automatically: its listing and license note alone do not establish that the file is currently obtainable or that its embedded contents match the stated terms. The committed GLBs and 2K maps are useful procedural prototypes, but they do not close the production fleet, trailer or fleet-wide PBR requirements.

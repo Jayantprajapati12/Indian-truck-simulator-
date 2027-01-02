@@ -33,7 +33,9 @@ func _ready() -> void:
 	_sync_timer.timeout.connect(_on_sync_timer_timeout)
 	add_child(_sync_timer)
 	_load_session()
-	if is_signed_in():
+	# A refresh token can recover a session even if the cached access token or
+	# user ID is missing. Do not strand a valid refresh token at app startup.
+	if is_signed_in() or not refresh_token.is_empty():
 		call_deferred("_restore_saved_session")
 
 func _restore_saved_session() -> void:
@@ -43,15 +45,17 @@ func _restore_saved_session() -> void:
 			_emit_status("Saved cloud session could not be validated. Sign in again if sync is needed.")
 		return
 	var user: Variant = validation.get("data", {})
-	if not user is Dictionary or str(user.get("id", "")) != user_id:
-		access_token = ""
-		refresh_token = ""
-		user_id = ""
-		user_email = ""
-		_clear_session()
-		auth_changed.emit(false, "")
+	if not user is Dictionary:
+		_clear_active_session()
 		_emit_status("Saved cloud session was invalid. Local save remains available.")
 		return
+	var returned_user_id := str(user.get("id", ""))
+	var resolved_user_id := _resolve_session_user_id(user_id, returned_user_id)
+	if resolved_user_id.is_empty():
+		_clear_active_session()
+		_emit_status("Saved cloud session was invalid. Local save remains available.")
+		return
+	user_id = resolved_user_id
 	user_email = str(user.get("email", user_email))
 	var profile_ready: bool = await _ensure_player_profile()
 	if not profile_ready:
@@ -63,6 +67,15 @@ func _restore_saved_session() -> void:
 
 func is_signed_in() -> bool:
 	return not access_token.is_empty() and not user_id.is_empty()
+
+static func _resolve_session_user_id(stored_user_id: String, validated_user_id: String) -> String:
+	# Only recover a missing cached ID from a user record returned by Supabase
+	# after the access token has been validated. Never accept an ID mismatch.
+	if validated_user_id.is_empty():
+		return ""
+	if not stored_user_id.is_empty() and stored_user_id != validated_user_id:
+		return ""
+	return validated_user_id
 
 func fetch_mission_catalog() -> bool:
 	if not is_signed_in():

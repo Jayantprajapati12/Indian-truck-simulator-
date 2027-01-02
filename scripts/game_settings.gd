@@ -213,6 +213,8 @@ func _restore_input_bindings(config: ConfigFile) -> void:
 			continue
 		var restored_events: Array[InputEvent] = []
 		for encoded_event in stored_events:
+			if restored_events.size() >= MAX_RESTORED_BINDINGS_PER_ACTION:
+				break
 			if not encoded_event is String:
 				continue
 			var decoded: Variant = bytes_to_var_with_objects(Marshalls.base64_to_raw(encoded_event))

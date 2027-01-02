@@ -11,6 +11,8 @@ var last_save_succeeded := true
 const VALID_QUALITY_PRESETS := ["LOW", "MEDIUM", "HIGH", "ULTRA"]
 const VALID_FPS_TARGETS := [30, 60]
 const MAX_RESTORED_BINDINGS_PER_ACTION := 8
+const MAX_STORED_BINDING_ENTRIES_TO_SCAN := 64
+const MAX_ENCODED_BINDING_LENGTH := 4096
 
 func _ready() -> void:
 	_ensure_gameplay_input_actions()
@@ -212,12 +214,19 @@ func _restore_input_bindings(config: ConfigFile) -> void:
 		if not stored_events is Array:
 			continue
 		var restored_events: Array[InputEvent] = []
+		var scanned_entries := 0
 		for encoded_event in stored_events:
 			if restored_events.size() >= MAX_RESTORED_BINDINGS_PER_ACTION:
 				break
-			if not encoded_event is String:
+			if scanned_entries >= MAX_STORED_BINDING_ENTRIES_TO_SCAN:
+				break
+			scanned_entries += 1
+			if not encoded_event is String or encoded_event.length() > MAX_ENCODED_BINDING_LENGTH:
 				continue
-			var decoded: Variant = bytes_to_var_with_objects(Marshalls.base64_to_raw(encoded_event))
+			var decoded_bytes := Marshalls.base64_to_raw(encoded_event)
+			if decoded_bytes.is_empty():
+				continue
+			var decoded: Variant = bytes_to_var_with_objects(decoded_bytes)
 			if decoded is InputEvent and _is_supported_binding_event(decoded):
 				restored_events.append(decoded)
 		if restored_events.is_empty():

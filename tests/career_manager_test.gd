@@ -87,6 +87,10 @@ func _initialize() -> void:
 	assert(manager.get_trailer_profile_for_cargo("Sand and aggregate").trailer_type == "lowbed", "Aggregate cargo must select a lowbed trailer")
 	assert(manager.get_trailer_profile_for_cargo("Liquid fuel").trailer_type == "tanker", "Liquid cargo must select a tanker trailer")
 	assert(manager.get_trailer_profile_for_cargo("Cement bags").trailer_type == "box", "General pallet cargo must use the box trailer")
+	manager.active_trip = {"cargo":"20-foot container"}
+	manager.ensure_active_trip_trailer_profile()
+	assert(manager.active_trip.get("trailer_catalog_id", "") == "container_3axle" and int(manager.active_trip.get("trailer_axle_count", 0)) == 3, "Legacy active deliveries must be upgraded with validated trailer catalogue metadata")
+	manager.active_trip.clear()
 	manager._build_job_templates()
 
 	var offers: Array[Dictionary] = manager.get_available_jobs(8)

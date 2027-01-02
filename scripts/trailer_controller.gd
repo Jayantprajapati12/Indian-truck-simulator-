@@ -29,6 +29,7 @@ var wheel_anchors: Array[Vector3] = [
 var cargo_visual: MeshInstance3D
 var cargo_visual_root: Node3D
 var cargo_type := "General cargo"
+var catalog_profile_type := "box"
 var _previous_velocity := Vector3.ZERO
 var _cargo_offset := Vector3.ZERO
 var _brake_input := 0.0
@@ -146,7 +147,7 @@ func apply_visual_asset_key(asset_key: String, visual_scale: Vector3 = Vector3.O
 
 func apply_catalog_profile(profile: Dictionary) -> bool:
 	var requested_type := str(profile.get("trailer_type", "box")).strip_edges().to_lower()
-	if requested_type not in ["box", "container", "flatbed", "lowbed", "tanker"]:
+	if requested_type not in ["box", "container", "flatbed", "lowbed", "tanker"] or not is_instance_valid(cargo_visual):
 		return false
 	var requested_tare := sanitize_trailer_value(float(profile.get("tare_mass_kg", empty_mass_kg)), empty_mass_kg, 100.0, 100000.0)
 	var requested_payload := sanitize_trailer_value(float(profile.get("max_payload_kg", max_cargo_mass_kg)), max_cargo_mass_kg, 1000.0, 100000.0)
@@ -154,10 +155,8 @@ func apply_catalog_profile(profile: Dictionary) -> bool:
 	max_cargo_mass_kg = requested_payload
 	cargo_mass_kg = clampf(cargo_mass_kg, 0.0, max_cargo_mass_kg)
 	mass = empty_mass_kg + cargo_mass_kg
-	cargo_type = requested_type
-	if cargo_visual == null:
-		return false
-	cargo_visual.visible = requested_type != "flatbed"
+	catalog_profile_type = requested_type
+	cargo_visual.visible = requested_type in ["container", "lowbed", "tanker"]
 	cargo_visual.position = Vector3(0.0, 1.65, 0.0)
 	cargo_visual.rotation = Vector3.ZERO
 	match requested_type:
@@ -191,6 +190,7 @@ func apply_catalog_profile(profile: Dictionary) -> bool:
 			var detail_name := str(detail.name)
 			if detail_name.begins_with("TrailerBodyRib_") or detail_name.begins_with("TrailerRoofBow_") or detail_name.begins_with("TrailerSideTopCap_") or detail_name.begins_with("TrailerSideBottomCap_"):
 				detail.visible = requested_type in ["box", "container"]
+	_update_cargo_visual()
 	return true
 
 func set_tractor_body(body: RigidBody3D) -> void:
@@ -601,10 +601,14 @@ func _update_cargo_visual() -> void:
 	if not is_instance_valid(cargo_visual_root):
 		return
 	if is_instance_valid(cargo_visual):
-		cargo_visual.visible = false
+		cargo_visual.visible = catalog_profile_type in ["container", "lowbed", "tanker"]
 	for child in cargo_visual_root.get_children():
 		child.queue_free()
 	var load_ratio := clampf(cargo_mass_kg / maxf(max_cargo_mass_kg, 1.0), 0.0, 1.0)
+	if catalog_profile_type in ["container", "tanker"]:
+		for strap in cargo_straps:
+			strap.visible = false
+		return
 	if cargo_mass_kg > 0.0:
 		var normalized_type := cargo_type.to_lower()
 		if normalized_type.contains("steel") or normalized_type.contains("coil"):

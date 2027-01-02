@@ -58,6 +58,30 @@ def material(name, color, metallic=0.0, roughness=0.45):
     tex.name = name + " | packed albedo"
     tex.image = image
     mat.node_tree.links.new(tex.outputs["Color"], bs.inputs["Base Color"])
+
+    # A packed tangent-space normal map adds small-scale surface response.
+    normal_image = bpy.data.images.new(name + " | normal", width=size, height=size, alpha=True)
+    normal_pixels = [0.0] * (size * size * 4)
+    for y in range(size):
+        for x in range(size):
+            phase = x * 0.071 + seed
+            phase_y = y * 0.053 - seed
+            nx = -0.055 * math.cos(phase) * math.cos(phase_y)
+            ny = 0.040 * math.sin(phase) * math.sin(phase_y)
+            idx = (y * size + x) * 4
+            normal_pixels[idx] = 0.5 + nx
+            normal_pixels[idx + 1] = 0.5 + ny
+            normal_pixels[idx + 2] = 0.997
+            normal_pixels[idx + 3] = 1.0
+    normal_image.pixels.foreach_set(normal_pixels)
+    normal_image.pack()
+    normal_tex = nodes.new("ShaderNodeTexImage")
+    normal_tex.name = name + " | packed tangent normal"
+    normal_tex.image = normal_image
+    normal_tex.image.colorspace_settings.name = "Non-Color"
+    normal_node = nodes.new("ShaderNodeNormalMap")
+    mat.node_tree.links.new(normal_tex.outputs["Color"], normal_node.inputs["Color"])
+    mat.node_tree.links.new(normal_node.outputs["Normal"], bs.inputs["Normal"])
     return mat
 
 

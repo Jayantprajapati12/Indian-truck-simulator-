@@ -127,6 +127,23 @@ func _physics_process(delta: float) -> void:
 	)
 	apply_torque(global_transform.basis * stability_torque)
 
+func apply_visual_asset_key(asset_key: String, visual_scale: Vector3 = Vector3.ONE) -> bool:
+	var loader := get_node_or_null("GeneratedVisualLoader") as GeneratedVehicleVisualLoader
+	if loader == null:
+		return false
+	var safe_key := asset_key.strip_edges()
+	if safe_key.is_empty():
+		return false
+	var model_path := TruckController.resolve_generated_vehicle_model_path(safe_key)
+	if model_path.is_empty():
+		return false
+	if not visual_scale.is_finite() or visual_scale.x <= 0.0 or visual_scale.y <= 0.0 or visual_scale.z <= 0.0:
+		return false
+	loader.model_scale = visual_scale
+	loader.set_model_path(model_path)
+	return true
+
+
 func set_tractor_body(body: RigidBody3D) -> void:
 	_tractor_body = body
 

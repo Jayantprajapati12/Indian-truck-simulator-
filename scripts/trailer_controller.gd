@@ -148,8 +148,8 @@ func apply_catalog_profile(profile: Dictionary) -> bool:
 	var requested_type := str(profile.get("trailer_type", "box")).strip_edges().to_lower()
 	if requested_type not in ["box", "container", "flatbed", "lowbed", "tanker"]:
 		return false
-	var requested_tare := sanitize_trailer_value(profile.get("tare_mass_kg", empty_mass_kg), empty_mass_kg, 100.0, 100000.0)
-	var requested_payload := sanitize_trailer_value(profile.get("max_payload_kg", max_cargo_mass_kg), max_cargo_mass_kg, 1000.0, 100000.0)
+	var requested_tare := sanitize_trailer_value(float(profile.get("tare_mass_kg", empty_mass_kg)), empty_mass_kg, 100.0, 100000.0)
+	var requested_payload := sanitize_trailer_value(float(profile.get("max_payload_kg", max_cargo_mass_kg)), max_cargo_mass_kg, 1000.0, 100000.0)
 	empty_mass_kg = requested_tare
 	max_cargo_mass_kg = requested_payload
 	cargo_mass_kg = clampf(cargo_mass_kg, 0.0, max_cargo_mass_kg)
@@ -159,6 +159,7 @@ func apply_catalog_profile(profile: Dictionary) -> bool:
 		return false
 	cargo_visual.visible = requested_type != "flatbed"
 	cargo_visual.position = Vector3(0.0, 1.65, 0.0)
+	cargo_visual.rotation = Vector3.ZERO
 	match requested_type:
 		"box":
 			var box_mesh := BoxMesh.new()

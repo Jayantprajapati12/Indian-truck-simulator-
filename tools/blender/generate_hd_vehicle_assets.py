@@ -23,10 +23,8 @@ OUT.mkdir(parents=True, exist_ok=True)
 def clear_scene():
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.object.delete(use_global=False)
-    for datablocks in (bpy.data.meshes, bpy.data.curves, bpy.data.materials):
-        for block in list(datablocks):
-            if block.users == 0:
-                datablocks.remove(block)
+    # Keep shared material datablocks alive: PAINT/DARK/etc. are module-level
+    # references and are reused when the trailer is built after the truck.
 
 
 def material(name, color, metallic=0.0, roughness=0.45):
@@ -69,7 +67,7 @@ def box(name, loc, scale, mat, bevel=0.04):
     return finish_mesh(obj, mat, bevel)
 
 
-def cylinder(name, loc, radius, depth, mat, rotation=(math.pi / 2, 0, 0)):
+def cylinder(name, loc, radius, depth, mat, rotation=(0, math.pi / 2, 0)):
     bpy.ops.mesh.primitive_cylinder_add(
         vertices=48, radius=radius, depth=depth,
         end_fill_type="NGON", location=loc, rotation=rotation)
@@ -82,10 +80,13 @@ def wheel_assembly(prefix, x, z, y=0.58):
     cylinder(prefix + "_tyre", (x, y, z), 0.49, 0.30, DARK)
     cylinder(prefix + "_rim", (x, y, z), 0.285, 0.315, METAL)
     cylinder(prefix + "_hub", (x, y, z), 0.105, 0.33, DARK)
+    # Wheel axles run laterally along X; lug heads sit on the outward rim face.
+    side = -1 if x < 0 else 1
     for i in range(10):
         a = math.tau * i / 10
         cylinder(prefix + "_lug_%02d" % i,
-                 (x + math.cos(a) * 0.19, y - 0.17, z + math.sin(a) * 0.19),
+                 (x + side * 0.17, y + math.cos(a) * 0.19,
+                  z + math.sin(a) * 0.19),
                  0.025, 0.035, METAL)
 
 

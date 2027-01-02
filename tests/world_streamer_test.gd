@@ -72,8 +72,8 @@ func _initialize() -> void:
 
 	assert(generated_segment.get_node_or_null("Continuous Asphalt carriagewayCollision") != null, "Main road must have solid collision")
 	var bridge_segment: Node3D = world._create_segment(14)
-	assert(bridge_segment.get_node_or_null("Bridge concrete parapet") != null, "Bridge segment must generate concrete safety parapets")
-	assert(bridge_segment.get_node_or_null("Bridge steel top rail") != null, "Bridge segment must generate raised steel guardrails")
+	assert(bridge_segment.get_node_or_null("Bridge concrete parapet 0") != null and bridge_segment.get_node_or_null("Bridge concrete parapet 1") != null, "Bridge segment must generate concrete safety parapets on both sides")
+	assert(bridge_segment.get_node_or_null("Bridge steel top rail 0") != null and bridge_segment.get_node_or_null("Bridge steel top rail 1") != null, "Bridge segment must generate raised steel guardrails on both sides")
 	assert(bridge_segment.get_node_or_null("Bridge gorge water") != null, "Bridge segment must show the gorge beneath the deck")
 	var bridge_pier_count := count_bridge_pier_collision_bodies(bridge_segment)
 	if bridge_pier_count != 6:

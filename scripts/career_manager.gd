@@ -62,7 +62,7 @@ func apply_remote_trailer_catalog(rows: Variant) -> bool:
 		var tare_mass := float(tare_value)
 		var max_payload := float(payload_value)
 		var axle_count := int(axle_value)
-		if not is_finite(tare_mass) or not is_finite(max_payload) or tare_mass < 100.0 or tare_mass > 100000.0 or max_payload < 1000.0 or max_payload > 100000.0 or axle_count < 1 or axle_count > 8:
+		if not is_finite(tare_mass) or not is_finite(max_payload) or tare_mass < 100.0 or tare_mass > 100000.0 or max_payload < 1000.0 or max_payload > 100000.0 or axle_count < 2 or axle_count > 4:
 			return false
 		validated_profiles[trailer_type] = {
 			"catalog_id":catalog_id,

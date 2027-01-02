@@ -197,11 +197,17 @@ func get_cloud_save_data() -> Dictionary:
 	}
 
 func apply_cloud_save_data(data: Variant) -> bool:
-	if not data is Dictionary or int(data.get("version", 0)) < 1 or int(data.get("version", 0)) > SAVE_VERSION:
+	if not data is Dictionary:
+		return false
+	var cloud_version: Variant = data.get("version", 0)
+	if typeof(cloud_version) != TYPE_INT or not _is_supported_save_version(cloud_version):
 		return false
 	if data.has("career_data"):
 		var career_data: Variant = data["career_data"]
-		if not career_data is Dictionary or not Career.is_supported_career_save_version(int(career_data.get("version", 0))):
+		if not career_data is Dictionary:
+			return false
+		var career_version: Variant = career_data.get("version", 0)
+		if typeof(career_version) != TYPE_INT or not Career.is_supported_career_save_version(career_version):
 			return false
 	# Apply the nested career payload before touching the game-level fields.
 	# If the career save cannot be committed, reject the cloud payload without

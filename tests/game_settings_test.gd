@@ -68,25 +68,27 @@ func _initialize() -> void:
 	var late_valid_event := InputEventKey.new()
 	late_valid_event.keycode = KEY_Z
 	malformed_entries.append(Marshalls.raw_to_base64(var_to_bytes_with_objects(late_valid_event)))
-	malformed_config.set_value("controls", "accelerate", malformed_entries)
+	malformed_config.set_value("controls", "test_restore_action", malformed_entries)
 	InputMap.load_from_project_settings()
+	InputMap.add_action("test_restore_action")
 	settings.saved_control_actions.clear()
 	var default_accelerate := InputEventKey.new()
 	default_accelerate.keycode = KEY_UP
-	InputMap.action_add_event("accelerate", default_accelerate)
+	InputMap.action_add_event("test_restore_action", default_accelerate)
 	settings._restore_input_bindings(malformed_config)
-	assert(not settings.has_saved_input_binding("accelerate"), "Restore must stop scanning after the bounded number of malformed entries")
-	var preserved_events := InputMap.action_get_events("accelerate")
+	assert(not settings.has_saved_input_binding("test_restore_action"), "Restore must stop scanning after the bounded number of malformed entries")
+	var preserved_events := InputMap.action_get_events("test_restore_action")
 	var default_binding_preserved := false
 	for preserved_event in preserved_events:
 		if preserved_event is InputEventKey and (preserved_event as InputEventKey).keycode == KEY_UP:
 			default_binding_preserved = true
 	assert(default_binding_preserved, "Malformed saved bindings must preserve existing project default controls")
 	var long_entry_config := ConfigFile.new()
-	long_entry_config.set_value("controls", "accelerate", ["x".repeat(settings.MAX_ENCODED_BINDING_LENGTH + 1), Marshalls.raw_to_base64(var_to_bytes_with_objects(late_valid_event))])
+	long_entry_config.set_value("controls", "test_restore_action", ["x".repeat(settings.MAX_ENCODED_BINDING_LENGTH + 1), Marshalls.raw_to_base64(var_to_bytes_with_objects(late_valid_event))])
 	settings._restore_input_bindings(long_entry_config)
-	assert(settings.has_saved_input_binding("accelerate"), "Oversized entries must be skipped without blocking later valid bindings")
-	assert(InputMap.action_get_events("accelerate").size() == 1, "Valid binding after an oversized entry must restore cleanly")
+	assert(settings.has_saved_input_binding("test_restore_action"), "Oversized entries must be skipped without blocking later valid bindings")
+	assert(InputMap.action_get_events("test_restore_action").size() == 1, "Valid binding after an oversized entry must restore cleanly")
+	InputMap.erase_action("test_restore_action")
 	InputMap.load_from_project_settings()
 	print("GAME_SETTINGS_TESTS_PASSED: graphics profiles, FPS validation and bounded input restore")
 	quit(0)

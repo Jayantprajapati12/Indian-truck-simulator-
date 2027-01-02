@@ -31,9 +31,14 @@ func _run_asset_import_audit() -> void:
 		if instance == null:
 			failures.append("%s could not be instantiated" % asset_path)
 			continue
-		var mesh_count := _count_valid_meshes(instance)
-		if mesh_count <= 0:
+		var audit := {"meshes": 0, "bad_bounds": 0, "missing_materials": 0}
+		_audit_meshes(instance, audit)
+		if audit.meshes == 0:
 			failures.append("%s contains no valid MeshInstance3D resources" % asset_path)
+		if audit.bad_bounds > 0:
+			failures.append("%s contains %d mesh(es) with invalid or zero bounds" % [asset_path, audit.bad_bounds])
+		if audit.missing_materials > 0:
+			failures.append("%s contains %d surface(s) without imported materials" % [asset_path, audit.missing_materials])
 		instance.free()
 
 	if not failures.is_empty():
@@ -42,15 +47,22 @@ func _run_asset_import_audit() -> void:
 		quit(1)
 		return
 
-	print("GENERATED_VEHICLE_ASSETS_TESTS_PASSED: all %d GLB assets imported with valid meshes" % GENERATED_ASSETS.size())
+	print("GENERATED_VEHICLE_ASSETS_TESTS_PASSED: all %d GLB assets have valid meshes, bounds, and materials" % GENERATED_ASSETS.size())
 	quit(0)
 
-func _count_valid_meshes(node: Node) -> int:
-	var count := 0
+func _audit_meshes(node: Node, audit: Dictionary) -> void:
 	for child in node.get_children():
 		if child is MeshInstance3D:
 			var mesh_instance := child as MeshInstance3D
-			if mesh_instance.mesh != null and mesh_instance.mesh.get_surface_count() > 0:
-				count += 1
-		count += _count_valid_meshes(child)
-	return count
+			var mesh := mesh_instance.mesh
+			if mesh == null or mesh.get_surface_count() == 0:
+				continue
+			audit.meshes += 1
+			var bounds := mesh.get_aabb()
+			var bounds_size := bounds.size
+			if not is_finite(bounds_size.x) or not is_finite(bounds_size.y) or not is_finite(bounds_size.z) or bounds_size.x <= 0.0 or bounds_size.y <= 0.0 or bounds_size.z <= 0.0:
+				audit.bad_bounds += 1
+			for surface_index in range(mesh.get_surface_count()):
+				if mesh.surface_get_material(surface_index) == null and mesh_instance.material_override == null:
+					audit.missing_materials += 1
+		_audit_meshes(child, audit)

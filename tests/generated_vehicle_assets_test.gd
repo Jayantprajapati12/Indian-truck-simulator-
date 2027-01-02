@@ -2,6 +2,10 @@ extends SceneTree
 
 const GENERATED_ASSETS := [
 	"res://assets/models/generated/indian_haulage_truck.glb",
+	"res://assets/models/generated/indian_rigid_4x2.glb",
+	"res://assets/models/generated/indian_tipper_6x4.glb",
+	"res://assets/models/generated/indian_longhaul_6x4.glb",
+	"res://assets/models/generated/indian_heavy_8x4.glb",
 	"res://assets/models/generated/box_cargo_trailer.glb",
 	"res://assets/models/generated/steel_coils.glb",
 	"res://assets/models/generated/cement_bags.glb",

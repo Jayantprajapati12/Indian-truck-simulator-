@@ -86,5 +86,10 @@ func _initialize() -> void:
 	var invalid_cloud_payload := cloud_payload.duplicate(true)
 	invalid_cloud_payload["version"] = save.SAVE_VERSION + 1
 	assert(not save.apply_cloud_save_data(invalid_cloud_payload), "Future cloud save versions must be rejected")
+	var invalid_career_payload := cloud_payload.duplicate(true)
+	invalid_career_payload["career_data"]["version"] = Career.SAVE_VERSION + 1
+	save.money = 444
+	assert(not save.apply_cloud_save_data(invalid_career_payload), "Cloud save with an unsupported career payload must be rejected")
+	assert(save.money == 444, "Rejected cloud career payload must not partially overwrite the game save")
 	print("GAME_SAVE_TESTS_PASSED: numeric bounds, local save safety and cloud save round-trip validation")
 	quit(0)

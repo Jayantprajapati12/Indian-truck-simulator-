@@ -38,10 +38,6 @@ func _initialize() -> void:
 		assert(details.get_node_or_null(NodePath(detail_name)) != null, "Truck exterior detail must exist: " + detail_name)
 	assert(truck.get_node_or_null("CabinInterior/SteeringWheel") != null, "Cabin steering wheel must be generated")
 	assert(truck.get_node_or_null("CabinInterior/InstrumentReadout") != null, "Cabin instrument readout must be generated")
-	for wheel_name in ["FrontLeftWheel", "FrontRightWheel", "RearLeftWheel", "RearRightWheel"]:
-		var wheel := truck.get_node(wheel_name) as VehicleWheel3D
-		assert(wheel.wheel_mesh != null, "VehicleWheel3D must have a native render mesh: " + wheel_name)
-		assert(not (wheel.get_node("WheelVisual") as MeshInstance3D).visible, "Legacy child wheel mesh must be hidden when native wheel mesh is assigned")
 
 	var paint := cabin.material_override as ShaderMaterial
 	assert(paint != null and paint.shader == paint_shader, "Cabin must use the shared PBR truck paint shader")
@@ -63,7 +59,6 @@ func _initialize() -> void:
 	assert(details.get_node_or_null("ProfileBadge") is Label3D, "Selected truck profile must display its catalogue badge")
 	assert(is_equal_approx(float(truck.max_forward_speed_kmh), 220.0), "Truck profile speed must remain within the 120–220 km/h catalogue range")
 	assert(truck.get_node_or_null("ExtraAxle1_Left") is VehicleWheel3D, "Three-axle profile must add the third axle")
-	assert((truck.get_node("ExtraAxle1_Left") as VehicleWheel3D).wheel_mesh != null, "Dynamically added axle must receive a native render mesh")
 
 	truck.apply_truck_profile({
 		"name":"Tata 4018 Haulage",

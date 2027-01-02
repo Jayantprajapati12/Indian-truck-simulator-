@@ -1162,8 +1162,13 @@ func _spawn_trailer() -> void:
 	var trailer_visual_scale_value: Variant = Career.active_trip.get("trailer_visual_scale", Vector3(0.88, 0.88, 0.88)) if not Career.active_trip.is_empty() else Vector3(0.88, 0.88, 0.88)
 	var trailer_visual_scale: Vector3 = trailer_visual_scale_value if trailer_visual_scale_value is Vector3 else Vector3(0.88, 0.88, 0.88)
 	if not Career.active_trip.is_empty():
+		var selected_trailer_type := str(Career.active_trip.get("trailer_type", "box"))
+		if selected_trailer_type != "box":
+			var trailer_visual_loader := trailer.get_node_or_null("GeneratedVisualLoader") as GeneratedVehicleVisualLoader
+			if trailer_visual_loader != null:
+				trailer_visual_loader.set_model_path("")
 		trailer.apply_catalog_profile(Career.active_trip)
-		if str(Career.active_trip.get("trailer_type", "box")) == "box":
+		if selected_trailer_type == "box":
 			trailer.apply_visual_asset_key(trailer_asset_key, trailer_visual_scale)
 	else:
 		trailer.apply_visual_asset_key(trailer_asset_key, trailer_visual_scale)

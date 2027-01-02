@@ -842,7 +842,9 @@ func save_career() -> bool:
 		# Resolve the GameSave autoload at runtime instead of a compile-time
 		# singleton identifier. This keeps isolated career tests loadable while
 		# preserving the paired career/game save in the full application.
-		var game_save := get_node_or_null("/root/GameSave")
+		var main_loop := Engine.get_main_loop()
+		var scene_tree := main_loop as SceneTree
+		var game_save: Node = scene_tree.root.get_node_or_null("GameSave") if scene_tree != null else null
 		if game_save != null:
 			game_save.set("save_updated_at_unix", int(Time.get_unix_time_from_system()))
 			save_ok = bool(game_save.call("save_game"))

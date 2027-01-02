@@ -106,7 +106,8 @@ func sign_up(email: String, password: String) -> bool:
 	if not bool(result.get("ok", false)):
 		_emit_status(str(result.get("message", "Account creation failed.")))
 		return false
-	_accept_auth_payload(result.get("data", {}))
+	if not _accept_auth_payload(result.get("data", {})):
+		return false
 	if is_signed_in():
 		var profile_created: bool = await _ensure_player_profile()
 		if not profile_created:
@@ -129,7 +130,8 @@ func sign_in(email: String, password: String) -> bool:
 	if not bool(result.get("ok", false)):
 		_emit_status(str(result.get("message", "Sign in failed.")))
 		return false
-	_accept_auth_payload(result.get("data", {}))
+	if not _accept_auth_payload(result.get("data", {})):
+		return false
 	if not is_signed_in():
 		_emit_status("Supabase did not return an active session.")
 		return false
@@ -260,17 +262,29 @@ func _clear_active_session() -> void:
 	_clear_session()
 	auth_changed.emit(false, "")
 
-func _accept_auth_payload(data: Variant) -> void:
+func _accept_auth_payload(data: Variant) -> bool:
 	if not data is Dictionary:
-		return
-	access_token = str(data.get("access_token", ""))
-	refresh_token = str(data.get("refresh_token", ""))
+		return false
+	var next_access_token := str(data.get("access_token", ""))
+	# Sign-up may legitimately return a user without a session while email
+	# confirmation is pending. Do not leave stale credentials active.
+	if next_access_token.is_empty():
+		_clear_active_session()
+		return true
 	var user: Variant = data.get("user", {})
-	if user is Dictionary:
-		user_id = str(user.get("id", ""))
-		user_email = str(user.get("email", ""))
-	if is_signed_in():
-		_save_session()
+	if not user is Dictionary or str(user.get("id", "")).is_empty():
+		_clear_active_session()
+		_emit_status("Supabase returned an incomplete authentication session.")
+		return false
+	access_token = next_access_token
+	refresh_token = str(data.get("refresh_token", ""))
+	user_id = str(user.get("id", ""))
+	user_email = str(user.get("email", ""))
+	if not _save_session():
+		_clear_active_session()
+		_emit_status("Could not securely save the cloud session on this device. Sign-in was cancelled.")
+		return false
+	return true
 
 func _load_session() -> void:
 	var config := ConfigFile.new()
@@ -283,13 +297,15 @@ func _load_session() -> void:
 	if not is_signed_in() and refresh_token.is_empty():
 		_clear_session()
 
-func _save_session() -> void:
+func _save_session() -> bool:
+	if access_token.is_empty() or user_id.is_empty():
+		return false
 	var config := ConfigFile.new()
 	config.set_value("auth", "access_token", access_token)
 	config.set_value("auth", "refresh_token", refresh_token)
 	config.set_value("auth", "user_id", user_id)
 	config.set_value("auth", "user_email", user_email)
-	config.save(SESSION_PATH)
+	return config.save(SESSION_PATH) == OK
 
 func _clear_session() -> void:
 	var absolute_path := ProjectSettings.globalize_path(SESSION_PATH)
@@ -306,7 +322,8 @@ func _refresh_session() -> bool:
 		_clear_session()
 		auth_changed.emit(false, "")
 		return false
-	_accept_auth_payload(result.get("data", {}))
+	if not _accept_auth_payload(result.get("data", {})):
+		return false
 	return is_signed_in()
 
 func _emit_status(message: String) -> void:

@@ -1108,15 +1108,25 @@ func _physics_process(delta: float) -> void:
 		engine_force *= maxf(0.42, 1.0 - float(punctured_wheels.size()) * 0.16)
 	if throttle > 0.75 and engine_rpm > upshift_rpm:
 		engine_wear = minf(100.0, engine_wear + delta * 0.0008)
-	if throttle > 0.0 and fuel_litres > 0.0:
+	if engine_running and throttle > 0.0 and fuel_litres > 0.0:
 		var load_factor := (1.0 + (cargo_mass_kg + towed_mass_kg) / maxf(base_mass_kg, 1.0)) * grade_load_factor
 		var maintenance_penalty := 1.0 + engine_wear * 0.006 + (100.0 - oil_condition) * 0.004 + tyre_wear * 0.004
-		var litres_per_second := 0.00042 * throttle * load_factor * (0.7 + engine_rpm / redline_rpm) * maintenance_penalty
-		var consumed := litres_per_second * delta
+		var consumed := calculate_fuel_consumption_litres(engine_running, throttle, engine_rpm, redline_rpm, load_factor, maintenance_penalty, delta)
 		fuel_litres = maxf(0.0, fuel_litres - consumed)
 		fuel_used_litres += consumed
 		if fuel_litres <= 0.0:
 			engine_running = false
+
+static func calculate_fuel_consumption_litres(is_engine_running: bool, throttle_input: float, rpm: float, max_rpm: float, load_factor: float, maintenance_penalty: float, delta: float) -> float:
+	if not is_engine_running:
+		return 0.0
+	var safe_throttle := clampf(throttle_input, 0.0, 1.0) if is_finite(throttle_input) else 0.0
+	var safe_rpm := maxf(rpm, 0.0) if is_finite(rpm) else 0.0
+	var safe_redline := maxf(max_rpm, 1.0) if is_finite(max_rpm) else 1.0
+	var safe_load := clampf(load_factor, 0.0, 20.0) if is_finite(load_factor) else 1.0
+	var safe_maintenance := clampf(maintenance_penalty, 0.0, 10.0) if is_finite(maintenance_penalty) else 1.0
+	var safe_delta := clampf(delta, 0.0, 0.25) if is_finite(delta) else 0.0
+	return 0.00042 * safe_throttle * safe_load * (0.7 + safe_rpm / safe_redline) * safe_maintenance * safe_delta
 
 static func calculate_brake_fade_factor(temperature_c: float) -> float:
 	var safe_temperature := clampf(temperature_c, -40.0, 900.0) if is_finite(temperature_c) else 35.0

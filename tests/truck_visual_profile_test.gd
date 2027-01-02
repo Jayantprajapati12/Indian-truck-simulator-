@@ -110,6 +110,15 @@ func _initialize() -> void:
 	assert(career_script != null, "Career manager must load for fleet profile coverage")
 	var profiles: Dictionary = career_script.TRUCK_PROFILES
 	assert(profiles.size() == 20, "Fleet regression must cover all 20 truck profiles")
+	var generated_asset_profiles := {
+		"starter_truck":"indian_haulage_truck.glb",
+		"ashok_8x4":"indian_heavy_8x4.glb",
+		"ashok_leyland_3520":"indian_rigid_4x2.glb",
+		"bharat_6x2":"indian_longhaul_6x4.glb"
+	}
+	for asset_profile_id in generated_asset_profiles:
+		var asset_profile: Dictionary = profiles[asset_profile_id]
+		assert(str(asset_profile.get("visual_asset_key", "")) == str(generated_asset_profiles[asset_profile_id]), "Truck profile must map to its validated GLB asset: " + str(asset_profile_id))
 	var indian_count := 0
 	var european_count := 0
 	for profile_id in profiles:

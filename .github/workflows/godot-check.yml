@@ -115,6 +115,9 @@ jobs:
         run: |
           blender --background --python tools/blender/generate_hd_vehicle_assets.py
           test -s assets/models/generated/indian_haulage_truck.glb
+          for truck in indian_rigid_4x2 indian_tipper_6x4 indian_longhaul_6x4 indian_heavy_8x4; do
+            test -s "assets/models/generated/${truck}.glb"
+          done
           test -s assets/models/generated/box_cargo_trailer.glb
           for cargo in steel_coils cement_bags timber grain container vehicles machinery pipes bricks fertilizer electronics refrigerated; do
             test -s "assets/models/generated/${cargo}.glb"
@@ -168,7 +171,7 @@ jobs:
           path: assets/textures/truck
       - name: Verify all generated GLB files exist
         run: |
-          for asset in indian_haulage_truck box_cargo_trailer steel_coils cement_bags timber grain container vehicles machinery pipes bricks fertilizer electronics refrigerated; do
+          for asset in indian_haulage_truck indian_rigid_4x2 indian_tipper_6x4 indian_longhaul_6x4 indian_heavy_8x4 box_cargo_trailer steel_coils cement_bags timber grain container vehicles machinery pipes bricks fertilizer electronics refrigerated; do
             test -s "assets/models/generated/${asset}.glb"
           done
       - name: Import generated GLB assets in Godot
@@ -200,7 +203,7 @@ jobs:
       - name: Verify and publish runtime assets to the work branch
         run: |
           set -euo pipefail
-          test "$(find assets/models/generated -maxdepth 1 -name '*.glb' -type f | wc -l)" -ge 14
+          test "$(find assets/models/generated -maxdepth 1 -name '*.glb' -type f | wc -l)" -ge 18
           du -ah assets/models/generated | sort -h | tail -n 16
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

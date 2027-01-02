@@ -21,6 +21,8 @@ jobs:
         run: bash scripts/run_godot_check.sh --import
       - name: Start main scene headlessly
         run: bash scripts/run_godot_check.sh --main
+      - name: Audit main scene mesh resources
+        run: bash scripts/run_godot_check.sh tests/main_scene_mesh_integrity_test.gd
       - name: Run career manager regression tests
         run: bash scripts/run_godot_check.sh tests/career_manager_test.gd
       - name: Run offline save regression tests

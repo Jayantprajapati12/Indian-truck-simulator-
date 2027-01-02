@@ -38,6 +38,43 @@ const TRAILER_PROFILES := {
 	"tanker": {"catalog_id":"tanker_3axle","tare_mass_kg":7000.0,"max_payload_kg":24000.0,"axle_count":3}
 }
 
+var remote_trailer_profiles: Dictionary = {}
+
+func apply_remote_trailer_catalog(rows: Variant) -> bool:
+	if not rows is Array or rows.size() != TRAILER_PROFILES.size():
+		return false
+	var validated_profiles: Dictionary = {}
+	for row in rows:
+		if not row is Dictionary:
+			return false
+		var trailer_type := str(row.get("trailer_type", "")).strip_edges().to_lower()
+		if not TRAILER_PROFILES.has(trailer_type) or validated_profiles.has(trailer_type):
+			return false
+		var expected: Dictionary = TRAILER_PROFILES[trailer_type]
+		var catalog_id := str(row.get("id", "")).strip_edges()
+		if catalog_id != str(expected.get("catalog_id", "")):
+			return false
+		var tare_value: Variant = row.get("tare_mass_kg", null)
+		var payload_value: Variant = row.get("max_payload_kg", null)
+		var axle_value: Variant = row.get("axle_count", null)
+		if typeof(tare_value) not in [TYPE_INT, TYPE_FLOAT] or typeof(payload_value) not in [TYPE_INT, TYPE_FLOAT] or typeof(axle_value) != TYPE_INT:
+			return false
+		var tare_mass := float(tare_value)
+		var max_payload := float(payload_value)
+		var axle_count := int(axle_value)
+		if not is_finite(tare_mass) or not is_finite(max_payload) or tare_mass < 100.0 or tare_mass > 100000.0 or max_payload < 1000.0 or max_payload > 100000.0 or axle_count < 1 or axle_count > 8:
+			return false
+		validated_profiles[trailer_type] = {
+			"catalog_id":catalog_id,
+			"tare_mass_kg":tare_mass,
+			"max_payload_kg":max_payload,
+			"axle_count":axle_count
+		}
+	if validated_profiles.size() != TRAILER_PROFILES.size():
+		return false
+	remote_trailer_profiles = validated_profiles
+	return true
+
 func get_trailer_profile_for_cargo(cargo_name: String) -> Dictionary:
 	var cargo := cargo_name.strip_edges().to_lower()
 	var trailer_type := "box"
@@ -49,7 +86,8 @@ func get_trailer_profile_for_cargo(cargo_name: String) -> Dictionary:
 		trailer_type = "lowbed"
 	elif "fuel" in cargo or "liquid" in cargo or "chemical" in cargo:
 		trailer_type = "tanker"
-	var profile: Dictionary = TRAILER_PROFILES[trailer_type].duplicate(true)
+	var source_profile: Dictionary = remote_trailer_profiles.get(trailer_type, TRAILER_PROFILES[trailer_type])
+	var profile: Dictionary = source_profile.duplicate(true)
 	profile["trailer_type"] = trailer_type
 	return profile
 

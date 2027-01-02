@@ -48,7 +48,7 @@ func _run() -> void:
 				failures.append("%s did not hide legacy visual %s" % [case.scene, node_name])
 		vehicle.queue_free()
 	if failures.is_empty():
-		print("GENERATED_VEHICLE_RUNTIME_INTEGRATION_PASSED: truck and trailer GLBs instantiated; physics nodes preserved; duplicate visuals hidden")
+		print("GENERATED_VEHICLE_RUNTIME_INTEGRATION_TESTS_PASSED: truck and trailer GLBs instantiated; physics nodes preserved; duplicate visuals hidden")
 		quit(0)
 	else:
 		for failure in failures:

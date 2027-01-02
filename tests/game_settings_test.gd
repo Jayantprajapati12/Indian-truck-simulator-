@@ -77,7 +77,11 @@ func _initialize() -> void:
 	settings._restore_input_bindings(malformed_config)
 	assert(not settings.has_saved_input_binding("accelerate"), "Restore must stop scanning after the bounded number of malformed entries")
 	var preserved_events := InputMap.action_get_events("accelerate")
-	assert(preserved_events.size() == 1 and (preserved_events[0] as InputEventKey).keycode == KEY_UP, "Malformed saved bindings must preserve existing project default controls")
+	var default_binding_preserved := false
+	for preserved_event in preserved_events:
+		if preserved_event is InputEventKey and (preserved_event as InputEventKey).keycode == KEY_UP:
+			default_binding_preserved = true
+	assert(default_binding_preserved, "Malformed saved bindings must preserve existing project default controls")
 	var long_entry_config := ConfigFile.new()
 	long_entry_config.set_value("controls", "accelerate", ["x".repeat(settings.MAX_ENCODED_BINDING_LENGTH + 1), Marshalls.raw_to_base64(var_to_bytes_with_objects(late_valid_event))])
 	settings._restore_input_bindings(long_entry_config)

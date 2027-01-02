@@ -9,9 +9,23 @@ var loaded_model: Node3D
 var load_error := ""
 var _load_generation := 0
 var _loaded_model_path := ""
+var _legacy_visibility_by_path: Dictionary = {}
 
 func _ready() -> void:
+	_capture_legacy_visual_visibility()
 	set_model_path(model_path)
+
+
+func _capture_legacy_visual_visibility() -> void:
+	_legacy_visibility_by_path.clear()
+	var vehicle := get_parent()
+	if not is_instance_valid(vehicle):
+		return
+	for node_path in hidden_node_paths:
+		var path_key := str(node_path)
+		var legacy_node := vehicle.get_node_or_null(NodePath(path_key)) as Node3D
+		if legacy_node != null:
+			_legacy_visibility_by_path[path_key] = legacy_node.visible
 
 
 func set_model_path(path: String) -> void:
@@ -74,6 +88,11 @@ func _set_legacy_visuals_visible(visible: bool) -> void:
 	if not is_instance_valid(vehicle):
 		return
 	for node_path in hidden_node_paths:
-		var legacy_node := vehicle.get_node_or_null(NodePath(node_path)) as Node3D
-		if legacy_node != null:
-			legacy_node.visible = visible
+		var path_key := str(node_path)
+		var legacy_node := vehicle.get_node_or_null(NodePath(path_key)) as Node3D
+		if legacy_node == null:
+			continue
+		if visible:
+			legacy_node.visible = bool(_legacy_visibility_by_path.get(path_key, true))
+		else:
+			legacy_node.visible = false

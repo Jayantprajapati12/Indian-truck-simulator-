@@ -5,7 +5,8 @@ This document is the acceptance gate for production-quality art and mobile perfo
 ## Current repository baseline (verified 2027-01-02)
 
 - Godot 4.3 project uses the mobile renderer.
-- The repository contains procedural truck/cabin geometry and SVG-based 2048px paint map sources.
+- The repository contains 14 committed procedural GLB prototypes (one truck, one trailer, 12 cargo props), not a 20-truck production model fleet.
+- The five original truck texture source files total 7,774 bytes (7.59 KiB); SVG viewBox dimensions do not count as 2K raster textures. The generator has been changed to export 2048x2048 paint albedo, normal and roughness PNGs. Those PNGs are pending CI generation, validation and publication.
 - The repository currently has no committed GLB, glTF, FBX, or OBJ production vehicle models.
 - Truck and trailer scene roots currently use primitive mesh resources for their main body/deck/cargo forms.
 - Existing headless validation passes 34 regression checks, but does not prove visual fidelity or Android device performance.
@@ -46,7 +47,9 @@ Do not import a candidate model merely because a web listing says “free”. Co
 ## Status
 
 - Automated regression baseline: passing on the work branch.
-- Production 3D vehicle assets: not yet present.
+- Production-authored 3D vehicle fleet: not yet present; current GLBs are procedural prototypes.
+- 2K paint albedo/normal/roughness PNGs: generator and CI checks updated; delivery remains pending successful CI publication.
+- 2K/4K authored UV texture coverage across the fleet: not yet present.
 - Production trailer/cargo asset set: not yet present.
 - Android visual/performance/thermal validation: not yet performed.
 - No APK build is part of this validation workflow.

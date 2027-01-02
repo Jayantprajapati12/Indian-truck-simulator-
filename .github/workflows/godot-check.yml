@@ -112,6 +112,9 @@ jobs:
           /tmp/blender/blender --background --python tools/blender/generate_hd_vehicle_assets.py
           test -s assets/models/generated/indian_haulage_truck.glb
           test -s assets/models/generated/box_cargo_trailer.glb
+          for cargo in steel_coils cement_bags timber grain container vehicles machinery pipes bricks fertilizer electronics refrigerated; do
+            test -s "assets/models/generated/${cargo}.glb"
+          done
       - name: Upload generated GLB assets
         uses: actions/upload-artifact@v4
         with:
@@ -119,4 +122,5 @@ jobs:
           path: |
             assets/models/generated/indian_haulage_truck.glb
             assets/models/generated/box_cargo_trailer.glb
+            assets/models/generated/*.glb
           if-no-files-found: error
